@@ -4,7 +4,13 @@ import type {
 } from "maplibre-gl";
 import type { FilterDimension } from "./filter-dimensions";
 import { AGE_CATEGORY_ORDER, ageStep } from "./feature-age";
-import { PALETTES } from "./map-palettes";
+import {
+  PALETTES,
+  RANK_COLORS,
+  TAG_VALUE_COLORS,
+  YES_NO_COLORS,
+  type ValueColors,
+} from "./map-palettes";
 
 /**
  * A curated categorical theme for an allow-listed tag. Unlike the old
@@ -71,6 +77,9 @@ export function buildCuratedThemesFromDimensions(
   return dimensions
     .filter((dim) => dim.kind === "tag")
     .map((dim) => {
+      const fixedColors = TAG_VALUE_COLORS[dim.key];
+      if (fixedColors) return buildFixedColorTheme(dim, fixedColors);
+
       // Keep the top values (dim.values is count-desc); sortForDisplay orders
       // numeric fields ascending and leaves categorical ones for the component.
       const selected = dim.values.slice(0, TOP_VALUES_COUNT);
@@ -82,21 +91,57 @@ export function buildCuratedThemesFromDimensions(
       const otherCount = dim.values
         .slice(TOP_VALUES_COUNT)
         .reduce((sum, v) => sum + v.count, 0);
-      const colorMap = new Map(
-        topValues.map((v, i) => [
-          v.value.toLowerCase(),
-          PALETTES.categorical.tableau10[i],
-        ])
-      );
       return {
         field: dim.key,
-        colorMap,
+        colorMap: assignRankColors(topValues),
         topValues,
         otherCount,
         missingCount: dim.missing,
         presorted,
       };
     });
+}
+
+function assignRankColors(
+  values: Array<{ value: string; count: number }>
+): Map<string, string> {
+  let nextRankColor = 0;
+  return new Map(
+    values.map(({ value }) => {
+      const lower = value.toLowerCase();
+      const color = Object.hasOwn(YES_NO_COLORS, lower)
+        ? YES_NO_COLORS[lower]
+        : RANK_COLORS[nextRankColor++];
+      return [lower, color];
+    })
+  );
+}
+
+function buildFixedColorTheme(
+  dim: FilterDimension,
+  fixedColors: ValueColors
+): CuratedTheme {
+  const listOrder = Object.keys(fixedColors);
+  const listPosition = (value: string) => listOrder.indexOf(value.toLowerCase());
+  const topValues = dim.values
+    .filter((v) => listPosition(v.value) !== -1)
+    .slice(0, TOP_VALUES_COUNT)
+    .sort((a, b) => listPosition(a.value) - listPosition(b.value));
+  const shownCount = topValues.reduce((sum, v) => sum + v.count, 0);
+  const totalCount = dim.values.reduce((sum, v) => sum + v.count, 0);
+  return {
+    field: dim.key,
+    colorMap: new Map(
+      topValues.map(({ value }) => {
+        const lower = value.toLowerCase();
+        return [lower, fixedColors[lower]];
+      })
+    ),
+    topValues,
+    otherCount: totalCount - shownCount,
+    missingCount: dim.missing,
+    presorted: true,
+  };
 }
 
 // Skips an all-missing theme, which would open on an empty legend
@@ -111,13 +156,7 @@ export function findOpeningTheme(
   );
 }
 
-/**
- * Assemble the legend rows for a curated tag theme: one localized, colored row
- * per top value, sorted by localized label unless the theme is presorted
- * (numeric), then the synthetic Other/Missing rows appended last. Pure — the
- * caller supplies the localizers (labels + value formatter) so it stays testable
- * and free of next-intl.
- */
+// Localizers come from the caller so this stays free of next-intl
 export function buildLegendRows(
   theme: CuratedTheme,
   opts: {
@@ -133,8 +172,6 @@ export function buildLegendRows(
     color: theme.colorMap.get(value.toLowerCase())!,
     count,
   }));
-  // Localized categorical rows read as unsorted in count order, so sort them by
-  // label. Presorted (numeric) rows are already ordered and left as-is.
   if (!theme.presorted) {
     rows.sort((a, b) => a.label.localeCompare(b.label, opts.locale));
   }

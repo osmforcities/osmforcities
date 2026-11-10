@@ -124,15 +124,12 @@ export type MapStyleKnobs = {
 export const DEFAULT_STYLE_KNOBS: MapStyleKnobs = {
   base: 1.5,
   basemapWashOpacity: 0.1,
-  // Viridis picks, dark end = recent. Multi-hue and colorblind safe; every
-  // step keeps full chroma so no category washes into the muted basemap.
-  // Chosen over single-hue ramps (BluGrn/teal) whose pale light end made
-  // the very-old majority near-invisible
+  // Ink to slate: recent edits in strong blue, old ones recede to gray; checked in map-palettes.test.ts
   colors: {
-    recent: "#414487",
-    medium: "#2a788e",
-    older: "#22a884",
-    "very-old": "#7ad151",
+    recent: "#213c8b",
+    medium: "#4878c0",
+    older: "#506985",
+    "very-old": "#79818a",
   },
   point: {
     denseFrom: 75,
