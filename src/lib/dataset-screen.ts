@@ -7,7 +7,7 @@ const WAIT_SCREENS = ["counting", "countFailed", "baking", "failed"] as const;
 
 export type WaitScreen = (typeof WAIT_SCREENS)[number];
 export type DatasetScreen = WaitScreen | "map" | "empty" | "tooLarge";
-export type TilesBadge = "processing" | "failed" | null;
+export type TilesBadge = "waiting" | "failed" | null;
 
 export const SCREEN_SELECT = {
   tilesState: true,
@@ -52,5 +52,5 @@ export function isFailedScreen(screen: DatasetScreen): boolean {
 
 export function tilesBadge(screen: DatasetScreen): TilesBadge {
   if (isFailedScreen(screen)) return "failed";
-  return isWaitScreen(screen) ? "processing" : null;
+  return isWaitScreen(screen) ? "waiting" : null;
 }

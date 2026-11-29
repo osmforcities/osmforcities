@@ -151,7 +151,7 @@ export function DashboardGrid({ datasets, saveLimit }: DashboardGridProps) {
                       {t("saveCount", { count: dataset._count.savedBy })}
                     </span>
                   )}
-                  {dataset.tilesBadge === "processing" && (
+                  {dataset.tilesBadge === "waiting" && (
                     <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-yellow-100 text-yellow-700">
                       {t("tilesProcessing")}
                     </span>

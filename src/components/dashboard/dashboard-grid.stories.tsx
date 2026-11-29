@@ -33,8 +33,8 @@ export const BadgeFollowsScreen: Story = {
   args: {
     datasets: [
       saved("bus-stops", "Bus stops", null),
-      saved("benches", "Benches", "processing"),
-      saved("buildings", "Buildings", "processing"),
+      saved("benches", "Benches", "waiting"),
+      saved("buildings", "Buildings", "waiting"),
       saved("trees", "Trees", "failed"),
       saved("parks", "Parks", null),
     ],

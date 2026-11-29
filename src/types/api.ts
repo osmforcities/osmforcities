@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { TileJob } from "@/lib/tiler/client";
 import {
   SaveDatasetSchema,
   TilesStateSchema,
@@ -30,13 +31,7 @@ export type TilesStatus = {
   state: "pending" | "done" | "failed" | "none";
   /** "counting" for the count probe, otherwise the tiler's stage. */
   stage?: string;
-  progress?: {
-    stage?: string;
-    bytes?: number;
-    pct?: number;
-    features?: number;
-    total?: number;
-  } | null;
+  progress?: TileJob["progress"] | null;
   /** When the tiler accepted the bake, ISO. */
   startedAt?: string;
 };

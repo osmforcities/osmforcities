@@ -254,7 +254,7 @@ export const BakingFetching: Story = {
   beforeEach: serveTilesStatus({
     state: "pending",
     stage: "fetching",
-    progress: { bytes: 88_080_384 },
+    progress: { stage: "fetching", bytes: 88_080_384 },
   }),
   play: async ({ canvas }) => {
     // The stage arrives with the first poll, so it needs the retrying query.
@@ -276,7 +276,7 @@ export const BakingFetchingFirstMegabyte: Story = {
   beforeEach: serveTilesStatus({
     state: "pending",
     stage: "fetching",
-    progress: { bytes: 0 },
+    progress: { stage: "fetching", bytes: 0 },
   }),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Downloading OpenStreetMap data")).toBeInTheDocument();
@@ -297,7 +297,7 @@ export const BakingConverting: Story = {
   beforeEach: serveTilesStatus({
     state: "pending",
     stage: "converting",
-    progress: { pct: 37, features: 792_000, bytes: 1_200_000_000, total: 3_200_000_000 },
+    progress: { stage: "converting", pct: 37, features: 792_000, bytes: 1_200_000_000, total: 3_200_000_000 },
   }),
   play: async ({ canvas }) => {
     await expect(

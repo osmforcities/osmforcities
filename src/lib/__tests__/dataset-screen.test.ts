@@ -106,8 +106,8 @@ describe("tilesBadge", () => {
   const badges: [DatasetScreen, TilesBadge][] = [
     ["map", null],
     ["empty", null],
-    ["counting", "processing"],
-    ["baking", "processing"],
+    ["counting", "waiting"],
+    ["baking", "waiting"],
     ["countFailed", "failed"],
     ["failed", "failed"],
     ["tooLarge", "failed"],
