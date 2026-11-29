@@ -67,10 +67,6 @@ export function setHighlight(
   map.setFeatureState(feature, { [state]: on });
 }
 
-function sameTarget(a: HighlightTarget | null, b: HighlightTarget | null) {
-  return a?.id === b?.id && a?.source === b?.source;
-}
-
 export function useFeatureSelection(onFeatureSelect?: FeatureSelectHandler) {
   const [cursor, setCursor] = useState<string>("grab");
   const latestClick = useRef(0);
@@ -111,7 +107,7 @@ export function useFeatureSelection(onFeatureSelect?: FeatureSelectHandler) {
 
   const handleMouseMove = useCallback((event: MapLayerMouseEvent) => {
     const target = highlightTarget(event);
-    if (sameTarget(target, hovered.current)) return;
+    if (target?.id === hovered.current?.id) return;
     setHighlight(hovered.current, "hover", false);
     hovered.current = target;
     setHighlight(target, "hover", true);
