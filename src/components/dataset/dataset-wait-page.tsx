@@ -149,9 +149,7 @@ export function DatasetWaitPage({
       ? format.number(Math.round(pct) / 100, { style: "percent" })
       : null;
 
-  // One plain sentence on what the stage does. The minutes and megabytes live
-  // here, not in the label, so the label stays one short line. "0 minutes"
-  // reads as stuck, so the first minute shows no time.
+  // Minutes and megabytes stay out of the label so it fits one short line
   const waited =
     elapsedMinutes >= 1 ? `${t("tilesWaited", { minutes: elapsedMinutes })} ` : "";
   const stageNote = waited + t(STAGES[stage].note, { mb: mb ?? 0 });
@@ -181,11 +179,7 @@ export function DatasetWaitPage({
           !failure && (
             <div className="space-y-3">
               <ProgressBar value={pct} label={stageName} />
-              {/* Only the stage name is announced. The percentage and the
-                  note's minutes and megabytes change on every poll, and the
-                  bar already carries the percentage. The live span stays
-                  mounted across stages, a freshly mounted one is not
-                  announced. */}
+              {/* Only the stage name is announced: the rest changes every poll, and a freshly mounted live span is not */}
               <p className="text-lg font-semibold text-gray-900 tabular-nums">
                 <span aria-live="polite">{stageName}</span>
                 {stagePercent && (

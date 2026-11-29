@@ -283,6 +283,22 @@ export const BakingFetchingFirstMegabyte: Story = {
   },
 };
 
+/** The wait counts from submit, so every stage shows it, not only baking. */
+export const FetchingWaited: Story = {
+  args: { ...BakingFetching.args },
+  beforeEach: serveRoute("/tiles-status", () => ({
+    state: "pending",
+    stage: "fetching",
+    progress: { bytes: 0 },
+    startedAt: new Date(Date.now() - 3.5 * 60_000).toISOString(),
+  })),
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(/^Waiting 3 minutes so far\. The total is only known/)
+    ).toBeInTheDocument();
+  },
+};
+
 /** First stage with a percentage: the bar gains a value. */
 export const BakingConverting: Story = {
   args: {
