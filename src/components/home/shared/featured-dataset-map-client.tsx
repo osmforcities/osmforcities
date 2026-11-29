@@ -179,7 +179,8 @@ export function FeaturedDatasetMapClient({
       {/* Bottom is owned by the info card on small screens, so the legend moves
           to the top-right corner there (top-left holds the shared zoom control) */}
       {tiles && (
-        <div className="absolute end-3 top-3 sm:end-auto sm:start-4 sm:top-auto sm:bottom-4">
+        // physical-direction: the map is not mirrored, so overlays keep its corners
+        <div className="absolute right-3 top-3 sm:right-auto sm:left-4 sm:top-auto sm:bottom-4">
           <CompactLegend title={legend.title} rows={legend.rows} />
         </div>
       )}
@@ -187,6 +188,7 @@ export function FeaturedDatasetMapClient({
       <Link
         href={href}
         aria-label={`${title} — ${t("viewDataset")}`}
+        // physical-direction: the map is not mirrored, so overlays keep its corners
         className="group absolute bottom-12 right-4 block max-w-xs bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.1)] p-4 transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
       >
         <div className="flex items-center gap-3">

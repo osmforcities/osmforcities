@@ -65,7 +65,7 @@ export function DatasetInteractiveSection({
   return (
     <div className="flex flex-col lg:flex-row lg:flex-1 lg:h-full lg:min-h-0 lg:overflow-hidden">
       {/* Side Panel */}
-      <aside className="bg-white border-b lg:border-b-0 lg:border-r border-gray-200 px-6 py-4 flex flex-col lg:w-96 lg:flex-shrink-0 lg:h-full">
+      <aside className="bg-white border-b lg:border-b-0 lg:border-e border-gray-200 px-6 py-4 flex flex-col lg:w-96 lg:flex-shrink-0 lg:h-full">
         {selection ? (
           <FeatureDetailPanel
             feature={selection.feature}

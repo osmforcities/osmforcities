@@ -75,7 +75,7 @@ export function DatasetCard({
       <div className="flex-1 min-w-0">
         <div className="flex flex-col gap-1">
           <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">{name}</h3>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">{flag} <span className="ml-1">{city}</span></p>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">{flag} <span className="ms-1">{city}</span></p>
         </div>
 
         <DatasetStatsRow stats={stats} className="mt-2" />

@@ -196,8 +196,8 @@ export const DatasetFullMap = forwardRef<
       {/* Map */}
       <div className="flex-1 relative">
         {tilesPath && (
-          /* Legend: the map's primary control (zoom sits top-left) */
-          <div className="absolute z-10 top-4 end-4">
+          /* physical-direction: the map is not mirrored, zoom stays top-left */
+          <div className="absolute z-10 top-4 right-4">
             <InteractiveLegend
               views={views}
               activeViewId={activeTheme ? activeTheme.field : AGE_VIEW_ID}
