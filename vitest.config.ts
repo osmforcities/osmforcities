@@ -36,7 +36,10 @@ export default defineConfig({
           name: 'storybook',
           browser: {
             enabled: true,
-            provider: playwright({}),
+            // MapLibre needs WebGL2, which headless Chromium has only through software rendering
+            provider: playwright({
+              launchOptions: { args: ['--enable-unsafe-swiftshader'] },
+            }),
             headless: true,
             instances: [{ browser: 'chromium' }],
           },
