@@ -4,19 +4,13 @@ import { NextIntlClientProvider } from 'next-intl';
 import '../src/app/globals.css';
 import React from 'react';
 
-import enMessages from '../messages/en.json';
-import esMessages from '../messages/es.json';
-import ptBRMessages from '../messages/pt-BR.json';
-import frMessages from '../messages/fr.json';
-import deMessages from '../messages/de.json';
-
-const messages: Record<string, Record<string, unknown>> = {
-  en: enMessages,
-  es: esMessages,
-  'pt-BR': ptBRMessages,
-  fr: frMessages,
-  de: deMessages,
-};
+const messageFiles: Record<string, Record<string, unknown>> = import.meta.glob('../messages/*.json', {
+  eager: true,
+  import: 'default',
+});
+const messages = Object.fromEntries(
+  Object.entries(messageFiles).map(([file, content]) => [file.slice('../messages/'.length, -'.json'.length), content])
+);
 
 const preview: Preview = {
   tags: ['autodocs'],
