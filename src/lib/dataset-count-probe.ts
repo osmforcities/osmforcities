@@ -8,6 +8,7 @@ import { recordFailedSubmit, submitTilesForDataset } from "@/lib/tiler/submit";
 import { isCountProbeDue, type CountProbeRow } from "@/lib/dataset-retry";
 import { UNCATALOGED_FILTER } from "@/lib/dataset-catalog-filter";
 import { createLogger } from "@/lib/logger";
+import { withTilesState } from "@/schemas/dataset";
 
 const logger = createLogger("dataset-count-probe");
 
@@ -107,12 +108,11 @@ export async function resumeCountProbeIfDue(
 }
 
 async function probeRunningOrPast(datasetId: string): Promise<boolean> {
-  const fresh = await prisma.dataset.findUnique({
+  const row = await prisma.dataset.findUnique({
     where: { id: datasetId },
     select: { tilesState: true, consecutiveFailures: true },
   });
-  return (
-    !!fresh &&
-    (fresh.tilesState !== "counting" || fresh.consecutiveFailures === 0)
-  );
+  if (!row) return false;
+  const fresh = withTilesState(row);
+  return fresh.tilesState !== "counting" || fresh.consecutiveFailures === 0;
 }

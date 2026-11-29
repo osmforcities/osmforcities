@@ -59,6 +59,7 @@ const dataset = {
   id: "ds-1",
   areaId: 1,
   templateId: "tmpl-1",
+  tilesState: "done",
   template: { overpassQuery: "[out:json]; rel(1); out;" },
   area: {},
 };
