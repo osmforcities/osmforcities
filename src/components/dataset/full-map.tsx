@@ -11,13 +11,12 @@ import {
 } from "react";
 import Map, { Source, Layer } from "react-map-gl/maplibre";
 import type { MapRef, ViewState } from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
+import "@/lib/maplibre-client";
 import { useTranslations, useLocale } from "next-intl";
 import type { Dataset } from "@/schemas/dataset";
 import { TilesLayerGroup } from "./map/layers/tiles-layer-group";
 import { geometryProfile } from "@/lib/geometry-profile";
 import { ensurePmtilesProtocol } from "@/lib/pmtiles-protocol";
-import { ensureRtlTextPlugin } from "@/lib/maplibre-rtl-text";
 import { AoiBoundaryLayer } from "./map/aoi-boundary-layer";
 import {
   InteractiveLegend,
@@ -65,7 +64,6 @@ const AGE_VIEW_ID = "age";
 
 // Idempotent, browser-only; a no-op during SSR of this client module.
 ensurePmtilesProtocol();
-ensureRtlTextPlugin();
 
 export const DatasetFullMap = forwardRef<
   DatasetFullMapHandle,
