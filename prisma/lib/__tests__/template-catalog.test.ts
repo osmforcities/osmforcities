@@ -126,6 +126,40 @@ describe("loadCatalog", () => {
     expect(catalog.errors).toEqual([]);
   });
 
+  it.each([
+    ["amenity", "amenity=parking_space"],
+    ["amenity=*", "amenity=parking_space"],
+    ["amenity=", "amenity=parking_space"],
+    ["amenity=parking&access=private", "access=private&amenity=parking"],
+    ["amenity=parking", "access=private&amenity=parking"],
+  ])("accepts parent selector %j covering child selector %j", (parentSelector, childSelector) => {
+    const catalog = load({
+      templates: [
+        baseLogic.templates[0],
+        ["parking", parentSelector, "roads", "car_on_parking_line"],
+        ["parking-spaces", childSelector, "roads", "car_on_parking_line", "parking"],
+      ],
+    });
+    expect(catalog.errors).toEqual([]);
+  });
+
+  it.each([
+    ["amenity=parking&access=private", "amenity=parking"],
+    ["amenity=parking", "amenity=parking_space"],
+    ["amenity=parking", "parking=surface"],
+  ])("reports parent selector %j not covering child selector %j", (parentSelector, childSelector) => {
+    const catalog = load({
+      templates: [
+        baseLogic.templates[0],
+        ["parking", parentSelector, "roads", "car_on_parking_line"],
+        ["parking-spaces", childSelector, "roads", "car_on_parking_line", "parking"],
+      ],
+    });
+    expect(messages(catalog)).toEqual([
+      `Template "parking" selector does not cover child "parking-spaces" selector "${childSelector}"`,
+    ]);
+  });
+
   it("reports an unknown parent template and an undeclared category", () => {
     const catalog = load({
       templates: [["benches", "amenity=bench", "seating", "bench_with_backrest", "furniture"]],

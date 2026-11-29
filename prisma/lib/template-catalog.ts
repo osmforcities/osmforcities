@@ -10,8 +10,7 @@ const LOGIC_FILE = "templates.yml";
 const I18N_FILE = "templates.i18n.yml";
 const MAX_DESCRIPTION_LENGTH = 60;
 
-const ymlLocale = (locale: AvailableLocale) => YML_LOCALE_MAP[locale];
-const YML_LOCALES = AVAILABLE_LOCALES.map(ymlLocale);
+const YML_LOCALES = AVAILABLE_LOCALES.map((locale) => YML_LOCALE_MAP[locale]);
 
 export interface CatalogTemplate {
   id: string;
@@ -212,7 +211,7 @@ export function loadCatalog(sources: CatalogSources = readCatalogFiles()): Catal
     const translation = i18n?.templates[row.id];
     const inLocales = (byYmlLocale: Record<string, string> | undefined) =>
       Object.fromEntries(
-        AVAILABLE_LOCALES.map((locale) => [locale, byYmlLocale?.[ymlLocale(locale)] ?? ""]),
+        AVAILABLE_LOCALES.map((locale) => [locale, byYmlLocale?.[YML_LOCALE_MAP[locale]] ?? ""]),
       ) as Record<AvailableLocale, string>;
     return {
       id: row.id,
@@ -304,12 +303,28 @@ function checkParentsCoverChildren(rows: Row[], error: ReportError): void {
     const parentGroups = child.parent && orGroupsById.get(child.parent);
     if (!parentGroups) continue;
     for (const group of child.orGroups) {
-      const covered = parentGroups.some((p) => group === p || group.startsWith(`${p}&`));
-      if (!covered) {
+      if (!parentGroups.some((parentGroup) => groupCovers(parentGroup, group))) {
         error("templates", `Template "${child.parent}" selector does not cover child "${child.id}" selector "${group}"`);
       }
     }
   }
+}
+
+function parseCondition(condition: string): [key: string, value: string] {
+  const [key, value = ""] = condition.split("=");
+  return [key, value];
+}
+
+function isWildcard(value: string): boolean {
+  return value === "" || value === "*";
+}
+
+function groupCovers(parentGroup: string, childGroup: string): boolean {
+  const childValues = new Map(childGroup.split("&").map(parseCondition));
+  return parentGroup.split("&").map(parseCondition).every(([key, value]) => {
+    const childValue = childValues.get(key);
+    return childValue !== undefined && (isWildcard(value) || childValue === value);
+  });
 }
 
 function checkIcons(
@@ -383,9 +398,9 @@ export function buildOverpassQuery(selector: string): string {
       .split("&")
       .map((p) => p.trim())
       .filter(Boolean)
-      .map((condition) => {
-        const [key, value] = condition.split("=");
-        if (!value || value === "*") return `"${key}"`;
+      .map(parseCondition)
+      .map(([key, value]) => {
+        if (isWildcard(value)) return `"${key}"`;
         return MULTI_VALUE_KEYS.has(key)
           ? `"${key}"~"(^|;)${escapeRegex(value)}(;|$)"`
           : `"${key}"="${escapeQuoted(value)}"`;
