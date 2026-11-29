@@ -11,6 +11,9 @@ const LOGIC_FILE = "templates.yml";
 const I18N_FILE = "templates.i18n.yml";
 const MAX_DESCRIPTION_LENGTH = 60;
 
+const ymlLocale = (locale: AvailableLocale) => YML_LOCALE_MAP[locale] ?? locale;
+const YML_LOCALES = AVAILABLE_LOCALES.map(ymlLocale);
+
 export interface CatalogTemplate {
   id: string;
   name: Record<AvailableLocale, string>;
@@ -88,7 +91,7 @@ const TemplateRow = z
 const LogicFile = z.object({
   templates: z.array(TemplateRow),
   categories: z.record(
-    z.object({ icon: z.string().min(1), parent: z.string().min(1).optional() }),
+    z.object({ icon: z.string().min(1), parent: z.string().min(1).optional() }).strict(),
   ),
   filterableTags: z.record(z.array(z.string().trim().min(1))).default({}),
   defaultView: z.record(z.string()).default({}),
@@ -100,20 +103,20 @@ const LogicFile = z.object({
         z.object({
           area: z.number().int().positive("must be a positive integer OSM relation id"),
           note: z.string().optional(),
-        }),
+        }).strict(),
       ),
     )
     .default({}),
-});
+}).strict();
 
 const I18nFile = z.object({
   templates: z.record(
     z.object({
       name: z.record(z.string()).default({}),
       desc: z.record(z.string()).default({}),
-    }),
+    }).strict(),
   ),
-});
+}).strict();
 
 type LogicData = z.infer<typeof LogicFile>;
 type I18nData = z.infer<typeof I18nFile>;
@@ -124,7 +127,8 @@ export function formatCatalogErrors(errors: CatalogError[]): string {
   return errors.map((e) => `  ${e.file} ${e.path}: ${e.message}`).join("\n");
 }
 
-function readCatalogFiles(dir = join(__dirname, "..")): CatalogSources {
+function readCatalogFiles(): CatalogSources {
+  const dir = join(__dirname, "..");
   return {
     logic: readFileSync(join(dir, LOGIC_FILE), "utf8"),
     i18n: readFileSync(join(dir, I18N_FILE), "utf8"),
@@ -160,7 +164,11 @@ function parseFile<T extends z.ZodTypeAny>(
   for (const issue of first.error.issues) {
     errors.push({ file, path: formatPath(issue.path), message: issue.message });
     const [section, entry] = issue.path;
-    if (section === undefined) return undefined;
+    if (section === undefined) {
+      if (issue.code !== "unrecognized_keys") return undefined;
+      for (const key of issue.keys) delete pruned[key];
+      continue;
+    }
     if (entry === undefined) {
       pruned[section] = issue.code === "invalid_type" && issue.expected === "array" ? [] : {};
     } else {
@@ -204,13 +212,13 @@ export function loadCatalog(sources: CatalogSources = readCatalogFiles()): Catal
 
   checkSections(logic, ids, logicError);
   checkIcons(rows, categories, logicError);
-  if (i18n) checkTranslations(rows, i18n, (path, message) => errors.push({ file: I18N_FILE, path, message }));
+  if (i18n) checkTranslations(rows, ids, i18n, (path, message) => errors.push({ file: I18N_FILE, path, message }));
 
   const templates = rows.map((row): CatalogTemplate => {
     const translation = i18n?.templates[row.id];
     const inLocales = (byYmlLocale: Record<string, string> | undefined) =>
       Object.fromEntries(
-        AVAILABLE_LOCALES.map((locale) => [locale, byYmlLocale?.[YML_LOCALE_MAP[locale]] ?? ""]),
+        AVAILABLE_LOCALES.map((locale) => [locale, byYmlLocale?.[ymlLocale(locale)] ?? ""]),
       ) as Record<AvailableLocale, string>;
     return {
       id: row.id,
@@ -325,17 +333,17 @@ function checkIcons(
 
 function checkTranslations(
   rows: Row[],
+  ids: Set<string>,
   i18n: I18nData,
   error: ReportError,
 ): void {
-  const ids = new Set(rows.map((row) => row.id));
   for (const id of Object.keys(i18n.templates)) {
     if (!ids.has(id)) error(`templates.${id}`, `Translation for unknown template id: "${id}"`);
   }
 
   const idByName = new Map<string, string>();
   for (const { id } of rows) {
-    for (const locale of new Set(Object.values(YML_LOCALE_MAP))) {
+    for (const locale of YML_LOCALES) {
       const name = i18n.templates[id]?.name[locale];
       const desc = i18n.templates[id]?.desc[locale];
       if (!name) error(`templates.${id}.name.${locale}`, `Template "${id}" has no ${locale} name`);

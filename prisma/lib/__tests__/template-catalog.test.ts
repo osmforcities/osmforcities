@@ -286,8 +286,8 @@ describe("loadCatalog", () => {
       const benches = translation("Benches");
       const catalog = withBenches({ ...benches, desc: { ...benches.desc, en: "Benches", pt: "x".repeat(61) } });
       expect(messages(catalog)).toEqual([
-        'Template "benches" pt description is over 60 characters',
         'Template "benches" en description equals its name',
+        'Template "benches" pt description is over 60 characters',
       ]);
     });
 
@@ -314,6 +314,24 @@ describe("loadCatalog", () => {
         'Template "trees" has no pt name',
       ]),
     );
+  });
+
+  it("reports unknown keys instead of dropping them", () => {
+    const catalog = load(
+      {
+        categories: { ...baseLogic.categories, roads: { icon: "Route", parnet: "mobility" } },
+        commonTemplate: ["benches"],
+      },
+      { templates: { ...baseI18n.templates, benches: { ...translation("Benches"), descr: {} } } },
+    );
+    expect(catalog.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ file: "templates.yml", path: "categories.roads", message: expect.stringContaining("parnet") }),
+        expect.objectContaining({ file: "templates.yml", path: "", message: expect.stringContaining("commonTemplate") }),
+        expect.objectContaining({ file: "templates.i18n.yml", path: "templates.benches", message: expect.stringContaining("descr") }),
+      ]),
+    );
+    expect(catalog.templates.map((t) => t.id)).toEqual(["benches", "parking", "parking-spaces"]);
   });
 
   it("keeps checking the rest of the catalog when a whole section is malformed", () => {
