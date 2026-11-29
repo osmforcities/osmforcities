@@ -77,6 +77,22 @@ describe("loadCatalog", () => {
     expect(paths(catalog)).toEqual(["templates.yml templates[3][0]", "templates.yml templates[3][1]"]);
   });
 
+  it.each(["amenity =bench", "amenity bench", "amenity=bench ", " amenity=bench", "a=b=c", "amenity=bench;"])(
+    "reports the malformed selector %j",
+    (selector) => {
+      const catalog = load({ templates: [...baseLogic.templates, ["seats", selector, "amenities", "bench_with_backrest"]] });
+      expect(paths(catalog)).toEqual(["templates.yml templates[3][1]"]);
+    },
+  );
+
+  it.each(["sidewalk:right=separate", "amenity", "species=*", "brand=Eat Fresh", "natural=tree&species=*;natural=tree_row"])(
+    "accepts the selector %j",
+    (selector) => {
+      const catalog = load({ templates: [...baseLogic.templates, ["seats", selector, "amenities", "bench_with_backrest"]] });
+      expect(paths(catalog)).not.toContain("templates.yml templates[3][1]");
+    },
+  );
+
   it("reports a duplicate template id", () => {
     const catalog = load({ templates: [...baseLogic.templates, baseLogic.templates[0]] });
     expect(messages(catalog)).toEqual(['Duplicate template id: "benches"']);

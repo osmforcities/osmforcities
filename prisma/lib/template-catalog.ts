@@ -33,7 +33,7 @@ export interface CatalogCategory {
   parent?: string;
 }
 
-export interface Demonstrator {
+interface Demonstrator {
   area: number;
   note?: string;
 }
@@ -59,8 +59,8 @@ export interface CatalogSources {
 }
 
 // ; = OR, & = AND, a bare key or "key=" matches any value
-const SELECTOR_PATTERN =
-  /^(?:[a-z_][a-z0-9_]*(?:=?[^;&]*)?)(?:[;&][a-z_][a-z0-9_]*(?:=?[^;&]*)?)*$/i;
+const CONDITION = String.raw`[a-z_][a-z0-9_:]*(?:=(?:[^;&=\s](?:[^;&=]*[^;&=\s])?)?)?`;
+const SELECTOR_PATTERN = new RegExp(`^${CONDITION}(?:[;&]${CONDITION})*$`, "i");
 const KEBAB_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const TemplateId = z.string().regex(KEBAB_PATTERN, "must be kebab-case");
@@ -391,7 +391,6 @@ export function buildOverpassQuery(selector: string): string {
       .filter(Boolean)
       .map((condition) => {
         const [key, value] = condition.split("=");
-        if (!key) throw new Error(`Invalid key in selector: "${condition}"`);
         if (!value || value === "*") return `"${key}"`;
         return MULTI_VALUE_KEYS.has(key)
           ? `"${key}"~"(^|;)${escapeRegex(value)}(;|$)"`
