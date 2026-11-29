@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Source, Layer } from "react-map-gl/maplibre";
 import type { FilterSpecification } from "maplibre-gl";
 import {
@@ -47,9 +48,15 @@ export function TilesLayerGroup({
   curatedTheme,
   visibilityFilter,
 }: TilesLayerGroupProps) {
-  const polygon = buildPolygonLayers(polygonOutline(profile), curatedTheme);
-  const line = buildLineLayer(curatedTheme);
-  const point = buildPointLayer(pointLook(profile.pointsPerKm2), curatedTheme);
+  // ageStep stamps Date.now(), so a rebuild on every render would reload the tiles
+  const { polygon, line, point } = useMemo(
+    () => ({
+      polygon: buildPolygonLayers(polygonOutline(profile), curatedTheme),
+      line: buildLineLayer(curatedTheme),
+      point: buildPointLayer(pointLook(profile.pointsPerKm2), curatedTheme),
+    }),
+    [profile, curatedTheme]
+  );
 
   return (
     <Source id={TILES_SOURCE_ID} type="vector" url={tilesUrl}>
