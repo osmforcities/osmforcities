@@ -158,6 +158,7 @@ test.describe("Tiler failure handling", () => {
     await page.goto(`/en/area/${AMSTERDAM}/dataset/${TEMPLATE_ID}`);
     await expect(page.getByText("Too large to bake.")).toBeVisible();
     await expect(page.getByTestId("dataset-failed-page")).toBeHidden();
+    await expect(page.getByText(/not available yet/)).toHaveCount(0);
     await page.goto("about:blank");
 
     await setLastAttempted(dataset.id, new Date(Date.now() - (6 * 60 + 1) * MINUTE_MS));

@@ -88,6 +88,32 @@ export const IfAvailable: Story = {
   },
 };
 
+/** On a phone the long offer wraps centred, and its first line stays beside the icon. */
+export const IfAvailableOnPhone: Story = {
+  args: { offer: "available", onSave: fn() },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 335 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button");
+    const icon = button.querySelector("svg")!;
+    const text = document.createRange();
+    text.selectNodeContents(icon.nextSibling!);
+    const [firstLine, secondLine] = Array.from(text.getClientRects());
+
+    await expect(secondLine).toBeDefined();
+    const gap = firstLine.left - icon.getBoundingClientRect().right;
+    await expect(gap).toBeLessThanOrEqual(8);
+    const box = button.getBoundingClientRect();
+    const offCentre = secondLine.left - box.left - (box.right - secondLine.right);
+    await expect(Math.abs(offCentre)).toBeLessThanOrEqual(2);
+  },
+};
+
 /** An empty dataset may stay empty forever, so this offer says "if" too. */
 export const IfMapped: Story = {
   args: { offer: "mapped", onSave: fn() },

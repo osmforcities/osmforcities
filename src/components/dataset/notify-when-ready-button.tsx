@@ -26,7 +26,7 @@ type NotifyWhenReadyButtonProps = {
 
 // The map page's Save button in size and place. The label says what saving
 // does here (the email), so it is a floor, not a fixed height: it may wrap.
-const SAVE = "h-auto min-h-8 w-full py-1.5 text-sm whitespace-normal";
+const SAVE = "h-auto min-h-8 w-full px-6 py-1.5 text-sm whitespace-normal";
 
 // "e-mail" must not split at its hyphen. Scoped to that word so other hyphens
 // a translation adds still wrap.
@@ -39,12 +39,13 @@ const OFFER_SUB = {
   mapped: "notifySubIfMapped",
 } as const;
 
+// Inline icon: a wrapped label box fills the width, so a flex sibling icon drifts from centred text
 function IconLabel({ icon, label }: { icon: ReactNode; label: string }) {
   return (
-    <>
+    <span className="min-w-0 text-center [&_svg]:mr-2 [&_svg]:inline [&_svg]:align-[-0.2em]">
       {icon}
-      <span className="min-w-0">{keepEmailWhole(label)}</span>
-    </>
+      {keepEmailWhole(label)}
+    </span>
   );
 }
 
@@ -92,7 +93,7 @@ export function NotifyWhenReadyButton({
       <div className="flex w-full flex-col gap-2">
         <p
           role="status"
-          className="flex items-start justify-center gap-2 text-sm text-olive-700 [&_svg]:mt-0.5"
+          className="flex justify-center text-sm text-olive-700"
         >
           <IconLabel
             icon={<Check className="size-4 shrink-0" aria-hidden />}

@@ -267,7 +267,7 @@ async function AreaTemplateDatasetView({
             templateName={templateName}
             areaName={fallbackAreaName}
             categoryHref={categoryHref}
-            summary={summary}
+            summary={<TemplateSummary {...summaryProps} timestamps={null} />}
             areaId={areaId}
             notify={notify("available")}
           />
