@@ -499,6 +499,7 @@ export const FailedTooLarge: Story = {
       areaName={args.areaName}
       categoryHref={args.categoryHref}
       areaId={args.areaId}
+      summary={<TemplateSummary {...rotterdamSummary} timestamps={null} />}
       notify={<NotifyWhenReadyButton offer="available" />}
     />
   ),
@@ -507,6 +508,7 @@ export const FailedTooLarge: Story = {
       canvas.getByRole("heading", { name: "Buildings in Tokyo" })
     ).toBeInTheDocument();
     await expect(canvas.getByText("Too large to bake.")).toBeInTheDocument();
+    await expect(canvas.queryByText(/not available yet/)).not.toBeInTheDocument();
     await expect(
       canvas.getByText(/exceeds the current server capacity/)
     ).toBeInTheDocument();

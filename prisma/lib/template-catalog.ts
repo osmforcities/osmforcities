@@ -3,15 +3,14 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import * as lucide from "lucide-react";
 import { z } from "zod";
-import { AVAILABLE_LOCALES, type AvailableLocale } from "../../src/i18n/constants";
-import { YML_LOCALE_MAP } from "../../src/lib/constants";
+import { AVAILABLE_LOCALES, YML_LOCALE_MAP, type AvailableLocale } from "../../src/i18n/constants";
 import { isPinheadIcon } from "./pinhead";
 
 const LOGIC_FILE = "templates.yml";
 const I18N_FILE = "templates.i18n.yml";
 const MAX_DESCRIPTION_LENGTH = 60;
 
-const ymlLocale = (locale: AvailableLocale) => YML_LOCALE_MAP[locale] ?? locale;
+const ymlLocale = (locale: AvailableLocale) => YML_LOCALE_MAP[locale];
 const YML_LOCALES = AVAILABLE_LOCALES.map(ymlLocale);
 
 export interface CatalogTemplate {
