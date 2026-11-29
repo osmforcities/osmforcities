@@ -187,6 +187,41 @@ describe("pollPendingTileJobs", () => {
     expect(stats.peakRssMB).toBeUndefined();
   });
 
+  it("stores the local densities of the geometry mix", async () => {
+    vi.mocked(getTileJob).mockResolvedValue({ id: "ds-1-100", state: "done" });
+    vi.mocked(prisma.dataset.findUnique).mockResolvedValue({
+      stats: null,
+    } as never);
+    const geometryMix = {
+      ...tilerStats.geometryMix,
+      pointsPerKm2: 0,
+      areasPerKm2: 812.5,
+      cellOverlap: [[1024, 0.9]],
+    };
+    vi.mocked(readPulledStats).mockResolvedValue({ ...tilerStats, geometryMix });
+
+    await pollPendingTileJobs();
+
+    const stats = updateData(0).stats as Record<string, unknown>;
+    expect(stats.geometryMix).toMatchObject({
+      pointsPerKm2: 0,
+      areasPerKm2: 812.5,
+    });
+  });
+
+  it("stores a geometry mix without local densities", async () => {
+    vi.mocked(getTileJob).mockResolvedValue({ id: "ds-1-100", state: "done" });
+    vi.mocked(prisma.dataset.findUnique).mockResolvedValue({
+      stats: null,
+    } as never);
+    vi.mocked(readPulledStats).mockResolvedValue(tilerStats);
+
+    await pollPendingTileJobs();
+
+    const stats = updateData(0).stats as Record<string, unknown>;
+    expect(stats.geometryMix).toEqual(tilerStats.geometryMix);
+  });
+
   it("maps the tiler's ageBands onto the legend's age dimension", async () => {
     vi.mocked(getTileJob).mockResolvedValue({ id: "ds-1-100", state: "done" });
     vi.mocked(prisma.dataset.findUnique).mockResolvedValue({

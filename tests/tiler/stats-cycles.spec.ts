@@ -50,7 +50,13 @@ const AGE_LABELS = [
 ];
 
 function expectRowHolds(row: Dataset, bake: Bake) {
-  expect(row.stats).toMatchObject({ editorsCount: bake.editorsCount });
+  expect(row.stats).toMatchObject({
+    editorsCount: bake.editorsCount,
+    geometryMix: {
+      pointsPerKm2: fixtureStats.geometryMix.pointsPerKm2,
+      areasPerKm2: fixtureStats.geometryMix.areasPerKm2,
+    },
+  });
   expect(row.dataCount).toBe(bake.features);
   expect(row.contributorsCount).toBe(bake.editorsCount);
   expect(row.lastEditedAt?.toISOString()).toBe(bake.mostRecentElement);
