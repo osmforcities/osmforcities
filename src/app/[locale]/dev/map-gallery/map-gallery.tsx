@@ -12,6 +12,7 @@ import {
   type MapPosition,
 } from "@/components/dataset/full-map";
 import type { Dataset } from "@/schemas/dataset";
+import type { GeometryProfile } from "@/lib/geometry-profile";
 import {
   GALLERY_ZOOMS,
   isDue,
@@ -29,7 +30,7 @@ type GalleryDataset = {
   detail: Dataset;
   center: [number, number] | null;
   tilesPath: string | null;
-  pointsPerKm2: number;
+  profile: GeometryProfile;
 };
 
 export type GalleryRow = {
@@ -434,7 +435,7 @@ function GalleryCellView({
         {dataset.tilesPath && (
           <TilesLayerGroup
             tilesUrl={`pmtiles://${dataset.tilesPath}`}
-            pointsPerKm2={dataset.pointsPerKm2}
+            profile={dataset.profile}
             curatedTheme={null}
           />
         )}

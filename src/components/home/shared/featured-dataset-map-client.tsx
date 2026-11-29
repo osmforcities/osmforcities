@@ -169,7 +169,7 @@ export function FeaturedDatasetMapClient({
         {tiles && (
           <TilesLayerGroup
             tilesUrl={tiles.url}
-            pointsPerKm2={tiles.pointsPerKm2}
+            profile={tiles.profile}
             curatedTheme={openingTheme}
           />
         )}
