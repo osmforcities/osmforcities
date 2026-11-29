@@ -17,6 +17,7 @@ import type { Dataset } from "@/schemas/dataset";
 import { TilesLayerGroup } from "./map/layers/tiles-layer-group";
 import { geometryProfile } from "@/lib/geometry-profile";
 import { ensurePmtilesProtocol } from "@/lib/pmtiles-protocol";
+import { ensureRtlTextPlugin } from "@/lib/maplibre-rtl-text";
 import { AoiBoundaryLayer } from "./map/aoi-boundary-layer";
 import {
   InteractiveLegend,
@@ -64,6 +65,7 @@ const AGE_VIEW_ID = "age";
 
 // Idempotent, browser-only; a no-op during SSR of this client module.
 ensurePmtilesProtocol();
+ensureRtlTextPlugin();
 
 export const DatasetFullMap = forwardRef<
   DatasetFullMapHandle,
