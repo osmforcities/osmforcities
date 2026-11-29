@@ -23,16 +23,6 @@ type SelectProps<T extends string> = {
   isDisabled?: boolean;
 };
 
-/**
- * Single-choice dropdown with a label, keyboard and screen reader support
- * @example
- * <Select
- *   label="Frequency"
- *   options={[{ id: "DAILY", label: "Daily" }, { id: "WEEKLY", label: "Weekly" }]}
- *   value={frequency}
- *   onChange={setFrequency}
- * />
- */
 export function Select<T extends string>({
   label,
   hideLabel = false,

@@ -3,7 +3,6 @@ import type { FeatureCollection } from "geojson";
 import {
   datasetTilesPath,
   hasDrawnTagsOnly,
-  tilesPointCount,
 } from "../dataset-tiles";
 import { transformDataset } from "../dataset/transform";
 
@@ -60,7 +59,6 @@ describe("transformDataset geojson", () => {
       name: "Berlin",
       countryCode: "DE",
       bounds: null,
-      geojson: null,
     },
   };
 
@@ -75,23 +73,6 @@ describe("transformDataset geojson", () => {
   it("reports no geojson for a tiles-only row", () => {
     const dataset = transformDataset({ ...raw, hasGeojson: false }, null, "en");
     expect(dataset.hasGeojson).toBe(false);
-  });
-});
-
-describe("tilesPointCount", () => {
-  it("sizes points from the stored point count of a mixed dataset", () => {
-    const dataset = {
-      dataCount: 500,
-      stats: {
-        geometryMix: { points: 12, lines: 0, areas: 488, lineKm: 0, areaKm2: 3 },
-      },
-    };
-    expect(tilesPointCount(dataset)).toBe(12);
-  });
-
-  it("falls back to dataCount when stats lack geometryMix", () => {
-    expect(tilesPointCount({ dataCount: 500, stats: {} })).toBe(500);
-    expect(tilesPointCount({ dataCount: 500, stats: null })).toBe(500);
   });
 });
 

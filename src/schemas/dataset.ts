@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { GeoJSONFeatureCollectionSchema } from "@/types/geojson";
 import { RECENCY_BANDS } from "@/lib/dataset-recency";
 import type { TilesState } from "@prisma/client";
 
@@ -20,6 +19,8 @@ export const GeometryMixSchema = z.object({
   areas: z.number().int().nonnegative(),
   lineKm: z.number().nonnegative(),
   areaKm2: z.number().nonnegative(),
+  pointsPerKm2: z.number().nonnegative().optional(),
+  areasPerKm2: z.number().nonnegative().optional(),
 });
 export type GeometryMix = z.infer<typeof GeometryMixSchema>;
 
@@ -142,7 +143,6 @@ export const DatasetSchema = z.object({
     bounds: z.string().nullable(),
     centerLat: z.number().nullish(),
     centerLon: z.number().nullish(),
-    geojson: GeoJSONFeatureCollectionSchema.nullable(),
   }),
   savedBy: z
     .array(

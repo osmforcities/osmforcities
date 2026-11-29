@@ -33,6 +33,7 @@ export type LegendCategory = {
   count: number;
   /** De-emphasize the label (synthetic rows like "Missing"). */
   muted?: boolean;
+  hollow?: boolean;
 };
 
 /** Legend/category ids for the synthetic buckets of a tag view. */
@@ -149,9 +150,10 @@ export function buildLegendRows(
     rows.push({
       id: MISSING_CATEGORY,
       label: opts.missingLabel,
-      color: PALETTES.categorical.missing,
+      color: PALETTES.categorical.missingRing,
       count: theme.missingCount,
       muted: true,
+      hollow: true,
     });
   }
   return rows;
@@ -238,10 +240,17 @@ export function buildCuratedColorExpression(theme: CuratedTheme): unknown[] {
       ? ["match", tagValue(theme.field), ...matchParts, PALETTES.categorical.other]
       : ["to-color", PALETTES.categorical.other];
 
-  return [
-    "case",
-    ["!", ["has", theme.field]],
+  return whenTagMissing(
+    theme,
     ["to-color", PALETTES.categorical.missing],
-    valueColor,
-  ];
+    valueColor
+  );
+}
+
+export function whenTagMissing(
+  theme: CuratedTheme,
+  missing: unknown,
+  present: unknown
+): unknown[] {
+  return ["case", ["!", ["has", theme.field]], missing, present];
 }

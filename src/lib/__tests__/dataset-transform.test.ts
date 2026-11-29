@@ -25,7 +25,6 @@ const baseRaw = {
     name: "Berlin",
     countryCode: "DE",
     bounds: null,
-    geojson: null,
   },
 };
 
@@ -48,5 +47,16 @@ describe("transformDataset", () => {
       },
     };
     expect(() => transformDataset(raw, null, "en")).toThrow();
+  });
+
+  it("never ships the Area geojson to the page", () => {
+    const raw = {
+      ...baseRaw,
+      area: {
+        ...baseRaw.area,
+        geojson: { type: "FeatureCollection", features: [] },
+      },
+    };
+    expect(transformDataset(raw, null, "en").area).not.toHaveProperty("geojson");
   });
 });

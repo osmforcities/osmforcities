@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 import { DELETE, GET, POST } from "../route";
-import { POST as overpass } from "@/app/api/mock-overpass/route";
+import { GET as overpassGet, POST as overpass } from "@/app/api/mock-overpass/route";
 import { resetMockTiler } from "@/lib/mocks/tiler";
 import { tilerStatsToDatasetColumns } from "@/lib/tiler/stats";
 import fixtureStats from "@/lib/mocks/tiler/stats.json";
@@ -34,11 +34,14 @@ afterEach(() => {
 });
 
 describe("/api/mock-tiler", () => {
-  it("answers 404 everywhere when test auth is off", async () => {
+  it("answers 404 on mock-tiler and mock-overpass when test auth is off", async () => {
     vi.stubEnv("ENABLE_TEST_AUTH", "false");
     expect((await GET(...req(["status"]))).status).toBe(404);
     expect((await POST(...req(["control"], { reset: true }))).status).toBe(404);
     expect((await POST(...req(["jobs"], { id: "j1" }))).status).toBe(404);
+    expect((await countProbe()).status).toBe(404);
+    expect((await overpassQuery(TEMPLATE_QUERY)).status).toBe(404);
+    expect((await overpassGet()).status).toBe(404);
   });
 
   it("takes a bake from submit through reconcile downloads to ack", async () => {
@@ -132,6 +135,7 @@ describe("/api/mock-tiler", () => {
   });
 
   it("answers full queries from the real data file when one is set", async () => {
+    vi.stubEnv("ENABLE_TEST_AUTH", "true");
     const fullQuery = async () => (await overpassQuery(TEMPLATE_QUERY)).json();
 
     expect((await fullQuery()).elements).toHaveLength(1);

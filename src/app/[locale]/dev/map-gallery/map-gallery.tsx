@@ -29,7 +29,7 @@ type GalleryDataset = {
   detail: Dataset;
   center: [number, number] | null;
   tilesPath: string | null;
-  pointCount: number;
+  pointsPerKm2: number;
 };
 
 export type GalleryRow = {
@@ -434,7 +434,7 @@ function GalleryCellView({
         {dataset.tilesPath && (
           <TilesLayerGroup
             tilesUrl={`pmtiles://${dataset.tilesPath}`}
-            pointCount={dataset.pointCount}
+            pointsPerKm2={dataset.pointsPerKm2}
             curatedTheme={null}
           />
         )}

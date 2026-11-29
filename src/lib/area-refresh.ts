@@ -35,6 +35,13 @@ export function resolveAreaCenter(
   return null;
 }
 
+export const REFRESHABLE_AREA_SELECT = {
+  id: true,
+  name: true,
+  bounds: true,
+  refreshedAt: true,
+} as const;
+
 export async function refreshAreaInfo(
   areaId: number,
   currentBounds: string | null
@@ -68,6 +75,7 @@ export async function refreshAreaInfo(
       ...(osmData ? { refreshedAt: new Date() } : {}),
       ...(boundsChanged ? { geojson: Prisma.JsonNull } : {}),
     },
+    select: REFRESHABLE_AREA_SELECT,
   });
 }
 
