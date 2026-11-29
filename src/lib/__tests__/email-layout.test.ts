@@ -19,6 +19,13 @@ describe("renderEmail", () => {
     expect(html).toContain("Rodapé.");
   });
 
+  it("sets dir rtl and right alignment for a right-to-left locale", () => {
+    const { html } = renderEmail({ locale: "ar", heading: "عنوان", body: emailParagraph("نص.") });
+
+    expect(html).toContain('lang="ar" dir="rtl"');
+    expect(html).toContain("text-align: right;");
+  });
+
   it("prints a button as label and URL in plain text", () => {
     const { text } = renderEmail({
       locale: "en",

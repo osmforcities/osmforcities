@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
 interface ExplorePageLayoutProps {
@@ -25,8 +26,9 @@ export function ExploreSectionHeader({ sectionKey, t }: ExploreSectionHeaderProp
     <div className="mb-8">
       <Link
         href={`/explore`}
-        className="text-xs text-neutral-400 hover:text-neutral-700 cursor-pointer"
+        className="inline-flex items-center gap-1 text-xs text-neutral-400 hover:text-neutral-700 cursor-pointer"
       >
+        <ArrowLeft aria-hidden className="size-3 rtl:-scale-x-100" />
         {t("backToExplore")}
       </Link>
       <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100 mt-4">

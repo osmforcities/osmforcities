@@ -127,6 +127,7 @@
     "tilesNoteConverting": "Der Download wird in Formen umgewandelt, die die Karte zeichnen kann.",
     "tilesStageBaking": "Karte wird erstellt",
     "tilesNoteBaking": "Die Karte öffnet sich von selbst, sobald dies abgeschlossen ist. Große Gebiete können eine Weile dauern.",
+    "tilesWaited": "{minutes, plural, one {Bisher # Minute Wartezeit.} other {Bisher # Minuten Wartezeit.}}",
     "tilesStageCounting": "Datenmenge wird geprüft",
     "tilesStageCountingCold": "Prüfung läuft noch, großes Gebiet",
     "tilesNoteCounting": "Es wird gezählt, wie viele Objekte es in diesem Gebiet gibt.",
@@ -233,7 +234,6 @@
     "signInNotice": "Diese Website verwendet keine Passwörter. Wir schicken dir einen Anmeldelink per E-Mail. Ansonsten schreiben wir dir nur zu Datensätzen, die du speicherst, und das kannst du in den Einstellungen deaktivieren."
   },
   "AreaPage": {
-    "backToHome": "← Zurück zur Startseite",
     "osmId": "OSM-ID",
     "adminLevel": "Verwaltungsebene",
     "population": "Einwohnerzahl",
@@ -289,7 +289,7 @@
     "searching": "Suche läuft...",
     "searchFailed": "Suche fehlgeschlagen, bitte versuch es noch einmal.",
     "areasFound": "{count, plural, one {# Gebiet gefunden} other {# Gebiete gefunden}}",
-    "typeMoreChars": "Gib noch {count} Zeichen{count, plural, one {} other {}} ein, um zu suchen",
+    "typeMoreChars": "{count, plural, one {Gib noch ein Zeichen ein, um zu suchen.} other {Gib noch # Zeichen ein, um zu suchen.}}",
     "searchHint": "Wähle zuerst ein Gebiet und durchsuche dann seine Datensätze.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} Einwohner} other {{count, number, ::compact-short .#} Einwohner}}",
     "clearSearch": "Suche löschen"
@@ -331,7 +331,6 @@
     "noAreasFound": "Keine Gebiete gefunden. Versuche einen anderen Suchbegriff.",
     "boundingBox": "Bounding Box: [",
     "boundingBoxEnd": "]",
-    "viewOnOsm": "Auf OpenStreetMap ansehen →",
     "change": "Ändern"
   },
   "CreateDatasetWizard": {
@@ -351,7 +350,6 @@
     "selectedTemplate": "Ausgewählte Vorlage:"
   },
   "CreateDatasetPage": {
-    "backToHome": "← Zurück zur Startseite",
     "createNewDataset": "Neuen Datensatz erstellen",
     "createDescription": "Folge den Schritten unten, um einen neuen Datensatz zur Beobachtung von OpenStreetMap-Daten zu erstellen."
   },
@@ -707,8 +705,8 @@
     "description": "Entdecke offene Daten aus Städten weltweit",
     "noDatasets": "Noch keine empfohlenen Datensätze.",
     "noDatasetsFound": "Keine Datensätze gefunden",
-    "seeAll": "Alle anzeigen →",
-    "backToExplore": "← Zurück zum Entdecken",
+    "seeAll": "Alle anzeigen",
+    "backToExplore": "Zurück zum Entdecken",
     "stats": {
       "features": "Objekte",
       "contributors": "Beitragende",

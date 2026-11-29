@@ -7,11 +7,9 @@ import type { GeometryProfile } from "@/lib/geometry-profile";
 import { BASEMAP_WASH_LAYER_ID } from "@/lib/map-tiles";
 import {
   DEFAULT_STYLE_KNOBS,
-  buildLineLayer,
-  buildPointLayer,
-  buildPolygonLayers,
+  buildDatasetLayers,
+  hasDensePolygonLook,
   pointLook,
-  polygonOutline,
   type AgeCategoryColors,
   type MapStyleKnobs,
   type PointLook,
@@ -22,6 +20,7 @@ import {
   POLYGON_STROKE_LAYER_ID,
   LINE_LAYER_ID,
   POINT_LAYER_ID,
+  HIGHLIGHT_LAYERS,
 } from "./layers/layer-ids";
 
 const AGE_CATEGORIES: { key: AgeCategory; label: string }[] = [
@@ -179,7 +178,7 @@ function Knob({
         onChange={(e) => onChange(Number(e.target.value))}
         className="min-w-0 flex-1"
       />
-      <span className="w-8 shrink-0 text-right tabular-nums text-gray-900">
+      <span className="w-8 shrink-0 text-end tabular-nums text-gray-900">
         {value}
       </span>
     </label>
@@ -271,13 +270,20 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
       knobs.basemapWashOpacity
     );
 
-    const polygon = buildPolygonLayers(polygonOutline(profile, knobs), null, knobs);
+    const { polygon, line, point, highlight } = buildDatasetLayers(
+      profile,
+      null,
+      knobs
+    );
     const layers = {
-      [POINT_LAYER_ID]: buildPointLayer(pointLook(profile.pointsPerKm2, knobs), null, knobs),
-      [LINE_LAYER_ID]: buildLineLayer(null, knobs),
+      [POINT_LAYER_ID]: point,
+      [LINE_LAYER_ID]: line,
       [POLYGON_RING_LAYER_ID]: polygon.ring,
       [POLYGON_LAYER_ID]: polygon.fill,
       [POLYGON_STROKE_LAYER_ID]: polygon.outline,
+      ...Object.fromEntries(
+        HIGHLIGHT_LAYERS.map(({ key, id }) => [id, highlight[key]])
+      ),
     };
     for (const [layer, { paint }] of Object.entries(layers)) {
       for (const [prop, value] of Object.entries(paint)) {
@@ -301,6 +307,7 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
     return (
       <button
         onClick={() => setOpen(true)}
+        // physical-direction: the map is not mirrored, so overlays keep its corners
         className="absolute bottom-8 left-2 z-10 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs shadow-sm hover:bg-gray-50"
       >
         {TEXT.tune}
@@ -309,6 +316,7 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
   }
 
   return (
+    // physical-direction: the map is not mirrored, so overlays keep its corners
     <div className="absolute bottom-8 left-2 z-10 max-h-[70%] w-72 space-y-2 overflow-y-auto rounded-md border border-gray-300 bg-white p-3 shadow-md">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-gray-900">
@@ -505,6 +513,14 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
           step={5}
           onChange={(v) => update((k) => (k.polygon.denseFrom = v))}
         />
+        <Knob
+          label="Sparse max mean km2"
+          value={knobs.polygon.sparseMaxMeanKm2}
+          min={0.001}
+          max={1}
+          step={0.001}
+          onChange={(v) => update((k) => (k.polygon.sparseMaxMeanKm2 = v))}
+        />
         <ColorKnob
           label="Separator color"
           value={knobs.polygon.separatorColor}
@@ -529,8 +545,7 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
       </Group>
 
       {(["sparse", "dense"] as const).map((name) => {
-        const thisDataset =
-          (profile.areasPerKm2 >= knobs.polygon.denseFrom) === (name === "dense");
+        const thisDataset = hasDensePolygonLook(profile, knobs) === (name === "dense");
         return (
           <Group
             key={name}
@@ -573,6 +588,36 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
           </Group>
         );
       })}
+
+      <Group title="Highlight">
+        <ColorKnob
+          label="Ring color"
+          value={knobs.highlight.color}
+          onChange={(v) => update((k) => (k.highlight.color = v))}
+        />
+        <ColorKnob
+          label="Halo color"
+          value={knobs.highlight.haloColor}
+          onChange={(v) => update((k) => (k.highlight.haloColor = v))}
+        />
+        {(
+          [
+            ["hoverWidth", "Hover ring width"],
+            ["selectedWidth", "Selected ring width"],
+            ["haloWidth", "Halo width"],
+          ] as const
+        ).map(([key, label]) => (
+          <Knob
+            key={key}
+            label={label}
+            value={knobs.highlight[key]}
+            min={0}
+            max={6}
+            step={0.25}
+            onChange={(v) => update((k) => (k.highlight[key] = v))}
+          />
+        ))}
+      </Group>
 
       <Group title="Interpolation">
         <Knob

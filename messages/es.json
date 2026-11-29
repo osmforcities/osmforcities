@@ -127,6 +127,7 @@
     "tilesNoteConverting": "Convirtiendo la descarga en formas que el mapa puede dibujar.",
     "tilesStageBaking": "Construyendo el mapa",
     "tilesNoteBaking": "El mapa se abre solo al terminar. Las áreas grandes pueden tardar.",
+    "tilesWaited": "{minutes, plural, one {Esperando desde hace # minuto.} other {Esperando desde hace # minutos.}}",
     "tilesStageCounting": "Comprobando el tamaño",
     "tilesStageCountingCold": "Aún comprobando, área grande",
     "tilesNoteCounting": "Contando cuántos elementos hay en esta área.",
@@ -233,7 +234,6 @@
     "signInNotice": "Este sitio no usa contraseñas. Te enviaremos un enlace mágico por email para iniciar sesión. Aparte de eso, solo te escribimos sobre los conjuntos de datos que guardes, y puedes desactivarlo en Preferencias."
   },
   "AreaPage": {
-    "backToHome": "← Volver al Inicio",
     "osmId": "ID OSM",
     "adminLevel": "Nivel Administrativo",
     "population": "Población",
@@ -289,7 +289,7 @@
     "searching": "Buscando...",
     "searchFailed": "La búsqueda falló, inténtalo de nuevo.",
     "areasFound": "{count, plural, one {# área encontrada} other {# áreas encontradas}}",
-    "typeMoreChars": "Escribe {count} carácter{count, plural, one {} other {es}} más para buscar",
+    "typeMoreChars": "{count, plural, one {Escribe un carácter más para buscar.} other {Escribe # caracteres más para buscar.}}",
     "searchHint": "Elige primero un área y luego busca sus conjuntos de datos.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitante} other {{count, number, ::compact-short .#} habitantes}}",
     "clearSearch": "Limpiar búsqueda"
@@ -331,7 +331,6 @@
     "noAreasFound": "No se encontraron áreas. Prueba un término de búsqueda diferente.",
     "boundingBox": "Caja Delimitadora: [",
     "boundingBoxEnd": "]",
-    "viewOnOsm": "Ver en OpenStreetMap →",
     "change": "Cambiar"
   },
   "CreateDatasetWizard": {
@@ -351,7 +350,6 @@
     "selectedTemplate": "Plantilla Seleccionada:"
   },
   "CreateDatasetPage": {
-    "backToHome": "← Volver al Inicio",
     "createNewDataset": "Crear Nuevo Conjunto de Datos",
     "createDescription": "Sigue los pasos a continuación para crear un nuevo conjunto de datos para rastrear datos de OpenStreetMap."
   },
@@ -716,8 +714,8 @@
     "description": "Descubre datos abiertos de ciudades de todo el mundo",
     "noDatasets": "Aún no hay conjuntos de datos destacados.",
     "noDatasetsFound": "No se encontraron conjuntos de datos",
-    "seeAll": "Ver todos →",
-    "backToExplore": "← Volver a Explorar",
+    "seeAll": "Ver todos",
+    "backToExplore": "Volver a Explorar",
     "stats": {
       "features": "Elementos",
       "contributors": "Colaboradores",

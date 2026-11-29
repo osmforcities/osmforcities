@@ -1,19 +1,14 @@
 import { useMemo } from "react";
 import { Source, Layer } from "react-map-gl/maplibre";
 import type { FilterSpecification } from "maplibre-gl";
-import {
-  buildLineLayer,
-  buildPointLayer,
-  buildPolygonLayers,
-  pointLook,
-  polygonOutline,
-} from "./map-style";
+import { buildDatasetLayers } from "./map-style";
 import {
   POLYGON_RING_LAYER_ID,
   POLYGON_LAYER_ID,
   POLYGON_STROKE_LAYER_ID,
   LINE_LAYER_ID,
   POINT_LAYER_ID,
+  HIGHLIGHT_LAYERS,
 } from "./layer-ids";
 import type { CuratedTheme } from "@/lib/curated-themes";
 import type { GeometryProfile } from "@/lib/geometry-profile";
@@ -49,17 +44,34 @@ export function TilesLayerGroup({
   visibilityFilter,
 }: TilesLayerGroupProps) {
   // ageStep stamps Date.now(), so a rebuild on every render would reload the tiles
-  const { polygon, line, point } = useMemo(
-    () => ({
-      polygon: buildPolygonLayers(polygonOutline(profile), curatedTheme),
-      line: buildLineLayer(curatedTheme),
-      point: buildPointLayer(pointLook(profile.pointsPerKm2), curatedTheme),
-    }),
+  const { polygon, line, point, highlight } = useMemo(
+    () => buildDatasetLayers(profile, curatedTheme),
     [profile, curatedTheme]
   );
 
+  const highlightLayers = (polygons: boolean) =>
+    HIGHLIGHT_LAYERS.filter(
+      ({ geometry }) => (geometry === "Polygon") === polygons
+    ).map(({ key, id, type, geometry }) => (
+      <Layer
+        key={id}
+        id={id}
+        source-layer={TILES_SOURCE_LAYER}
+        beforeId={BASEMAP_LABELS_ANCHOR}
+        type={type}
+        filter={geometryFilter(geometry, visibilityFilter)}
+        paint={highlight[key].paint}
+        layout={highlight[key].layout}
+      />
+    ));
+
   return (
-    <Source id={TILES_SOURCE_ID} type="vector" url={tilesUrl}>
+    <Source
+      id={TILES_SOURCE_ID}
+      type="vector"
+      url={tilesUrl}
+      promoteId="@id"
+    >
       <Layer
         id={POLYGON_RING_LAYER_ID}
         source-layer={TILES_SOURCE_LAYER}
@@ -87,6 +99,7 @@ export function TilesLayerGroup({
         paint={polygon.outline.paint}
         layout={polygon.outline.layout}
       />
+      {highlightLayers(true)}
       <Layer
         id={LINE_LAYER_ID}
         source-layer={TILES_SOURCE_LAYER}
@@ -105,6 +118,7 @@ export function TilesLayerGroup({
         paint={point.paint}
         layout={point.layout}
       />
+      {highlightLayers(false)}
     </Source>
   );
 }

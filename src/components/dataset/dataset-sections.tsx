@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { getTranslations } from "next-intl/server";
+import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { DatasetCard } from "@/components/ui/dataset-card";
 import type { StatType } from "@/components/ui/dataset-stats-row";
@@ -185,9 +186,10 @@ function Section({
         {seeAllHref && (
           <Link
             href={seeAllHref}
-            className="text-xs text-neutral-400 hover:text-neutral-700 cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs text-neutral-400 hover:text-neutral-700 cursor-pointer"
           >
             {seeAllLabel}
+            <ArrowRight aria-hidden className="size-3 rtl:-scale-x-100" />
           </Link>
         )}
       </div>

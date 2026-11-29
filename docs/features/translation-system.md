@@ -6,7 +6,7 @@ This project uses [next-intl](https://next-intl.com/) for internationalization (
 
 ## Supported Languages
 
-The locale registry, `LOCALES` in `src/i18n/constants.ts`, is the one list of supported languages. Each entry holds the display name, the key in `prisma/templates.i18n.yml`, and the OSM `name:*` keys read for area names. `AVAILABLE_LOCALES`, `LOCALE_DISPLAY_NAMES` and `YML_LOCALE_MAP` derive from it. English (`en`) is the default and the source.
+The locale registry, `LOCALES` in `src/i18n/constants.ts`, is the one list of supported languages. Each entry holds the display name, the key in `prisma/templates.i18n.yml`, the OSM `name:*` keys read for area names, and the text direction (`dir`, read by `isRTL` for pages and emails). `AVAILABLE_LOCALES`, `LOCALE_DISPLAY_NAMES` and `YML_LOCALE_MAP` derive from it. English (`en`) is the default and the source.
 
 ## File Structure
 
@@ -33,7 +33,7 @@ How:
 One agent translates, a separate agent reviews. Template wording comes from iD presets and the OSM wiki in that language.
 
 - Place names come from OSM tags unchanged. Translations never rename, relabel or add names for places, countries or borders, and add no example places or regions that the English source does not have.
-- Right-to-left languages also need the RTL support from [#777].
+- A right-to-left language sets `dir: "rtl"` in its registry entry and follows [Adding a right-to-left language](#adding-a-right-to-left-language).
 - After release, run `sync-templates` on production.
 
 ### ⚠️ Important: Reading Translation Files
@@ -59,6 +59,26 @@ cat messages/en.json
 tail -20 messages/en.json
 head -10 messages/en.json
 ```
+
+## Right-to-left layout
+
+The registry entry's `dir` sets `dir` on `<html>` and on emails (`isRTL` in `src/i18n/constants.ts`). React Aria components follow the app locale through `I18nProvider` in the locale layout.
+
+- Use logical Tailwind classes: `ms-`/`me-`, `ps-`/`pe-`, `inset-s-`/`inset-e-`, `text-start`/`text-end`, `border-s`/`border-e`, `rounded-s`/`rounded-e`. A unit test (`logical-direction-classes.test.ts`) fails on physical ones.
+- The map is not mirrored: the zoom control stays top-left. Overlays placed against map corners keep physical classes, marked with a `physical-direction:` comment on the line above, which the test skips.
+- Directional icons (`ArrowLeft`, `ArrowRight`, `ChevronRight`) flip with `rtl:-scale-x-100`. Messages carry no arrow glyphs.
+- Raw OSM tag text (keys, values, untranslated legend labels) goes in `<bdi>` so Latin text keeps its order.
+
+### Adding a right-to-left language
+
+Layout, emails and React Aria need no code change: `dir: "rtl"` in the registry entry is the switch. What changes per language:
+
+- **Font:** Geist covers Latin only, and browsers fall back to a system font for other scripts. Check that the script renders legibly on macOS, Windows and Android. Name a fallback in `--font-sans` (`src/app/globals.css`) only where the browser default does not. A script that needs its own typeface style means loading a web font: agree on it before adding the download.
+- **Plurals:** each language has its own CLDR plural categories. List them with `new Intl.PluralRules("<locale>").resolvedOptions().pluralCategories` and write every one in each plural message. `i18n:check` compares each message's structure with English: a branch can leave out `#` only where the English branch does (English writes `one {Type one more character…}` for this reason).
+- **Digits:** `Intl` and `useFormatter` use the locale's default digits, which for some locales are not Latin digits. Check that formatted numbers and any numbers written inside messages read consistently.
+- **Mixed text:** review screens where Latin text (tag keys and values, brand names, URLs) sits inside the language's sentences. Wrap any new raw tag text in `<bdi>`.
+
+Check on a dev server in the new locale: home, search, area page, dataset page with the panel open, feature detail, download, preferences. Open a dataset in an area whose OSM names use the language's script and check that the map labels read as connected, correctly ordered text. Storybook's locale toolbar switches direction with the locale.
 
 ## Two Translation Systems
 
@@ -379,4 +399,3 @@ When adding new features:
 - [Translation Best Practices](https://next-intl.com/docs/usage/messages)
 
 [#677]: https://github.com/osmforcities/osmforcities/issues/677
-[#777]: https://github.com/osmforcities/osmforcities/issues/777

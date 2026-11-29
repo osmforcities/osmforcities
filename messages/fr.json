@@ -127,6 +127,7 @@
     "tilesNoteConverting": "Transformation du téléchargement en formes que la carte peut dessiner.",
     "tilesStageBaking": "Construction de la carte",
     "tilesNoteBaking": "La carte s'ouvre toute seule à la fin. Les grandes zones peuvent prendre du temps.",
+    "tilesWaited": "{minutes, plural, one {En attente depuis # minute.} other {En attente depuis # minutes.}}",
     "tilesStageCounting": "Vérification de la taille",
     "tilesStageCountingCold": "Vérification en cours, grande zone",
     "tilesNoteCounting": "Comptage des éléments présents dans cette zone.",
@@ -233,7 +234,6 @@
     "signInNotice": "Ce site n'utilise pas de mots de passe. Nous vous enverrons un lien magique par e-mail pour vous connecter. En dehors de cela, nous ne vous écrivons qu'au sujet des jeux de données que vous enregistrez, et vous pouvez le désactiver dans les Préférences."
   },
   "AreaPage": {
-    "backToHome": "← Retour à l'accueil",
     "osmId": "ID OSM",
     "adminLevel": "Niveau administratif",
     "population": "Population",
@@ -289,7 +289,7 @@
     "searching": "Recherche...",
     "searchFailed": "La recherche a échoué, veuillez réessayer.",
     "areasFound": "{count, plural, one {# zone trouvée} other {# zones trouvées}}",
-    "typeMoreChars": "Saisissez {count} caractère{count, plural, one {} other {s}} de plus pour rechercher",
+    "typeMoreChars": "{count, plural, one {Saisissez un caractère de plus pour rechercher.} other {Saisissez # caractères de plus pour rechercher.}}",
     "searchHint": "Choisissez d’abord une zone, puis cherchez ses jeux de données.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitant} other {{count, number, ::compact-short .#} habitants}}",
     "clearSearch": "Effacer la recherche"
@@ -331,7 +331,6 @@
     "noAreasFound": "Aucune zone trouvée. Essayez un autre terme de recherche.",
     "boundingBox": "Emprise : [",
     "boundingBoxEnd": "]",
-    "viewOnOsm": "Voir sur OpenStreetMap →",
     "change": "Changer"
   },
   "CreateDatasetWizard": {
@@ -351,7 +350,6 @@
     "selectedTemplate": "Modèle sélectionné :"
   },
   "CreateDatasetPage": {
-    "backToHome": "← Retour à l'accueil",
     "createNewDataset": "Créer un nouveau jeu de données",
     "createDescription": "Suivez les étapes ci-dessous pour créer un nouveau jeu de données de suivi des données OpenStreetMap."
   },
@@ -707,8 +705,8 @@
     "description": "Découvrez les données ouvertes de villes du monde entier",
     "noDatasets": "Aucun jeu de données en vedette pour l'instant.",
     "noDatasetsFound": "Aucun jeu de données trouvé",
-    "seeAll": "Tout voir →",
-    "backToExplore": "← Retour à Explorer",
+    "seeAll": "Tout voir",
+    "backToExplore": "Retour à Explorer",
     "stats": {
       "features": "Éléments",
       "contributors": "Contributeurs",

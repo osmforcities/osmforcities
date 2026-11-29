@@ -95,7 +95,7 @@ const AboutPage = async ({
                   href={user ? "/dashboard" : "/"}
                   className="flex items-center gap-2"
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
                   {tDataset("backToHome")}
                 </Link>
               </Button>

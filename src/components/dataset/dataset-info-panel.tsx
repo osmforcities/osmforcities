@@ -28,7 +28,7 @@ export function DatasetInfoPanel({ dataset, areaName }: DatasetInfoPanelProps) {
             heading's accessible name */}
         {dataset.isFeatured && (
           <span
-            className="ml-2 inline-flex align-baseline text-amber-500"
+            className="ms-2 inline-flex align-baseline text-amber-500"
             title={t("featuredTooltip")}
           >
             <Star aria-hidden className="h-5 w-5 fill-current" />

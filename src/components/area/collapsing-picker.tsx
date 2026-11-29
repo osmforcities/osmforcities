@@ -41,7 +41,7 @@ export function CollapsingPicker({
           href={clearHref}
           scroll={false}
           aria-label={t("clearPick", { name: picked.label })}
-          className="flex min-h-12 items-center gap-3 self-start rounded-lg border border-olive-700 bg-olive-50 py-3 pl-4 pr-3 ring-1 ring-olive-700 transition-colors hover:bg-olive-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-500"
+          className="flex min-h-12 items-center gap-3 self-start rounded-lg border border-olive-700 bg-olive-50 py-3 ps-4 pe-3 ring-1 ring-olive-700 transition-colors hover:bg-olive-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive-500"
         >
           <span className="text-olive-700" aria-hidden>
             {picked.icon}

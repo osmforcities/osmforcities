@@ -59,7 +59,7 @@ export function QuotaIndicator({ used, limit, showInfo = true }: QuotaIndicatorP
       <span className={`text-sm font-medium ${labelColor}`}>
         {t("savedLabel", { used, limit })}
         {isAtLimit && (
-          <span className="ml-1">{t("limitReachedSuffix")}</span>
+          <span className="ms-1">{t("limitReachedSuffix")}</span>
         )}
       </span>
 

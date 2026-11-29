@@ -272,7 +272,7 @@
 
   @keyframes slide-in {
     from {
-      transform: translateX(100%);
+      transform: translateX(var(--slide-offset, 100%));
     }
 
     to {
@@ -286,7 +286,7 @@
     }
 
     to {
-      transform: translateX(100%);
+      transform: translateX(var(--slide-offset, 100%));
     }
   }
 

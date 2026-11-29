@@ -274,7 +274,7 @@ export function DatasetErrorBoundary({
         </div>
 
         {process.env.NODE_ENV === "development" && (
-          <details className="mt-6 text-left">
+          <details className="mt-6 text-start">
             <summary className="text-sm text-gray-500 cursor-pointer">
               {t("errorDetails")}
             </summary>

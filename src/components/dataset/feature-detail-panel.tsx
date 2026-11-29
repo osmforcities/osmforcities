@@ -16,7 +16,7 @@ import {
 } from "react-aria-components";
 
 const KEY_CELL_CLASSES =
-  "py-1.5 pr-3 text-sm font-medium text-gray-500 align-top whitespace-nowrap";
+  "py-1.5 pe-3 text-sm font-medium text-gray-500 align-top whitespace-nowrap";
 const VALUE_CELL_CLASSES = "py-1.5 text-sm text-gray-800 break-all";
 const ROW_CLASSES = "border-b border-gray-200 last:border-b-0";
 const SKELETON_ROWS = ["a", "b", "c", "d", "e"];
@@ -73,9 +73,9 @@ export function FeatureDetailPanel({
     <div className="flex flex-col h-full" data-testid="feature-detail-panel">
       <button
         onClick={onBack}
-        className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-4 -ml-1 self-start"
+        className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-4 -ms-1 self-start"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft className="size-4 rtl:-scale-x-100" />
         {t("back")}
       </button>
 
@@ -97,10 +97,10 @@ export function FeatureDetailPanel({
             <h3 className="text-sm font-semibold text-gray-900">{t("tags")}</h3>
             <Table aria-label={t("tags")} className="w-full">
               <TableHeader>
-                <Column isRowHeader className="w-1/2 text-left py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <Column isRowHeader className="w-1/2 text-start py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
                   {t("key")}
                 </Column>
-                <Column className="w-1/2 text-left py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <Column className="w-1/2 text-start py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
                   {t("value")}
                 </Column>
               </TableHeader>
@@ -118,8 +118,8 @@ export function FeatureDetailPanel({
                     ))
                   : displayTags.map(([key, value]) => (
                       <Row key={key} className={ROW_CLASSES}>
-                        <Cell className={KEY_CELL_CLASSES}>{key}</Cell>
-                        <Cell className={VALUE_CELL_CLASSES}>{value}</Cell>
+                        <Cell className={KEY_CELL_CLASSES}><bdi>{key}</bdi></Cell>
+                        <Cell className={VALUE_CELL_CLASSES}><bdi>{value}</bdi></Cell>
                       </Row>
                     ))}
               </TableBody>
@@ -134,7 +134,7 @@ export function FeatureDetailPanel({
         )}
 
         {formattedDate && (
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-500">
             {t("lastEditedOn", { date: formattedDate })}
           </p>
         )}

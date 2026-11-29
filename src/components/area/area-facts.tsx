@@ -17,7 +17,7 @@ export function AreaFlag({ commonsFile }: { commonsFile: string }) {
         fill
         unoptimized
         data-testid="area-flag"
-        className="object-contain object-right-top [filter:drop-shadow(0_0_1px_rgb(0_0_0/0.3))_drop-shadow(0_2px_6px_rgb(0_0_0/0.12))]"
+        className="object-contain object-right-top rtl:object-left-top [filter:drop-shadow(0_0_1px_rgb(0_0_0/0.3))_drop-shadow(0_2px_6px_rgb(0_0_0/0.12))]"
       />
     </div>
   );

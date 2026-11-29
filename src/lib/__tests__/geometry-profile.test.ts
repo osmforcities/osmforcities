@@ -11,7 +11,7 @@ describe("geometryProfile", () => {
       bbox: tenKm2Bbox,
       stats: { geometryMix: { ...mix, pointsPerKm2: 3.5, areasPerKm2: 120 } },
     });
-    expect(profile).toEqual({ pointsPerKm2: 3.5, areasPerKm2: 120 });
+    expect(profile).toEqual({ pointsPerKm2: 3.5, areasPerKm2: 120, meanAreaKm2: 0.025 });
   });
 
   it("keeps a stored zero instead of falling back", () => {
@@ -20,7 +20,7 @@ describe("geometryProfile", () => {
       bbox: tenKm2Bbox,
       stats: { geometryMix: { ...mix, pointsPerKm2: 0, areasPerKm2: 0 } },
     });
-    expect(profile).toEqual({ pointsPerKm2: 0, areasPerKm2: 0 });
+    expect(profile).toEqual({ pointsPerKm2: 0, areasPerKm2: 0, meanAreaKm2: 0.025 });
   });
 
   it("falls back per kind when only one density is stored", () => {

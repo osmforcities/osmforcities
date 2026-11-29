@@ -47,7 +47,7 @@ export function Card({
     return (
       <button
         onClick={onClick}
-        className="block h-full w-full text-left"
+        className="block h-full w-full text-start"
         aria-label={title}
       >
         {cardContent}
