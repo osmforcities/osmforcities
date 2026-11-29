@@ -122,7 +122,7 @@ export default async function DatasetsPage() {
   const status = await getUpdateStatus();
 
   const fmt = (d: Date | null) =>
-    d ? new Date(d).toLocaleString() : t("never");
+    d ? new Date(d).toLocaleString(locale) : t("never");
 
   return (
     <div className="min-h-screen bg-white dark:bg-black">
