@@ -225,7 +225,7 @@ function NavSearch() {
               );
               if (inputValue === "" && !stillInside) collapse();
             }}
-            className={`w-full px-3 py-1.5 text-sm border-0 rounded-l focus:outline-none bg-white transition-all duration-150 ${
+            className={`w-full px-3 py-1.5 text-sm border-0 rounded-s focus:outline-none bg-white transition-all duration-150 ${
               inputValue.length > 0 && inputValue.length < MIN_SEARCH_CHARS
                 ? "text-gray-500"
                 : inputValue.length >= MIN_SEARCH_CHARS
@@ -234,7 +234,7 @@ function NavSearch() {
             }`}
           />
           <Button
-            className="px-2 py-1.5 border-0 rounded-r bg-white hover:bg-olive-100 focus:outline-none transition-all duration-150"
+            className="px-2 py-1.5 border-0 rounded-e bg-white hover:bg-olive-100 focus:outline-none transition-all duration-150"
             onPress={collapseToTrigger}
             excludeFromTabOrder
             aria-label={t("clearSearch")}
@@ -273,7 +273,7 @@ function NavSearch() {
                       id={item.id}
                       className="px-4 py-2.5 text-sm text-gray-500 flex items-center"
                     >
-                      <div className="animate-spin h-4 w-4 border-2 border-gray-400 border-t-transparent rounded-full mr-2" />
+                      <div className="animate-spin h-4 w-4 border-2 border-gray-400 border-t-transparent rounded-full me-2" />
                       {item.name}
                     </ListBoxItem>
                   );

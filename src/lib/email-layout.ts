@@ -1,5 +1,6 @@
 import { htmlToText } from "html-to-text";
-import { getEmailBaseUrl, isRTL, type getEmailT, type Locale } from "@/lib/email-i18n";
+import { isRTL } from "@/i18n/constants";
+import { getEmailBaseUrl, type getEmailT, type Locale } from "@/lib/email-i18n";
 
 type EmailTranslator = Awaited<ReturnType<typeof getEmailT>>;
 

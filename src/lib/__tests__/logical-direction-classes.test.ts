@@ -1,0 +1,42 @@
+import { describe, it, expect } from "vitest";
+import { readdirSync, readFileSync } from "fs";
+import path from "path";
+
+const SRC = path.join(process.cwd(), "src");
+const ALLOW_MARKER = "physical-direction:";
+const VALUE = String.raw`(?:\d[\d./]*|px|auto|full|\[[^\]\s]+\])`;
+const PHYSICAL_CLASS = new RegExp(
+  String.raw`(?<![\w:-])(?:(?!rtl:|ltr:)[\w-]+:)*-?(?:(?:m|p|scroll-m|scroll-p)[lr]-${VALUE}|(?:left|right)-${VALUE}|space-x-${VALUE}|(?:text|float)-(?:left|right)|border-[lr](?:-${VALUE})?|rounded-[lr](?:-\w+)?|rounded-[tb][lr](?:-\w+)?)(?![\w/-])`,
+  "g"
+);
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === "__tests__" ? [] : sourceFiles(full);
+    return /\.tsx?$/.test(entry.name) ? [full] : [];
+  });
+}
+
+describe("Tailwind direction classes", () => {
+  it("are logical (start/end), so layouts mirror in right-to-left locales", () => {
+    const hits = sourceFiles(SRC).flatMap((file) => {
+      const lines = readFileSync(file, "utf8").split("\n");
+      return lines.flatMap((line, i) =>
+        lines[i - 1]?.includes(ALLOW_MARKER)
+          ? []
+          : [...line.matchAll(PHYSICAL_CLASS)].map(
+              (m) => `${path.relative(process.cwd(), file)}:${i + 1} ${m[0]}`
+            )
+      );
+    });
+    expect(hits).toEqual([]);
+  });
+
+  it("catches physical classes and leaves logical ones alone", () => {
+    const sample = "ml-2 pr-4 left-0 -right-[3px] text-left space-x-2 border-l rounded-r-md md:pl-6 ms-2 pe-4 start-0 text-start rtl:left-0 left-to-right";
+    expect(sample.match(PHYSICAL_CLASS)).toEqual([
+      "ml-2", "pr-4", "left-0", "-right-[3px]", "text-left", "space-x-2", "border-l", "rounded-r-md", "md:pl-6",
+    ]);
+  });
+});

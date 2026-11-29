@@ -27,7 +27,7 @@ export function CompactLegend({
                   : { backgroundColor: row.color }
               }
             />
-            <span className="text-gray-700">{row.label}</span>
+            <bdi className="text-gray-700">{row.label}</bdi>
           </div>
         ))}
       </div>

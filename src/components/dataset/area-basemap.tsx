@@ -8,6 +8,9 @@ import { AoiBoundaryLayer } from "./map/aoi-boundary-layer";
 import { MapZoomControl } from "@/components/ui/map-zoom-control";
 import { mapStyle } from "@/lib/map-tiles";
 import { calculateBbox } from "@/lib/utils";
+import { ensureRtlTextPlugin } from "@/lib/maplibre-rtl-text";
+
+ensureRtlTextPlugin();
 
 /**
  * The dataset map before it has any data: the basemap framed on the area,

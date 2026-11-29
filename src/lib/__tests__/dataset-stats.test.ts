@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readStats, processDatasetStats } from "@/lib/dataset-stats";
+import { readStats, processDatasetStats, formatCompactNumber } from "@/lib/dataset-stats";
 
 describe("readStats", () => {
   it("returns null for null, scalar, and array stats values", () => {
@@ -44,5 +44,14 @@ describe("processDatasetStats", () => {
     expect(result.features).toBe(3);
     expect(result.contributors).toBe(4);
     expect(result.lastEdited).not.toBe("—");
+  });
+});
+
+describe("formatCompactNumber", () => {
+  it("uses the locale compact notation", () => {
+    expect(formatCompactNumber(1234, "en")).toBe("1.2K");
+    expect(formatCompactNumber("2,500,000", "en")).toBe("2.5M");
+    expect(formatCompactNumber(999, "en")).toBe("999");
+    expect(formatCompactNumber(1234, "ar")).toContain("ألف");
   });
 });

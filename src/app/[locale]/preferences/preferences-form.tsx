@@ -68,14 +68,14 @@ export function EmailsForm({
           onChange={(e) => {
             updateReports(e.target.checked, reportsFrequency);
           }}
-          className="mr-2"
+          className="me-2"
           disabled={saving}
         />
         {t("enableEmails")}
       </label>
 
       {reportsEnabled && (
-        <div className="ml-6">
+        <div className="ms-6">
           <Select
             label={t("reportFrequency")}
             options={[

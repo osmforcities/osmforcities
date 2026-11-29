@@ -179,7 +179,7 @@ function Knob({
         onChange={(e) => onChange(Number(e.target.value))}
         className="min-w-0 flex-1"
       />
-      <span className="w-8 shrink-0 text-right tabular-nums text-gray-900">
+      <span className="w-8 shrink-0 text-end tabular-nums text-gray-900">
         {value}
       </span>
     </label>
@@ -301,6 +301,7 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
     return (
       <button
         onClick={() => setOpen(true)}
+        // physical-direction: the map is not mirrored, so overlays keep its corners
         className="absolute bottom-8 left-2 z-10 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs shadow-sm hover:bg-gray-50"
       >
         {TEXT.tune}
@@ -309,6 +310,7 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
   }
 
   return (
+    // physical-direction: the map is not mirrored, so overlays keep its corners
     <div className="absolute bottom-8 left-2 z-10 max-h-[70%] w-72 space-y-2 overflow-y-auto rounded-md border border-gray-300 bg-white p-3 shadow-md">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-gray-900">

@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import * as yaml from "js-yaml";
 import { buildOverpassQuery, loadCatalog } from "../template-catalog";
+import { AVAILABLE_LOCALES } from "../../../src/i18n/constants";
 
 const translation = (name: string) => ({
-  name: { en: name, pt: `${name} pt`, es: `${name} es`, fr: `${name} fr`, de: `${name} de` },
-  desc: { en: `${name} here`, pt: `${name} aqui`, es: `${name} aquí`, fr: `${name} ici`, de: `${name} hier` },
+  name: { en: name, pt: `${name} pt`, es: `${name} es`, fr: `${name} fr`, de: `${name} de`, ar: `${name} ar` },
+  desc: { en: `${name} here`, pt: `${name} aqui`, es: `${name} aquí`, fr: `${name} ici`, de: `${name} hier`, ar: `${name} هنا` },
 });
 
 const baseLogic = {
@@ -48,7 +49,7 @@ describe("loadCatalog", () => {
     expect(catalog.errors).toEqual([]);
     const benches = catalog.templates.find((t) => t.id === "benches");
     expect(benches).toMatchObject({
-      name: { en: "Benches", "pt-BR": "Benches pt", es: "Benches es", fr: "Benches fr", de: "Benches de" },
+      name: { en: "Benches", "pt-BR": "Benches pt", es: "Benches es", fr: "Benches fr", de: "Benches de", ar: "Benches ar" },
       description: { en: "Benches here", "pt-BR": "Benches aqui" },
       category: "amenities",
       icon: "bench_with_backrest",
@@ -324,7 +325,7 @@ describe("loadCatalog", () => {
     });
 
     it("reports a template with no translation entry", () => {
-      expect(load({}, { templates: without(baseI18n.templates, "benches") }).errors).toHaveLength(10);
+      expect(load({}, { templates: without(baseI18n.templates, "benches") }).errors).toHaveLength(AVAILABLE_LOCALES.length * 2);
     });
 
     it("reports names shared within a locale", () => {

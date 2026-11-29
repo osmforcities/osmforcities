@@ -2,19 +2,22 @@ type LocaleEntry = {
   displayName: string;
   ymlKey: string;
   osmNameKeys: readonly string[];
+  dir: "ltr" | "rtl";
 };
 
 export const LOCALES = {
-  en: { displayName: "English", ymlKey: "en", osmNameKeys: ["en"] },
+  en: { displayName: "English", ymlKey: "en", osmNameKeys: ["en"], dir: "ltr" },
   "pt-BR": {
     displayName: "Português (Brasil)",
     ymlKey: "pt",
     // OSM tags Portuguese as name:pt, rarely name:pt-BR
     osmNameKeys: ["pt-BR", "pt"],
+    dir: "ltr",
   },
-  es: { displayName: "Español", ymlKey: "es", osmNameKeys: ["es"] },
-  fr: { displayName: "Français", ymlKey: "fr", osmNameKeys: ["fr"] },
-  de: { displayName: "Deutsch", ymlKey: "de", osmNameKeys: ["de"] },
+  es: { displayName: "Español", ymlKey: "es", osmNameKeys: ["es"], dir: "ltr" },
+  fr: { displayName: "Français", ymlKey: "fr", osmNameKeys: ["fr"], dir: "ltr" },
+  de: { displayName: "Deutsch", ymlKey: "de", osmNameKeys: ["de"], dir: "ltr" },
+  ar: { displayName: "العربية", ymlKey: "ar", osmNameKeys: ["ar"], dir: "rtl" },
 } as const satisfies Record<string, LocaleEntry>;
 
 export type AvailableLocale = keyof typeof LOCALES;
@@ -30,3 +33,7 @@ export const YML_LOCALE_MAP = Object.fromEntries(
 ) as Record<AvailableLocale, string>;
 
 export const DEFAULT_LOCALE = "en" as const;
+
+export function isRTL(locale: AvailableLocale): boolean {
+  return LOCALES[locale].dir === "rtl";
+}

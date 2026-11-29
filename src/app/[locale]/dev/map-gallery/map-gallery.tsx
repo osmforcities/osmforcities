@@ -231,7 +231,7 @@ export function MapGallery({ rows }: { rows: GalleryRow[] }) {
           <>
             <div className="flex items-center gap-3 px-4 py-2 border-b border-gray-200 text-sm">
               <span className="font-medium">{TEXT.heading(selectedRow.galleryCase)}</span>
-              <span className="ml-auto tabular-nums text-gray-600">
+              <span className="ms-auto tabular-nums text-gray-600">
                 {TEXT.review.tally(reviewTally(stopLabels, marks))}
               </span>
               <button
@@ -302,7 +302,7 @@ export function MapGallery({ rows }: { rows: GalleryRow[] }) {
         )}
       </section>
 
-      <aside className="w-[520px] shrink-0 overflow-y-auto border-l border-gray-200 p-4 space-y-6">
+      <aside className="w-[520px] shrink-0 overflow-y-auto border-s border-gray-200 p-4 space-y-6">
         <header>
           <h1 className="text-xl font-semibold">{TEXT.title}</h1>
           {TEXT.intro.map((line) => (
@@ -323,7 +323,7 @@ export function MapGallery({ rows }: { rows: GalleryRow[] }) {
                   <Link
                     href={`/area/${galleryCase.osmRelationId}/dataset/${galleryCase.templateId}`}
                     target="_blank"
-                    className="ml-1 underline"
+                    className="ms-1 underline"
                   >
                     {TEXT.createLink}
                   </Link>

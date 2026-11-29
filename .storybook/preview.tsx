@@ -9,6 +9,9 @@ import esMessages from '../messages/es.json';
 import ptBRMessages from '../messages/pt-BR.json';
 import frMessages from '../messages/fr.json';
 import deMessages from '../messages/de.json';
+import arMessages from '../messages/ar.json';
+import { AVAILABLE_LOCALES, LOCALE_DISPLAY_NAMES, LOCALES, type AvailableLocale } from '../src/i18n/constants';
+import { AriaLocaleProvider } from '../src/components/aria-locale-provider';
 
 const messages: Record<string, Record<string, unknown>> = {
   en: enMessages,
@@ -16,6 +19,7 @@ const messages: Record<string, Record<string, unknown>> = {
   'pt-BR': ptBRMessages,
   fr: frMessages,
   de: deMessages,
+  ar: arMessages,
 };
 
 const preview: Preview = {
@@ -48,13 +52,7 @@ const preview: Preview = {
       toolbar: {
         title: 'Locale',
         icon: 'globe',
-        items: [
-          { value: 'en', title: 'English' },
-          { value: 'es', title: 'Español' },
-          { value: 'pt-BR', title: 'Português (BR)' },
-          { value: 'fr', title: 'Français' },
-          { value: 'de', title: 'Deutsch' },
-        ],
+        items: AVAILABLE_LOCALES.map((value) => ({ value, title: LOCALE_DISPLAY_NAMES[value] })),
         dynamicTitle: true,
       },
     },
@@ -67,19 +65,6 @@ const preview: Preview = {
         items: [
           { value: 'light', title: 'Light' },
           { value: 'dark', title: 'Dark' },
-        ],
-        dynamicTitle: true,
-      },
-    },
-    dir: {
-      description: 'Text direction',
-      defaultValue: 'ltr',
-      toolbar: {
-        title: 'Direction',
-        icon: 'transfer',
-        items: [
-          { value: 'ltr', title: 'LTR' },
-          { value: 'rtl', title: 'RTL' },
         ],
         dynamicTitle: true,
       },
@@ -97,14 +82,17 @@ const preview: Preview = {
             messages={localeMessages}
             timeZone="UTC"
           >
-            <Story />
+            <AriaLocaleProvider>
+              <Story />
+            </AriaLocaleProvider>
           </NextIntlClientProvider>
         </QueryProvider>
       );
     },
     (Story, context) => {
       const theme = context.globals.theme || 'light';
-      const dir = context.globals.dir || 'ltr';
+      const locale: AvailableLocale = context.globals.locale || 'en';
+      const dir = LOCALES[locale]?.dir ?? 'ltr';
 
       React.useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);
