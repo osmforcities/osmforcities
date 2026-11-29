@@ -55,8 +55,6 @@ type DatasetWaitPageProps = {
    * Overpass giving up on the count.
    */
   mood: "counting" | "baking" | "failed" | "timedOut";
-  /** Overrides when counting switches to the large-area label. */
-  coldAfterMs?: number;
   /** The save-and-email button. Nothing renders in its place without it. */
   notify?: ReactNode;
 };
@@ -76,7 +74,6 @@ export function DatasetWaitPage({
   categoryHref,
   summary,
   mood,
-  coldAfterMs = COUNT_REQUEST_TIMEOUT_MS,
   notify,
 }: DatasetWaitPageProps) {
   const t = useTranslations("DatasetPage");
@@ -88,9 +85,9 @@ export function DatasetWaitPage({
 
   useEffect(() => {
     if (mood !== "counting") return;
-    const timer = setTimeout(() => setCold(true), coldAfterMs);
+    const timer = setTimeout(() => setCold(true), COUNT_REQUEST_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [mood, coldAfterMs]);
+  }, [mood]);
 
   // A fetch error leaves data unset, so the interval keeps firing through
   // transient blips and stops only on a terminal state.

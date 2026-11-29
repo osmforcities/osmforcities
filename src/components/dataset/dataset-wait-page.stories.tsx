@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, spyOn, waitFor } from "storybook/test";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { useTranslations } from "next-intl";
 import { DatasetWaitPage } from "./dataset-wait-page";
@@ -7,6 +7,7 @@ import { NotifyWhenReadyButton } from "./notify-when-ready-button";
 import { TemplateSummary } from "./template-summary";
 import { DatasetTimestamps } from "./dataset-timestamps";
 import type { Dataset } from "@/schemas/dataset";
+import { COUNT_REQUEST_TIMEOUT_MS } from "@/lib/constants";
 import { DatasetTooLargeState } from "@/components/ui/dataset-error-states";
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
 import { withAppFrame } from "../../../.storybook/with-app-frame";
@@ -156,7 +157,15 @@ export const CountingCold: Story = {
     ...CountingWarm.args,
     areaName: "São Paulo",
     areaId: 298285,
-    coldAfterMs: 0,
+  },
+  beforeEach: () => {
+    const realSetTimeout = window.setTimeout;
+    spyOn(window, "setTimeout").mockImplementation(((
+      handler: TimerHandler,
+      ms?: number,
+      ...args: unknown[]
+    ) =>
+      realSetTimeout(handler, ms === COUNT_REQUEST_TIMEOUT_MS ? 0 : ms, ...args)) as typeof setTimeout);
   },
   play: async ({ canvas }) => {
     await expect(

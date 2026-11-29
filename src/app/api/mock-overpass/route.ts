@@ -1,8 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { setTimeout } from "node:timers/promises";
 import { NextRequest, NextResponse } from "next/server";
+import { isTestAuthEnabled } from "@/lib/test-auth";
 import { mockOverpassResponse } from "@/lib/mocks/overpass";
 import { featureFetchTally, mockTilerState } from "@/lib/mocks/tiler";
+
+const notFound = () => new NextResponse(null, { status: 404 });
 
 const jsonResponse = (data: unknown) =>
   NextResponse.json(data, {
@@ -34,6 +37,7 @@ const countResponse = () => {
 const searchesInsideArea = (query: string) => query.includes("(area.");
 
 export async function POST(req: NextRequest) {
+  if (!isTestAuthEnabled()) return notFound();
   const query = decodeURIComponent(await req.text());
   if (query.includes("out count;")) {
     const state = mockTilerState();
@@ -54,5 +58,6 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
+  if (!isTestAuthEnabled()) return notFound();
   return elementsResponse();
 }
