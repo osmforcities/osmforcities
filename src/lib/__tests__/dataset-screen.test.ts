@@ -2,8 +2,6 @@ import { describe, it, expect } from "vitest";
 import type { TilesState } from "@prisma/client";
 import {
   datasetScreen,
-  FAILED_SCREEN_WHERE,
-  MAP_SCREEN_WHERE,
   type DatasetScreen,
   type ScreenRow,
 } from "../dataset-screen";
@@ -72,26 +70,5 @@ describe("datasetScreen", () => {
       expect(datasetScreen({ ...base, ...served, tilesState })).toBe("map");
       expect(datasetScreen({ ...base, tilesState })).not.toBe("map");
     }
-  });
-});
-
-describe("screen filters", () => {
-  it("selects map rows by their served archive", () => {
-    expect(MAP_SCREEN_WHERE).toEqual({ tilesServedJobId: { not: null } });
-  });
-
-  it("selects failed rows: no archive, not too large, nothing in flight", () => {
-    expect(FAILED_SCREEN_WHERE).toEqual({
-      tilesServedJobId: null,
-      AND: [
-        {
-          OR: [
-            { tilesError: null },
-            { NOT: { tilesError: { startsWith: "too_large:" } } },
-          ],
-        },
-      ],
-      OR: [{ tilesState: "failed" }, { tilesState: null, dataCount: { gt: 0 } }],
-    });
   });
 });

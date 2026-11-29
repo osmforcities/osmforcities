@@ -40,7 +40,7 @@ export async function submitTilesForDataset(
   datasetId: string,
   elementCount: ElementCount
 ): Promise<TilesColumns> {
-  if (!tilerEnabled()) return {};
+  if (!tilerEnabled() && elementCount !== 0) return {};
   try {
     const dataset = await prisma.dataset.findUnique({
       where: { id: datasetId },
