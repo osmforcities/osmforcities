@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { Users, FileText, Activity } from "lucide-react";
@@ -55,7 +53,7 @@ export function DashboardTabs({ isAdmin, context = "dashboard", activeTab }: Das
               aria-label={ariaLabel}
               data-testid={`tab-${key}`}
               className={cn(
-                "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2",
+                "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 dark:ring-offset-gray-950 dark:focus-visible:ring-gray-800",
                 isCurrent
                   ? "bg-white text-gray-950 shadow-sm dark:bg-gray-950 dark:text-gray-50"
                   : "hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-gray-50"
