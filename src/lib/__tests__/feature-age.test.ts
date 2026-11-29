@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { AGE_TS_KEY, ageStep } from "../feature-age";
+import type { Feature } from "geojson";
+import { AGE_TS_KEY, ageStep, featureTs } from "../feature-age";
 
 const DAY_S = 86_400;
 const NOW_MS = 1_700_000_000_000; // fixed reference, ms
@@ -53,5 +54,31 @@ describe("ageStep", () => {
     expect(
       ageStep({ recent: 1, medium: 1, older: 1, "very-old": 1 }, NOW_MS)
     ).toBe(1);
+  });
+});
+
+describe("featureTs", () => {
+  const EDITED_ISO = "2024-06-15T10:30:00Z";
+  const EDITED_S = Date.parse(EDITED_ISO) / 1000;
+  const withProps = (properties: Record<string, unknown>): Feature => ({
+    type: "Feature",
+    geometry: { type: "Point", coordinates: [0, 0] },
+    properties,
+  });
+
+  it("reads the stamped _ts first", () => {
+    expect(
+      featureTs(
+        withProps({ [AGE_TS_KEY]: EDITED_S, "@timestamp": "2020-01-01T00:00:00Z" })
+      )
+    ).toBe(EDITED_S);
+  });
+
+  it("falls back to the tile hit's @timestamp", () => {
+    expect(featureTs(withProps({ "@timestamp": EDITED_ISO }))).toBe(EDITED_S);
+  });
+
+  it("treats a bare timestamp as an OSM tag, not an edit time", () => {
+    expect(featureTs(withProps({ timestamp: EDITED_ISO }))).toBeUndefined();
   });
 });

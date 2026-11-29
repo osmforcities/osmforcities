@@ -30,13 +30,12 @@ export type AgeCategoryValues<T> = Record<AgeCategory, T>;
 
 const DAY_S = 86_400;
 
-/** Epoch seconds from the stamped `_ts`, else from the OSM meta timestamp of a tile hit (`@timestamp`) or of stored geojson (`timestamp`) */
+/** Epoch seconds from the stamped `_ts`, else from the tile hit's OSM meta timestamp (`@timestamp`) */
 export function featureTs(feature: Feature): number | undefined {
   const stamped = feature.properties?.[AGE_TS_KEY];
   if (typeof stamped === "number" && Number.isFinite(stamped)) return stamped;
 
-  const raw =
-    feature.properties?.["@timestamp"] || feature.properties?.timestamp;
+  const raw = feature.properties?.["@timestamp"];
   if (!raw) return undefined;
   const ms = new Date(raw).getTime();
   return isNaN(ms) ? undefined : Math.floor(ms / 1000);

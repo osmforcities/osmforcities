@@ -112,7 +112,7 @@ export function DatasetPanelStats({ dataset }: DatasetPanelStatsProps) {
       .sort((a, b) => b.pct - a.pct);
   }, [tagCounts, dataset.dataCount, dataset.template.filterableTags, tTagLabel]);
 
-  const recencyLabels = RECENCY_BANDS.map((band) => t(band.labelKey));
+  const recencyLabels = RECENCY_BANDS.map((labelKey) => t(labelKey));
 
   // --- Geometry mix -------------------------------------------------------
   const geometryMix = dataset.stats?.geometryMix ?? null;
