@@ -4,9 +4,9 @@ import path from "path";
 
 const SRC = path.join(process.cwd(), "src");
 const ALLOW_MARKER = "physical-direction:";
-const VALUE = String.raw`(?:\d[\d./]*|px|auto|full|\[[^\]\s]+\])`;
+const VALUE = String.raw`(?:\d[\d./]*|px|auto|full|\[[^\]\s]+\]|\([^)\s]+\))`;
 const PHYSICAL_CLASS = new RegExp(
-  String.raw`(?<![\w:-])(?:(?!rtl:|ltr:)(?:[\w-]+|\[[^\]\s]+\]):)*-?(?:(?:m|p|scroll-m|scroll-p)[lr]-${VALUE}|(?:left|right)-${VALUE}|(?:text|float)-(?:left|right)|border-[lr](?:-${VALUE}|-[a-z]+(?:-\d+)?)?|rounded-[lr](?:-\w+)?|rounded-[tb][lr](?:-\w+)?)(?![\w/-])`,
+  String.raw`(?<![\w:-])(?:(?!rtl:|ltr:)(?:[\w-]+|\[[^\]\s]+\]):)*-?(?:(?:m|p|scroll-m|scroll-p)[lr]-${VALUE}|(?:left|right)-${VALUE}|(?:text|float)-(?:left|right)|border-[lr](?:-${VALUE}|-[a-z]+(?:-\d+)?(?:\/\d+)?)?|rounded-[lr](?:-\w+)?|rounded-[tb][lr](?:-\w+)?)(?![\w/-])`,
   "g"
 );
 
@@ -34,9 +34,9 @@ describe("Tailwind direction classes", () => {
   });
 
   it("catches physical classes and leaves logical ones alone", () => {
-    const sample = "ml-2 pr-4 left-0 -right-[3px] text-left border-l-gray-200 border-l rounded-r-md md:pl-6 [&>ul]:pl-5 ms-2 pe-4 start-0 text-start space-x-2 rtl:left-0 left-to-right";
+    const sample = "ml-2 pr-4 left-0 -right-[3px] ml-(--gutter) text-left border-l-gray-200 border-r-white/15 border-l rounded-r-md md:pl-6 [&>ul]:pl-5 ms-2 pe-4 start-0 text-start space-x-2 rtl:left-0 left-to-right";
     expect(sample.match(PHYSICAL_CLASS)).toEqual([
-      "ml-2", "pr-4", "left-0", "-right-[3px]", "text-left", "border-l-gray-200", "border-l", "rounded-r-md", "md:pl-6", "[&>ul]:pl-5",
+      "ml-2", "pr-4", "left-0", "-right-[3px]", "ml-(--gutter)", "text-left", "border-l-gray-200", "border-r-white/15", "border-l", "rounded-r-md", "md:pl-6", "[&>ul]:pl-5",
     ]);
   });
 });
