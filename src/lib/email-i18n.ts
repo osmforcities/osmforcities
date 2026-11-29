@@ -23,12 +23,6 @@ export function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-const RTL_LOCALES = ["ar", "he", "fa", "ur"];
-
-export function isRTL(locale: string): boolean {
-  return RTL_LOCALES.includes(locale);
-}
-
 const messageCache = new Map<Locale, Record<string, unknown>>();
 
 export function clearMessageCache(): void {

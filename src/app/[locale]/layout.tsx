@@ -10,6 +10,8 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { StructuredData } from "@/components/structured-data";
 import { DEFAULT_SEO } from "@/lib/metadata";
+import { LOCALES } from "@/i18n/constants";
+import { AriaLocaleProvider } from "@/components/aria-locale-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -61,7 +63,7 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={typedLocale}>
+    <html lang={typedLocale} dir={LOCALES[typedLocale].dir}>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
@@ -95,10 +97,12 @@ export default async function LocaleLayout({
           )}
         <QueryProvider>
           <NextIntlClientProvider messages={messages}>
-            <div className="min-h-screen flex flex-col">
-              <NavBar />
-              <main className="flex-1">{children}</main>
-            </div>
+            <AriaLocaleProvider>
+              <div className="min-h-screen flex flex-col">
+                <NavBar />
+                <main className="flex-1">{children}</main>
+              </div>
+            </AriaLocaleProvider>
           </NextIntlClientProvider>
         </QueryProvider>
       </body>

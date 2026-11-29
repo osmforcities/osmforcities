@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { isRTL, getEmailT, clearMessageCache, type Locale } from "../email-i18n";
+import { getEmailT, clearMessageCache, type Locale } from "../email-i18n";
 
 // Mock the file system
 vi.mock("fs", () => ({
@@ -15,21 +15,6 @@ const ptMessages = {
     unsubscribe: "Para parar de receber estes e-mails, acesse a {preferencesLink}.",
   },
 };
-
-describe("isRTL", () => {
-  it("returns true for RTL locales", () => {
-    expect(isRTL("ar")).toBe(true);
-    expect(isRTL("he")).toBe(true);
-    expect(isRTL("fa")).toBe(true);
-    expect(isRTL("ur")).toBe(true);
-  });
-
-  it("returns false for LTR locales", () => {
-    expect(isRTL("en")).toBe(false);
-    expect(isRTL("es")).toBe(false);
-    expect(isRTL("pt-BR")).toBe(false);
-  });
-});
 
 describe("getEmailT", () => {
   beforeEach(() => {

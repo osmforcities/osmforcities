@@ -6,7 +6,7 @@ This project uses [next-intl](https://next-intl.com/) for internationalization (
 
 ## Supported Languages
 
-The locale registry, `LOCALES` in `src/i18n/constants.ts`, is the one list of supported languages. Each entry holds the display name, the key in `prisma/templates.i18n.yml`, and the OSM `name:*` keys read for area names. `AVAILABLE_LOCALES`, `LOCALE_DISPLAY_NAMES` and `YML_LOCALE_MAP` derive from it. English (`en`) is the default and the source.
+The locale registry, `LOCALES` in `src/i18n/constants.ts`, is the one list of supported languages. Each entry holds the display name, the key in `prisma/templates.i18n.yml`, the OSM `name:*` keys read for area names, and the text direction (`dir`, read by `isRTL` for pages and emails). `AVAILABLE_LOCALES`, `LOCALE_DISPLAY_NAMES` and `YML_LOCALE_MAP` derive from it. English (`en`) is the default and the source.
 
 ## File Structure
 
