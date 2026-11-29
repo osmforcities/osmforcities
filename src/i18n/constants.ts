@@ -17,6 +17,7 @@ export const LOCALES = {
   es: { displayName: "Español", ymlKey: "es", osmNameKeys: ["es"], dir: "ltr" },
   fr: { displayName: "Français", ymlKey: "fr", osmNameKeys: ["fr"], dir: "ltr" },
   de: { displayName: "Deutsch", ymlKey: "de", osmNameKeys: ["de"], dir: "ltr" },
+  ar: { displayName: "العربية", ymlKey: "ar", osmNameKeys: ["ar"], dir: "rtl" },
 } as const satisfies Record<string, LocaleEntry>;
 
 export type AvailableLocale = keyof typeof LOCALES;

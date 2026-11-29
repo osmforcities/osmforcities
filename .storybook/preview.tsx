@@ -9,6 +9,7 @@ import esMessages from '../messages/es.json';
 import ptBRMessages from '../messages/pt-BR.json';
 import frMessages from '../messages/fr.json';
 import deMessages from '../messages/de.json';
+import arMessages from '../messages/ar.json';
 import { AVAILABLE_LOCALES, LOCALE_DISPLAY_NAMES, LOCALES, type AvailableLocale } from '../src/i18n/constants';
 import { AriaLocaleProvider } from '../src/components/aria-locale-provider';
 
@@ -18,6 +19,7 @@ const messages: Record<string, Record<string, unknown>> = {
   'pt-BR': ptBRMessages,
   fr: frMessages,
   de: deMessages,
+  ar: arMessages,
 };
 
 const preview: Preview = {
