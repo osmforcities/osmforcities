@@ -37,7 +37,7 @@ export default async function MapGalleryPage({
           detail: dataset,
           center: galleryCenter(dataset.area, bbox.success ? bbox.data : null),
           tilesPath,
-          pointsPerKm2: geometryProfile(dataset).pointsPerKm2,
+          profile: geometryProfile(dataset),
         },
       };
     })

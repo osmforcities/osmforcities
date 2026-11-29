@@ -78,7 +78,7 @@ export const DatasetFullMap = forwardRef<
   const mapRef = useRef<MapRef | null>(null);
 
   const { tilesPath, initialViewState, hasData } = useMapData({ dataset });
-  const { pointsPerKm2 } = geometryProfile(dataset);
+  const profile = geometryProfile(dataset);
 
   const {
     selectedFeature,
@@ -235,14 +235,14 @@ export const DatasetFullMap = forwardRef<
             {tilesPath && (
               <TilesLayerGroup
                 tilesUrl={`pmtiles://${tilesPath}`}
-                pointsPerKm2={pointsPerKm2}
+                profile={profile}
                 curatedTheme={activeTheme}
                 visibilityFilter={visibilityFilter}
               />
             )}
             {/* Panel writes age paint to the shared layers; keep it out of
                 curated-theme views so it cannot stomp their colors */}
-            {!activeTheme && <StyleTuningPanel pointsPerKm2={pointsPerKm2} />}
+            {!activeTheme && <StyleTuningPanel profile={profile} />}
             {selectedFeature && (
               <Source
                 id="highlight-feature"

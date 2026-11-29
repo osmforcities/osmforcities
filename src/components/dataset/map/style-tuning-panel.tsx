@@ -2,19 +2,22 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useMap } from "react-map-gl/maplibre";
-import { ageStep, type AgeCategory } from "@/lib/feature-age";
+import type { AgeCategory } from "@/lib/feature-age";
+import type { GeometryProfile } from "@/lib/geometry-profile";
 import { BASEMAP_WASH_LAYER_ID } from "@/lib/map-tiles";
 import {
   DEFAULT_STYLE_KNOBS,
-  buildLineWidth,
+  buildLineLayer,
   buildPointLayer,
-  buildPolygonStrokeWidth,
+  buildPolygonLayers,
   pointLook,
+  polygonOutline,
   type AgeCategoryColors,
   type MapStyleKnobs,
   type PointLook,
 } from "./layers/map-style";
 import {
+  POLYGON_RING_LAYER_ID,
   POLYGON_LAYER_ID,
   POLYGON_STROKE_LAYER_ID,
   LINE_LAYER_ID,
@@ -136,7 +139,7 @@ const TEXT = {
 };
 
 type StyleTuningPanelProps = {
-  pointsPerKm2: number;
+  profile: GeometryProfile;
 };
 
 const POINT_LOOK_KNOBS: { key: keyof PointLook; label: string; max: number; step: number }[] = [
@@ -225,7 +228,7 @@ function Group({
   );
 }
 
-function StyleTuningPanelInner({ pointsPerKm2 }: StyleTuningPanelProps) {
+function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
   const { current: mapRef } = useMap();
   const [open, setOpen] = useState(false);
   const [knobs, setKnobs] = useState<MapStyleKnobs>(DEFAULT_STYLE_KNOBS);
@@ -261,7 +264,6 @@ function StyleTuningPanelInner({ pointsPerKm2 }: StyleTuningPanelProps) {
         map.setPaintProperty(layer, prop as never, value as never);
       }
     };
-    const ageColor = ageStep(knobs.colors);
 
     setPaint(
       BASEMAP_WASH_LAYER_ID,
@@ -269,26 +271,24 @@ function StyleTuningPanelInner({ pointsPerKm2 }: StyleTuningPanelProps) {
       knobs.basemapWashOpacity
     );
 
-    const point = buildPointLayer(pointLook(pointsPerKm2, knobs), null, knobs);
-    for (const [prop, value] of Object.entries(point.paint)) {
-      setPaint(POINT_LAYER_ID, prop, value);
+    const polygon = buildPolygonLayers(polygonOutline(profile, knobs), null, knobs);
+    const layers = {
+      [POINT_LAYER_ID]: buildPointLayer(pointLook(profile.pointsPerKm2, knobs), null, knobs),
+      [LINE_LAYER_ID]: buildLineLayer(null, knobs),
+      [POLYGON_RING_LAYER_ID]: polygon.ring,
+      [POLYGON_LAYER_ID]: polygon.fill,
+      [POLYGON_STROKE_LAYER_ID]: polygon.outline,
+    };
+    for (const [layer, { paint }] of Object.entries(layers)) {
+      for (const [prop, value] of Object.entries(paint)) {
+        setPaint(layer, prop, value);
+      }
     }
-
-    setPaint(LINE_LAYER_ID, "line-color", ageColor);
-    setPaint(LINE_LAYER_ID, "line-width", buildLineWidth(knobs));
-
-    setPaint(POLYGON_LAYER_ID, "fill-color", ageColor);
-    setPaint(POLYGON_STROKE_LAYER_ID, "line-color", knobs.point.strokeColor);
-    setPaint(
-      POLYGON_STROKE_LAYER_ID,
-      "line-width",
-      buildPolygonStrokeWidth(knobs)
-    );
 
     setPaint("aoi-boundary", "line-color", knobs.boundary.color);
     setPaint("aoi-boundary", "line-width", knobs.boundary.width);
     setPaint("aoi-boundary", "line-opacity", knobs.boundary.opacity);
-  }, [mapRef, knobs, pointsPerKm2]);
+  }, [mapRef, knobs, profile]);
 
   const copyValues = () => {
     const payload = JSON.stringify(knobs, null, 2);
@@ -353,7 +353,7 @@ function StyleTuningPanelInner({ pointsPerKm2 }: StyleTuningPanelProps) {
       {(["sparse", "dense"] as const).map((name) => (
         <Group
           key={name}
-          title={`${name} points${pointLook(pointsPerKm2, knobs) === knobs.point[name] ? " (this dataset)" : ""}`}
+          title={`${name} points${pointLook(profile.pointsPerKm2, knobs) === knobs.point[name] ? " (this dataset)" : ""}`}
           defaultOpen
         >
           {POINT_LOOK_KNOBS.map(({ key, label, max, step }) => (
@@ -496,32 +496,83 @@ function StyleTuningPanelInner({ pointsPerKm2 }: StyleTuningPanelProps) {
         />
       </Group>
 
-      <Group title="Polygon stroke">
+      <Group title="Polygons" defaultOpen>
         <Knob
-          label="Width z8"
-          value={knobs.polygonStroke.widthZ8}
-          min={0.5}
-          max={8}
-          step={0.5}
-          onChange={(v) => update((k) => (k.polygonStroke.widthZ8 = v))}
+          label="Dense from /km2"
+          value={knobs.polygon.denseFrom}
+          min={5}
+          max={500}
+          step={5}
+          onChange={(v) => update((k) => (k.polygon.denseFrom = v))}
+        />
+        <ColorKnob
+          label="Separator color"
+          value={knobs.polygon.separatorColor}
+          onChange={(v) => update((k) => (k.polygon.separatorColor = v))}
         />
         <Knob
-          label="Width z13"
-          value={knobs.polygonStroke.widthZ13}
-          min={0.5}
-          max={8}
-          step={0.5}
-          onChange={(v) => update((k) => (k.polygonStroke.widthZ13 = v))}
+          label="Separator width"
+          value={knobs.polygon.separatorWidth}
+          min={0}
+          max={3}
+          step={0.25}
+          onChange={(v) => update((k) => (k.polygon.separatorWidth = v))}
         />
         <Knob
-          label="Width z18"
-          value={knobs.polygonStroke.widthZ18}
-          min={0.5}
-          max={8}
-          step={0.5}
-          onChange={(v) => update((k) => (k.polygonStroke.widthZ18 = v))}
+          label="Separator opacity"
+          value={knobs.polygon.separatorOpacity}
+          min={0}
+          max={1}
+          step={0.05}
+          onChange={(v) => update((k) => (k.polygon.separatorOpacity = v))}
         />
       </Group>
+
+      {(["sparse", "dense"] as const).map((name) => {
+        const thisDataset =
+          (profile.areasPerKm2 >= knobs.polygon.denseFrom) === (name === "dense");
+        return (
+          <Group
+            key={name}
+            title={`${name} polygons${thisDataset ? " (this dataset)" : ""}`}
+            defaultOpen={thisDataset}
+          >
+            {name === "sparse" ? (
+              <Knob
+                label="Point diameter share"
+                value={knobs.polygon.sparse.pointDiameterShare}
+                min={0}
+                max={2}
+                step={0.05}
+                onChange={(v) => update((k) => (k.polygon.sparse.pointDiameterShare = v))}
+              />
+            ) : (
+              ([["widthZ10", "Width z10"], ["widthZ12", "Width z12"]] as const).map(([key, label]) => (
+                <Knob
+                  key={key}
+                  label={label}
+                  value={knobs.polygon.dense[key]}
+                  min={0}
+                  max={6}
+                  step={0.25}
+                  onChange={(v) => update((k) => (k.polygon.dense[key] = v))}
+                />
+              ))
+            )}
+            {(["separatorFromZoom", "separatorToZoom"] as const).map((key) => (
+              <Knob
+                key={key}
+                label={key === "separatorFromZoom" ? "Separator from z" : "Separator to z"}
+                value={knobs.polygon[name][key]}
+                min={10}
+                max={18}
+                step={0.5}
+                onChange={(v) => update((k) => (k.polygon[name][key] = v))}
+              />
+            ))}
+          </Group>
+        );
+      })}
 
       <Group title="Interpolation">
         <Knob

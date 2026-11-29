@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { datasetTilesPath } from "@/lib/dataset-tiles";
-import { geometryProfile } from "@/lib/geometry-profile";
+import { geometryProfile, type GeometryProfile } from "@/lib/geometry-profile";
 import { readStats } from "@/lib/dataset-stats";
 import type { FilterDimension } from "@/lib/filter-dimensions";
 import { BboxSchema, type Bbox } from "@/types/geojson";
@@ -16,7 +16,7 @@ export function featuredHeroWhere(): Prisma.DatasetWhereInput {
 
 export type HeroTiles = {
   url: string;
-  pointsPerKm2: number;
+  profile: GeometryProfile;
   bbox: Bbox | null;
   filterDimensions: FilterDimension[];
 };
@@ -33,8 +33,7 @@ export function heroTiles(dataset: {
   const bbox = BboxSchema.safeParse(dataset.bbox).data ?? null;
   return {
     url: `pmtiles://${path}`,
-    pointsPerKm2: geometryProfile({ dataCount: dataset.dataCount, bbox, stats })
-      .pointsPerKm2,
+    profile: geometryProfile({ dataCount: dataset.dataCount, bbox, stats }),
     bbox,
     filterDimensions: stats?.filterDimensions ?? [],
   };
