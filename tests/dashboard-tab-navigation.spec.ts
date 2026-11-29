@@ -245,26 +245,14 @@ test.describe("Dashboard Tab Navigation", () => {
       await expect(page).toHaveURL("http://localhost:3000/en/templates");
     });
 
-    test("should have proper ARIA attributes for all tabs", async ({ page }) => {
+    test("is a navigation landmark that marks the current page", async ({ page }) => {
       await setupAuthenticationWithLogin(page, adminUser, "/en/dashboard");
 
-      // Check for proper tablist role
-      const tabsList = page.locator('[role="tablist"]');
-      await expect(tabsList).toBeVisible();
-
-      // Check for proper tab roles for all tabs
-      const savedTab = page.locator('[role="tab"]:has-text("Saved")');
-      const usersTab = page.locator('[role="tab"]:has-text("Users")');
-      const templatesTab = page.locator('[role="tab"]:has-text("Templates")');
-
-      await expect(savedTab).toBeVisible();
-      await expect(usersTab).toBeVisible();
-      await expect(templatesTab).toBeVisible();
-
-      // Check for aria-label attributes
-      await expect(page.getByTestId("tab-saved")).toHaveAttribute("aria-label");
-      await expect(page.getByTestId("tab-users")).toHaveAttribute("aria-label");
-      await expect(page.getByTestId("tab-templates")).toHaveAttribute("aria-label");
+      const nav = page.getByRole("navigation", { name: "Dashboard" });
+      await expect(nav).toBeVisible();
+      await expect(nav.getByRole("link", { name: /^Saved/ })).toHaveAttribute("aria-current", "page");
+      await expect(nav.getByRole("link", { name: /^Users/ })).not.toHaveAttribute("aria-current");
+      await expect(nav.getByRole("link", { name: /^Templates/ })).not.toHaveAttribute("aria-current");
     });
   });
 

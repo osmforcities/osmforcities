@@ -1,14 +1,10 @@
-/**
- * Dashboard tabs component - navigation between Saved/Users/Templates
- * Saved tab links to /dashboard, Users to /users, Templates to /templates
- */
-
-"use client";
-
-import { useRouter } from "@/i18n/navigation";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { ReactNode } from "react";
+import { Link } from "@/i18n/navigation";
 import { Users, FileText, Activity } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+
+type TabKey = "saved" | "users" | "templates" | "datasets";
 
 interface DashboardTabsProps {
   isAdmin: boolean;
@@ -16,124 +12,59 @@ interface DashboardTabsProps {
   activeTab?: string;
 }
 
-export function DashboardTabs({
-  isAdmin,
-  context = "dashboard",
-  activeTab
-}: DashboardTabsProps) {
-  const router = useRouter();
+const CONTEXT_TAB: Record<NonNullable<DashboardTabsProps["context"]>, TabKey> = {
+  dashboard: "saved",
+  "admin-users": "users",
+  "admin-templates": "templates",
+  "admin-datasets": "datasets",
+};
+
+export function DashboardTabs({ isAdmin, context = "dashboard", activeTab }: DashboardTabsProps) {
   const tabT = useTranslations("TabLayout");
+  const navT = useTranslations("Navigation");
 
-  const handleUsersTabClick = () => {
-    router.push("/users");
-  };
+  const showAdminTabs = isAdmin || context !== "dashboard";
+  const current = context === "dashboard" ? "saved" : activeTab ?? CONTEXT_TAB[context];
 
-  const handleTemplatesTabClick = () => {
-    router.push("/templates");
-  };
-
-  const handleDatasetsTabClick = () => {
-    router.push("/datasets");
-  };
-
-  const handleSavedTabClick = () => {
-    router.push("/dashboard");
-  };
-
-  // Admin tabs, in display order
-  const adminTabs = ["saved", "users", "templates", "datasets"];
-
-  // Determine which tabs to show and which is active
-  const getTabsConfig = () => {
-    if (context === "admin-users") {
-      return {
-        tabs: adminTabs,
-        activeTab: activeTab || "users",
-        layout: "grid-cols-4"
-      };
-    } else if (context === "admin-templates") {
-      return {
-        tabs: adminTabs,
-        activeTab: activeTab || "templates",
-        layout: "grid-cols-4"
-      };
-    } else if (context === "admin-datasets") {
-      return {
-        tabs: adminTabs,
-        activeTab: activeTab || "datasets",
-        layout: "grid-cols-4"
-      };
-    } else {
-      // dashboard context
-      return {
-        tabs: isAdmin ? adminTabs : ["saved"],
-        activeTab: "saved",
-        layout: isAdmin ? "grid-cols-4" : "inline-flex"
-      };
-    }
-  };
-
-  const { tabs, activeTab: defaultValue, layout } = getTabsConfig();
+  const tabs: { key: TabKey; href: string; label: string; ariaLabel: string; icon?: ReactNode }[] = [
+    { key: "saved", href: "/dashboard", label: tabT("saved"), ariaLabel: tabT("savedAriaLabel") },
+    ...(showAdminTabs
+      ? [
+          { key: "users" as const, href: "/users", label: tabT("users"), ariaLabel: tabT("usersAriaLabel"), icon: <Users className="h-4 w-4" aria-hidden /> },
+          { key: "templates" as const, href: "/templates", label: tabT("templates"), ariaLabel: tabT("templatesAriaLabel"), icon: <FileText className="h-4 w-4" aria-hidden /> },
+          { key: "datasets" as const, href: "/datasets", label: tabT("datasetsTab"), ariaLabel: tabT("datasetsTabAriaLabel"), icon: <Activity className="h-4 w-4" aria-hidden /> },
+        ]
+      : []),
+  ];
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 mb-8" data-testid="dashboard-tabs">
-      <Tabs defaultValue={defaultValue} value={defaultValue} className="w-full">
-        <TabsList className={`${layout} w-full`}>
-          {tabs.includes("saved") && (
-            <TabsTrigger
-              value="saved"
-              onClick={defaultValue !== "saved" ? handleSavedTabClick : undefined}
-              data-testid="tab-saved"
-              aria-label={tabT("savedAriaLabel")}
+      <nav
+        aria-label={navT("dashboard")}
+        className="inline-flex h-10 w-full items-center justify-center rounded-md bg-gray-100 p-1 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+      >
+        {tabs.map(({ key, href, label, ariaLabel, icon }) => {
+          const isCurrent = key === current;
+          return (
+            <Link
+              key={key}
+              href={href}
+              aria-current={isCurrent ? "page" : undefined}
+              aria-label={ariaLabel}
+              data-testid={`tab-${key}`}
+              className={cn(
+                "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 dark:ring-offset-gray-950 dark:focus-visible:ring-gray-800",
+                isCurrent
+                  ? "bg-white text-gray-950 shadow-sm dark:bg-gray-950 dark:text-gray-50"
+                  : "hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-gray-50"
+              )}
             >
-              {tabT("saved")}
-            </TabsTrigger>
-          )}
-
-          {tabs.includes("users") && (
-            <TabsTrigger
-              value="users"
-              onClick={defaultValue !== "users" ? handleUsersTabClick : undefined}
-              data-testid="tab-users"
-              aria-label={tabT("usersAriaLabel")}
-            >
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4" />
-                {tabT("users")}
-              </div>
-            </TabsTrigger>
-          )}
-
-          {tabs.includes("templates") && (
-            <TabsTrigger
-              value="templates"
-              onClick={defaultValue !== "templates" ? handleTemplatesTabClick : undefined}
-              data-testid="tab-templates"
-              aria-label={tabT("templatesAriaLabel")}
-            >
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                {tabT("templates")}
-              </div>
-            </TabsTrigger>
-          )}
-
-          {tabs.includes("datasets") && (
-            <TabsTrigger
-              value="datasets"
-              onClick={defaultValue !== "datasets" ? handleDatasetsTabClick : undefined}
-              data-testid="tab-datasets"
-              aria-label={tabT("datasetsTabAriaLabel")}
-            >
-              <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4" />
-                {tabT("datasetsTab")}
-              </div>
-            </TabsTrigger>
-          )}
-        </TabsList>
-      </Tabs>
+              {icon}
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }
-

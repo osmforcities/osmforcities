@@ -111,7 +111,6 @@ export function DashboardGrid({ datasets, saveLimit }: DashboardGridProps) {
           <GridListItem key={dataset.id} className="group h-full">
             <Card
               href={`/area/${dataset.area.id}/dataset/${dataset.template.id}`}
-              description={`${dataset.template.category.slug} dataset for ${areaName}`}
             >
               <CardHeader>
                 <div className="flex items-center gap-3">
