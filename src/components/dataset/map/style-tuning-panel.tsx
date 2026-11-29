@@ -8,7 +8,10 @@ import { BASEMAP_WASH_LAYER_ID } from "@/lib/map-tiles";
 import {
   DEFAULT_STYLE_KNOBS,
   buildDatasetLayers,
+  buildMarkerLayers,
   hasDensePolygonLook,
+  markerDiscColors,
+  markerStartZoom,
   pointLook,
   type AgeCategoryColors,
   type MapStyleKnobs,
@@ -21,7 +24,9 @@ import {
   LINE_LAYER_ID,
   POINT_LAYER_ID,
   HIGHLIGHT_LAYERS,
+  MARKER_LAYERS,
 } from "./layers/layer-ids";
+import { addMarkerImages } from "./layers/use-marker-images";
 
 const AGE_CATEGORIES: { key: AgeCategory; label: string }[] = [
   { key: "recent", label: "Recent" },
@@ -135,11 +140,31 @@ const TEXT = {
   reset: "Reset",
   copy: "Copy values",
   copied: "Copied",
+  noMarkers: "No markers at these settings",
+  markersFrom: (zoom: string) => `Markers from z${zoom}`,
 };
 
 type StyleTuningPanelProps = {
   profile: GeometryProfile;
+  templateId: string;
 };
+
+const MARKER_KNOBS: {
+  key: keyof MapStyleKnobs["marker"];
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+}[] = [
+  { key: "maxCrowdedShare", label: "Max crowded share", min: 0, max: 1, step: 0.05 },
+  { key: "earliestZoom", label: "Earliest zoom", min: 8, max: 16, step: 0.5 },
+  { key: "latestZoom", label: "Latest zoom", min: 10, max: 18, step: 0.5 },
+  { key: "largeAreaM2", label: "Large area m2", min: 0, max: 100_000, step: 1_000 },
+  { key: "radius", label: "Radius", min: 4, max: 20, step: 0.5 },
+  { key: "ringWidth", label: "Ring width", min: 0, max: 4, step: 0.25 },
+  { key: "glyphSize", label: "Icon size", min: 6, max: 24, step: 1 },
+  { key: "padding", label: "Padding", min: 0, max: 8, step: 0.5 },
+];
 
 const POINT_LOOK_KNOBS: { key: keyof PointLook; label: string; max: number; step: number }[] = [
   { key: "radiusZ10", label: "Radius z10", max: 8, step: 0.25 },
@@ -227,7 +252,7 @@ function Group({
   );
 }
 
-function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
+function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
   const { current: mapRef } = useMap();
   const [open, setOpen] = useState(false);
   const [knobs, setKnobs] = useState<MapStyleKnobs>(DEFAULT_STYLE_KNOBS);
@@ -241,6 +266,8 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
       return next;
     });
   }, []);
+
+  const startZoom = markerStartZoom(profile, knobs);
 
   // Zoom readout so stop values (z12/z15/z18) can be judged in context
   useEffect(() => {
@@ -270,10 +297,12 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
       knobs.basemapWashOpacity
     );
 
+    const markersShown = Boolean(map.getLayer(MARKER_LAYERS[0].id));
     const { polygon, line, point, highlight } = buildDatasetLayers(
       profile,
       null,
-      knobs
+      knobs,
+      markersShown
     );
     const layers = {
       [POINT_LAYER_ID]: point,
@@ -291,10 +320,36 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
       }
     }
 
+    let cancelled = false;
+    if (markersShown) {
+      for (const { id } of MARKER_LAYERS) {
+        map.setLayoutProperty(id, "visibility", startZoom === null ? "none" : "visible");
+      }
+    }
+    if (startZoom !== null && markersShown) {
+      const markers = buildMarkerLayers(startZoom, templateId, null, knobs);
+      addMarkerImages(map, templateId, markerDiscColors(null, knobs), knobs, () => cancelled)
+        .then(() => {
+          if (cancelled) return;
+          for (const { key, id } of MARKER_LAYERS) {
+            if (!map.getLayer(id)) continue;
+            map.setLayerZoomRange(id, markers[key].minzoom ?? 0, 24);
+            map.setLayoutProperty(id, "icon-image", markers[key].layout["icon-image"] as never);
+            for (const [prop, value] of Object.entries(markers[key].paint)) {
+              setPaint(id, prop, value);
+            }
+          }
+        })
+        .catch(() => undefined);
+    }
+
     setPaint("aoi-boundary", "line-color", knobs.boundary.color);
     setPaint("aoi-boundary", "line-width", knobs.boundary.width);
     setPaint("aoi-boundary", "line-opacity", knobs.boundary.opacity);
-  }, [mapRef, knobs, profile]);
+    return () => {
+      cancelled = true;
+    };
+  }, [mapRef, knobs, profile, templateId, startZoom]);
 
   const copyValues = () => {
     const payload = JSON.stringify(knobs, null, 2);
@@ -615,6 +670,25 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
             max={6}
             step={0.25}
             onChange={(v) => update((k) => (k.highlight[key] = v))}
+          />
+        ))}
+      </Group>
+
+      <Group title="Icon markers">
+        <p className="text-xs text-gray-600">
+          {startZoom === null
+            ? TEXT.noMarkers
+            : TEXT.markersFrom(startZoom.toFixed(1))}
+        </p>
+        {MARKER_KNOBS.map(({ key, label, min, max, step }) => (
+          <Knob
+            key={key}
+            label={label}
+            value={knobs.marker[key]}
+            min={min}
+            max={max}
+            step={step}
+            onChange={(v) => update((k) => (k.marker[key] = v))}
           />
         ))}
       </Group>

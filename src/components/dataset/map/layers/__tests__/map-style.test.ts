@@ -203,7 +203,7 @@ describe("polygonOutline", () => {
     expect(outline.separatorFromZoom).toBe(knobs.polygon.sparse.separatorFromZoom);
   });
 
-  it("keeps the street-zoom separator span when markers start later", () => {
+  it("keeps the street-zoom separator span when the dataset gets no markers", () => {
     const outline = polygonOutline(withMarkersFrom([1, 1, 1, 1, 1, 1, 1]), knobs, true);
     expect(outline.separatorFromZoom).toBe(knobs.polygon.sparse.separatorFromZoom);
   });

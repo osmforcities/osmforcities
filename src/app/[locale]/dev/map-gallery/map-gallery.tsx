@@ -437,9 +437,9 @@ function GalleryCellView({
             cell.zoom >= startZoom &&
             getTemplateIconSymbol(dataset.detail.template.id) !== null;
           // Marker images load after the first idle, so wait for their layer
-          const captureWhenDrawn = (map: MapLibreMap) => {
-            if (awaitsMarkers && !map.getLayer(MARKER_LAYERS[0].id)) {
-              map.once("idle", () => captureWhenDrawn(map));
+          const captureWhenDrawn = (map: MapLibreMap, tries = 20) => {
+            if (awaitsMarkers && tries > 0 && !map.getLayer(MARKER_LAYERS[0].id)) {
+              map.once("idle", () => captureWhenDrawn(map, tries - 1));
               map.triggerRepaint();
               return;
             }

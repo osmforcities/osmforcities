@@ -244,7 +244,7 @@ export const DatasetFullMap = forwardRef<
             )}
             {/* Panel writes age paint to the shared layers; keep it out of
                 curated-theme views so it cannot stomp their colors */}
-            {!activeTheme && <StyleTuningPanel profile={profile} />}
+            {!activeTheme && <StyleTuningPanel profile={profile} templateId={dataset.template.id} />}
           </Map>
         ) : (
           <MapNoDataState />
