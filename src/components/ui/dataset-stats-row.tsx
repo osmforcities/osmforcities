@@ -1,5 +1,6 @@
 import { MapPin, Users, Pencil, Bookmark } from "lucide-react";
 import { formatCompactNumber } from "@/lib/dataset-stats";
+import { useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 
 export type StatType = "features" | "contributors" | "lastEdited" | "savedBy";
@@ -17,9 +18,9 @@ function getStatIcon(type: StatType) {
   return MapPin;
 }
 
-function formatStatValue(type: StatType, value: string | number): string {
+function formatStatValue(type: StatType, value: string | number, locale: string): string {
   if (type === "lastEdited") return String(value);
-  return formatCompactNumber(value);
+  return formatCompactNumber(value, locale);
 }
 
 export function DatasetStatsRow({
@@ -29,6 +30,7 @@ export function DatasetStatsRow({
   stats: DatasetStat[];
   className?: string;
 }) {
+  const locale = useLocale();
   return (
     <div className={cn("flex items-center gap-3 text-[10px]", className)}>
       {stats.map((stat) => {
@@ -41,7 +43,7 @@ export function DatasetStatsRow({
           >
             <StatIcon className="w-2.5 h-2.5" />
             <span className="font-medium">
-              {formatStatValue(stat.type, stat.value)}
+              {formatStatValue(stat.type, stat.value, locale)}
             </span>
           </div>
         );

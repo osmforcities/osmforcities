@@ -57,14 +57,9 @@ export function processDatasetStats(dataset: Pick<Dataset, 'dataCount' | 'stats'
   };
 }
 
-/**
- * Format number in compact notation (1.2k, 2M, etc.)
- */
-export function formatCompactNumber(value: number | string): string {
-  const num = typeof value === 'string' ? parseInt(value.replace(/,/g, ''), 10) : value;
-  if (num < 1000) return num.toString();
-  if (num < 1000000) return `${(num / 1000).toFixed(1).replace(/\.0$/, '')}k`;
-  return `${(num / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+export function formatCompactNumber(value: number | string, locale: string): string {
+  const num = typeof value === "string" ? parseInt(value.replace(/,/g, ""), 10) : value;
+  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(num);
 }
 
 export function formatRelativeTime(
@@ -87,4 +82,12 @@ export function formatRelativeTime(
   if (absSec < 2592000) return rtf.format(Math.round(diffMs / 86400000), "day");
   if (absSec < 31536000) return rtf.format(Math.round(diffMs / 2592000000), "month");
   return rtf.format(Math.round(diffMs / 31536000000), "year");
+}
+
+export function formatPct(pct: number, locale: string): string {
+  const percent = (value: number, digits: number) =>
+    new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value / 100);
+  if (pct > 0 && pct < 1) return `<${percent(1, 0)}`;
+  if (pct > 0 && pct < 100 && Math.round(pct) === 100) return percent(pct, 1);
+  return percent(pct, 0);
 }
