@@ -39,10 +39,9 @@ const OFFER_SUB = {
   mapped: "notifySubIfMapped",
 } as const;
 
-// Inline icon: a wrapped label box fills the width, so a flex sibling icon drifts from centred text
 function IconLabel({ icon, label }: { icon: ReactNode; label: string }) {
   return (
-    <span className="min-w-0 text-center [&_svg]:mr-2 [&_svg]:inline [&_svg]:align-[-0.2em]">
+    <span className="min-w-0 text-center [&_svg]:me-2 [&_svg]:inline [&_svg]:align-[-0.2em]">
       {icon}
       {keepEmailWhole(label)}
     </span>
