@@ -269,19 +269,17 @@ test.describe("Dataset Save Button", () => {
     const template = await seedPrisma.template.findFirstOrThrow();
 
     // Seed MAX_SAVES_PER_USER saves for testUser against different datasets
-    const seededAreaIds: number[] = [];
     for (let i = 0; i < MAX_SAVES_PER_USER; i++) {
       const randomId = Math.floor(Math.random() * 1000000) + 100000;
       const area = await seedPrisma.area.create({
         data: {
           id: randomId,
-          name: `Cap Test Area ${i}`,
+          name: "Test City",
           countryCode: "US",
           bounds: "40.4774,-74.2591,40.9176,-73.7004",
           geojson: { type: "FeatureCollection", features: [] },
         },
       });
-      seededAreaIds.push(area.id);
       const dataset = await seedPrisma.dataset.create({
         data: {
           cityName: `Cap Test City ${i}`,
@@ -314,11 +312,6 @@ test.describe("Dataset Save Button", () => {
     const dashboardLink = message.getByRole("link", { name: /dashboard/i });
     await expect(dashboardLink).toBeVisible();
     await expect(dashboardLink).toHaveAttribute("href", /\/dashboard$/);
-
-    // Clean up seeded areas (datasets handled by cleanupTestUser)
-    const cleanupPrisma = new PrismaClient();
-    await cleanupPrisma.area.deleteMany({ where: { id: { in: seededAreaIds } } });
-    await cleanupPrisma.$disconnect();
   });
 
   test("should return 403 with save_limit_reached when API is called past the limit", async ({
@@ -329,19 +322,17 @@ test.describe("Dataset Save Button", () => {
     const template = await seedPrisma.template.findFirstOrThrow();
 
     // Seed MAX_SAVES_PER_USER saves against other datasets so the cap is hit on API call.
-    const seededAreaIds: number[] = [];
     for (let i = 0; i < MAX_SAVES_PER_USER; i++) {
       const randomId = Math.floor(Math.random() * 1000000) + 100000;
       const area = await seedPrisma.area.create({
         data: {
           id: randomId,
-          name: `Cap Test Area ${i}`,
+          name: "Test City",
           countryCode: "US",
           bounds: "40.4774,-74.2591,40.9176,-73.7004",
           geojson: { type: "FeatureCollection", features: [] },
         },
       });
-      seededAreaIds.push(area.id);
       const dataset = await seedPrisma.dataset.create({
         data: {
           cityName: `Cap Test City ${i}`,
@@ -367,10 +358,6 @@ test.describe("Dataset Save Button", () => {
       error: "save_limit_reached",
       limit: MAX_SAVES_PER_USER,
     });
-
-    const cleanupPrisma = new PrismaClient();
-    await cleanupPrisma.area.deleteMany({ where: { id: { in: seededAreaIds } } });
-    await cleanupPrisma.$disconnect();
   });
 
   test("should work with multiple users watching same dataset", async ({
