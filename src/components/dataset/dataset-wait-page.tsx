@@ -144,16 +144,15 @@ export function DatasetWaitPage({
   const stageName = t(
     stage === "counting" && cold ? "tilesStageCountingCold" : STAGES[stage].name
   );
-  const stageMeasure =
+  const stagePercent =
     pct !== undefined
       ? format.number(Math.round(pct) / 100, { style: "percent" })
-      : stage === "baking" && elapsedMinutes >= 1
-        ? format.number(elapsedMinutes, { style: "unit", unit: "minute" })
-        : null;
+      : null;
 
-  // One plain sentence on what the stage does. The megabytes live here, not
-  // in the label, so the label stays one short line.
-  const stageNote = t(STAGES[stage].note, { mb: mb ?? 0 });
+  // Minutes and megabytes stay out of the label so it fits one short line
+  const waited =
+    elapsedMinutes >= 1 ? `${t("tilesWaited", { minutes: elapsedMinutes })} ` : "";
+  const stageNote = waited + t(STAGES[stage].note, { mb: mb ?? 0 });
 
   const failure =
     mood === "timedOut"
@@ -180,14 +179,11 @@ export function DatasetWaitPage({
           !failure && (
             <div className="space-y-3">
               <ProgressBar value={pct} label={stageName} />
-              {/* Only the stage name is announced. The percentage, minutes
-                  and the note's megabytes change on every poll, and the bar
-                  already carries the percentage. The live span stays mounted
-                  across stages, a freshly mounted one is not announced. */}
+              {/* Only the stage name is announced: the rest changes every poll, and a freshly mounted live span is not */}
               <p className="text-lg font-semibold text-gray-900 tabular-nums">
                 <span aria-live="polite">{stageName}</span>
-                {stageMeasure && (
-                  <span className="ms-2 text-gray-500">{stageMeasure}</span>
+                {stagePercent && (
+                  <span className="ms-2 text-gray-500">{stagePercent}</span>
                 )}
               </p>
               <p className="text-sm text-gray-600 tabular-nums">{stageNote}</p>

@@ -127,6 +127,7 @@
     "tilesNoteConverting": "Turning the download into shapes the map can draw.",
     "tilesStageBaking": "Building the map",
     "tilesNoteBaking": "The map opens by itself when this finishes. Large areas can take a while.",
+    "tilesWaited": "{minutes, plural, one {Waiting # minute so far.} other {Waiting # minutes so far.}}",
     "tilesStageCounting": "Checking the data size",
     "tilesStageCountingCold": "Still checking, large area",
     "tilesNoteCounting": "Counting how many features this area has.",

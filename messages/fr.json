@@ -127,6 +127,7 @@
     "tilesNoteConverting": "Transformation du téléchargement en formes que la carte peut dessiner.",
     "tilesStageBaking": "Construction de la carte",
     "tilesNoteBaking": "La carte s'ouvre toute seule à la fin. Les grandes zones peuvent prendre du temps.",
+    "tilesWaited": "{minutes, plural, one {En attente depuis # minute.} other {En attente depuis # minutes.}}",
     "tilesStageCounting": "Vérification de la taille",
     "tilesStageCountingCold": "Vérification en cours, grande zone",
     "tilesNoteCounting": "Comptage des éléments présents dans cette zone.",
