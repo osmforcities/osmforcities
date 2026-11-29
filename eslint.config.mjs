@@ -97,6 +97,10 @@ const eslintConfig = [
     rules: {
       ...playwright.configs["flat/recommended"].rules,
       "@typescript-eslint/no-unused-vars": "error",
+      "playwright/expect-expect": [
+        "warn",
+        { assertFunctionNames: ["expectPageShows", "expectRowHolds"] },
+      ],
     },
   },
   ...storybook.configs["flat/recommended"],

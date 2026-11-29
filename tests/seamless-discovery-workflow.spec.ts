@@ -32,6 +32,9 @@ test.describe("Seamless Discovery Workflow", () => {
     if (testUser) {
       await cleanupTestUser(testUser.id);
     }
+    const prisma = new PrismaClient();
+    await prisma.area.deleteMany({ where: { name: "Test City" } });
+    await prisma.$disconnect();
   });
 
   test("should handle stable route navigation from dashboard", async ({
@@ -40,10 +43,7 @@ test.describe("Seamless Discovery Workflow", () => {
     // Create a test dataset and save it
     const prisma = new PrismaClient();
 
-    const template = await prisma.template.findFirst();
-    if (!template) {
-      throw new Error("No template found in database");
-    }
+    const template = await prisma.template.findFirstOrThrow();
 
     const testArea = await prisma.area.create({
       data: {
@@ -107,10 +107,7 @@ test.describe("Seamless Discovery Workflow", () => {
     // Create a test dataset and save it
     const prisma = new PrismaClient();
 
-    const template = await prisma.template.findFirst();
-    if (!template) {
-      throw new Error("No template found in database");
-    }
+    const template = await prisma.template.findFirstOrThrow();
 
     const testArea = await prisma.area.create({
       data: {
@@ -172,9 +169,7 @@ test.describe("Seamless Discovery Workflow", () => {
     const prisma = new PrismaClient();
 
     const templates = await prisma.template.findMany({ take: 3 });
-    if (templates.length < 3) {
-      throw new Error("Need at least 3 templates in database");
-    }
+    expect(templates).toHaveLength(3);
 
     const testArea = await prisma.area.create({
       data: {

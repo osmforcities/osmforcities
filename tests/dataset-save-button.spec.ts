@@ -24,13 +24,7 @@ test.describe("Dataset Save Button", () => {
     const prisma = new PrismaClient();
     testUser = await createTestUser(prisma);
 
-    const template = await prisma.template.findFirst();
-
-    if (!template) {
-      throw new Error(
-        "No template found in database. Make sure the database is seeded."
-      );
-    }
+    const template = await prisma.template.findFirstOrThrow();
 
     const randomId = Math.floor(Math.random() * 10000) + 1000;
     const testArea = await prisma.area.create({
@@ -71,10 +65,12 @@ test.describe("Dataset Save Button", () => {
   });
 
   test.afterEach(async () => {
-    // Clean up test data
     if (testUser) {
       await cleanupTestUser(testUser.id);
     }
+    const prisma = new PrismaClient();
+    await prisma.area.deleteMany({ where: { id: testDataset.area.id } });
+    await prisma.$disconnect();
   });
 
   test("should display save button for datasets", async ({ page }) => {
@@ -124,26 +120,12 @@ test.describe("Dataset Save Button", () => {
     // First save the dataset through the UI
     const saveButton = page.getByTestId("dataset-save-button");
     await expect(saveButton).toBeVisible({ timeout: 10000 });
+    await saveButton.click();
 
-    // Scroll button into view and ensure it's actionable
-    await saveButton.scrollIntoViewIfNeeded();
-    await saveButton.waitFor({ state: "visible" });
-    await saveButton.click({ force: true });
-
-    // Wait for button to change to unsave (wait for API call to complete)
-    await page.waitForTimeout(500);
     const unsaveButton = page.getByTestId("dataset-unsave-button");
-    await expect(unsaveButton).toBeVisible({ timeout: 10000 });
+    await expect(unsaveButton).toBeEnabled({ timeout: 10000 });
+    await unsaveButton.click();
 
-    // Wait a bit for state to stabilize
-    await page.waitForTimeout(500);
-
-    // Scroll unwatch button into view and ensure it's actionable
-    await unsaveButton.scrollIntoViewIfNeeded();
-    await unsaveButton.waitFor({ state: "visible" });
-    await unsaveButton.click({ force: true });
-
-    // Wait for save button to reappear after unsaving
     const saveButtonAfter = page.getByTestId("dataset-save-button");
     await expect(saveButtonAfter).toBeVisible({ timeout: 10000 });
 
@@ -173,26 +155,13 @@ test.describe("Dataset Save Button", () => {
     );
 
     const saveButton = page.getByTestId("dataset-save-button");
-    await saveButton.scrollIntoViewIfNeeded();
-
-    // Set up request listener AFTER route is configured
     const requestPromise = page.waitForRequest("**/api/datasets/*/save");
-
-    // Click with force to bypass footer interception
-    saveButton.click({ force: true }).catch(() => {
-      // Ignore click errors - we just need to trigger the handler
-    });
-
-    // Wait for the request to start (which means loading state should be set)
+    await saveButton.click();
     await requestPromise;
 
-    // Now check that button is disabled (loading state)
     await expect(saveButton).toBeDisabled();
 
     resolveApiCall!();
-
-    // Wait for API call to complete and state to update
-    await page.waitForTimeout(500);
 
     // After successful save, button should change to unsave button
     const unsaveButton = page.getByTestId("dataset-unsave-button");
@@ -239,33 +208,17 @@ test.describe("Dataset Save Button", () => {
     );
 
     const saveButton = page.getByTestId("dataset-save-button");
+    const responsePromise = page.waitForResponse("**/api/datasets/*/save");
     await saveButton.click();
+    await responsePromise;
 
-    // Button should remain in watch state after error
     await expect(saveButton).toBeVisible();
-
-    // Check console for error message
-    const logs: string[] = [];
-    page.on("console", (msg) => logs.push(msg.text()));
-    await page.waitForTimeout(1000);
-
-    // The error might be logged differently, so let's just check that the button state is correct
-    await expect(saveButton).toBeVisible();
+    await expect(saveButton).toBeEnabled();
   });
 
   test("should prevent saving already saved dataset", async ({ page }) => {
     // First save the dataset
     const prisma = new PrismaClient();
-
-    // Ensure the dataset still exists
-    const existingDataset = await prisma.dataset.findUnique({
-      where: { id: testDataset.id },
-    });
-
-    if (!existingDataset) {
-      throw new Error("Test dataset not found - it may have been cleaned up");
-    }
-
     await prisma.datasetSave.create({
       data: {
         datasetId: testDataset.id,
@@ -295,15 +248,20 @@ test.describe("Dataset Save Button", () => {
       }
     });
 
-    // Click unwatch then try to watch again
     await unsaveButton.click();
-    await page.waitForTimeout(500);
 
     const saveButton = page.getByTestId("dataset-save-button");
+    await expect(saveButton).toBeEnabled({ timeout: 10000 });
+    const responsePromise = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/save") &&
+        response.request().method() === "POST"
+    );
     await saveButton.click();
+    await responsePromise;
 
-    // Should handle the error gracefully
     await expect(saveButton).toBeVisible();
+    await expect(saveButton).toBeEnabled();
   });
 
   test("should disable save button and show inline message when user has reached the save limit", async ({
@@ -311,8 +269,7 @@ test.describe("Dataset Save Button", () => {
   }) => {
     const seedPrisma = new PrismaClient();
 
-    const template = await seedPrisma.template.findFirst();
-    if (!template) throw new Error("No template found");
+    const template = await seedPrisma.template.findFirstOrThrow();
 
     // Seed MAX_SAVES_PER_USER saves for testUser against different datasets
     const seededAreaIds: number[] = [];
@@ -372,8 +329,7 @@ test.describe("Dataset Save Button", () => {
   }) => {
     const seedPrisma = new PrismaClient();
 
-    const template = await seedPrisma.template.findFirst();
-    if (!template) throw new Error("No template found");
+    const template = await seedPrisma.template.findFirstOrThrow();
 
     // Seed MAX_SAVES_PER_USER saves against other datasets so the cap is hit on API call.
     const seededAreaIds: number[] = [];
@@ -427,19 +383,9 @@ test.describe("Dataset Save Button", () => {
     const prisma = new PrismaClient();
     const anotherUser = await createTestUser(prisma);
 
-    // Refetch the dataset to ensure it exists in this context
-    const dataset = await prisma.dataset.findUnique({
-      where: { id: testDataset.id },
-    });
-
-    if (!dataset) {
-      throw new Error("Test dataset not found");
-    }
-
-    // Have the other user watch the dataset
     await prisma.datasetSave.create({
       data: {
-        datasetId: dataset.id,
+        datasetId: testDataset.id,
         userId: anotherUser.id,
       },
     });
