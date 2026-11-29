@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Map from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
+import "@/lib/maplibre-client";
 import { mapStyle } from "@/lib/map-tiles";
 import { ensurePmtilesProtocol } from "@/lib/pmtiles-protocol";
 import { Link } from "@/i18n/navigation";

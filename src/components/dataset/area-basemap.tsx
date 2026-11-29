@@ -1,7 +1,7 @@
 "use client";
 
 import Map from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
+import "@/lib/maplibre-client";
 import { useTranslations } from "next-intl";
 import { useAreaBoundary } from "@/hooks/useAreaBoundary";
 import { AoiBoundaryLayer } from "./map/aoi-boundary-layer";

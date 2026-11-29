@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Map from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
+import "@/lib/maplibre-client";
 import { HERO_LOCATIONS } from "./hero-map-locations";
 import { mapStyle } from "@/lib/map-tiles";
 import { MapZoomControl } from "@/components/ui/map-zoom-control";

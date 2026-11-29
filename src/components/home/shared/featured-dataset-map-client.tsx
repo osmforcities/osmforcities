@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import Map from "react-map-gl/maplibre";
 import type { MapRef } from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
+import "@/lib/maplibre-client";
 import { Link } from "react-aria-components";
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";

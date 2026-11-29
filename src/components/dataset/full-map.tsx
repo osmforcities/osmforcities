@@ -11,7 +11,7 @@ import {
 } from "react";
 import Map, { Source, Layer } from "react-map-gl/maplibre";
 import type { MapRef, ViewState } from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
+import "@/lib/maplibre-client";
 import { useTranslations, useLocale } from "next-intl";
 import type { Dataset } from "@/schemas/dataset";
 import { TilesLayerGroup } from "./map/layers/tiles-layer-group";
