@@ -204,7 +204,7 @@ describe("submitTilesForDataset", () => {
 describe("retryFailedBake", () => {
   const failed = {
     id: "ds-1",
-    tilesState: "failed",
+    tilesState: "failed" as const,
     lastAttempted: null,
     consecutiveFailures: 1,
     tilesError: "Tiler submit failed: 500",

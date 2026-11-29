@@ -12,8 +12,11 @@ import { SaveAndNotifyButton } from "@/components/dataset/save-and-notify-button
 import { NotifyWhenReadyButton } from "@/components/dataset/notify-when-ready-button";
 import { tilerEnabled } from "@/lib/tiler/client";
 import { retryFailedBake } from "@/lib/tiler/submit";
-import { isTooLarge } from "@/lib/dataset-retry";
-import { awaitsFirstMap } from "@/lib/dataset-tiles";
+import {
+  datasetScreen,
+  isCountScreen,
+  isWaitScreen,
+} from "@/lib/dataset-screen";
 import { getOrCreateDataset } from "@/lib/dataset-operations";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
 import { getAreaDetailsById } from "@/lib/nominatim";
@@ -184,11 +187,6 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
   );
 }
 
-function waitPageMood(tilesState: string | null, probeRunning: boolean) {
-  if (tilesState === "counting") return probeRunning ? "counting" : "timedOut";
-  return tilesState === "pending" ? "baking" : "failed";
-}
-
 async function AreaTemplateDatasetView({
   areaId,
   categoryHref,
@@ -244,13 +242,16 @@ async function AreaTemplateDatasetView({
     // No detail-view tracker: the flip to the map remounts the page and would
     // count the view twice
     let row = result.dataset;
-    if (tilerEnabled() && awaitsFirstMap(row)) {
+    let screen = datasetScreen(row);
+    if (tilerEnabled() && screen !== "map" && screen !== "empty") {
       // A failed bake is retried by a later visit, not the creating one
       if (!result.wasCreated) {
         row = { ...row, ...(await retryFailedBake(row)) };
+        screen = datasetScreen(row);
       }
-      const probeRunning =
-        row.tilesState === "counting" && (await resumeCountProbeIfDue(row));
+      if (isCountScreen(screen)) {
+        screen = (await resumeCountProbeIfDue(row)) ? "counting" : "countFailed";
+      }
       // Saving needs a session; anonymous visitors reach here on featured pages
       const notify = (offer: "ready" | "available") =>
         session?.user && (
@@ -261,7 +262,7 @@ async function AreaTemplateDatasetView({
             offer={offer}
           />
         );
-      if (row.tilesState === "failed" && isTooLarge(row.tilesError)) {
+      if (screen === "tooLarge") {
         return (
           <DatasetTooLargeState
             templateName={templateName}
@@ -273,10 +274,10 @@ async function AreaTemplateDatasetView({
           />
         );
       }
-      return (
+      if (isWaitScreen(screen)) return (
         <DatasetWaitPage
           datasetId={row.id}
-          mood={waitPageMood(row.tilesState, probeRunning)}
+          mood={screen}
           templateName={templateName}
           areaName={fallbackAreaName}
           categoryHref={categoryHref}
@@ -301,7 +302,7 @@ async function AreaTemplateDatasetView({
       : resolveAreaName(dataset.area, locale);
 
     // Empty state: dataset has no features in this area.
-    if (result.dataset.dataCount === 0) {
+    if (screen === "empty") {
       const datasetT = await getTranslations("DatasetPage");
       return (
         <>

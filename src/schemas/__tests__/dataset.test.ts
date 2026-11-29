@@ -8,10 +8,14 @@ describe("DatasetSchema.tilesState", () => {
     expect(shape.parse({})).toEqual({});
   });
 
-  it("accepts a state string and null", () => {
+  it("accepts a known state and null", () => {
     expect(shape.parse({ tilesState: "pending" })).toEqual({
       tilesState: "pending",
     });
     expect(shape.parse({ tilesState: null })).toEqual({ tilesState: null });
+  });
+
+  it("rejects a state the column cannot hold", () => {
+    expect(shape.safeParse({ tilesState: "queued" }).success).toBe(false);
   });
 });

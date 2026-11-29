@@ -38,7 +38,7 @@ describe("isRetryDue", () => {
 describe("isCountProbeDue", () => {
   const now = new Date("2026-10-05T12:00:00Z");
   const counting = (agoMs: number, consecutiveFailures = 0) => ({
-    tilesState: "counting",
+    tilesState: "counting" as const,
     lastAttempted: new Date(now.getTime() - agoMs),
     consecutiveFailures,
   });

@@ -24,22 +24,6 @@ export function tilesPointCount(dataset: {
   return dataset.stats?.geometryMix?.points ?? dataset.dataCount;
 }
 
-/**
- * True while a dataset has never had a map: its count probe is running, or
- * its first bake is pending or failed. A rebuild keeps its served archive.
- * An empty count never reaches a bake, so no count check is needed here.
- */
-export function awaitsFirstMap(dataset: {
-  tilesServedJobId: string | null;
-  tilesState: string | null;
-}): boolean {
-  if (dataset.tilesState === "counting") return true;
-  return (
-    !dataset.tilesServedJobId &&
-    (dataset.tilesState === "pending" || dataset.tilesState === "failed")
-  );
-}
-
 // Mirrors the tiler's split bake: an archive reaching z14 keeps only the drawn
 // keys (filterableTags, _ts, @id) at z9-z13.
 const PARTIAL_TAGS_MIN_ZOOM = 9;

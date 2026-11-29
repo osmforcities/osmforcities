@@ -29,7 +29,6 @@ describe("featuredHeroWhere", () => {
   it("picks only featured rows with a served archive", () => {
     expect(featuredHeroWhere()).toEqual({
       isFeatured: true,
-      dataCount: { gt: 0 },
       tilesServedJobId: { not: null },
     });
   });

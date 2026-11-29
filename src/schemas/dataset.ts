@@ -1,6 +1,14 @@
 import { z } from "zod";
 import { GeoJSONFeatureCollectionSchema } from "@/types/geojson";
 import { RECENCY_BANDS } from "@/lib/dataset-recency";
+import type { TilesState } from "@prisma/client";
+
+export const TilesStateSchema = z.enum([
+  "counting",
+  "pending",
+  "done",
+  "failed",
+] as const satisfies readonly TilesState[]);
 
 export const RecencyBandsSchema = z
   .array(z.number().int().nonnegative())
@@ -90,9 +98,8 @@ export const DatasetSchema = z.object({
   cityName: z.string(),
   isActive: z.boolean(),
   lastChecked: z.coerce.date().nullable(),
-  // Latest tile-bake job state ("pending" | "done" | "failed"); optional so
-  // card-shaped selects that don't fetch it still parse.
-  tilesState: z.string().nullable().optional(),
+  // Optional so card-shaped selects that don't fetch it still parse
+  tilesState: TilesStateSchema.nullable().optional(),
   // The bake in progress (tiles-status polling); serving never reads it
   tilesJobId: z.string().nullable().optional(),
   // The archive the map renders: /api/tiles/{tilesServedJobId}.pmtiles. Moves

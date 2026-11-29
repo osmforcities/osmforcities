@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { FeatureCollection } from "geojson";
 import {
-  awaitsFirstMap,
   datasetTilesPath,
   hasDrawnTagsOnly,
   tilesPointCount,
@@ -28,30 +27,6 @@ describe("datasetTilesPath", () => {
     expect(datasetTilesPath(firstBake)).toBeNull();
     expect(datasetTilesPath(doneNotServed)).toBeNull();
     expect(datasetTilesPath({})).toBeNull();
-  });
-});
-
-describe("awaitsFirstMap", () => {
-  const firstBake = {
-    tilesServedJobId: null,
-    tilesState: "pending",
-  };
-
-  it("holds while a dataset that never had a map bakes or has failed", () => {
-    expect(awaitsFirstMap(firstBake)).toBe(true);
-    expect(awaitsFirstMap({ ...firstBake, tilesState: "failed" })).toBe(true);
-  });
-
-  it("holds while the count probe runs", () => {
-    expect(awaitsFirstMap({ ...firstBake, tilesState: "counting" })).toBe(true);
-  });
-
-  it("lets a rebuild keep its served archive", () => {
-    expect(awaitsFirstMap({ ...firstBake, tilesServedJobId: "ds-1-3" })).toBe(false);
-  });
-
-  it("lets a row with no bake through", () => {
-    expect(awaitsFirstMap({ ...firstBake, tilesState: null })).toBe(false);
   });
 });
 

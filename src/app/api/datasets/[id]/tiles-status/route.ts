@@ -3,17 +3,15 @@ import { prisma } from "@/lib/db";
 import { getTileJob, tilerEnabled } from "@/lib/tiler/client";
 import { reconcileDataset } from "@/lib/tiler/poll";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
+import {
+  datasetScreen,
+  isCountScreen,
+  isFailedScreen,
+  SCREEN_SELECT,
+} from "@/lib/dataset-screen";
+import type { TilesStatus } from "@/types/api";
 
-/**
- * The live stage of one dataset's bake — the wait page polls this
- * (browsers cannot reach the tiler, so the app proxies). When the tiler
- * reports done, the single-dataset reconcile runs right here so the open page
- * gets its map immediately instead of on the next cron tick (safe to race with
- * the cron: see reconcileDataset).
- *
- * Response: { state: "pending"|"done"|"failed"|"none",
- *             stage?, progress?, startedAt? }
- */
+// Browsers cannot reach the tiler; a done bake is reconciled here so the open page gets its map at once.
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -22,35 +20,32 @@ export async function GET(
   const dataset = await prisma.dataset.findUnique({
     where: { id },
     select: {
+      ...SCREEN_SELECT,
       id: true,
       tilesJobId: true,
-      tilesState: true,
       lastAttempted: true,
-      consecutiveFailures: true,
     },
   });
   if (!dataset) {
     return NextResponse.json({ error: "Dataset not found" }, { status: 404 });
   }
 
+  const reply = (status: TilesStatus) => NextResponse.json(status);
   // Raw tiler errors stay operator-only: the page reads them server-side.
-  const failedBody = { state: "failed" as const };
+  const failed: TilesStatus = { state: "failed" };
 
-  if (dataset.tilesState === "counting") {
-    return NextResponse.json(
+  const screen = datasetScreen(dataset);
+  if (isCountScreen(screen)) {
+    return reply(
       (await resumeCountProbeIfDue(dataset))
         ? { state: "pending", stage: "counting" }
-        : failedBody
+        : failed
     );
   }
-  if (dataset.tilesState === "done") return NextResponse.json({ state: "done" });
-  if (dataset.tilesState === "failed") return NextResponse.json(failedBody);
-  if (dataset.tilesState !== "pending" || !dataset.tilesJobId) {
-    return NextResponse.json({ state: "none" });
-  }
-  if (!tilerEnabled()) {
-    return NextResponse.json({ state: "pending" });
-  }
+  if (screen === "map") return reply({ state: "done" });
+  if (isFailedScreen(screen)) return reply(failed);
+  if (screen === "empty" || !dataset.tilesJobId) return reply({ state: "none" });
+  if (!tilerEnabled()) return reply({ state: "pending" });
 
   try {
     const job = await getTileJob(dataset.tilesJobId);
@@ -58,13 +53,9 @@ export async function GET(
       { id: dataset.id, tilesJobId: dataset.tilesJobId },
       job
     );
-    if (result.outcome === "completed") {
-      return NextResponse.json({ state: "done" });
-    }
-    if (result.outcome === "failed") {
-      return NextResponse.json(failedBody);
-    }
-    return NextResponse.json({
+    if (result.outcome === "completed") return reply({ state: "done" });
+    if (result.outcome === "failed") return reply(failed);
+    return reply({
       state: "pending",
       stage: job?.state,
       progress: job?.progress ?? null,
@@ -73,6 +64,6 @@ export async function GET(
   } catch (error) {
     // Tiler unreachable or pull hiccup: stay pending, the wait page keeps polling
     console.error(`tiles-status failed for dataset ${id}:`, error);
-    return NextResponse.json({ state: "pending" });
+    return reply({ state: "pending" });
   }
 }

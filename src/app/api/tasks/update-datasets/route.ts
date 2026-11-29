@@ -6,7 +6,8 @@ import { countProbeColumns } from "@/lib/dataset-count-probe";
 import { submitTilesForDataset } from "@/lib/tiler/submit";
 import { pollPendingTileJobs } from "@/lib/tiler/poll";
 import { pingTiler, tilerEnabled } from "@/lib/tiler/client";
-import { dueForRefreshWhere, NOT_TOO_LARGE } from "@/lib/dataset-retry";
+import { dueForRefreshWhere } from "@/lib/dataset-retry";
+import { FAILED_SCREEN_WHERE } from "@/lib/dataset-screen";
 import { trackEvent } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import {
@@ -21,13 +22,6 @@ const tilerLog = createLogger("tiler");
 // Uncataloged cache rows survive this long after creation so a visitor has time
 // to save; deleted rows are recreated on the next visit (#482).
 const CLEANUP_GRACE_DAYS = 30;
-
-// Kept: bake or probe in flight, empty, too-large (its week-long wait)
-const NO_MAP_WHERE: Prisma.DatasetWhereInput = {
-  tilesServedJobId: null,
-  AND: [NOT_TOO_LARGE],
-  OR: [{ tilesState: "failed" }, { tilesState: null, dataCount: { gt: 0 } }],
-};
 
 type FailureKind = "claim" | "count_probe" | "submit";
 
@@ -52,7 +46,8 @@ async function deleteUnattendedDatasets(
     ...UNCATALOGED_FILTER,
     OR: [
       { createdAt: { lt: graceCutoff } },
-      ...(tilerConfigured ? [NO_MAP_WHERE] : []),
+      // Kept: bake or probe in flight, empty, too-large (its week-long wait)
+      ...(tilerConfigured ? [FAILED_SCREEN_WHERE] : []),
     ],
   };
   const stale = await prisma.dataset.findMany({

@@ -1,0 +1,53 @@
+import type { Dataset, Prisma } from "@prisma/client";
+import { isTooLarge, NOT_TOO_LARGE } from "@/lib/dataset-retry";
+
+const WAIT_SCREENS = ["counting", "countFailed", "baking", "failed"] as const;
+
+export type WaitScreen = (typeof WAIT_SCREENS)[number];
+export type DatasetScreen = WaitScreen | "map" | "empty" | "tooLarge";
+
+export const SCREEN_SELECT = {
+  tilesState: true,
+  tilesServedJobId: true,
+  tilesError: true,
+  dataCount: true,
+  consecutiveFailures: true,
+} satisfies Prisma.DatasetSelect;
+
+export type ScreenRow = Pick<Dataset, keyof typeof SCREEN_SELECT>;
+
+// A probe timeout becomes a Verdict and the bake goes ahead, so only other errors land on countFailed.
+export function datasetScreen(row: ScreenRow): DatasetScreen {
+  if (row.tilesServedJobId) return "map";
+  switch (row.tilesState) {
+    case "counting":
+      return row.consecutiveFailures > 0 ? "countFailed" : "counting";
+    case "pending":
+      return "baking";
+    case "failed":
+      return isTooLarge(row.tilesError) ? "tooLarge" : "failed";
+  }
+  return row.dataCount === 0 ? "empty" : "failed";
+}
+
+export function isWaitScreen(screen: DatasetScreen): screen is WaitScreen {
+  return (WAIT_SCREENS as readonly DatasetScreen[]).includes(screen);
+}
+
+export function isCountScreen(screen: DatasetScreen): boolean {
+  return screen === "counting" || screen === "countFailed";
+}
+
+export function isFailedScreen(screen: DatasetScreen): boolean {
+  return screen === "failed" || screen === "countFailed" || screen === "tooLarge";
+}
+
+export const MAP_SCREEN_WHERE = {
+  tilesServedJobId: { not: null },
+} satisfies Prisma.DatasetWhereInput;
+
+export const FAILED_SCREEN_WHERE = {
+  tilesServedJobId: null,
+  AND: [NOT_TOO_LARGE],
+  OR: [{ tilesState: "failed" }, { tilesState: null, dataCount: { gt: 0 } }],
+} satisfies Prisma.DatasetWhereInput;

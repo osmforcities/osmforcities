@@ -1,3 +1,4 @@
+import type { TilesState } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   LARGE_JOB_MAXSIZE_BYTES,
@@ -145,7 +146,7 @@ export async function recordFailedSubmit(
  */
 export async function retryFailedBake(row: {
   id: string;
-  tilesState: string | null;
+  tilesState: TilesState | null;
   lastAttempted: Date | null;
   consecutiveFailures: number;
   tilesError: string | null;

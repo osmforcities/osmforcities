@@ -142,7 +142,7 @@ model Dataset {
   recentlyEditedCount Int?
   tilesJobId          String?
   tilesServedJobId    String?
-  tilesState          String?
+  tilesState          TilesState?
   tilesUpdatedAt      DateTime?
   tilesError          String?
   savedBy             DatasetSave[]
@@ -188,4 +188,11 @@ model AreaSizeCheck {
 enum ReportFrequency {
   DAILY
   WEEKLY
+}
+
+enum TilesState {
+  counting
+  pending
+  done
+  failed
 }

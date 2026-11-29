@@ -11,14 +11,8 @@ import {
   COUNT_REQUEST_TIMEOUT_MS,
   TIMEOUT_VERDICT_TTL_MINUTES,
 } from "@/lib/constants";
-
-type TilesStatus = {
-  state: "pending" | "done" | "failed" | "none";
-  stage?: string;
-  progress?: { bytes?: number; pct?: number } | null;
-  /** When the tiler accepted the job, ISO. */
-  startedAt?: string;
-};
+import type { WaitScreen } from "@/lib/dataset-screen";
+import { TilesStatusSchema, type TilesStatus } from "@/types/api";
 
 const POLL_MS = 4000;
 const MINUTE_MS = 60_000;
@@ -49,12 +43,8 @@ type DatasetWaitPageProps = {
   areaId: number;
   categoryHref: string;
   summary?: ReactNode;
-  /**
-   * Counting is the probe before any bake; baking polls the tiler.
-   * Failed is retried by a later visit (or tick, once saved); timedOut is
-   * Overpass giving up on the count.
-   */
-  mood: "counting" | "baking" | "failed" | "timedOut";
+  /** Failed retries on a later visit or tick; countFailed after TIMEOUT_VERDICT_TTL_MINUTES. */
+  mood: WaitScreen;
   /** Overrides when counting switches to the large-area label. */
   coldAfterMs?: number;
   /** The save-and-email button. Nothing renders in its place without it. */
@@ -101,7 +91,7 @@ export function DatasetWaitPage({
       // The cron deleted the row: the refresh recreates it
       if (response.status === 404) return { state: "failed" };
       if (!response.ok) throw new Error(String(response.status));
-      return response.json();
+      return TilesStatusSchema.parse(await response.json());
     },
     enabled: baking || (mood === "counting" && !!datasetId),
     refetchInterval: (query) => {
@@ -159,10 +149,10 @@ export function DatasetWaitPage({
   const stageNote = t(STAGES[stage].note, { mb: mb ?? 0 });
 
   const failure =
-    mood === "timedOut"
+    mood === "countFailed"
       ? {
-          lead: t("stateCountTimedOut"),
-          description: t("countTimedOutDescription", {
+          lead: t("stateCountFailed"),
+          description: t("countFailedDescription", {
             minutes: TIMEOUT_VERDICT_TTL_MINUTES,
           }),
         }

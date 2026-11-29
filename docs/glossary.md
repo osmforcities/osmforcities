@@ -60,6 +60,8 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 ## Waiting
 
-**Wait page**: The full page between opening a Dataset for the first time and seeing its map. Four moods: counting, baking, failed, timed out (Overpass gave up on the count probe). _Avoid:_ loading state, skeleton, processing panel.
+**Dataset screen**: What a Dataset's page shows, picked from its row by one rule: map, empty, counting, count failed, baking, failed or too large. The dashboard badge and the tiles-status route read the same rule. _Avoid:_ view, page state, status (the tiles state is the bake's, not the screen).
+
+**Wait page**: The full page between opening a Dataset for the first time and seeing its map. Four moods: counting, baking, failed, count failed (the count probe hit an error other than a timeout). _Avoid:_ loading state, skeleton, processing panel.
 
 **Ready notification**: A one-time email asked for on a dataset with no map yet, sent once when a bake with features lands, never for a failure. Asking is saving with the flag set; unsaving cancels it. _Avoid:_ alert, subscription, report (reports are the recurring saved-dataset emails).

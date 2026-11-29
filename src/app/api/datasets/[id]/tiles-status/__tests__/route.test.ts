@@ -31,7 +31,10 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   id: "ds-1",
   tilesJobId: "ds-1-100",
   tilesState: "pending",
+  tilesServedJobId: null,
   tilesError: null,
+  dataCount: 12,
+  consecutiveFailures: 0,
   ...overrides,
 });
 
@@ -60,7 +63,7 @@ describe("GET /api/datasets/[id]/tiles-status", () => {
 
   it("returns done for a dataset whose tiles are already pulled", async () => {
     vi.mocked(prisma.dataset.findUnique).mockResolvedValue(
-      row({ tilesState: "done" }) as never
+      row({ tilesState: "done", tilesServedJobId: "ds-1-100" }) as never
     );
     expect(await (await get()).json()).toEqual({ state: "done" });
     expect(getTileJob).not.toHaveBeenCalled();
@@ -73,9 +76,9 @@ describe("GET /api/datasets/[id]/tiles-status", () => {
     expect(await (await get()).json()).toEqual({ state: "failed" });
   });
 
-  it("returns none when no tile job exists", async () => {
+  it("returns none when the count found nothing to bake", async () => {
     vi.mocked(prisma.dataset.findUnique).mockResolvedValue(
-      row({ tilesState: null, tilesJobId: null }) as never
+      row({ tilesState: null, tilesJobId: null, dataCount: 0 }) as never
     );
     expect(await (await get()).json()).toEqual({ state: "none" });
   });
@@ -95,8 +98,9 @@ describe("GET /api/datasets/[id]/tiles-status", () => {
       expect(resumeCountProbeIfDue).toHaveBeenCalledWith(counting);
     });
 
-    it("reports a failed probe so the page swaps to the timed-out screen", async () => {
-      vi.mocked(prisma.dataset.findUnique).mockResolvedValue(counting as never);
+    it("reports a probe failed by an Overpass 5xx so the page swaps to the count-failed screen", async () => {
+      const overpassError = { ...counting, consecutiveFailures: 1 };
+      vi.mocked(prisma.dataset.findUnique).mockResolvedValue(overpassError as never);
       vi.mocked(resumeCountProbeIfDue).mockResolvedValueOnce(false);
       expect(await (await get()).json()).toEqual({ state: "failed" });
     });

@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import type { TilesState } from "@prisma/client";
 import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
 import { prisma } from "@/lib/db";
@@ -67,7 +68,7 @@ async function getUpdateStatus() {
     }),
   ]);
 
-  const tilesCount = (state: string) =>
+  const tilesCount = (state: TilesState) =>
     tilesByState.find((row) => row.tilesState === state)?._count ?? 0;
 
   const newestCheck = freshness._max.lastChecked;

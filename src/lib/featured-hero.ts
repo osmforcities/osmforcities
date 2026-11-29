@@ -1,16 +1,12 @@
 import type { Prisma } from "@prisma/client";
 import { datasetTilesPath, tilesPointCount } from "@/lib/dataset-tiles";
+import { MAP_SCREEN_WHERE } from "@/lib/dataset-screen";
 import { readStats } from "@/lib/dataset-stats";
 import type { FilterDimension } from "@/lib/filter-dimensions";
 import { BboxSchema, type Bbox } from "@/types/geojson";
 
-/** A featured row whose first bake is pending or failed has nothing to draw. */
 export function featuredHeroWhere(): Prisma.DatasetWhereInput {
-  return {
-    isFeatured: true,
-    dataCount: { gt: 0 },
-    tilesServedJobId: { not: null },
-  };
+  return { isFeatured: true, ...MAP_SCREEN_WHERE };
 }
 
 export type HeroTiles = {

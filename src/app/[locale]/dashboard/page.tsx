@@ -13,6 +13,7 @@ import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
 import { TrackView } from "@/components/analytics/track-view";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getSaveLimit } from "@/lib/save-limit";
+import { datasetScreen } from "@/lib/dataset-screen";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,10 @@ async function getSavedDatasets(userId: string) {
     orderBy: { createdAt: "desc" },
   });
 
-  return savedDatasets.map((save) => save.dataset);
+  return savedDatasets.map(({ dataset }) => ({
+    ...dataset,
+    screen: datasetScreen(dataset),
+  }));
 }
 
 export default async function Dashboard() {

@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma, type TilesState } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   ackTileJob,
@@ -51,7 +51,7 @@ const inflightPulls = new Set<string>();
 async function commitOutcome(
   dataset: { id: string; tilesJobId: string },
   data: Prisma.DatasetUpdateManyMutationInput & {
-    tilesState: string;
+    tilesState: TilesState;
     tilesError: string | null;
   }
 ): Promise<boolean> {

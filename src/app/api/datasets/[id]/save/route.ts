@@ -5,7 +5,7 @@ import { SaveDatasetSchema, UnsaveDatasetSchema } from "@/schemas/dataset";
 import { trackEvent, getClientInfo } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getSaveLimit } from "@/lib/save-limit";
-import { awaitsFirstMap } from "@/lib/dataset-tiles";
+import { datasetScreen, SCREEN_SELECT } from "@/lib/dataset-screen";
 
 export async function POST(
   request: NextRequest,
@@ -30,7 +30,7 @@ export async function POST(
 
     const dataset = await prisma.dataset.findUnique({
       where: { id: datasetId },
-      select: { dataCount: true, tilesServedJobId: true, tilesState: true },
+      select: SCREEN_SELECT,
     });
 
     if (!dataset) {
@@ -46,8 +46,8 @@ export async function POST(
       },
     });
 
-    const hasNoMap = dataset.dataCount === 0 || awaitsFirstMap(dataset);
-    const notifyWhenReady = notifyRequested && hasNoMap;
+    const notifyWhenReady =
+      notifyRequested && datasetScreen(dataset) !== "map";
 
     if (existingSave && notifyRequested) {
       const save = notifyWhenReady
