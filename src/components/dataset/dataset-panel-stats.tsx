@@ -385,20 +385,20 @@ function BreakdownDetail({
             {label}
             {measure && <span className="text-gray-400">{`(${measure})`}</span>}
           </span>
-          <span className="text-right font-semibold tabular-nums text-white">
+          <span className="text-end font-semibold tabular-nums text-white">
             {nf.format(count)}
           </span>
-          <span className="min-w-[3ch] text-right tabular-nums text-gray-400">
+          <span className="min-w-[3ch] text-end tabular-nums text-gray-400">
             {formatPct(total > 0 ? (count / total) * 100 : 0)}
           </span>
         </Fragment>
         ))}
         <div className="col-span-3 border-t border-white/15" />
-        <span className="pl-3 text-gray-400">{totalLabel}</span>
-        <span className="text-right font-semibold tabular-nums text-white">
+        <span className="ps-3 text-gray-400">{totalLabel}</span>
+        <span className="text-end font-semibold tabular-nums text-white">
           {nf.format(total)}
         </span>
-        <span className="min-w-[3ch] text-right tabular-nums text-gray-400">
+        <span className="min-w-[3ch] text-end tabular-nums text-gray-400">
           {formatPct(100)}
         </span>
       </div>
@@ -496,7 +496,7 @@ function StatRow({
         />
       </div>
       <span
-        className={`flex-none text-right text-[11px] tabular-nums text-gray-500 ${valueClassName}`}
+        className={`flex-none text-end text-[11px] tabular-nums text-gray-500 ${valueClassName}`}
       >
         {value}
       </span>
@@ -523,7 +523,7 @@ function SectionHeader({
         {title}
       </h3>
       {value != null && (
-        <span className="ml-auto text-lg font-bold tabular-nums text-gray-900">
+        <span className="ms-auto text-lg font-bold tabular-nums text-gray-900">
           {value}
         </span>
       )}

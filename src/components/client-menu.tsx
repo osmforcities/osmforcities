@@ -36,7 +36,7 @@ export default function ClientMenu({ isLoggedIn }: ClientMenuProps) {
       <ModalOverlay className="fixed inset-0 z-50 bg-black/40 data-[entering]:animate-fade-in data-[exiting]:animate-fade-out">
         <Modal
           isDismissable
-          className="fixed right-0 top-0 h-[100dvh] w-80 max-w-[85vw] outline-none data-[entering]:animate-slide-in data-[exiting]:animate-slide-out"
+          className="fixed inset-e-0 top-0 h-[100dvh] w-80 max-w-[85vw] outline-none data-[entering]:animate-slide-in data-[exiting]:animate-slide-out"
         >
           <Dialog className="h-full bg-white shadow-xl">
             <Heading slot="title" className="sr-only">

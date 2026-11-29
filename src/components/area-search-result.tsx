@@ -31,7 +31,7 @@ export function AreaSearchResult({ area }: { area: AreaSearchResultData }) {
           </p>
         )}
       </div>
-      <div className="flex-shrink-0 ml-3">
+      <div className="flex-shrink-0 ms-3">
         <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-olive-100 text-olive-800">
           {getAreaCharacteristics(area, translateAddressType)[0]}
         </span>

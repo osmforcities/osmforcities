@@ -29,7 +29,7 @@ export function NavBarView({ isLoggedIn }: { isLoggedIn: boolean }) {
             <span className="hidden md:inline">{t("brandName")}</span>
           </Link>
 
-          <div className="flex flex-1 items-center justify-end mx-2 md:ml-8 md:mr-4">
+          <div className="flex flex-1 items-center justify-end mx-2 md:ms-8 md:me-4">
             <NavSearch />
           </div>
 
