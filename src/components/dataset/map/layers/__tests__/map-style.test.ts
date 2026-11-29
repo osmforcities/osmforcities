@@ -168,6 +168,16 @@ describe("polygonOutline", () => {
     expect(outline.ringZ12).toBe(points.strokeZ12);
   });
 
+  it("takes the dense look when the mean polygon is over 0.01 km2, however sparse", () => {
+    const { dense } = knobs.polygon;
+    expect(polygonOutline({ ...sparseProfile, meanAreaKm2: 0.45 })).toEqual({
+      ...dense,
+      ringZ10: 0,
+      ringZ12: 0,
+    });
+    expect(polygonOutline({ ...sparseProfile, meanAreaKm2: 0.01 }).ringZ12).toBeGreaterThan(0);
+  });
+
   it("follows the dataset's own point look", () => {
     const withDensePoints = polygonOutline({ ...sparseProfile, pointsPerKm2: 75 });
     expect(withDensePoints.widthZ12).toBeLessThan(polygonOutline(sparseProfile).widthZ12);
@@ -248,12 +258,12 @@ describe("buildPolygonLayers", () => {
 });
 
 describe("buildLineLayer", () => {
-  it("draws 2.5, 2.5 and 6 px at z8, z13 and z18, newer on top", () => {
+  it("draws 1.5, 2 and 5 px at z8, z13 and z18, newer on top", () => {
     const { paint, layout } = buildLineLayer(null);
     expect(zoomStops(paint["line-width"])).toEqual([
-      [8, 2.5],
-      [13, 2.5],
-      [18, 6],
+      [8, 1.5],
+      [13, 2],
+      [18, 5],
     ]);
     expect(paint["line-color"]).toEqual(ageStep(knobs.colors));
     expect(layout["line-sort-key"]).toEqual(AGE_SORT_KEY);

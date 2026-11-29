@@ -84,6 +84,8 @@ export type MapStyleKnobs = {
   line: { widthZ8: number; widthZ13: number; widthZ18: number };
   polygon: {
     denseFrom: number;
+    // Above this mean size the shapes show on their own: canals and lagoons bloat under a dot-sized outline
+    sparseMaxMeanKm2: number;
     // Outlined and ringed like this dataset's points, so a subpixel pool reads as a dot
     sparse: SparsePolygonLook;
     // A thin outline: the footprints read as a texture
@@ -145,9 +147,10 @@ export const DEFAULT_STYLE_KNOBS: MapStyleKnobs = {
   recent: {
     haloWidth: 1.5,
   },
-  line: { widthZ8: 2.5, widthZ13: 2.5, widthZ18: 6 },
+  line: { widthZ8: 1.5, widthZ13: 2, widthZ18: 5 },
   polygon: {
     denseFrom: 75,
+    sparseMaxMeanKm2: 0.01,
     // Under a full diameter: a full one turns schools and parks into blobs
     sparse: { pointDiameterShare: 0.7, separatorFromZoom: 14, separatorToZoom: 16 },
     dense: { widthZ10: 1, widthZ12: 1, separatorFromZoom: 13, separatorToZoom: 14 },
@@ -241,12 +244,23 @@ export function buildLineLayer(
   };
 }
 
+export function hasDensePolygonLook(
+  profile: GeometryProfile,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+) {
+  const { denseFrom, sparseMaxMeanKm2 } = knobs.polygon;
+  return (
+    profile.areasPerKm2 >= denseFrom ||
+    (profile.meanAreaKm2 ?? 0) > sparseMaxMeanKm2
+  );
+}
+
 export function polygonOutline(
   profile: GeometryProfile,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
 ): PolygonOutline {
   const { polygon } = knobs;
-  if (profile.areasPerKm2 >= polygon.denseFrom) {
+  if (hasDensePolygonLook(profile, knobs)) {
     return { ...polygon.dense, ringZ10: 0, ringZ12: 0 };
   }
   const points = pointLook(profile.pointsPerKm2, knobs);
