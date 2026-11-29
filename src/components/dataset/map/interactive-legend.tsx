@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Button, Checkbox } from "react-aria-components";
 import { Check, ChevronUp, Layers } from "lucide-react";
 import type { LegendCategory } from "@/lib/curated-themes";
+import { PALETTES } from "@/lib/map-palettes";
 
 export type { LegendCategory };
 
@@ -118,18 +119,24 @@ export function InteractiveLegend({
                 }`
               }
             >
-              {/* Swatch doubles as checkbox: filled + check = visible,
-                  hollow color outline = hidden */}
               <span
                 aria-hidden="true"
                 className="w-4 h-4 rounded-sm border-2 shrink-0 flex items-center justify-center"
                 style={{
                   borderColor: category.color,
-                  backgroundColor: hidden ? "transparent" : category.color,
+                  backgroundColor: hidden
+                    ? "transparent"
+                    : category.hollow
+                      ? PALETTES.categorical.hollowFill
+                      : category.color,
                 }}
               >
                 {!hidden && (
-                  <Check className="w-3 h-3 text-white" strokeWidth={3} />
+                  <Check
+                    className={category.hollow ? "w-3 h-3" : "w-3 h-3 text-white"}
+                    style={category.hollow ? { color: category.color } : undefined}
+                    strokeWidth={3}
+                  />
                 )}
               </span>
               <span

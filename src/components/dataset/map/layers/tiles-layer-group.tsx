@@ -4,9 +4,9 @@ import type { FilterSpecification } from "maplibre-gl";
 import {
   POLYGON_STYLE,
   LINE_STYLE,
-  POINT_STYLE,
   AGE_SORT_KEY,
-  buildPointRadiusForCount,
+  buildPointLayer,
+  pointLook,
   buildPolygonStrokeWidth,
   buildLineWidth,
   DEFAULT_STYLE_KNOBS,
@@ -21,21 +21,8 @@ import type { CuratedTheme } from "@/lib/curated-themes";
 import { BASEMAP_LABELS_ANCHOR } from "@/lib/map-tiles";
 import { TILES_SOURCE_LAYER } from "@/lib/dataset-tiles";
 import { buildCuratedColorExpression } from "@/lib/curated-themes";
-import { PALETTES } from "@/lib/map-palettes";
 
 const TILES_SOURCE_ID = "dataset-tiles";
-
-function buildThemePointPaint(themeColor: unknown[] | null, count: number) {
-  return {
-    ...POINT_STYLE,
-    "circle-radius": themeColor ? 4 : buildPointRadiusForCount(count),
-    "circle-color": themeColor ?? POINT_STYLE["circle-color"],
-    "circle-stroke-color": themeColor
-      ? PALETTES.categorical.stroke
-      : POINT_STYLE["circle-stroke-color"],
-    "circle-stroke-width": themeColor ? 1 : POINT_STYLE["circle-stroke-width"],
-  };
-}
 
 function buildThemePolygonFillPaint(themeColor: unknown[] | null) {
   return themeColor
@@ -78,15 +65,14 @@ function geometryFilter(
 type TilesLayerGroupProps = {
   /** pmtiles:// URL of the archive. */
   tilesUrl: string;
-  /** Sizes the default point radius. */
-  pointCount: number;
+  pointsPerKm2: number;
   curatedTheme: CuratedTheme | null;
   visibilityFilter?: FilterSpecification;
 };
 
 export function TilesLayerGroup({
   tilesUrl,
-  pointCount,
+  pointsPerKm2,
   curatedTheme,
   visibilityFilter,
 }: TilesLayerGroupProps) {
@@ -101,16 +87,10 @@ export function TilesLayerGroup({
   const strokePaint: Record<string, unknown> =
     buildThemePolygonStrokePaint(themeColor);
   const linePaint: Record<string, unknown> = buildThemeLinePaint(themeColor);
-  const pointPaint: Record<string, unknown> = buildThemePointPaint(
-    themeColor,
-    pointCount
-  );
+  const point = buildPointLayer(pointLook(pointsPerKm2), curatedTheme);
   const lineLayout: Record<string, unknown> | undefined = themeColor
     ? undefined
     : { "line-sort-key": AGE_SORT_KEY };
-  const pointLayout: Record<string, unknown> | undefined = themeColor
-    ? undefined
-    : { "circle-sort-key": AGE_SORT_KEY };
 
   return (
     <Source id={TILES_SOURCE_ID} type="vector" url={tilesUrl}>
@@ -145,8 +125,8 @@ export function TilesLayerGroup({
         beforeId={BASEMAP_LABELS_ANCHOR}
         type="circle"
         filter={geometryFilter("Point", visibilityFilter)}
-        paint={pointPaint}
-        {...(pointLayout && { layout: pointLayout })}
+        paint={point.paint}
+        layout={point.layout}
       />
     </Source>
   );

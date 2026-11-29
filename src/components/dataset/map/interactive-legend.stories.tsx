@@ -31,7 +31,7 @@ const surfaceCategories: LegendCategory[] = [
   { id: "concrete", label: "concrete", color: PALETTES.categorical.tableau10[2], count: 96 },
   { id: "sand", label: "sand", color: PALETTES.categorical.tableau10[3], count: 12 },
   { id: OTHER_CATEGORY, label: "Other", color: PALETTES.categorical.other, count: 31 },
-  { id: MISSING_CATEGORY, label: "Not specified", color: PALETTES.categorical.missing, count: 1406, muted: true },
+  { id: MISSING_CATEGORY, label: "Not specified", color: PALETTES.categorical.missingRing, count: 1406, muted: true, hollow: true },
 ];
 
 /** Stateful wrapper so toggles and view switches work in the story canvas. */
@@ -97,6 +97,18 @@ export const TagViewWithOtherAndMissing: Story = {
     hiddenIds: new Set<string>(),
     onViewChange: fn(),
     onToggle: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const swatch = (name: RegExp) =>
+      canvas
+        .getByRole("checkbox", { name })
+        .closest("label")!
+        .querySelector<HTMLElement>("span[aria-hidden]")!;
+    const missing = canvas.getByRole("checkbox", { name: /Not specified/ });
+    await expect(missing).toBeChecked();
+    await expect(swatch(/Not specified/).style.backgroundColor).toBe("rgb(255, 255, 255)");
+    await expect(swatch(/asphalt/).style.backgroundColor).not.toBe("rgb(255, 255, 255)");
   },
 };
 

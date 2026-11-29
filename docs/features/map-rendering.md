@@ -26,6 +26,14 @@ Terms: attribution is required. MapLibre adds it from the source TileJSON (OpenF
 
 Single source of truth: `src/components/dataset/map/layers/map-style.ts` (`DEFAULT_STYLE_KNOBS`). Rationale for each choice is commented inline there. Highlights: Viridis age ramp (dark = recent), washed basemap, olive AOI boundary, size reinforces recency. Live-tune via the dev-only Tune panel (osmforcities-map-style-tuning skill).
 
+### Point looks
+
+Points take a sparse or a dense look from the dataset's stored local density (`geometryMix.pointsPerKm2`, [ADR 0003](../adr/0003-map-looks-read-local-density.md)): dense from 75 per km2. Sparse points are larger dots at city zoom, dense ones small, and both grow with zoom and meet from z15. Datasets baked before the tiler stored the number fall back to a count over the bbox (`geometryProfile()`).
+
+- The default view adds the age boost to each dot, so newer edits are larger.
+- Tag views use the same look at the default view's majority size (very old), so switching views changes only colors.
+- Untagged points in a tag view are hollow (white fill, gray ring) and drawn below the tagged ones. The legend's missing row is hollow too.
+
 ## Style gallery
 
 Verify style changes on the dev-only gallery at `/en/dev/map-gallery` (404 outside `next dev`). It renders each case in `src/lib/map-gallery.ts` at z11, z12, z14 and z16 around the same center, drawn from its served archive. Fixed zooms are the point, so the gallery skips `computeInitialViewState`.

@@ -1,3 +1,5 @@
+const GRAY_400 = '#9ca3af';
+
 /**
  * Color palettes for curated map themes.
  *
@@ -20,8 +22,10 @@ export const PALETTES = {
       '#9c755f', // brown
       '#bab0ac', // gray
     ] as const,
-    other: '#9ca3af', // for values beyond the top colors
+    other: GRAY_400, // for values beyond the top colors
     missing: '#d1d5db', // for features lacking the tag entirely
+    missingRing: GRAY_400, // ring vs solid tells it apart from other
+    hollowFill: '#ffffff',
     stroke: 'rgba(255, 255, 255, 0.8)', // for categorical point stroke
   },
 } as const;

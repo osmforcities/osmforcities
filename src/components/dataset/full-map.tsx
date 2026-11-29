@@ -15,7 +15,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useTranslations, useLocale } from "next-intl";
 import type { Dataset } from "@/schemas/dataset";
 import { TilesLayerGroup } from "./map/layers/tiles-layer-group";
-import { tilesPointCount } from "@/lib/dataset-tiles";
+import { geometryProfile } from "@/lib/geometry-profile";
 import { ensurePmtilesProtocol } from "@/lib/pmtiles-protocol";
 import { AoiBoundaryLayer } from "./map/aoi-boundary-layer";
 import {
@@ -78,7 +78,7 @@ export const DatasetFullMap = forwardRef<
   const mapRef = useRef<MapRef | null>(null);
 
   const { tilesPath, initialViewState, hasData } = useMapData({ dataset });
-  const pointCount = tilesPointCount(dataset);
+  const { pointsPerKm2 } = geometryProfile(dataset);
 
   const {
     selectedFeature,
@@ -235,14 +235,14 @@ export const DatasetFullMap = forwardRef<
             {tilesPath && (
               <TilesLayerGroup
                 tilesUrl={`pmtiles://${tilesPath}`}
-                pointCount={pointCount}
+                pointsPerKm2={pointsPerKm2}
                 curatedTheme={activeTheme}
                 visibilityFilter={visibilityFilter}
               />
             )}
             {/* Panel writes age paint to the shared layers; keep it out of
                 curated-theme views so it cannot stomp their colors */}
-            {!activeTheme && <StyleTuningPanel pointCount={pointCount} />}
+            {!activeTheme && <StyleTuningPanel pointsPerKm2={pointsPerKm2} />}
             {selectedFeature && (
               <Source
                 id="highlight-feature"
