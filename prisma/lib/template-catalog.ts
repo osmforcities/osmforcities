@@ -315,11 +315,15 @@ function parseCondition(condition: string): [key: string, value: string] {
   return [key, value];
 }
 
+function isWildcard(value: string): boolean {
+  return value === "" || value === "*";
+}
+
 function groupCovers(parentGroup: string, childGroup: string): boolean {
   const childValues = new Map(childGroup.split("&").map(parseCondition));
   return parentGroup.split("&").map(parseCondition).every(([key, value]) => {
-    if (!childValues.has(key)) return false;
-    return value === "" || value === "*" || childValues.get(key) === value;
+    const childValue = childValues.get(key);
+    return childValue !== undefined && (isWildcard(value) || childValue === value);
   });
 }
 
@@ -394,9 +398,9 @@ export function buildOverpassQuery(selector: string): string {
       .split("&")
       .map((p) => p.trim())
       .filter(Boolean)
-      .map((condition) => {
-        const [key, value] = condition.split("=");
-        if (!value || value === "*") return `"${key}"`;
+      .map(parseCondition)
+      .map(([key, value]) => {
+        if (isWildcard(value)) return `"${key}"`;
         return MULTI_VALUE_KEYS.has(key)
           ? `"${key}"~"(^|;)${escapeRegex(value)}(;|$)"`
           : `"${key}"="${escapeQuoted(value)}"`;
