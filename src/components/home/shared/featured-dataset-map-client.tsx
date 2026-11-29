@@ -16,6 +16,7 @@ import type { ProcessedDatasetStats } from "@/lib/dataset-stats";
 import { DatasetStatsRow } from "@/components/ui/dataset-stats-row";
 import { TilesLayerGroup } from "@/components/dataset/map/layers/tiles-layer-group";
 import { ensurePmtilesProtocol } from "@/lib/pmtiles-protocol";
+import { ensureRtlTextPlugin } from "@/lib/maplibre-rtl-text";
 import type { HeroTiles } from "@/lib/featured-hero";
 import type { Bbox } from "@/types/geojson";
 import { AoiBoundaryLayer } from "@/components/dataset/map/aoi-boundary-layer";
@@ -31,6 +32,7 @@ import { AGE_CATEGORY_ORDER } from "@/lib/feature-age";
 import { useAreaBoundary } from "@/hooks/useAreaBoundary";
 
 ensurePmtilesProtocol();
+ensureRtlTextPlugin();
 
 function applyViewState(map: MapRef | null, viewState: InitialViewState) {
   if (!map) return;
