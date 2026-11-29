@@ -133,8 +133,8 @@ export function InteractiveLegend({
               >
                 {!hidden && (
                   <Check
-                    className="w-3 h-3"
-                    style={{ color: category.hollow ? category.color : "white" }}
+                    className={category.hollow ? "w-3 h-3" : "w-3 h-3 text-white"}
+                    style={category.hollow ? { color: category.color } : undefined}
                     strokeWidth={3}
                   />
                 )}
