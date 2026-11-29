@@ -2,6 +2,7 @@ import { test, expect } from "./test-setup";
 import {
   createTestUser,
   cleanupTestUser,
+  cleanupTestAreas,
   setupAuthenticationWithLogin,
   type TestUser,
 } from "./utils/auth";
@@ -22,10 +23,10 @@ test.describe("Dashboard Page - Essential Workflows", () => {
   });
 
   test.afterEach(async () => {
-    // Clean up test user
     if (testUser) {
       await cleanupTestUser(testUser.id);
     }
+    await cleanupTestAreas();
   });
 
   test("should display dashboard title and subtitle", async ({ page }) => {
@@ -67,12 +68,9 @@ test.describe("Dashboard Page - Essential Workflows", () => {
     const prisma = new PrismaClient();
 
     // Get a template
-    const template = await prisma.template.findFirst({
+    const template = await prisma.template.findFirstOrThrow({
       include: { category: true },
     });
-    if (!template) {
-      throw new Error("No template found in database");
-    }
 
     // Create a test area
     const testArea = await prisma.area.create({
@@ -143,12 +141,9 @@ test.describe("Dashboard Page - Essential Workflows", () => {
     // Create a test dataset and watch it
     const prisma = new PrismaClient();
 
-    const template = await prisma.template.findFirst({
+    const template = await prisma.template.findFirstOrThrow({
       include: { category: true },
     });
-    if (!template) {
-      throw new Error("No template found in database");
-    }
 
     const testArea = await prisma.area.create({
       data: {
@@ -205,12 +200,9 @@ test.describe("Dashboard Page - Essential Workflows", () => {
     // Create a test dataset and watch it
     const prisma = new PrismaClient();
 
-    const template = await prisma.template.findFirst({
+    const template = await prisma.template.findFirstOrThrow({
       include: { category: true },
     });
-    if (!template) {
-      throw new Error("No template found in database");
-    }
 
     const testArea = await prisma.area.create({
       data: {
@@ -283,12 +275,9 @@ test.describe("Dashboard Page - Essential Workflows", () => {
     // Create a test dataset and save it
     const prisma = new PrismaClient();
 
-    const template = await prisma.template.findFirst({
+    const template = await prisma.template.findFirstOrThrow({
       include: { category: true },
     });
-    if (!template) {
-      throw new Error("No template found in database");
-    }
 
     const testArea = await prisma.area.create({
       data: {
@@ -337,12 +326,9 @@ test.describe("Dashboard Page - Essential Workflows", () => {
     // Create a test dataset to ensure grid is visible
     const prisma = new PrismaClient();
 
-    const template = await prisma.template.findFirst({
+    const template = await prisma.template.findFirstOrThrow({
       include: { category: true },
     });
-    if (!template) {
-      throw new Error("No template found in database");
-    }
 
     const testArea = await prisma.area.create({
       data: {
@@ -402,9 +388,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
     const prisma = new PrismaClient();
 
     const templates = await prisma.template.findMany({ take: 2 });
-    if (templates.length < 2) {
-      throw new Error("Need at least 2 templates in database");
-    }
+    expect(templates).toHaveLength(2);
 
     const testArea = await prisma.area.create({
       data: {

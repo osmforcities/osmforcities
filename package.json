@@ -8,7 +8,7 @@
     "dev:test": "NODE_ENV=test next dev",
     "build": "BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ) COMMIT_HASH=$(git rev-parse HEAD 2>/dev/null || echo 'unknown') next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint --max-warnings 0 .",
     "lint:fix": "eslint --fix .",
     "type-check": "tsc --noEmit",
     "fallow": "fallow dead-code",
