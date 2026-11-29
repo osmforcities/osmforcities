@@ -22,6 +22,7 @@ export const GeometryMixSchema = z.object({
   areaKm2: z.number().nonnegative(),
   pointsPerKm2: z.number().nonnegative().optional(),
   areasPerKm2: z.number().nonnegative().optional(),
+  cellOverlap: z.array(z.tuple([z.number().positive(), z.number().nonnegative()])).optional(),
 });
 export type GeometryMix = z.infer<typeof GeometryMixSchema>;
 

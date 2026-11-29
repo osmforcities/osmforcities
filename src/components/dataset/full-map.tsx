@@ -239,6 +239,7 @@ export const DatasetFullMap = forwardRef<
                 profile={profile}
                 curatedTheme={activeTheme}
                 visibilityFilter={visibilityFilter}
+                templateId={dataset.template.id}
               />
             )}
             {/* Panel writes age paint to the shared layers; keep it out of

@@ -1,14 +1,16 @@
 import {
+  AGE_CATEGORY_ORDER,
   ageStep,
   type AgeCategory,
   type AgeCategoryValues,
 } from "@/lib/feature-age";
 import {
   buildCuratedColorExpression,
+  buildCuratedValueExpression,
   whenTagMissing,
   type CuratedTheme,
 } from "@/lib/curated-themes";
-import type { GeometryProfile } from "@/lib/geometry-profile";
+import type { CellOverlap, GeometryProfile } from "@/lib/geometry-profile";
 import { PALETTES } from "@/lib/map-palettes";
 import type { HighlightLayerKey } from "./layer-ids";
 
@@ -18,6 +20,7 @@ export type AgeCategoryColors = AgeCategoryValues<string>;
 type LayerStyle = {
   paint: Record<string, unknown>;
   layout: Record<string, unknown>;
+  minzoom?: number;
 };
 
 export type PointLook = {
@@ -104,6 +107,17 @@ export type MapStyleKnobs = {
     hoverWidth: number;
     haloWidth: number;
   };
+  marker: {
+    maxCrowdedShare: number;
+    earliestZoom: number;
+    latestZoom: number;
+    // Where polygons are the main kind: areas this large on average read as shapes already (parks)
+    largeAreaM2: number;
+    radius: number;
+    ringWidth: number;
+    padding: number;
+    glyphSize: number;
+  };
   boundary: { color: string; width: number; opacity: number };
 };
 
@@ -173,6 +187,17 @@ export const DEFAULT_STYLE_KNOBS: MapStyleKnobs = {
     selectedWidth: 2,
     hoverWidth: 1,
     haloWidth: 1,
+  },
+  marker: {
+    // High on purpose: touching markers still read one by one, so sparse datasets get icons at city zoom
+    maxCrowdedShare: 0.75,
+    earliestZoom: 11,
+    latestZoom: 14,
+    largeAreaM2: 20_000,
+    radius: 10,
+    ringWidth: 1.5,
+    padding: 2,
+    glyphSize: 13,
   },
   // Administrative boundary: brand olive (design token olive-500) so it
   // reads as chrome, not data; the old #0b4ad8 blue collided with the
@@ -630,6 +655,129 @@ export function buildDatasetLayers(
     knobs
   );
   return { polygon, line, point, highlight };
+}
+
+const EARTH_CIRCUMFERENCE_M = 40_075_016.686;
+const TILE_SIZE_PX = 512;
+
+// Calibrated on the gallery datasets: a marker crowds any other within twice its size
+const MARKER_REACH = 2;
+
+// Infinity when the widest cell already has room, null when even the smallest is crowded
+function roomyCellSizeM(stored: CellOverlap, maxShare: number): number | null {
+  const overlap = [...stored].sort(([a], [b]) => b - a);
+  const roomy = overlap.findIndex(([, share]) => share <= maxShare);
+  if (roomy < 0) return null;
+  if (roomy === 0) return Infinity;
+  const [size, share] = overlap[roomy];
+  const [widerSize, widerShare] = overlap[roomy - 1];
+  const along = (widerShare - maxShare) / (widerShare - share);
+  return widerSize * (size / widerSize) ** along;
+}
+
+export function markerSizePx(marker: MapStyleKnobs["marker"]) {
+  return 2 * (marker.radius + marker.ringWidth + marker.padding);
+}
+
+export function markerStartZoom(
+  profile: GeometryProfile,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+): number | null {
+  const { marker } = knobs;
+  if (!profile.cellOverlap || profile.latitude === undefined) return null;
+  const meanAreaM2 = (profile.meanAreaKm2 ?? 0) * 1_000_000;
+  if (profile.polygonsAreMainKind && meanAreaM2 >= marker.largeAreaM2) return null;
+  const cellSizeM = roomyCellSizeM(profile.cellOverlap, marker.maxCrowdedShare);
+  if (cellSizeM === null) return null;
+  const reachPx = MARKER_REACH * markerSizePx(marker);
+  const metresPerPxAtZ0 =
+    (EARTH_CIRCUMFERENCE_M * Math.cos(profile.latitude * (Math.PI / 180))) /
+    TILE_SIZE_PX;
+  const zoom = Math.log2((reachPx * metresPerPxAtZ0) / cellSizeM);
+  return zoom > marker.latestZoom ? null : Math.max(marker.earliestZoom, zoom);
+}
+
+export const MARKER_RING_IMAGE = "marker-ring";
+export const MARKER_HOVER_RING_IMAGE = "marker-hover-ring";
+
+export function markerImageName(templateId: string, discColor: string) {
+  return `marker-${templateId}-${discColor}`;
+}
+
+export function hollowMarkerImageName(templateId: string) {
+  return `marker-${templateId}-hollow`;
+}
+
+function wcagLuminance(hexColor: string) {
+  const [red, green, blue] = [1, 3, 5].map((start) => {
+    const channel = parseInt(hexColor.slice(start, start + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+// A little past equal contrast, so mid-tones (reds, greens, blues) keep the white icon
+const LIGHT_DISC_LUMINANCE = 0.3;
+
+export function markerGlyphColor(discColor: string, knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS) {
+  return wcagLuminance(discColor) > LIGHT_DISC_LUMINANCE ? knobs.highlight.color : "#ffffff";
+}
+
+export function markerDiscColors(
+  curatedTheme: CuratedTheme | null,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+) {
+  return curatedTheme
+    ? [...new Set([...curatedTheme.colorMap.values(), PALETTES.categorical.other])]
+    : [...new Set(Object.values(knobs.colors))];
+}
+
+function mapAgeValues<T, U>(values: AgeCategoryValues<T>, map: (value: T) => U) {
+  return Object.fromEntries(
+    AGE_CATEGORY_ORDER.map((category) => [category, map(values[category])])
+  ) as AgeCategoryValues<U>;
+}
+
+// Every feature keeps its marker and close ones overlap: hiding them on collision would mix icons and dots
+export function buildMarkerLayers(
+  startZoom: number,
+  templateId: string,
+  curatedTheme: CuratedTheme | null,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+): Record<"marker" | "markerHoverRing" | "markerRing", LayerStyle> {
+  const image = (color: string) => markerImageName(templateId, color);
+  const placement = {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+  };
+  // No fade in: a half-shown marker over its dot would mix icons and dots
+  return {
+    marker: {
+      minzoom: startZoom,
+      layout: {
+        ...placement,
+        "icon-image": curatedTheme
+          ? whenTagMissing(
+              curatedTheme,
+              hollowMarkerImageName(templateId),
+              buildCuratedValueExpression(curatedTheme, image)
+            )
+          : ageStep(mapAgeValues(knobs.colors, image)),
+        "symbol-sort-key": curatedTheme ? untaggedBelow(curatedTheme) : AGE_SORT_KEY,
+      },
+      paint: {},
+    },
+    markerHoverRing: {
+      minzoom: startZoom,
+      layout: { ...placement, "icon-image": MARKER_HOVER_RING_IMAGE },
+      paint: { "icon-opacity": whenSelected(0, ["case", HOVERED, 1, 0]) },
+    },
+    markerRing: {
+      minzoom: startZoom,
+      layout: { ...placement, "icon-image": MARKER_RING_IMAGE },
+      paint: { "icon-opacity": whenSelected(1, 0) },
+    },
+  };
 }
 
 export function buildBoundaryStyle(knobs: MapStyleKnobs) {

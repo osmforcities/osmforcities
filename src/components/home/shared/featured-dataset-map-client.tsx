@@ -171,6 +171,7 @@ export function FeaturedDatasetMapClient({
             tilesUrl={tiles.url}
             profile={tiles.profile}
             curatedTheme={openingTheme}
+            templateId={templateId}
           />
         )}
         <MapZoomControl />

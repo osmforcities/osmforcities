@@ -230,14 +230,9 @@ export function buildTagVisibilityFilter(
  * gray. Applies to circle-color, line-color, and fill-color alike.
  */
 export function buildCuratedColorExpression(theme: CuratedTheme): unknown[] {
-  const matchParts: unknown[] = [];
-  for (const [value, color] of theme.colorMap.entries()) {
-    matchParts.push(value, color);
-  }
-
   const valueColor =
-    matchParts.length > 0
-      ? ["match", tagValue(theme.field), ...matchParts, PALETTES.categorical.other]
+    theme.colorMap.size > 0
+      ? buildCuratedValueExpression(theme, (color) => color)
       : ["to-color", PALETTES.categorical.other];
 
   return whenTagMissing(
@@ -245,6 +240,21 @@ export function buildCuratedColorExpression(theme: CuratedTheme): unknown[] {
     ["to-color", PALETTES.categorical.missing],
     valueColor
   );
+}
+
+/** A per-value expression for a curated theme, built from each value's palette color. */
+export function buildCuratedValueExpression(
+  theme: CuratedTheme,
+  fromColor: (color: string) => unknown
+): unknown {
+  const matchParts = [...theme.colorMap].flatMap(([value, color]) => [
+    value,
+    fromColor(color),
+  ]);
+  const other = fromColor(PALETTES.categorical.other);
+  return matchParts.length > 0
+    ? ["match", tagValue(theme.field), ...matchParts, other]
+    : other;
 }
 
 export function whenTagMissing(

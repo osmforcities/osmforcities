@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { DatasetSchema, withTilesState } from "@/schemas/dataset";
+import {
+  DatasetSchema,
+  GeometryMixSchema,
+  withTilesState,
+} from "@/schemas/dataset";
 
 describe("DatasetSchema.tilesState", () => {
   const shape = DatasetSchema.pick({ tilesState: true });
@@ -31,5 +35,22 @@ describe("withTilesState", () => {
 
   it("throws on a value the screen rule cannot place", () => {
     expect(() => withTilesState({ tilesState: "queued" })).toThrow();
+  });
+});
+
+describe("GeometryMixSchema.cellOverlap", () => {
+  const mix = { points: 2, lines: 0, areas: 91, lineKm: 0, areaKm2: 0.006 };
+
+  it("is optional: older stats still parse", () => {
+    expect(GeometryMixSchema.parse(mix)).toEqual(mix);
+  });
+
+  it("keeps the crowding numbers", () => {
+    const cellOverlap = [[1024, 0.66], [512, 0.44]];
+    expect(GeometryMixSchema.parse({ ...mix, cellOverlap }).cellOverlap).toEqual(cellOverlap);
+  });
+
+  it("rejects a negative share", () => {
+    expect(GeometryMixSchema.safeParse({ ...mix, cellOverlap: [[1024, -0.1]] }).success).toBe(false);
   });
 });
