@@ -21,15 +21,20 @@ type Context = { params: Promise<{ path: string[] }> };
 const FIXTURES = path.join(process.cwd(), "src/lib/mocks/tiler");
 const notFound = () => new NextResponse(null, { status: 404 });
 
+const SWITCHES = [
+  "overpassCount",
+  "overpassEmpty",
+  "countTimesOut",
+  "countHeld",
+  "submitFails",
+  "tilerDown",
+] as const;
+type Switches = Pick<ReturnType<typeof mockTilerState>, (typeof SWITCHES)[number]>;
+
 type ControlBody =
   | { reset: true }
-  | { overpassCount: number | null }
-  | { overpassEmpty: boolean }
-  | { countTimesOut: boolean }
-  | { countHeld: boolean }
-  | { submitFails: boolean }
-  | { tilerDown: boolean }
-  | ({ jobId: string; stats?: unknown } & Omit<TileJob, "id">);
+  | ({ jobId: string; stats?: unknown } & Omit<TileJob, "id">)
+  | Partial<Switches>;
 
 export async function GET(_request: NextRequest, { params }: Context) {
   if (!isTestAuthEnabled()) return notFound();
@@ -72,16 +77,15 @@ export async function POST(request: NextRequest, { params }: Context) {
 
   const body = (await request.json()) as ControlBody;
   if ("reset" in body) resetMockTiler();
-  else if ("overpassCount" in body) state.overpassCount = body.overpassCount;
-  else if ("overpassEmpty" in body) state.overpassEmpty = body.overpassEmpty;
-  else if ("countTimesOut" in body) state.countTimesOut = body.countTimesOut;
-  else if ("countHeld" in body) state.countHeld = body.countHeld;
-  else if ("submitFails" in body) state.submitFails = body.submitFails;
-  else if ("tilerDown" in body) state.tilerDown = body.tilerDown;
-  else {
+  else if ("jobId" in body) {
     const { jobId, stats, ...job } = body;
     state.jobs.set(jobId, { id: jobId, ...job });
     if (stats) state.stats.set(jobId, stats);
+  } else {
+    Object.assign(
+      state,
+      Object.fromEntries(SWITCHES.filter((key) => key in body).map((key) => [key, body[key]]))
+    );
   }
   return new NextResponse(null, { status: 204 });
 }
