@@ -300,9 +300,13 @@ export function hasDensePolygonLook(
   );
 }
 
+// The thick outline thins into the true shape over this span, ending where markers show
+const TRUE_SIZE_HANDOFF_ZOOMS = 0.5;
+
 export function polygonOutline(
   profile: GeometryProfile,
-  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS,
+  markersShown = false
 ): PolygonOutline {
   const { polygon } = knobs;
   if (hasDensePolygonLook(profile, knobs)) {
@@ -311,10 +315,10 @@ export function polygonOutline(
   const points = pointLook(profile.pointsPerKm2, knobs);
   const { pointDiameterShare, ...sparseSpan } = polygon.sparse;
   // Once markers show, the polygon under each one draws at its true size instead of sticking out around it
-  const startZoom = markerStartZoom(profile, knobs);
+  const startZoom = markersShown ? markerStartZoom(profile, knobs) : null;
   const span =
     startZoom !== null && startZoom < sparseSpan.separatorToZoom
-      ? { separatorFromZoom: startZoom - MARKER_FADE_ZOOMS, separatorToZoom: startZoom }
+      ? { separatorFromZoom: startZoom - TRUE_SIZE_HANDOFF_ZOOMS, separatorToZoom: startZoom }
       : sparseSpan;
   const width = (radius: number) =>
     2 * (radius + knobs.radiusBoost["very-old"]) * pointDiameterShare;
@@ -652,9 +656,10 @@ function buildHighlightLayers(
 export function buildDatasetLayers(
   profile: GeometryProfile,
   curatedTheme: CuratedTheme | null,
-  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS,
+  markersShown = false
 ) {
-  const outline = polygonOutline(profile, knobs);
+  const outline = polygonOutline(profile, knobs, markersShown);
   const look = pointLook(profile.pointsPerKm2, knobs);
   const polygon = buildPolygonLayers(outline, curatedTheme, knobs);
   const line = buildLineLayer(curatedTheme, knobs);

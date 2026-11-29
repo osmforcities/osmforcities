@@ -53,11 +53,6 @@ export function TilesLayerGroup({
   visibilityFilter,
   templateId,
 }: TilesLayerGroupProps) {
-  // ageStep stamps Date.now(), so a rebuild on every render would reload the tiles
-  const { polygon, line, point, highlight } = useMemo(
-    () => buildDatasetLayers(profile, curatedTheme),
-    [profile, curatedTheme]
-  );
   const startZoom = useMemo(() => markerStartZoom(profile), [profile]);
   const markerColors = useMemo(() => markerDiscColors(curatedTheme), [curatedTheme]);
   const markerImagesReady = useMarkerImages(
@@ -70,6 +65,12 @@ export function TilesLayerGroup({
         ? buildMarkerLayers(startZoom, templateId, curatedTheme)
         : null,
     [markerImagesReady, templateId, startZoom, curatedTheme]
+  );
+  const markersShown = markers !== null;
+  // ageStep stamps Date.now(), so a rebuild on every render would reload the tiles
+  const { polygon, line, point, highlight } = useMemo(
+    () => buildDatasetLayers(profile, curatedTheme, undefined, markersShown),
+    [profile, curatedTheme, markersShown]
   );
 
   const highlightLayers = (polygons: boolean) =>

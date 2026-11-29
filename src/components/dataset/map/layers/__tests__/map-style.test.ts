@@ -193,13 +193,18 @@ describe("polygonOutline", () => {
   });
 
   it("draws true size under markers from their start zoom", () => {
-    const outline = polygonOutline(withMarkersFrom([0.5, 0.4, 0.3, 0.2, 0.1, 0, 0]));
+    const outline = polygonOutline(withMarkersFrom([0.5, 0.4, 0.3, 0.2, 0.1, 0, 0]), knobs, true);
     expect(outline.separatorFromZoom).toBe(10.5);
     expect(outline.separatorToZoom).toBe(11);
   });
 
+  it("keeps the thick outline while no marker is drawn over it", () => {
+    const outline = polygonOutline(withMarkersFrom([0.5, 0.4, 0.3, 0.2, 0.1, 0, 0]));
+    expect(outline.separatorFromZoom).toBe(knobs.polygon.sparse.separatorFromZoom);
+  });
+
   it("keeps the street-zoom separator span when markers start later", () => {
-    const outline = polygonOutline(withMarkersFrom([1, 1, 1, 1, 1, 1, 1]));
+    const outline = polygonOutline(withMarkersFrom([1, 1, 1, 1, 1, 1, 1]), knobs, true);
     expect(outline.separatorFromZoom).toBe(knobs.polygon.sparse.separatorFromZoom);
   });
 });
