@@ -7,6 +7,10 @@ import { mapStyle } from "@/lib/map-tiles";
 import { ensurePmtilesProtocol } from "@/lib/pmtiles-protocol";
 import { Link } from "@/i18n/navigation";
 import { TilesLayerGroup } from "@/components/dataset/map/layers/tiles-layer-group";
+import { markerStartZoom } from "@/components/dataset/map/layers/map-style";
+import { MARKER_LAYERS } from "@/components/dataset/map/layers/layer-ids";
+import type { Map as MapLibreMap } from "maplibre-gl";
+import { getTemplateIconSymbol } from "@/lib/category-icons";
 import {
   DatasetFullMap,
   type MapPosition,
@@ -426,17 +430,30 @@ function GalleryCellView({
         interactive={false}
         attributionControl={false}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
-        onLoad={({ target }) =>
-          target.once("idle", () =>
-            onCapture(cell.captureOrder, target.getCanvas().toDataURL())
-          )
-        }
+        onLoad={({ target }) => {
+          const startZoom = markerStartZoom(dataset.profile);
+          const awaitsMarkers =
+            startZoom !== null &&
+            cell.zoom >= startZoom &&
+            getTemplateIconSymbol(dataset.detail.template.id) !== null;
+          // Marker images load after the first idle, so wait for their layer
+          const captureWhenDrawn = (map: MapLibreMap) => {
+            if (awaitsMarkers && !map.getLayer(MARKER_LAYERS[0].id)) {
+              map.once("idle", () => captureWhenDrawn(map));
+              map.triggerRepaint();
+              return;
+            }
+            onCapture(cell.captureOrder, map.getCanvas().toDataURL());
+          };
+          target.once("idle", () => captureWhenDrawn(target));
+        }}
       >
         {dataset.tilesPath && (
           <TilesLayerGroup
             tilesUrl={`pmtiles://${dataset.tilesPath}`}
             profile={dataset.profile}
             curatedTheme={null}
+            templateId={dataset.detail.template.id}
           />
         )}
       </Map>

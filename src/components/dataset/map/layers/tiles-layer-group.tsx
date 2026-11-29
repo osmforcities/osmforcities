@@ -1,7 +1,13 @@
 import { useMemo } from "react";
 import { Source, Layer } from "react-map-gl/maplibre";
 import type { FilterSpecification } from "maplibre-gl";
-import { buildDatasetLayers } from "./map-style";
+import {
+  buildDatasetLayers,
+  buildMarkerLayers,
+  markerDiscColors,
+  markerStartZoom,
+} from "./map-style";
+import { useMarkerImages } from "./use-marker-images";
 import {
   POLYGON_RING_LAYER_ID,
   POLYGON_LAYER_ID,
@@ -9,6 +15,7 @@ import {
   LINE_LAYER_ID,
   POINT_LAYER_ID,
   HIGHLIGHT_LAYERS,
+  MARKER_LAYERS,
 } from "./layer-ids";
 import type { CuratedTheme } from "@/lib/curated-themes";
 import type { GeometryProfile } from "@/lib/geometry-profile";
@@ -35,6 +42,8 @@ type TilesLayerGroupProps = {
   profile: GeometryProfile;
   curatedTheme: CuratedTheme | null;
   visibilityFilter?: FilterSpecification;
+  /** Template whose icon the markers carry. Without it, no icon markers. */
+  templateId?: string;
 };
 
 export function TilesLayerGroup({
@@ -42,11 +51,25 @@ export function TilesLayerGroup({
   profile,
   curatedTheme,
   visibilityFilter,
+  templateId,
 }: TilesLayerGroupProps) {
   // ageStep stamps Date.now(), so a rebuild on every render would reload the tiles
   const { polygon, line, point, highlight } = useMemo(
     () => buildDatasetLayers(profile, curatedTheme),
     [profile, curatedTheme]
+  );
+  const startZoom = useMemo(() => markerStartZoom(profile), [profile]);
+  const markerColors = useMemo(() => markerDiscColors(curatedTheme), [curatedTheme]);
+  const markerImagesReady = useMarkerImages(
+    startZoom === null ? undefined : templateId,
+    markerColors
+  );
+  const markers = useMemo(
+    () =>
+      markerImagesReady && templateId && startZoom !== null
+        ? buildMarkerLayers(startZoom, templateId, curatedTheme)
+        : null,
+    [markerImagesReady, templateId, startZoom, curatedTheme]
   );
 
   const highlightLayers = (polygons: boolean) =>
@@ -119,6 +142,20 @@ export function TilesLayerGroup({
         layout={point.layout}
       />
       {highlightLayers(false)}
+      {markers &&
+        MARKER_LAYERS.map(({ key, id, geometry }) => (
+          <Layer
+            key={id}
+            id={id}
+            source-layer={TILES_SOURCE_LAYER}
+            beforeId={BASEMAP_LABELS_ANCHOR}
+            type="symbol"
+            minzoom={markers[key].minzoom}
+            filter={geometryFilter(geometry, visibilityFilter)}
+            paint={markers[key].paint}
+            layout={markers[key].layout}
+          />
+        ))}
     </Source>
   );
 }

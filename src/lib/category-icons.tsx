@@ -407,3 +407,8 @@ export function getTemplateIcon(templateId: string, category: string) {
     </svg>
   );
 }
+
+export function getTemplateIconSymbol(templateId: string) {
+  const id = TEMPLATE_ICONS.get(templateId.toLowerCase());
+  return id ? { sprite: TEMPLATE_ICON_SPRITE, id } : null;
+}
