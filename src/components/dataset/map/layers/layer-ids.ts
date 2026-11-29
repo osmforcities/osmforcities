@@ -19,10 +19,19 @@ export const HIGHLIGHT_LAYERS = [
 
 export type HighlightLayerKey = (typeof HIGHLIGHT_LAYERS)[number]["key"];
 
+// Above every other dataset layer, rings on top
+export const MARKER_LAYERS = [
+  { key: "marker", id: "marker-polygons", geometry: "Polygon" },
+  { key: "marker", id: "marker-points", geometry: "Point" },
+  { key: "markerRing", id: "marker-polygons-ring", geometry: "Polygon" },
+  { key: "markerRing", id: "marker-points-ring", geometry: "Point" },
+] as const;
+
 // At city zoom a small polygon's fill is subpixel, so its outline is the only mark under the pointer
 export const INTERACTIVE_LAYER_IDS = [
   POLYGON_LAYER_ID,
   POLYGON_STROKE_LAYER_ID,
   LINE_LAYER_ID,
   POINT_LAYER_ID,
+  ...MARKER_LAYERS.filter(({ key }) => key === "marker").map(({ id }) => id),
 ];

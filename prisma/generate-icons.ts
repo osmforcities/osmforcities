@@ -132,6 +132,12 @@ export function getTemplateIcon(templateId: string, category: string) {
     </svg>
   );
 }
+
+// Drawn outside React by the map's icon markers
+export function getTemplateIconSymbol(templateId: string) {
+  const id = TEMPLATE_ICONS.get(templateId.toLowerCase());
+  return id ? { sprite: TEMPLATE_ICON_SPRITE, id } : null;
+}
 `;
 
   return { content, templateIcons };

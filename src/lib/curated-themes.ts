@@ -247,6 +247,21 @@ export function buildCuratedColorExpression(theme: CuratedTheme): unknown[] {
   );
 }
 
+/** A per-value expression for a curated theme, built from each value's palette color. */
+export function buildCuratedValueExpression(
+  theme: CuratedTheme,
+  fromColor: (color: string) => unknown
+): unknown {
+  const matchParts = [...theme.colorMap].flatMap(([value, color]) => [
+    value,
+    fromColor(color),
+  ]);
+  const other = fromColor(PALETTES.categorical.other);
+  return matchParts.length > 0
+    ? ["match", tagValue(theme.field), ...matchParts, other]
+    : other;
+}
+
 export function whenTagMissing(
   theme: CuratedTheme,
   missing: unknown,

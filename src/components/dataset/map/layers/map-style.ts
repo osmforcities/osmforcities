@@ -5,6 +5,7 @@ import {
 } from "@/lib/feature-age";
 import {
   buildCuratedColorExpression,
+  buildCuratedValueExpression,
   whenTagMissing,
   type CuratedTheme,
 } from "@/lib/curated-themes";
@@ -18,6 +19,7 @@ export type AgeCategoryColors = AgeCategoryValues<string>;
 type LayerStyle = {
   paint: Record<string, unknown>;
   layout: Record<string, unknown>;
+  minzoom?: number;
 };
 
 export type PointLook = {
@@ -113,6 +115,7 @@ export type MapStyleKnobs = {
     radius: number;
     ringWidth: number;
     padding: number;
+    glyphSize: number;
   };
   boundary: { color: string; width: number; opacity: number };
 };
@@ -193,6 +196,7 @@ export const DEFAULT_STYLE_KNOBS: MapStyleKnobs = {
     radius: 10,
     ringWidth: 1.5,
     padding: 2,
+    glyphSize: 13,
   },
   // Administrative boundary: brand olive (design token olive-500) so it
   // reads as chrome, not data; the old #0b4ad8 blue collided with the
@@ -690,6 +694,87 @@ export function markerStartZoom(
     TILE_SIZE_PX;
   const zoom = Math.log2((reachPx * metresPerPxAtZ0) / cellSizeM);
   return zoom > marker.latestZoom ? null : Math.max(marker.earliestZoom, zoom);
+}
+
+export const MARKER_RING_IMAGE = "marker-ring";
+
+export function markerImageName(templateId: string, discColor: string) {
+  return `marker-${templateId}-${discColor}`;
+}
+
+export function hollowMarkerImageName(templateId: string) {
+  return `marker-${templateId}-hollow`;
+}
+
+// Relative luminance (WCAG) of a #rrggbb color
+function luminance(hexColor: string) {
+  const [red, green, blue] = [1, 3, 5].map((start) => {
+    const channel = parseInt(hexColor.slice(start, start + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+// A little past equal contrast, so mid-tones (reds, greens, blues) keep the white icon
+const LIGHT_DISC_LUMINANCE = 0.3;
+
+export function markerGlyphColor(discColor: string, knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS) {
+  return luminance(discColor) > LIGHT_DISC_LUMINANCE ? knobs.highlight.color : "#ffffff";
+}
+
+export function markerDiscColors(
+  curatedTheme: CuratedTheme | null,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+) {
+  return curatedTheme
+    ? [...new Set([...curatedTheme.colorMap.values(), PALETTES.categorical.other])]
+    : [...new Set(Object.values(knobs.colors))];
+}
+
+const MARKER_FADE_ZOOMS = 0.5;
+
+// Every feature keeps its marker and close ones overlap: hiding them on collision would mix icons and dots
+export function buildMarkerLayers(
+  startZoom: number,
+  templateId: string,
+  curatedTheme: CuratedTheme | null,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+): Record<"marker" | "markerRing", LayerStyle> {
+  const image = (color: string) => markerImageName(templateId, color);
+  const placement = {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+  };
+  const minzoom = startZoom - MARKER_FADE_ZOOMS;
+  return {
+    marker: {
+      minzoom,
+      layout: {
+        ...placement,
+        "icon-image": curatedTheme
+          ? whenTagMissing(
+              curatedTheme,
+              hollowMarkerImageName(templateId),
+              buildCuratedValueExpression(curatedTheme, image)
+            )
+          : ageStep({
+              recent: image(knobs.colors.recent),
+              medium: image(knobs.colors.medium),
+              older: image(knobs.colors.older),
+              "very-old": image(knobs.colors["very-old"]),
+            }),
+        "symbol-sort-key": curatedTheme ? untaggedBelow(curatedTheme) : AGE_SORT_KEY,
+      },
+      paint: {
+        "icon-opacity": zoomCurve(["linear"], [[minzoom, 0], [startZoom, 1]]),
+      },
+    },
+    markerRing: {
+      minzoom,
+      layout: { ...placement, "icon-image": MARKER_RING_IMAGE },
+      paint: { "icon-opacity": whenSelected(1, ["case", HOVERED, 0.55, 0]) },
+    },
+  };
 }
 
 export function buildBoundaryStyle(knobs: MapStyleKnobs) {
