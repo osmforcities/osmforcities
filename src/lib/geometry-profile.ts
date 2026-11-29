@@ -1,9 +1,15 @@
 import type { GeometryMix } from "@/schemas/dataset";
 
+// Per cell size in metres, the share of points and polygons sitting in a cell another feature already holds
+export type CellOverlap = [cellSizeM: number, share: number][];
+
 export type GeometryProfile = {
   pointsPerKm2: number;
   areasPerKm2: number;
   meanAreaKm2?: number;
+  polygonsAreMainKind?: boolean;
+  cellOverlap?: CellOverlap;
+  latitude?: number;
 };
 
 // A count over the bbox reads 4 to 20 times lower than the local density on the gallery datasets
@@ -27,11 +33,15 @@ export function geometryProfile(dataset: {
   stats?: { geometryMix?: GeometryMix } | null;
 }): GeometryProfile {
   const mix = dataset.stats?.geometryMix;
+  const bbox = dataset.bbox?.length === 4 ? dataset.bbox : null;
   const overBbox = (count: number | undefined) =>
-    BBOX_TO_LOCAL_DENSITY * countPerKm2(count ?? dataset.dataCount, dataset.bbox);
+    BBOX_TO_LOCAL_DENSITY * countPerKm2(count ?? dataset.dataCount, bbox);
   return {
     pointsPerKm2: mix?.pointsPerKm2 ?? overBbox(mix?.points),
     areasPerKm2: mix?.areasPerKm2 ?? overBbox(mix?.areas),
     meanAreaKm2: mix?.areas ? mix.areaKm2 / mix.areas : undefined,
+    polygonsAreMainKind: mix ? mix.areas > mix.points + mix.lines : undefined,
+    cellOverlap: mix?.cellOverlap,
+    latitude: bbox ? (bbox[1] + bbox[3]) / 2 : undefined,
   };
 }

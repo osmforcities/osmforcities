@@ -8,7 +8,7 @@ import {
   whenTagMissing,
   type CuratedTheme,
 } from "@/lib/curated-themes";
-import type { GeometryProfile } from "@/lib/geometry-profile";
+import type { CellOverlap, GeometryProfile } from "@/lib/geometry-profile";
 import { PALETTES } from "@/lib/map-palettes";
 import type { HighlightLayerKey } from "./layer-ids";
 
@@ -104,6 +104,16 @@ export type MapStyleKnobs = {
     hoverWidth: number;
     haloWidth: number;
   };
+  marker: {
+    maxCrowdedShare: number;
+    earliestZoom: number;
+    latestZoom: number;
+    // Where polygons are the main kind: areas this large on average read as shapes already (parks)
+    largeAreaM2: number;
+    radius: number;
+    ringWidth: number;
+    padding: number;
+  };
   boundary: { color: string; width: number; opacity: number };
 };
 
@@ -173,6 +183,16 @@ export const DEFAULT_STYLE_KNOBS: MapStyleKnobs = {
     selectedWidth: 2,
     hoverWidth: 1,
     haloWidth: 1,
+  },
+  marker: {
+    // High on purpose: touching markers still read one by one, so sparse datasets get icons at city zoom
+    maxCrowdedShare: 0.75,
+    earliestZoom: 11,
+    latestZoom: 14,
+    largeAreaM2: 20_000,
+    radius: 10,
+    ringWidth: 1.5,
+    padding: 2,
   },
   // Administrative boundary: brand olive (design token olive-500) so it
   // reads as chrome, not data; the old #0b4ad8 blue collided with the
@@ -630,6 +650,46 @@ export function buildDatasetLayers(
     knobs
   );
   return { polygon, line, point, highlight };
+}
+
+const EARTH_CIRCUMFERENCE_M = 40_075_016.686;
+const TILE_SIZE_PX = 512;
+
+// Calibrated on the gallery datasets: a marker crowds any other within twice its size
+const MARKER_REACH = 2;
+
+// Infinity when the widest cell already has room, null when even the smallest is crowded
+function roomyCellSizeM(stored: CellOverlap, maxShare: number): number | null {
+  const overlap = [...stored].sort(([a], [b]) => b - a);
+  const roomy = overlap.findIndex(([, share]) => share <= maxShare);
+  if (roomy < 0) return null;
+  if (roomy === 0) return Infinity;
+  const [size, share] = overlap[roomy];
+  const [widerSize, widerShare] = overlap[roomy - 1];
+  const along = (widerShare - maxShare) / (widerShare - share);
+  return widerSize * (size / widerSize) ** along;
+}
+
+export function markerSizePx(marker: MapStyleKnobs["marker"]) {
+  return 2 * (marker.radius + marker.ringWidth + marker.padding);
+}
+
+export function markerStartZoom(
+  profile: GeometryProfile,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+): number | null {
+  const { marker } = knobs;
+  if (!profile.cellOverlap || profile.latitude === undefined) return null;
+  const meanAreaM2 = (profile.meanAreaKm2 ?? 0) * 1_000_000;
+  if (profile.polygonsAreMainKind && meanAreaM2 >= marker.largeAreaM2) return null;
+  const cellSizeM = roomyCellSizeM(profile.cellOverlap, marker.maxCrowdedShare);
+  if (cellSizeM === null) return null;
+  const reachPx = MARKER_REACH * markerSizePx(marker);
+  const metresPerPxAtZ0 =
+    (EARTH_CIRCUMFERENCE_M * Math.cos(profile.latitude * (Math.PI / 180))) /
+    TILE_SIZE_PX;
+  const zoom = Math.log2((reachPx * metresPerPxAtZ0) / cellSizeM);
+  return zoom > marker.latestZoom ? null : Math.max(marker.earliestZoom, zoom);
 }
 
 export function buildBoundaryStyle(knobs: MapStyleKnobs) {
