@@ -20,7 +20,7 @@ A vector basemap is required for labels above the data (below), label language (
 
 Terms: attribution is required. MapLibre adds it from the source TileJSON (OpenFreeMap, OpenMapTiles, OpenStreetMap), so the attribution control stays. The public instance has no SLA; self-hosting the OpenFreeMap build is the fallback. Licences of the vendored style are in `src/lib/basemap/NOTICE.md`.
 
-**Basemap labels render above the dataset layers.** Every dataset layer (tiles group, AOI boundary, selection highlight) mounts with `beforeId={BASEMAP_LABELS_ANCHOR}`, the style's first symbol layer. The wash sits just below that layer. A new data layer must pass the same `beforeId`, or MapLibre appends it on top of the labels.
+**Basemap labels render above the dataset layers.** Every dataset layer (tiles group with its highlight layers, AOI boundary) mounts with `beforeId={BASEMAP_LABELS_ANCHOR}`, the style's first symbol layer. The wash sits just below that layer. A new data layer must pass the same `beforeId`, or MapLibre appends it on top of the labels.
 
 ## Style
 
@@ -43,6 +43,16 @@ Polygons take a sparse or a dense look from `geometryMix.areasPerKm2`, dense fro
 - Street zoom: the outline turns into a thin dark separator between neighbors (dense z13 to z14, sparse z14 to z16), and the ring fades out.
 - Lines: one width curve, 2.5, 2.5 and 6 px at z8, z13 and z18.
 - Untagged polygons in a tag view are hollow (white fill, gray outline), untagged lines gray, both below the tagged ones.
+
+### Highlight
+
+Hover and selection are map feature state on the feature itself. The tiles source promotes `@id`, and `useFeatureSelection` sets `hover` and `selected` on the hit.
+
+- Hover: a thin dark ring. Selected: a wider dark ring with a white halo outside it. The feature keeps its color in every view.
+- The rings are layers of the tiles source above every data layer, one halo and one ring per geometry kind. Every feature is in them and only a highlighted one is opaque. Each shares the layout of the layer it rings.
+- A selected point is redrawn above its neighbors.
+- Selecting another feature, clicking off the data or closing the panel clears the ring.
+- Out of scope: a selected feature that the tiles drop at a lower zoom loses its ring when zooming out.
 
 ## Style gallery
 

@@ -5,6 +5,7 @@ import { PALETTES } from "@/lib/map-palettes";
 import {
   AGE_SORT_KEY,
   DEFAULT_STYLE_KNOBS,
+  buildDatasetLayers,
   buildLineLayer,
   buildPointLayer,
   buildPolygonLayers,
@@ -265,5 +266,141 @@ describe("buildLineLayer", () => {
     expect(paint["line-color"]).toEqual(whenMissing(PALETTES.categorical.missingRing, tagColor));
     expect(paint["line-width"]).toEqual(buildLineLayer(null).paint["line-width"]);
     expect(layout["line-sort-key"]).toEqual(whenMissing(0, 1));
+  });
+});
+
+describe("buildHighlightLayers", () => {
+  const { highlight } = knobs;
+  const selectedOrHovered = (selected: unknown, hovered: unknown) => [
+    "case",
+    ["boolean", ["feature-state", "selected"], false],
+    selected,
+    hovered,
+  ];
+  const ringOpacity = [
+    "case",
+    [
+      "any",
+      ["boolean", ["feature-state", "selected"], false],
+      ["boolean", ["feature-state", "hover"], false],
+    ],
+    1,
+    0,
+  ];
+
+  function build(curatedTheme: CuratedTheme | null) {
+    const profile = { pointsPerKm2: 0, areasPerKm2: 1 };
+    const { highlight, ...base } = buildDatasetLayers(profile, curatedTheme);
+    return { ...base, outline: polygonOutline(profile), layers: highlight };
+  }
+
+  it("rings a hovered feature thin and a selected one wide, in the dark highlight color", () => {
+    const { layers } = build(null);
+    for (const ring of [layers.polygonRing, layers.lineRing]) {
+      expect(ring.paint["line-color"]).toBe(highlight.color);
+      expect(ring.paint["line-width"]).toEqual(
+        selectedOrHovered(highlight.selectedWidth, highlight.hoverWidth)
+      );
+      expect(ring.paint["line-opacity"]).toEqual(ringOpacity);
+    }
+    expect(layers.pointRing.paint["circle-stroke-color"]).toBe(highlight.color);
+    expect(layers.pointRing.paint["circle-stroke-width"]).toEqual(
+      selectedOrHovered(highlight.selectedWidth, highlight.hoverWidth)
+    );
+    expect(layers.pointRing.paint["circle-stroke-opacity"]).toEqual(ringOpacity);
+  });
+
+  it("adds a white halo outside the ring of a selected feature only", () => {
+    const { layers } = build(null);
+    const selectedOnly = selectedOrHovered(1, 0);
+    expect(layers.polygonHalo.paint["line-color"]).toBe(highlight.haloColor);
+    expect(layers.polygonHalo.paint["line-opacity"]).toEqual(selectedOnly);
+    expect(layers.lineHalo.paint["line-opacity"]).toEqual(selectedOnly);
+    expect(layers.pointHalo.paint["circle-stroke-color"]).toBe(highlight.haloColor);
+    expect(layers.pointHalo.paint["circle-stroke-opacity"]).toEqual(selectedOnly);
+  });
+
+  it("never paints over the feature's own color: ring and halo circles are hollow", () => {
+    const { layers } = build(null);
+    expect(layers.pointRing.paint["circle-opacity"]).toBe(0);
+    expect(layers.pointHalo.paint["circle-opacity"]).toBe(0);
+  });
+
+  it("starts the point ring at the dot's edge, its white ring included, and the halo past the selected ring", () => {
+    const { layers } = build(surfaceTheme);
+    const { sparse } = knobs.point;
+    const veryOld = knobs.radiusBoost["very-old"];
+    const edge = [
+      [10, sparse.radiusZ10 + veryOld + sparse.strokeZ10],
+      [12, sparse.radiusZ12 + veryOld + sparse.strokeZ12],
+      [15, sparse.radiusZ15 + veryOld + sparse.strokeZ15],
+      [18, sparse.radiusZ18 + veryOld + sparse.strokeZ15],
+    ];
+    expect(zoomStops(layers.pointRing.paint["circle-radius"])).toEqual(edge);
+    expect(zoomStops(layers.pointHalo.paint["circle-radius"])).toEqual(
+      edge.map(([zoom, radius]) => [zoom, radius + highlight.selectedWidth])
+    );
+  });
+
+  it("sizes the point ring per age in the default view", () => {
+    const { layers } = build(null);
+    const { sparse } = knobs.point;
+    const [[, z10]] = zoomStops(layers.pointRing.paint["circle-radius"]);
+    const edgeOf = (boost: number, stroke: number) =>
+      sparse.radiusZ10 + boost + stroke;
+    expect(z10).toEqual(
+      ageStep({
+        recent: edgeOf(knobs.radiusBoost.recent, Math.max(knobs.recent.haloWidth, sparse.strokeZ10)),
+        medium: edgeOf(knobs.radiusBoost.medium, sparse.strokeZ10),
+        older: edgeOf(knobs.radiusBoost.older, sparse.strokeZ10),
+        "very-old": edgeOf(knobs.radiusBoost["very-old"], sparse.strokeZ10),
+      })
+    );
+  });
+
+  it("offsets the polygon ring and halo outward from the outline", () => {
+    const { layers, outline } = build(null);
+    const [[zoom, ringOffset]] = zoomStops(layers.polygonRing.paint["line-offset"]);
+    const outlineEdge = outline.widthZ10 / 2;
+    expect(zoom).toBe(10);
+    expect(ringOffset).toEqual(
+      selectedOrHovered(
+        -(outlineEdge + highlight.selectedWidth / 2),
+        -(outlineEdge + highlight.hoverWidth / 2)
+      )
+    );
+    const [[, haloOffset]] = zoomStops(layers.polygonHalo.paint["line-offset"]);
+    expect(haloOffset).toBe(
+      -(outlineEdge + highlight.selectedWidth + highlight.haloWidth / 2)
+    );
+  });
+
+  it("wraps lines around their own width, the halo past the selected ring", () => {
+    const { layers, line } = build(null);
+    expect(layers.lineRing.paint["line-gap-width"]).toEqual(line.paint["line-width"]);
+    expect(zoomStops(layers.lineHalo.paint["line-gap-width"])).toEqual([
+      [8, knobs.line.widthZ8 + 2 * highlight.selectedWidth],
+      [13, knobs.line.widthZ13 + 2 * highlight.selectedWidth],
+      [18, knobs.line.widthZ18 + 2 * highlight.selectedWidth],
+    ]);
+  });
+
+  it("redraws a selected dot in its own color and opacity above its neighbors", () => {
+    const { layers, point } = build(null);
+    const onTop = layers.selectedPointOnTop.paint;
+    expect(onTop["circle-color"]).toEqual(point.paint["circle-color"]);
+    expect(onTop["circle-radius"]).toEqual(point.paint["circle-radius"]);
+    expect(onTop["circle-opacity"]).toEqual(
+      selectedOrHovered(point.paint["circle-opacity"], 0)
+    );
+  });
+
+  it("shares each ringed layer's layout, so the rings follow the same draw order", () => {
+    const { layers, polygon, line, point } = build(surfaceTheme);
+    expect(layers.polygonRing.layout).toBe(polygon.outline.layout);
+    expect(layers.polygonHalo.layout).toBe(polygon.outline.layout);
+    expect(layers.lineRing.layout).toBe(line.layout);
+    expect(layers.pointRing.layout).toBe(point.layout);
+    expect(layers.selectedPointOnTop.layout).toBe(point.layout);
   });
 });
