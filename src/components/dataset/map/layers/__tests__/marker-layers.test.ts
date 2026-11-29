@@ -4,6 +4,7 @@ import { ageStep } from "@/lib/feature-age";
 import { PALETTES } from "@/lib/map-palettes";
 import {
   DEFAULT_STYLE_KNOBS,
+  MARKER_HOVER_RING_IMAGE,
   MARKER_RING_IMAGE,
   buildMarkerLayers,
   hollowMarkerImageName,
@@ -30,13 +31,10 @@ const levelTheme: CuratedTheme = {
 };
 
 describe("buildMarkerLayers", () => {
-  it("shows markers from the start zoom, fading in over half a zoom", () => {
-    const { marker, markerRing } = buildMarkerLayers(13.1, "bus-stops", null);
-    expect(marker.minzoom).toBeCloseTo(12.6);
-    expect(markerRing.minzoom).toBeCloseTo(12.6);
-    expect(marker.paint["icon-opacity"]).toEqual([
-      "interpolate", ["linear"], ["zoom"], 12.6, 0, 13.1, 1,
-    ]);
+  it("shows every marker from the start zoom at once, no fade over the dots", () => {
+    const layers = buildMarkerLayers(13.1, "bus-stops", null);
+    for (const layer of Object.values(layers)) expect(layer.minzoom).toBe(13.1);
+    expect(layers.marker.paint["icon-opacity"]).toBeUndefined();
   });
 
   it("keeps every marker, overlapping ones included", () => {
@@ -73,15 +71,16 @@ describe("buildMarkerLayers", () => {
     ]);
   });
 
-  it("rings only the hovered or selected marker", () => {
-    const { markerRing } = buildMarkerLayers(11, "schools", null);
-    expect(markerRing.layout["icon-image"]).toBe(MARKER_RING_IMAGE);
-    expect(markerRing.paint["icon-opacity"]).toEqual([
-      "case",
-      ["boolean", ["feature-state", "selected"], false],
-      1,
-      ["case", ["boolean", ["feature-state", "hover"], false], 0.55, 0],
+  it("rings a hovered marker thin and a selected one with a halo", () => {
+    const { markerHoverRing, markerRing } = buildMarkerLayers(11, "schools", null);
+    const selected = ["boolean", ["feature-state", "selected"], false];
+    const hovered = ["boolean", ["feature-state", "hover"], false];
+    expect(markerHoverRing.layout["icon-image"]).toBe(MARKER_HOVER_RING_IMAGE);
+    expect(markerHoverRing.paint["icon-opacity"]).toEqual([
+      "case", selected, 0, ["case", hovered, 1, 0],
     ]);
+    expect(markerRing.layout["icon-image"]).toBe(MARKER_RING_IMAGE);
+    expect(markerRing.paint["icon-opacity"]).toEqual(["case", selected, 1, 0]);
   });
 });
 

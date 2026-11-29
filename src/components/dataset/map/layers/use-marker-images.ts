@@ -5,6 +5,7 @@ import { getTemplateIconSymbol } from "@/lib/category-icons";
 import { PALETTES } from "@/lib/map-palettes";
 import {
   DEFAULT_STYLE_KNOBS,
+  MARKER_HOVER_RING_IMAGE,
   MARKER_RING_IMAGE,
   hollowMarkerImageName,
   markerGlyphColor,
@@ -87,7 +88,13 @@ function drawMarker(
   });
 }
 
-function drawHighlightRing({ marker, highlight }: MapStyleKnobs) {
+function drawHoverRing({ marker, highlight }: MapStyleKnobs) {
+  return drawImage(marker.radius + highlight.hoverWidth + EDGE, (context) => {
+    ring(context, marker.radius, highlight.hoverWidth, highlight.color);
+  });
+}
+
+function drawSelectedRing({ marker, highlight }: MapStyleKnobs) {
   const { selectedWidth, haloWidth } = highlight;
   return drawImage(marker.radius + selectedWidth + haloWidth + EDGE, (context) => {
     ring(context, marker.radius, selectedWidth, highlight.color);
@@ -96,7 +103,7 @@ function drawHighlightRing({ marker, highlight }: MapStyleKnobs) {
 }
 
 // What each map's images were last drawn from, to skip identical redraws
-const drawnStyles = new WeakMap<MapLibreMap, Set<string>>();
+const drawnStyles = new WeakMap<MapLibreMap, string>();
 
 /** False for a template without an icon. */
 export async function addMarkerImages(
@@ -108,8 +115,8 @@ export async function addMarkerImages(
   const icon = getTemplateIconSymbol(templateId);
   if (!icon) return false;
   const styleKey = JSON.stringify([templateId, colors, knobs.marker, knobs.highlight]);
-  const drawn = drawnStyles.get(map) ?? new Set<string>();
-  if (drawn.has(styleKey)) return true;
+  // A replaced map style drops every image
+  if (drawnStyles.get(map) === styleKey && map.hasImage(MARKER_RING_IMAGE)) return true;
 
   const { missingRing, hollowFill } = PALETTES.categorical;
   const images: [name: string, image: ImageData][] = [
@@ -117,7 +124,8 @@ export async function addMarkerImages(
       hollowMarkerImageName(templateId),
       drawMarker(await loadGlyph(icon, missingRing), hollowFill, missingRing, knobs.marker),
     ],
-    [MARKER_RING_IMAGE, drawHighlightRing(knobs)],
+    [MARKER_HOVER_RING_IMAGE, drawHoverRing(knobs)],
+    [MARKER_RING_IMAGE, drawSelectedRing(knobs)],
   ];
   for (const color of colors) {
     const glyph = await loadGlyph(icon, markerGlyphColor(color, knobs));
@@ -130,22 +138,22 @@ export async function addMarkerImages(
     if (map.hasImage(name)) map.removeImage(name);
     map.addImage(name, image, { pixelRatio: IMAGE_PIXEL_RATIO });
   }
-  drawn.add(styleKey);
-  drawnStyles.set(map, drawn);
+  drawnStyles.set(map, styleKey);
   return true;
 }
 
 /** True once the marker layers can draw this template's images in these colors. */
 export function useMarkerImages(templateId: string | undefined, colors: string[]) {
   const { current: mapRef } = useMap();
-  const imagesKey = templateId && `${templateId}|${colors.join()}`;
+  const imagesKey = templateId && JSON.stringify([templateId, colors]);
   const [readyFor, setReadyFor] = useState<string | null>(null);
 
   useEffect(() => {
     const map = mapRef?.getMap();
     if (!map || !templateId || !imagesKey) return;
+    const [, keyColors] = JSON.parse(imagesKey) as [string, string[]];
     let cancelled = false;
-    addMarkerImages(map, templateId, imagesKey.split("|")[1].split(","))
+    addMarkerImages(map, templateId, keyColors)
       .then((drawn) => {
         if (drawn && !cancelled) setReadyFor(imagesKey);
       })

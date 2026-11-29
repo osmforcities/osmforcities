@@ -1,4 +1,5 @@
 import {
+  AGE_CATEGORY_ORDER,
   ageStep,
   type AgeCategory,
   type AgeCategoryValues,
@@ -697,6 +698,7 @@ export function markerStartZoom(
 }
 
 export const MARKER_RING_IMAGE = "marker-ring";
+export const MARKER_HOVER_RING_IMAGE = "marker-hover-ring";
 
 export function markerImageName(templateId: string, discColor: string) {
   return `marker-${templateId}-${discColor}`;
@@ -706,8 +708,7 @@ export function hollowMarkerImageName(templateId: string) {
   return `marker-${templateId}-hollow`;
 }
 
-// Relative luminance (WCAG) of a #rrggbb color
-function luminance(hexColor: string) {
+function wcagLuminance(hexColor: string) {
   const [red, green, blue] = [1, 3, 5].map((start) => {
     const channel = parseInt(hexColor.slice(start, start + 2), 16) / 255;
     return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
@@ -719,7 +720,7 @@ function luminance(hexColor: string) {
 const LIGHT_DISC_LUMINANCE = 0.3;
 
 export function markerGlyphColor(discColor: string, knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS) {
-  return luminance(discColor) > LIGHT_DISC_LUMINANCE ? knobs.highlight.color : "#ffffff";
+  return wcagLuminance(discColor) > LIGHT_DISC_LUMINANCE ? knobs.highlight.color : "#ffffff";
 }
 
 export function markerDiscColors(
@@ -731,7 +732,11 @@ export function markerDiscColors(
     : [...new Set(Object.values(knobs.colors))];
 }
 
-const MARKER_FADE_ZOOMS = 0.5;
+function mapAgeValues<T, U>(values: AgeCategoryValues<T>, map: (value: T) => U) {
+  return Object.fromEntries(
+    AGE_CATEGORY_ORDER.map((category) => [category, map(values[category])])
+  ) as AgeCategoryValues<U>;
+}
 
 // Every feature keeps its marker and close ones overlap: hiding them on collision would mix icons and dots
 export function buildMarkerLayers(
@@ -739,16 +744,16 @@ export function buildMarkerLayers(
   templateId: string,
   curatedTheme: CuratedTheme | null,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
-): Record<"marker" | "markerRing", LayerStyle> {
+): Record<"marker" | "markerHoverRing" | "markerRing", LayerStyle> {
   const image = (color: string) => markerImageName(templateId, color);
   const placement = {
     "icon-allow-overlap": true,
     "icon-ignore-placement": true,
   };
-  const minzoom = startZoom - MARKER_FADE_ZOOMS;
+  // No fade in: a half-shown marker over its dot would mix icons and dots
   return {
     marker: {
-      minzoom,
+      minzoom: startZoom,
       layout: {
         ...placement,
         "icon-image": curatedTheme
@@ -757,22 +762,20 @@ export function buildMarkerLayers(
               hollowMarkerImageName(templateId),
               buildCuratedValueExpression(curatedTheme, image)
             )
-          : ageStep({
-              recent: image(knobs.colors.recent),
-              medium: image(knobs.colors.medium),
-              older: image(knobs.colors.older),
-              "very-old": image(knobs.colors["very-old"]),
-            }),
+          : ageStep(mapAgeValues(knobs.colors, image)),
         "symbol-sort-key": curatedTheme ? untaggedBelow(curatedTheme) : AGE_SORT_KEY,
       },
-      paint: {
-        "icon-opacity": zoomCurve(["linear"], [[minzoom, 0], [startZoom, 1]]),
-      },
+      paint: {},
+    },
+    markerHoverRing: {
+      minzoom: startZoom,
+      layout: { ...placement, "icon-image": MARKER_HOVER_RING_IMAGE },
+      paint: { "icon-opacity": whenSelected(0, ["case", HOVERED, 1, 0]) },
     },
     markerRing: {
-      minzoom,
+      minzoom: startZoom,
       layout: { ...placement, "icon-image": MARKER_RING_IMAGE },
-      paint: { "icon-opacity": whenSelected(1, ["case", HOVERED, 0.55, 0]) },
+      paint: { "icon-opacity": whenSelected(1, 0) },
     },
   };
 }

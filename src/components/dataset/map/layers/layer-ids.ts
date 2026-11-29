@@ -23,6 +23,8 @@ export type HighlightLayerKey = (typeof HIGHLIGHT_LAYERS)[number]["key"];
 export const MARKER_LAYERS = [
   { key: "marker", id: "marker-polygons", geometry: "Polygon" },
   { key: "marker", id: "marker-points", geometry: "Point" },
+  { key: "markerHoverRing", id: "marker-polygons-hover-ring", geometry: "Polygon" },
+  { key: "markerHoverRing", id: "marker-points-hover-ring", geometry: "Point" },
   { key: "markerRing", id: "marker-polygons-ring", geometry: "Polygon" },
   { key: "markerRing", id: "marker-points-ring", geometry: "Point" },
 ] as const;
