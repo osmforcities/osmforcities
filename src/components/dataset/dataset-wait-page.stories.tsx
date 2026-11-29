@@ -7,6 +7,7 @@ import { NotifyWhenReadyButton } from "./notify-when-ready-button";
 import { TemplateSummary } from "./template-summary";
 import { DatasetTimestamps } from "./dataset-timestamps";
 import type { Dataset } from "@/schemas/dataset";
+import type { TilesStatus } from "@/types/api";
 import { COUNT_REQUEST_TIMEOUT_MS } from "@/lib/constants";
 import { DatasetTooLargeState } from "@/components/ui/dataset-error-states";
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
@@ -22,7 +23,7 @@ import tokyo from "./__fixtures__/boundary-1543125.json";
  * Each baking story answers that poll with a fixed stage, so the screen holds
  * still and the copy is what gets reviewed.
  */
-function serveTilesStatus(status: Record<string, unknown>) {
+function serveTilesStatus(status: TilesStatus) {
   return serveRoute("/tiles-status", () => status);
 }
 
@@ -253,7 +254,7 @@ export const BakingFetching: Story = {
   beforeEach: serveTilesStatus({
     state: "pending",
     stage: "fetching",
-    progress: { bytes: 88_080_384 },
+    progress: { stage: "fetching", bytes: 88_080_384 },
   }),
   play: async ({ canvas }) => {
     // The stage arrives with the first poll, so it needs the retrying query.
@@ -275,7 +276,7 @@ export const BakingFetchingFirstMegabyte: Story = {
   beforeEach: serveTilesStatus({
     state: "pending",
     stage: "fetching",
-    progress: { bytes: 0 },
+    progress: { stage: "fetching", bytes: 0 },
   }),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Downloading OpenStreetMap data")).toBeInTheDocument();
@@ -312,7 +313,7 @@ export const BakingConverting: Story = {
   beforeEach: serveTilesStatus({
     state: "pending",
     stage: "converting",
-    progress: { pct: 37, features: 792_000, bytes: 1_200_000_000, total: 3_200_000_000 },
+    progress: { stage: "converting", pct: 37, features: 792_000, bytes: 1_200_000_000, total: 3_200_000_000 },
   }),
   play: async ({ canvas }) => {
     await expect(
@@ -461,21 +462,22 @@ export const FailedNotReady: Story = {
   },
 };
 
-/** Overpass gave up on the count probe, usually under load. Signed out, so no offer. */
-export const FailedTimedOut: Story = {
+/** The count probe hit an Overpass 5xx, never a timeout. Signed out, so no offer. */
+export const CountFailedOverpassError: Story = {
   args: {
     templateName: "Buildings",
     areaName: "São Paulo",
     areaId: 298285,
-    mood: "timedOut",
+    mood: "countFailed",
   },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("heading", { name: "Buildings in São Paulo" })
     ).toBeInTheDocument();
     await expect(
-      canvas.getByText("The data took too long to load.")
+      canvas.getByText("Counting the features failed.")
     ).toBeInTheDocument();
+    await expect(canvas.queryByText(/very large/)).not.toBeInTheDocument();
     await expect(
       canvas.getByText(/Try again in at most 30 minutes/)
     ).toBeInTheDocument();
@@ -487,19 +489,19 @@ export const FailedTimedOut: Story = {
   },
 };
 
-/** The row outlives a timed-out probe, so saving keeps it on the retry schedule. */
-export const FailedTimedOutWithRow: Story = {
+/** The row outlives a failed probe, so saving keeps it on the retry schedule. */
+export const CountFailedWithRow: Story = {
   args: {
     datasetId: "ds-sao-paulo-buildings",
     templateName: "Buildings",
     areaName: "São Paulo",
     areaId: 298285,
-    mood: "timedOut",
+    mood: "countFailed",
     notify,
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByText("The data took too long to load.")
+      canvas.getByText("Counting the features failed.")
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole("button", { name: /Save it and get an email when it's ready/ })

@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { SaveDatasetSchema, UnsaveDatasetSchema } from "@/schemas/dataset";
+import type { TileJob } from "@/lib/tiler/client";
+import {
+  SaveDatasetSchema,
+  TilesStateSchema,
+  UnsaveDatasetSchema,
+} from "@/schemas/dataset";
 
 const ApiResponseSchema = z.object({
   success: z.boolean(),
@@ -19,8 +24,17 @@ const SaveResponseSchema = z.object({
 
 const RefreshResponseSchema = z.object({
   success: z.boolean(),
-  tilesState: z.string().nullable().optional(),
+  tilesState: TilesStateSchema.nullable().optional(),
 });
+
+export type TilesStatus = {
+  state: "pending" | "done" | "failed" | "none";
+  /** "counting" for the count probe, otherwise the tiler's stage. */
+  stage?: string;
+  progress?: TileJob["progress"] | null;
+  /** When the tiler accepted the bake, ISO. */
+  startedAt?: string;
+};
 
 export type ApiResponse = z.infer<typeof ApiResponseSchema>;
 export type SaveResponse = z.infer<typeof SaveResponseSchema>;

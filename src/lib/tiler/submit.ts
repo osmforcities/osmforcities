@@ -15,6 +15,7 @@ import type { ElementCount } from "@/lib/overpass/count-probe";
 import { isRetryDue } from "@/lib/dataset-retry";
 import { UNCATALOGED_FILTER } from "@/lib/dataset-catalog-filter";
 import { createLogger } from "@/lib/logger";
+import type { TilesState } from "@/schemas/dataset";
 
 const log = createLogger("tiler");
 
@@ -39,7 +40,7 @@ export async function submitTilesForDataset(
   datasetId: string,
   elementCount: ElementCount
 ): Promise<TilesColumns> {
-  if (!tilerEnabled()) return {};
+  if (!tilerEnabled() && elementCount !== 0) return {};
   try {
     const dataset = await prisma.dataset.findUnique({
       where: { id: datasetId },
@@ -145,7 +146,7 @@ export async function recordFailedSubmit(
  */
 export async function retryFailedBake(row: {
   id: string;
-  tilesState: string | null;
+  tilesState: TilesState | null;
   lastAttempted: Date | null;
   consecutiveFailures: number;
   tilesError: string | null;
