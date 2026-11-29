@@ -29,9 +29,8 @@ export default defineConfig({
             storybookScript: 'pnpm storybook --ci',
           }),
         ],
-        // Found late on a cold cache, this makes Vite reload mid-run and fail
-        // every story in the file that first imports it.
-        optimizeDeps: { include: ['react-map-gl/maplibre'] },
+        // Found late on a cold cache, these reload Vite mid-run and fail the first story file importing them.
+        optimizeDeps: { include: ['react-map-gl/maplibre', '@storybook/addon-a11y/preview'] },
         test: {
           name: 'storybook',
           browser: {
