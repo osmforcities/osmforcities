@@ -78,7 +78,7 @@ export const DatasetFullMap = forwardRef<
   const mapRef = useRef<MapRef | null>(null);
 
   const { tilesPath, initialViewState, hasData } = useMapData({ dataset });
-  const profile = geometryProfile(dataset);
+  const profile = useMemo(() => geometryProfile(dataset), [dataset]);
 
   const {
     selectedFeature,

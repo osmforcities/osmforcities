@@ -262,12 +262,10 @@ export function polygonOutline(
   };
 }
 
-const MIN_ZOOM_STEP = 0.5;
-
-// Stops must ascend, whatever the Tune panel's sliders say
+// Stops must ascend, whatever the Tune panel's to-zoom slider says
 function separatorSpan(span: SeparatorSpan) {
-  const from = Math.max(span.separatorFromZoom, 10 + MIN_ZOOM_STEP);
-  return { from, to: Math.max(span.separatorToZoom, from + MIN_ZOOM_STEP) };
+  const from = span.separatorFromZoom;
+  return { from, to: Math.max(span.separatorToZoom, from + 0.5) };
 }
 
 function outlineWidths(
@@ -275,20 +273,12 @@ function outlineWidths(
   { from, to }: { from: number; to: number },
   separatorWidth: number
 ): ZoomStop[] {
-  const widthAt = (zoom: number) =>
-    widthZ10 + ((widthZ12 - widthZ10) * (zoom - 10)) / (12 - 10);
-  return from > 12
-    ? [
-        [10, widthZ10],
-        [12, widthZ12],
-        [from, widthZ12],
-        [to, separatorWidth],
-      ]
-    : [
-        [10, widthZ10],
-        [from, widthAt(from)],
-        [to, separatorWidth],
-      ];
+  return [
+    [10, widthZ10],
+    [12, widthZ12],
+    [from, widthZ12],
+    [to, separatorWidth],
+  ];
 }
 
 export function buildPolygonLayers(

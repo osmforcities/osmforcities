@@ -564,7 +564,7 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
                 key={key}
                 label={key === "separatorFromZoom" ? "Separator from z" : "Separator to z"}
                 value={knobs.polygon[name][key]}
-                min={10}
+                min={12.5}
                 max={18}
                 step={0.5}
                 onChange={(v) => update((k) => (k.polygon[name][key] = v))}
