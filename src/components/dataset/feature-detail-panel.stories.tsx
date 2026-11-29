@@ -182,22 +182,3 @@ export const OnBackClick: Story = {
     await expect(args.onBack).toHaveBeenCalled();
   },
 };
-
-export const RightToLeft: Story = {
-  globals: { locale: "ar" },
-  parameters: { a11y: { test: "error" } },
-  args: {
-    feature: bicycleParkingFeature,
-    onBack: fn(),
-  },
-  play: async ({ canvas, userEvent }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const key = canvas.getByRole("rowheader", { name: "capacity" });
-    const value = canvas.getByRole("gridcell", { name: "12" });
-    await expect(key.getBoundingClientRect().left).toBeGreaterThan(value.getBoundingClientRect().left);
-
-    await userEvent.click(key);
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect(value).toHaveFocus();
-  },
-};

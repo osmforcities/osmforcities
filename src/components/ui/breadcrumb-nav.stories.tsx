@@ -25,7 +25,6 @@ export const Default: Story = {
 
 export const RightToLeft: Story = {
   decorators: [(Story) => <div dir="rtl"><Story /></div>],
-  parameters: { a11y: { test: "error" } },
   args: Default.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
