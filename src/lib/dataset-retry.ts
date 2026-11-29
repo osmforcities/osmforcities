@@ -1,4 +1,4 @@
-import type { Prisma, TilesState } from "@prisma/client";
+import type { TilesState } from "@/schemas/dataset";
 import { REFRESH_INTERVAL_HOURS } from "@/lib/dataset-health";
 import { TIMEOUT_VERDICT_TTL_MINUTES } from "@/lib/constants";
 
@@ -84,7 +84,7 @@ const NO_BAKE_IN_FLIGHT = {
     { NOT: { tilesState: "pending" } },
     { tilesJobId: null },
   ],
-} satisfies Prisma.DatasetWhereInput;
+};
 
 /**
  * Prisma filter for rows whose wait (retryWaitMs) has elapsed since
@@ -117,5 +117,5 @@ export function dueForRefreshWhere(now: Date) {
         lastAttempted: before(TOO_LARGE_WAIT_MS),
       },
     ],
-  } satisfies Prisma.DatasetWhereInput;
+  };
 }

@@ -1,4 +1,3 @@
-import type { TilesState } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   LARGE_JOB_MAXSIZE_BYTES,
@@ -16,6 +15,7 @@ import type { ElementCount } from "@/lib/overpass/count-probe";
 import { isRetryDue } from "@/lib/dataset-retry";
 import { UNCATALOGED_FILTER } from "@/lib/dataset-catalog-filter";
 import { createLogger } from "@/lib/logger";
+import type { TilesState } from "@/schemas/dataset";
 
 const log = createLogger("tiler");
 

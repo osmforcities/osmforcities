@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import type { TilesState } from "@prisma/client";
+import type { TilesState } from "@/schemas/dataset";
 import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
 import { prisma } from "@/lib/db";

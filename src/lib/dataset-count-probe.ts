@@ -25,7 +25,7 @@ export async function runCountProbe(
 ): Promise<void> {
   const stillClaimed = {
     id: datasetId,
-    tilesState: "counting" as const,
+    tilesState: "counting",
     lastAttempted: claimedAt,
   };
   try {

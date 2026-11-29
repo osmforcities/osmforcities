@@ -5,6 +5,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { Dataset } from "@prisma/client";
+import type { TilesState } from "@/schemas/dataset";
 import { AGE_BUCKET_DAYS } from "@/lib/feature-age";
 import { createLogger } from "@/lib/logger";
 
@@ -38,7 +39,7 @@ export type TileJob = {
 
 /** Pick'd from the Prisma model so the type cannot drift from the schema. */
 export type TilesColumns = Partial<
-  Pick<Dataset, "tilesJobId" | "tilesState" | "tilesError">
+  Pick<Dataset, "tilesJobId" | "tilesError"> & { tilesState: TilesState | null }
 >;
 
 const REQUEST_TIMEOUT_MS = 30_000;

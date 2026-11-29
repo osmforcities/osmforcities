@@ -1,5 +1,6 @@
 import type { Dataset, Prisma } from "@prisma/client";
 import { isTooLarge, NOT_TOO_LARGE } from "@/lib/dataset-retry";
+import type { TilesState } from "@/schemas/dataset";
 
 const WAIT_SCREENS = ["counting", "countFailed", "baking", "failed"] as const;
 
@@ -14,7 +15,9 @@ export const SCREEN_SELECT = {
   consecutiveFailures: true,
 } satisfies Prisma.DatasetSelect;
 
-export type ScreenRow = Pick<Dataset, keyof typeof SCREEN_SELECT>;
+export type ScreenRow = Omit<Pick<Dataset, keyof typeof SCREEN_SELECT>, "tilesState"> & {
+  tilesState: TilesState | null;
+};
 
 // A probe timeout becomes a Verdict and the bake goes ahead, so only other errors land on countFailed.
 export function datasetScreen(row: ScreenRow): DatasetScreen {

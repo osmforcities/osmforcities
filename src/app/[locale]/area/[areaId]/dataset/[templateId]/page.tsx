@@ -18,6 +18,7 @@ import {
   isWaitScreen,
 } from "@/lib/dataset-screen";
 import { getOrCreateDataset } from "@/lib/dataset-operations";
+import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
 import { getAreaDetailsById } from "@/lib/nominatim";
 import { resolveAreaName } from "@/lib/area-name";
@@ -241,7 +242,7 @@ async function AreaTemplateDatasetView({
 
     // No detail-view tracker: the flip to the map remounts the page and would
     // count the view twice
-    let row = result.dataset;
+    let row = withTilesState(result.dataset);
     let screen = datasetScreen(row);
     if (tilerEnabled() && screen !== "map" && screen !== "empty") {
       // A failed bake is retried by a later visit, not the creating one

@@ -10,6 +10,7 @@ import {
   SCREEN_SELECT,
 } from "@/lib/dataset-screen";
 import type { TilesStatus } from "@/types/api";
+import { withTilesState } from "@/schemas/dataset";
 
 // Browsers cannot reach the tiler; a done bake is reconciled here so the open page gets its map at once.
 export async function GET(
@@ -17,7 +18,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const dataset = await prisma.dataset.findUnique({
+  const row = await prisma.dataset.findUnique({
     where: { id },
     select: {
       ...SCREEN_SELECT,
@@ -26,9 +27,10 @@ export async function GET(
       lastAttempted: true,
     },
   });
-  if (!dataset) {
+  if (!row) {
     return NextResponse.json({ error: "Dataset not found" }, { status: 404 });
   }
+  const dataset = withTilesState(row);
 
   // Raw tiler errors stay operator-only: the page reads them server-side.
   const failed: TilesStatus = { state: "failed" };

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import { SaveDatasetSchema, UnsaveDatasetSchema } from "@/schemas/dataset";
+import {
+  SaveDatasetSchema,
+  UnsaveDatasetSchema,
+  withTilesState,
+} from "@/schemas/dataset";
 import { trackEvent, getClientInfo } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getSaveLimit } from "@/lib/save-limit";
@@ -47,7 +51,7 @@ export async function POST(
     });
 
     const notifyWhenReady =
-      notifyRequested && datasetScreen(dataset) !== "map";
+      notifyRequested && datasetScreen(withTilesState(dataset)) !== "map";
 
     if (existingSave && notifyRequested) {
       const save = notifyWhenReady

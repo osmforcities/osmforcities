@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { TilesState } from "@prisma/client";
+import type { TilesState } from "@/schemas/dataset";
 import {
   datasetScreen,
   type DatasetScreen,
