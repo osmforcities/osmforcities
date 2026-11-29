@@ -23,7 +23,7 @@ export function BreadcrumbNav({ items }: BreadcrumbNavProps) {
         <Breadcrumb key={index}>
           <div className="flex items-center">
             {index > 0 && (
-              <ChevronRight className="w-4 h-4 text-gray-400 mx-2" />
+              <ChevronRight className="w-4 h-4 text-gray-400 mx-2 rtl:-scale-x-100" />
             )}
             {item.href ? (
               <NextLink

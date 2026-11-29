@@ -234,7 +234,7 @@
     "signInNotice": "Diese Website verwendet keine Passwörter. Wir schicken dir einen Anmeldelink per E-Mail. Ansonsten schreiben wir dir nur zu Datensätzen, die du speicherst, und das kannst du in den Einstellungen deaktivieren."
   },
   "AreaPage": {
-    "backToHome": "← Zurück zur Startseite",
+    "backToHome": "Zurück zur Startseite",
     "osmId": "OSM-ID",
     "adminLevel": "Verwaltungsebene",
     "population": "Einwohnerzahl",
@@ -332,7 +332,7 @@
     "noAreasFound": "Keine Gebiete gefunden. Versuche einen anderen Suchbegriff.",
     "boundingBox": "Bounding Box: [",
     "boundingBoxEnd": "]",
-    "viewOnOsm": "Auf OpenStreetMap ansehen →",
+    "viewOnOsm": "Auf OpenStreetMap ansehen",
     "change": "Ändern"
   },
   "CreateDatasetWizard": {
@@ -352,7 +352,7 @@
     "selectedTemplate": "Ausgewählte Vorlage:"
   },
   "CreateDatasetPage": {
-    "backToHome": "← Zurück zur Startseite",
+    "backToHome": "Zurück zur Startseite",
     "createNewDataset": "Neuen Datensatz erstellen",
     "createDescription": "Folge den Schritten unten, um einen neuen Datensatz zur Beobachtung von OpenStreetMap-Daten zu erstellen."
   },
@@ -708,8 +708,8 @@
     "description": "Entdecke offene Daten aus Städten weltweit",
     "noDatasets": "Noch keine empfohlenen Datensätze.",
     "noDatasetsFound": "Keine Datensätze gefunden",
-    "seeAll": "Alle anzeigen →",
-    "backToExplore": "← Zurück zum Entdecken",
+    "seeAll": "Alle anzeigen",
+    "backToExplore": "Zurück zum Entdecken",
     "stats": {
       "features": "Objekte",
       "contributors": "Beitragende",

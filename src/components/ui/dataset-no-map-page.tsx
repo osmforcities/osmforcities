@@ -58,7 +58,7 @@ export function DatasetNoMapPage({
             href={categoryHref}
             className="mb-2 flex w-fit items-center gap-1 text-sm text-gray-600 hover:text-gray-900 hover:underline transition-colors"
           >
-            <ArrowLeft className="size-3.5 flex-shrink-0" aria-hidden />
+            <ArrowLeft className="size-3.5 flex-shrink-0 rtl:-scale-x-100" aria-hidden />
             {t("back")}
           </Link>
           <h1 className="text-2xl font-semibold leading-tight">{title}</h1>

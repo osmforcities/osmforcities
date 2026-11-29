@@ -130,7 +130,7 @@
   --color-link-visited: #7c3aed;
   /* Purple 600 */
 
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-geist-sans), "Geeza Pro", "Segoe UI", "Noto Sans Arabic", sans-serif;
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);

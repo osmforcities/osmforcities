@@ -148,7 +148,7 @@ export function InteractiveLegend({
                       : "text-gray-700"
                 }`}
               >
-                {category.label}
+                <bdi>{category.label}</bdi>
               </span>
               <span className="text-gray-400 tabular-nums">
                 {category.count.toLocaleString(locale)}
