@@ -332,7 +332,9 @@ export const BakingTiles: Story = {
     await expect(
       await canvas.findByText("Building the map")
     ).toBeInTheDocument();
-    await expect(await canvas.findByText("12 min")).toBeInTheDocument();
+    await expect(
+      await canvas.findByText(/^Waiting 12 minutes so far\. The map opens/)
+    ).toBeInTheDocument();
     await expect(canvas.queryByText("62%")).not.toBeInTheDocument();
     // No step count: an interrupted bake starts over, so "N of 5" would go backwards
     await expect(canvas.queryByText(/Step \d of/)).not.toBeInTheDocument();
@@ -342,7 +344,7 @@ export const BakingTiles: Story = {
   },
 };
 
-/** The first minute shows no time: "0 min" reads as stuck. */
+/** The first minute shows no time: "0 minutes" reads as stuck. */
 export const BakingFirstMinute: Story = {
   args: { ...BakingConverting.args },
   beforeEach: serveRoute("/tiles-status", () => ({
@@ -354,7 +356,7 @@ export const BakingFirstMinute: Story = {
     await expect(
       await canvas.findByText("Building the map")
     ).toBeInTheDocument();
-    await expect(canvas.queryByText(/min/)).not.toBeInTheDocument();
+    await expect(canvas.queryByText(/minute/)).not.toBeInTheDocument();
     await expect(canvas.queryByText(/%/)).not.toBeInTheDocument();
   },
 };
