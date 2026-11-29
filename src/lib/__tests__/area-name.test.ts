@@ -51,6 +51,10 @@ describe("localeToNameKeys", () => {
   it("returns [locale] for a locale outside the registry", () => {
     expect(localeToNameKeys("ja")).toEqual(["ja"]);
   });
+
+  it("returns [locale] for an Object prototype key", () => {
+    expect(localeToNameKeys("constructor")).toEqual(["constructor"]);
+  });
 });
 
 describe("mergeAreaNames", () => {
