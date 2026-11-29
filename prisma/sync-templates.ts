@@ -14,35 +14,23 @@
  */
 
 import { PrismaClient } from "@prisma/client";
-import { DEPRECATION_DAYS, YML_LOCALE_MAP } from "../src/lib/constants";
+import { DEPRECATION_DAYS } from "../src/lib/constants";
 import { AVAILABLE_LOCALES } from "../src/i18n/constants";
-import {
-  loadTemplatesI18n,
-  loadTemplatesYaml,
-  parseTemplates,
-  type ParsedCategory,
-} from "./lib/template-parser";
+import { formatCatalogErrors, loadCatalog, type CatalogCategory } from "./lib/template-catalog";
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log("Syncing templates from YAML...");
 
-  const logicConfig = loadTemplatesYaml();
-  const i18nConfig = loadTemplatesI18n();
-  const result = parseTemplates(logicConfig);
+  const catalog = loadCatalog();
 
-  if (result.errors.length > 0) {
-    console.error("Validation errors:");
-    for (const err of result.errors) {
-      console.error(
-        `  [${err.field}] ${err.message}${err.index !== undefined ? ` (template ${err.index})` : ""}`,
-      );
-    }
+  if (catalog.errors.length > 0) {
+    console.error(`Catalog errors:\n${formatCatalogErrors(catalog.errors)}`);
     process.exit(1);
   }
 
-  const yamlTemplateIds = new Set(result.templates.map((t) => t.id));
+  const yamlTemplateIds = new Set(catalog.templates.map((t) => t.id));
 
   // Get all existing templates from DB
   const existingTemplates = await prisma.template.findMany({
@@ -95,7 +83,7 @@ async function main() {
     console.log(`Undeprecated ${toUndeprecate.length} templates re-added to YAML`);
   }
 
-  const categoryMap = await syncCategories(result.categories);
+  const categoryMap = await syncCategories(catalog.categories);
 
   // Cached size-check verdicts are keyed by area+template only; a changed
   // query must not stay blocked by a verdict computed for the old query
@@ -106,7 +94,7 @@ async function main() {
       })
     ).map((t) => [t.id, t.overpassQuery])
   );
-  const changedQueryIds = result.templates
+  const changedQueryIds = catalog.templates
     .filter((t) => {
       const existing = existingQueries.get(t.id);
       return existing !== undefined && existing !== t.overpassQuery;
@@ -122,19 +110,18 @@ async function main() {
   }
 
   const commonRankOf = (templateId: string) => {
-    const rank = result.commonTemplates.indexOf(templateId);
+    const rank = catalog.commonTemplates.indexOf(templateId);
     return rank === -1 ? null : rank;
   };
 
   // Upsert templates from YAML
   // Pass 1: upsert all templates without parent (ensures parents exist first)
   let upserted = 0;
-  for (const template of result.templates) {
-    const i18n = i18nConfig?.templates?.[template.id];
-    const name = i18n?.name?.en ?? template.name;
-    const description = i18n?.desc?.en ?? template.description ?? null;
+  for (const template of catalog.templates) {
+    const name = template.name.en;
+    const description = template.description.en;
 
-    // parseTemplates rejects undeclared categories, so the lookup always hits
+    // loadCatalog rejects undeclared categories, so the lookup always hits
     const categoryId = categoryMap.get(template.category)!;
 
     await prisma.template.upsert({
@@ -166,10 +153,8 @@ async function main() {
 
     // Upsert translations
     for (const locale of AVAILABLE_LOCALES) {
-      const ymlLocale = YML_LOCALE_MAP[locale] ?? locale;
-      const translatedName = i18n?.name?.[ymlLocale] ?? name;
-      const translatedDesc =
-        i18n?.desc?.[ymlLocale] ?? (locale === "en" ? description : null);
+      const translatedName = template.name[locale];
+      const translatedDesc = template.description[locale];
 
       await prisma.templateTranslation.upsert({
         where: {
@@ -194,7 +179,7 @@ async function main() {
 
   // Pass 2: connect or clear parent relationships
   let parentsLinked = 0;
-  for (const template of result.templates) {
+  for (const template of catalog.templates) {
     if (template.parent) {
       await prisma.template.update({
         where: { id: template.id },
@@ -210,14 +195,14 @@ async function main() {
   }
 
   // Pass 3: after the upserts so every new id has a row, in one transaction so redirects never see a half rewrite
-  const oldIds = Object.keys(result.replacedBy);
+  const oldIds = Object.keys(catalog.replacedBy);
   const unmatchedOldIds = await prisma.$transaction(async (tx) => {
     await tx.template.updateMany({
       where: { replacedById: { not: null }, id: { notIn: oldIds } },
       data: { replacedById: null },
     });
     const unmatched: string[] = [];
-    for (const [oldId, newId] of Object.entries(result.replacedBy)) {
+    for (const [oldId, newId] of Object.entries(catalog.replacedBy)) {
       const { count } = await tx.template.updateMany({
         where: { id: oldId },
         data: { replacedById: newId },
@@ -236,7 +221,7 @@ async function main() {
 
   const { count: pruned } = await prisma.category.deleteMany({
     where: {
-      slug: { notIn: result.categories.map((c) => c.slug) },
+      slug: { notIn: catalog.categories.map((c) => c.slug) },
       templates: { none: {} },
     },
   });
@@ -251,14 +236,14 @@ async function main() {
  * unique index.
  */
 async function syncCategories(
-  categories: ParsedCategory[],
+  categories: CatalogCategory[],
 ): Promise<Map<string, string>> {
   const ids = new Map<string, string>();
   const topicsFirst = [...categories].sort(
     (a, b) => Number(!!a.parent) - Number(!!b.parent),
   );
   for (const { slug, parent } of topicsFirst) {
-    // parseTemplates guarantees a parent is a topic, so it is already in ids
+    // loadCatalog guarantees a parent is a topic, so it is already in ids
     const parentId = parent ? ids.get(parent)! : null;
     const { id } = await prisma.category.upsert({
       where: { slug },

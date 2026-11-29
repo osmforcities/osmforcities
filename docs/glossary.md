@@ -16,6 +16,8 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Category**: A grouping of Templates under a Topic, such as Bicycle under Mobility. A Template belongs to exactly one, or directly to a Topic. _Avoid:_ tag, type.
 
+**Catalog**: The full set of Templates, Categories and Topics, defined in `prisma/templates.yml` and `prisma/templates.i18n.yml`. _Avoid:_ cataloged, for a saved or featured Dataset (say saved or featured).
+
 **Dataset**: One Template applied to one Area: its features, stats and map. The thing people open, save and share. _Avoid:_ monitor, layer, snapshot.
 
 **Feature**: One OpenStreetMap object (node, way or relation) in a Dataset: a bench, a bus stop, a building. _Avoid:_ resource, item, record.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import enMessages from "../../../messages/en.json";
-import { loadTemplatesYaml, parseTemplates } from "../../../prisma/lib/template-parser";
+import { loadCatalog } from "../../../prisma/lib/template-catalog";
 import { categoryLabel } from "../category-label";
 import type { MessageResolver } from "../tag-i18n";
 
@@ -19,7 +19,7 @@ describe("categoryLabel", () => {
   });
 
   it("has an English label for every category in templates.yml", () => {
-    const { categories } = parseTemplates(loadTemplatesYaml("./prisma"));
+    const { categories } = loadCatalog();
     const labels = enMessages.CategoryLabel as Record<string, string>;
     const missing = categories.map((c) => c.slug).filter((slug) => !(slug in labels));
     expect(missing).toEqual([]);

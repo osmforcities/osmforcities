@@ -8,36 +8,19 @@
  * - getTemplateIcon: template slug -> Pinhead icon, falling back to getCategoryIcon
  * - public/template-icons: the Pinhead sprite getTemplateIcon points at
  * - public/email-icons: PNG tiles per template and UI glyphs for emails
- *
- * Category icons must be lucide-react exports. Every template must name a
- * Pinhead icon. Generation fails listing any offending names.
  */
 
-import {
-  loadTemplatesYaml,
-  collectCategoryIcons,
-  collectTemplateIcons,
-} from "./lib/template-parser";
+import { formatCatalogErrors, loadCatalog } from "./lib/template-catalog";
 import { createHash } from "crypto";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "fs";
 import { join } from "path";
-import * as lucide from "lucide-react";
 import { EMAIL_GLYPHS, EMAIL_ICON_DIR, EMAIL_REMOVED_TEMPLATE_ICON } from "../src/lib/email-layout";
 import { renderGlyph, renderTemplateTile } from "./lib/email-icon-render";
-import { PINHEAD_VIEWBOX, readPinheadPaths, templateIconErrors } from "./lib/pinhead";
+import { PINHEAD_VIEWBOX, readPinheadPaths } from "./lib/pinhead";
 
 const FALLBACK_ICON = "MapPin";
 const REMOVED_TEMPLATE_PINHEAD_ICON = "map_pin";
 const TEMPLATE_ICON_DIR = "template-icons";
-
-function validateLucideNames(icons: Set<string>): void {
-  const unknown = Array.from(icons).filter((name) => !(name in lucide));
-  if (unknown.length > 0) {
-    throw new Error(
-      `Unknown lucide-react icon name(s) in templates.yml categories: ${unknown.join(", ")}`,
-    );
-  }
-}
 
 function buildImportStatement(icons: Set<string>): string {
   const sortedIcons = Array.from(icons).sort();
@@ -87,16 +70,14 @@ function generateIconsFileContent(): {
   content: string;
   templateIcons: Map<string, string>;
 } {
-  const config = loadTemplatesYaml();
-  const categoryIcons = collectCategoryIcons(config);
-  const templateIcons = collectTemplateIcons(config);
+  const catalog = loadCatalog();
+  if (catalog.errors.length > 0) {
+    throw new Error(`Catalog errors:\n${formatCatalogErrors(catalog.errors)}`);
+  }
+  const categoryIcons = new Map(catalog.categories.map((c) => [c.slug, c.icon]));
+  const templateIcons = new Map(catalog.templates.map((t) => [t.id, t.icon]));
 
   const lucideIcons = new Set<string>([...categoryIcons.values(), FALLBACK_ICON]);
-  validateLucideNames(lucideIcons);
-  const errors = templateIconErrors(Object.keys(config.templates), templateIcons);
-  if (errors.length > 0) {
-    throw new Error(`Template icons in templates.yml must be Pinhead ids:\n${errors.join("\n")}`);
-  }
 
   const spriteUrl = writeTemplateIconSprite(templateIcons);
   const timestamp = new Date().toISOString();

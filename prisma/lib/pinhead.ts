@@ -19,19 +19,6 @@ export function isPinheadIcon(id: string): boolean {
   return iconFile(id) !== undefined;
 }
 
-/** One message per template whose icon is missing or not a Pinhead id. */
-export function templateIconErrors(
-  templateIds: string[],
-  templateIcons: Map<string, string>,
-): string[] {
-  return templateIds.flatMap((id) => {
-    const icon = templateIcons.get(id);
-    if (!icon) return [`${id}: no icon`];
-    if (!isPinheadIcon(icon)) return [`${id}: unknown Pinhead icon "${icon}"`];
-    return [];
-  });
-}
-
 /** The `d` attribute of every path in a Pinhead icon (each icon is paths only). */
 export function readPinheadPaths(id: string): string[] {
   const file = iconFile(id);
