@@ -368,21 +368,35 @@ describe("buildHighlightLayers", () => {
     );
   });
 
-  it("offsets the polygon ring and halo outward from the outline", () => {
+  it("wraps a polygon's outline at every zoom, so a dot-sized polygon gets a round ring", () => {
     const { layers, outline } = build(null);
-    const [[zoom, ringOffset]] = zoomStops(layers.polygonRing.paint["line-offset"]);
-    const outlineEdge = outline.widthZ10 / 2;
-    expect(zoom).toBe(10);
-    expect(ringOffset).toEqual(
-      selectedOrHovered(
-        -(outlineEdge + highlight.selectedWidth / 2),
-        -(outlineEdge + highlight.hoverWidth / 2)
-      )
-    );
-    const [[, haloOffset]] = zoomStops(layers.polygonHalo.paint["line-offset"]);
-    expect(haloOffset).toBe(
-      -(outlineEdge + highlight.selectedWidth + highlight.haloWidth / 2)
-    );
+    const { selectedWidth } = highlight;
+    const { separatorWidth } = knobs.polygon;
+    expect(zoomStops(layers.polygonRing.paint["line-gap-width"])).toEqual([
+      [10, outline.widthZ10],
+      [12, outline.widthZ12],
+      [14, outline.widthZ12],
+      [16, separatorWidth],
+    ]);
+    expect(zoomStops(layers.polygonHalo.paint["line-gap-width"])).toEqual([
+      [10, outline.widthZ10 + 2 * selectedWidth],
+      [12, outline.widthZ12 + 2 * selectedWidth],
+      [14, outline.widthZ12 + 2 * selectedWidth],
+      [16, separatorWidth + 2 * selectedWidth],
+    ]);
+  });
+
+  it("redraws a highlighted polygon on top, opaque, hiding the inner side of its ring", () => {
+    const { layers, polygon } = build(surfaceTheme);
+    const fill = layers.highlightedPolygonOnTop;
+    expect(fill.paint["fill-color"]).toEqual(polygon.fill.paint["fill-color"]);
+    expect(fill.paint["fill-opacity"]).toEqual(ringOpacity);
+    expect(fill.layout).toBe(polygon.fill.layout);
+    const outline = layers.highlightedPolygonOutlineOnTop;
+    expect(outline.paint["line-color"]).toEqual(polygon.outline.paint["line-color"]);
+    expect(outline.paint["line-width"]).toEqual(polygon.outline.paint["line-width"]);
+    expect(outline.paint["line-opacity"]).toEqual(ringOpacity);
+    expect(outline.layout).toBe(polygon.outline.layout);
   });
 
   it("wraps lines around their own width, the halo past the selected ring", () => {
@@ -409,6 +423,7 @@ describe("buildHighlightLayers", () => {
     const { layers, polygon, line, point } = build(surfaceTheme);
     expect(layers.polygonRing.layout).toBe(polygon.outline.layout);
     expect(layers.polygonHalo.layout).toBe(polygon.outline.layout);
+    expect(layers.highlightedPolygonOnTop.layout).toBe(polygon.fill.layout);
     expect(layers.lineRing.layout).toBe(line.layout);
     expect(layers.pointRing.layout).toBe(point.layout);
     expect(layers.selectedPointOnTop.layout).toBe(point.layout);

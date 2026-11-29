@@ -502,7 +502,12 @@ function whenSelected(selected: unknown, otherwise: unknown) {
 }
 
 function buildHighlightLayers(
-  base: { polygonOutline: LayerStyle; line: LayerStyle; point: LayerStyle },
+  base: {
+    polygonFill: LayerStyle;
+    polygonOutline: LayerStyle;
+    line: LayerStyle;
+    point: LayerStyle;
+  },
   outline: PolygonOutline,
   look: PointLook,
   curatedTheme: CuratedTheme | null,
@@ -519,18 +524,15 @@ function buildHighlightLayers(
     separatorSpan(outline),
     knobs.polygon.separatorWidth
   );
-  // A negative offset moves a polygon's line outward, so the ring sits just outside its outline
-  const polygonOffset = (offsetAt: (outlineEdge: number) => unknown) =>
+  const polygonCasing = (grow: number) =>
     zoomCurve(
       ["linear"],
-      outlineStops.map(([zoom, width]) => [zoom, offsetAt(width / 2)])
+      outlineStops.map(([zoom, width]) => [zoom, width + grow])
     );
   return {
     polygonHalo: {
       paint: {
-        "line-offset": polygonOffset(
-          (outlineEdge) => -(outlineEdge + selectedWidth + haloWidth / 2)
-        ),
+        "line-gap-width": polygonCasing(2 * selectedWidth),
         "line-width": haloWidth,
         "line-color": haloColor,
         "line-opacity": haloOpacity,
@@ -539,14 +541,24 @@ function buildHighlightLayers(
     },
     polygonRing: {
       paint: {
-        "line-offset": polygonOffset((outlineEdge) =>
-          whenSelected(
-            -(outlineEdge + selectedWidth / 2),
-            -(outlineEdge + hoverWidth / 2)
-          )
-        ),
+        "line-gap-width": polygonCasing(0),
         "line-width": ringWidth,
         "line-color": color,
+        "line-opacity": ringOpacity,
+      },
+      layout: base.polygonOutline.layout,
+    },
+    // A casing closes into a ring around a dot-sized polygon; on a larger one these hide its inner side
+    highlightedPolygonOnTop: {
+      paint: {
+        "fill-color": base.polygonFill.paint["fill-color"],
+        "fill-opacity": ringOpacity,
+      },
+      layout: base.polygonFill.layout,
+    },
+    highlightedPolygonOutlineOnTop: {
+      paint: {
+        ...base.polygonOutline.paint,
         "line-opacity": ringOpacity,
       },
       layout: base.polygonOutline.layout,
@@ -611,7 +623,7 @@ export function buildDatasetLayers(
   const line = buildLineLayer(curatedTheme, knobs);
   const point = buildPointLayer(look, curatedTheme, knobs);
   const highlight = buildHighlightLayers(
-    { polygonOutline: polygon.outline, line, point },
+    { polygonFill: polygon.fill, polygonOutline: polygon.outline, line, point },
     outline,
     look,
     curatedTheme,

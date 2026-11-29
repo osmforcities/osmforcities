@@ -51,6 +51,8 @@ Hover and selection are map feature state on the feature itself. The tiles sourc
 - Hover: a thin dark ring. Selected: a wider dark ring with a white halo outside it. The feature keeps its color in every view.
 - The rings are layers of the tiles source above every data layer, one halo and one ring per geometry kind. Every feature is in them and only a highlighted one is opaque. Each shares the layout of the layer it rings.
 - A selected point is redrawn above its neighbors.
+- A polygon's ring is a casing around its outline, so it closes into a round ring when the polygon is dot-sized at city zoom. The highlighted polygon's fill and outline are redrawn on top, opaque, which hides the casing's inner side on larger polygons.
+- The polygon outline is interactive: at city zoom a small polygon's fill is subpixel, so the outline is the only mark under the pointer.
 - Selecting another feature, clicking off the data or closing the panel clears the ring.
 - Out of scope: a selected feature that the tiles drop at a lower zoom loses its ring when zooming out.
 
