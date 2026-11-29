@@ -5,8 +5,13 @@ import { readStats } from "@/lib/dataset-stats";
 import type { FilterDimension } from "@/lib/filter-dimensions";
 import { BboxSchema, type Bbox } from "@/types/geojson";
 
+/** A featured row whose first bake is pending or failed has nothing to draw. */
 export function featuredHeroWhere(): Prisma.DatasetWhereInput {
-  return { isFeatured: true, tilesServedJobId: { not: null } };
+  return {
+    isFeatured: true,
+    dataCount: { gt: 0 },
+    tilesServedJobId: { not: null },
+  };
 }
 
 export type HeroTiles = {

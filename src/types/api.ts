@@ -26,34 +26,29 @@ const RefreshResponseSchema = z.object({
   tilesState: TilesStateSchema.nullable().optional(),
 });
 
-const TilesStatusSchema = z.object({
-  state: z.enum(["pending", "done", "failed", "none"]),
+export type TilesStatus = {
+  state: "pending" | "done" | "failed" | "none";
   /** "counting" for the count probe, otherwise the tiler's stage. */
-  stage: z.string().optional(),
-  progress: z
-    .object({
-      stage: z.string().optional(),
-      bytes: z.number().optional(),
-      pct: z.number().optional(),
-      features: z.number().optional(),
-      total: z.number().optional(),
-    })
-    .nullable()
-    .optional(),
+  stage?: string;
+  progress?: {
+    stage?: string;
+    bytes?: number;
+    pct?: number;
+    features?: number;
+    total?: number;
+  } | null;
   /** When the tiler accepted the bake, ISO. */
-  startedAt: z.string().optional(),
-});
+  startedAt?: string;
+};
 
 export type ApiResponse = z.infer<typeof ApiResponseSchema>;
 export type SaveResponse = z.infer<typeof SaveResponseSchema>;
 export type RefreshResponse = z.infer<typeof RefreshResponseSchema>;
-export type TilesStatus = z.infer<typeof TilesStatusSchema>;
 
 export {
   ApiResponseSchema,
   SaveResponseSchema,
   RefreshResponseSchema,
-  TilesStatusSchema,
   SaveDatasetSchema,
   UnsaveDatasetSchema,
 };

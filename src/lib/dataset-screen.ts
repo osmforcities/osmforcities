@@ -1,5 +1,5 @@
 import type { Dataset, Prisma } from "@prisma/client";
-import { isTooLarge, NOT_TOO_LARGE } from "@/lib/dataset-retry";
+import { isTooLarge } from "@/lib/dataset-retry";
 import { tilerEnabled } from "@/lib/tiler/client";
 import type { TilesState } from "@/schemas/dataset";
 
@@ -23,7 +23,7 @@ export type ScreenRow = Omit<Pick<Dataset, keyof typeof SCREEN_SELECT>, "tilesSt
 
 // A probe timeout becomes a Verdict and the bake goes ahead, so only other errors land on countFailed.
 export function datasetScreen(row: ScreenRow): DatasetScreen {
-  if (row.tilesServedJobId) return "map";
+  if (row.tilesServedJobId) return row.dataCount === 0 ? "empty" : "map";
   // Without a tiler nothing bakes, so only the count decides
   if (tilerEnabled()) {
     switch (row.tilesState) {
@@ -54,10 +54,3 @@ export function tilesBadge(screen: DatasetScreen): TilesBadge {
   if (isFailedScreen(screen)) return "failed";
   return isWaitScreen(screen) ? "processing" : null;
 }
-
-// Unlike datasetScreen, counts unbaked rows with features: the cleanup drops them so a visit recreates them as bakes
-export const NO_ARCHIVE_WHERE = {
-  tilesServedJobId: null,
-  AND: [NOT_TOO_LARGE],
-  OR: [{ tilesState: "failed" }, { tilesState: null, dataCount: { gt: 0 } }],
-} satisfies Prisma.DatasetWhereInput;

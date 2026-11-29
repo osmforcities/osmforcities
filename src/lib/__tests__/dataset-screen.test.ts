@@ -61,6 +61,11 @@ const cases: [string, Partial<ScreenRow>, DatasetScreen][] = [
     "map",
   ],
   ["served archive", { ...served, tilesState: "done" }, "map"],
+  [
+    "served archive, bake found nothing",
+    { tilesServedJobId: "ds-1-3", tilesState: "done", dataCount: 0 },
+    "empty",
+  ],
   ["rebuild pending", { ...served, tilesState: "pending" }, "map"],
   [
     "rebuild failed, even as too large",

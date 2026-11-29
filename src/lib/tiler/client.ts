@@ -37,7 +37,7 @@ export type TileJob = {
   };
 };
 
-/** Pick'd from the Prisma model so the type cannot drift from the schema. */
+/** tilesJobId and tilesError are Pick'd from the Prisma model so they cannot drift from the schema. */
 export type TilesColumns = Partial<
   Pick<Dataset, "tilesJobId" | "tilesError"> & { tilesState: TilesState | null }
 >;
