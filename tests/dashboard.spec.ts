@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
 import {
   cleanupTestUser,
+  cleanupTestAreas,
   signInAsNewTestUser,
   type TestUser,
 } from "./utils/auth";
@@ -16,9 +17,7 @@ test.describe("User Dashboard", () => {
 
   test.afterEach(async () => {
     await cleanupTestUser(testUser.id);
-    const prisma = new PrismaClient();
-    await prisma.area.deleteMany({ where: { name: "Test City" } });
-    await prisma.$disconnect();
+    await cleanupTestAreas();
   });
 
   test("should display welcome message and user name", async ({ page }) => {
@@ -85,22 +84,19 @@ test.describe("User Dashboard", () => {
         geojson: { type: "FeatureCollection", features: [] },
       },
     });
-    for (const [template, isActive] of [
-      [activeTemplate, true],
-      [inactiveTemplate, false],
-    ] as const) {
-      await prisma.dataset.create({
-        data: {
-          cityName: "Test City",
-          isActive,
-          dataCount: 10,
-          templateId: template.id,
-          areaId: area.id,
-          geojson: { type: "FeatureCollection", features: [] },
-          savedBy: { create: { userId: testUser.id } },
-        },
-      });
-    }
+    const savedDataset = {
+      cityName: "Test City",
+      dataCount: 10,
+      areaId: area.id,
+      geojson: { type: "FeatureCollection", features: [] },
+      savedBy: { create: { userId: testUser.id } },
+    };
+    await prisma.dataset.create({
+      data: { ...savedDataset, isActive: true, templateId: activeTemplate.id },
+    });
+    await prisma.dataset.create({
+      data: { ...savedDataset, isActive: false, templateId: inactiveTemplate.id },
+    });
     await prisma.$disconnect();
 
     await page.goto(getLocalizedPath("/dashboard"));

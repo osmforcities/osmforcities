@@ -2,6 +2,7 @@ import { test, expect } from "./test-setup";
 import {
   createTestUser,
   cleanupTestUser,
+  cleanupTestAreas,
   setupAuthenticationWithLogin,
   type TestUser,
 } from "./utils/auth";
@@ -25,9 +26,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
     if (testUser) {
       await cleanupTestUser(testUser.id);
     }
-    const prisma = new PrismaClient();
-    await prisma.area.deleteMany({ where: { name: "Test City" } });
-    await prisma.$disconnect();
+    await cleanupTestAreas();
   });
 
   test("should display dashboard title and subtitle", async ({ page }) => {

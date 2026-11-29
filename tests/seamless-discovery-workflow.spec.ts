@@ -2,6 +2,7 @@ import { test, expect } from "./test-setup";
 import {
   createTestUser,
   cleanupTestUser,
+  cleanupTestAreas,
   setupAuthenticationWithLogin,
   type TestUser,
 } from "./utils/auth";
@@ -32,9 +33,7 @@ test.describe("Seamless Discovery Workflow", () => {
     if (testUser) {
       await cleanupTestUser(testUser.id);
     }
-    const prisma = new PrismaClient();
-    await prisma.area.deleteMany({ where: { name: "Test City" } });
-    await prisma.$disconnect();
+    await cleanupTestAreas();
   });
 
   test("should handle stable route navigation from dashboard", async ({

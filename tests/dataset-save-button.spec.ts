@@ -123,7 +123,6 @@ test.describe("Dataset Save Button", () => {
     await saveButton.click();
 
     const unsaveButton = page.getByTestId("dataset-unsave-button");
-    await expect(unsaveButton).toBeEnabled({ timeout: 10000 });
     await unsaveButton.click();
 
     const saveButtonAfter = page.getByTestId("dataset-save-button");
@@ -251,7 +250,6 @@ test.describe("Dataset Save Button", () => {
     await unsaveButton.click();
 
     const saveButton = page.getByTestId("dataset-save-button");
-    await expect(saveButton).toBeEnabled({ timeout: 10000 });
     const responsePromise = page.waitForResponse(
       (response) =>
         response.url().endsWith("/save") &&

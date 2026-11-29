@@ -83,6 +83,15 @@ export async function cleanupTestUser(userId: string) {
   }
 }
 
+export async function cleanupTestAreas() {
+  const prisma = new PrismaClient();
+  try {
+    await prisma.area.deleteMany({ where: { name: "Test City" } });
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
 export async function signInAsNewTestUser(
   page: Page,
   userData: Partial<TestUser> = {}
