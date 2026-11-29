@@ -58,6 +58,8 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Feature fill**: Storing an under-cap Dataset's features from the tiler's output so the download keeps working. _Avoid:_ backfill (taken, see above), geojson fill.
 
+**Local density**: How many points, or polygons, sit in the same 500 m cell as a typical one, per km2. The map uses it to pick a sparse or dense look ([ADR 0003](adr/0003-map-looks-read-local-density.md)). _Avoid:_ crowding (that is `cellOverlap`), point density.
+
 ## Waiting
 
 **Wait page**: The full page between opening a Dataset for the first time and seeing its map. Four moods: counting, baking, failed, timed out (Overpass gave up on the count probe). _Avoid:_ loading state, skeleton, processing panel.
