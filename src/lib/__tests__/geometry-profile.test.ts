@@ -11,7 +11,7 @@ describe("geometryProfile", () => {
       bbox: tenKm2Bbox,
       stats: { geometryMix: { ...mix, pointsPerKm2: 3.5, areasPerKm2: 120 } },
     });
-    expect(profile).toEqual({ pointsPerKm2: 3.5, areasPerKm2: 120, meanAreaKm2: 0.025 });
+    expect(profile).toMatchObject({ pointsPerKm2: 3.5, areasPerKm2: 120, meanAreaKm2: 0.025 });
   });
 
   it("keeps a stored zero instead of falling back", () => {
@@ -20,7 +20,7 @@ describe("geometryProfile", () => {
       bbox: tenKm2Bbox,
       stats: { geometryMix: { ...mix, pointsPerKm2: 0, areasPerKm2: 0 } },
     });
-    expect(profile).toEqual({ pointsPerKm2: 0, areasPerKm2: 0, meanAreaKm2: 0.025 });
+    expect(profile).toMatchObject({ pointsPerKm2: 0, areasPerKm2: 0, meanAreaKm2: 0.025 });
   });
 
   it("falls back per kind when only one density is stored", () => {
@@ -55,7 +55,33 @@ describe("geometryProfile", () => {
       bbox: [0, 0, 0, 0],
       stats: null,
     });
-    expect(profile).toEqual({ pointsPerKm2: 12, areasPerKm2: 12 });
+    expect(profile).toMatchObject({ pointsPerKm2: 12, areasPerKm2: 12 });
+  });
+
+  it("reads the crowding numbers, the main kind and the latitude", () => {
+    const cellOverlap: [number, number][] = [[1024, 0.5], [512, 0.2]];
+    const profile = geometryProfile({
+      dataCount: 50,
+      bbox: [4.9, 52, 5.1, 52.2],
+      stats: { geometryMix: { ...mix, cellOverlap } },
+    });
+    expect(profile.cellOverlap).toEqual(cellOverlap);
+    expect(profile.polygonsAreMainKind).toBe(true);
+    expect(profile.latitude).toBeCloseTo(52.1, 5);
+  });
+
+  it("reads points as the main kind when they outnumber the areas", () => {
+    const profile = geometryProfile({
+      dataCount: 50,
+      bbox: tenKm2Bbox,
+      stats: { geometryMix: { ...mix, points: 41 } },
+    });
+    expect(profile.polygonsAreMainKind).toBe(false);
+  });
+
+  it("has no crowding numbers in older stats", () => {
+    const profile = geometryProfile({ dataCount: 50, bbox: tenKm2Bbox, stats: { geometryMix: mix } });
+    expect(profile.cellOverlap).toBeUndefined();
   });
 
   it("reads as sparse without a bounding box", () => {

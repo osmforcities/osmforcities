@@ -187,7 +187,7 @@ describe("pollPendingTileJobs", () => {
     expect(stats.peakRssMB).toBeUndefined();
   });
 
-  it("stores the local densities of the geometry mix", async () => {
+  it("stores the local densities and crowding numbers of the geometry mix", async () => {
     vi.mocked(getTileJob).mockResolvedValue({ id: "ds-1-100", state: "done" });
     vi.mocked(prisma.dataset.findUnique).mockResolvedValue({
       stats: null,
@@ -206,6 +206,7 @@ describe("pollPendingTileJobs", () => {
     expect(stats.geometryMix).toMatchObject({
       pointsPerKm2: 0,
       areasPerKm2: 812.5,
+      cellOverlap: [[1024, 0.9]],
     });
   });
 
