@@ -183,6 +183,25 @@ describe("polygonOutline", () => {
     const withDensePoints = polygonOutline({ ...sparseProfile, pointsPerKm2: 75 });
     expect(withDensePoints.widthZ12).toBeLessThan(polygonOutline(sparseProfile).widthZ12);
   });
+
+  const withMarkersFrom = (cellShares: number[]) => ({
+    ...sparseProfile,
+    latitude: 52,
+    cellOverlap: [1024, 512, 256, 128, 64, 32, 16].map(
+      (size, i): [number, number] => [size, cellShares[i]]
+    ),
+  });
+
+  it("draws true size under markers from their start zoom", () => {
+    const outline = polygonOutline(withMarkersFrom([0.5, 0.4, 0.3, 0.2, 0.1, 0, 0]));
+    expect(outline.separatorFromZoom).toBe(10.5);
+    expect(outline.separatorToZoom).toBe(11);
+  });
+
+  it("keeps the street-zoom separator span when markers start later", () => {
+    const outline = polygonOutline(withMarkersFrom([1, 1, 1, 1, 1, 1, 1]));
+    expect(outline.separatorFromZoom).toBe(knobs.polygon.sparse.separatorFromZoom);
+  });
 });
 
 describe("buildPolygonLayers", () => {
@@ -221,6 +240,17 @@ describe("buildPolygonLayers", () => {
     expect(zoomStops(ring.paint["line-opacity"])).toEqual([
       [14, 1],
       [16, 0],
+    ]);
+  });
+
+  it("ends the thick outline at the marker start zoom with ascending stops", () => {
+    const underMarkers = { ...sparse, separatorFromZoom: 10.5, separatorToZoom: 11 };
+    const { outline } = buildPolygonLayers(underMarkers, null);
+    const fromWidth = sparse.widthZ10 + ((sparse.widthZ12 - sparse.widthZ10) * 0.5) / 2;
+    expect(zoomStops(outline.paint["line-width"])).toEqual([
+      [10, sparse.widthZ10],
+      [10.5, fromWidth],
+      [11, separatorWidth],
     ]);
   });
 
