@@ -20,7 +20,15 @@ const servedRow = {
   dataCount: 500,
   bbox: [4.7, 52.2, 5.1, 52.5],
   stats: {
-    geometryMix: { points: 12, lines: 0, areas: 488, lineKm: 0, areaKm2: 3 },
+    geometryMix: {
+      points: 12,
+      lines: 0,
+      areas: 488,
+      lineKm: 0,
+      areaKm2: 3,
+      pointsPerKm2: 40,
+      areasPerKm2: 900,
+    },
     filterDimensions: [surfaceDimension, lanesDimension],
   },
 };
@@ -40,18 +48,19 @@ describe("heroTiles", () => {
     expect(heroTiles({ ...servedRow, tilesServedJobId: null })).toBeNull();
   });
 
-  it("points at the served archive with the stored point count, bbox and dimensions", () => {
+  it("points at the served archive with the stored local density, bbox and dimensions", () => {
     expect(heroTiles(servedRow)).toEqual({
       url: "pmtiles:///api/tiles/ds-1-3.pmtiles",
-      pointCount: 12,
+      pointsPerKm2: 40,
       bbox: [4.7, 52.2, 5.1, 52.5],
       filterDimensions: [surfaceDimension, lanesDimension],
     });
   });
 
-  it("falls back to dataCount and no dimensions when stats are missing", () => {
+  it("falls back to a density over the bbox and no dimensions when stats are missing", () => {
     expect(heroTiles({ ...servedRow, stats: null })).toMatchObject({
-      pointCount: 500,
+      // 4 x 500 features over a bbox of about 902 km2
+      pointsPerKm2: expect.closeTo(2.22, 2),
       filterDimensions: [],
     });
   });

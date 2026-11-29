@@ -3,8 +3,24 @@ import {
   type AgeCategory,
   type AgeCategoryValues,
 } from "@/lib/feature-age";
+import {
+  buildCuratedColorExpression,
+  whenTagMissing,
+  type CuratedTheme,
+} from "@/lib/curated-themes";
+import { PALETTES } from "@/lib/map-palettes";
 
 export type AgeCategoryColors = AgeCategoryValues<string>;
+
+export type PointLook = {
+  radiusZ10: number;
+  radiusZ12: number;
+  radiusZ15: number;
+  radiusZ18: number;
+  strokeZ10: number;
+  strokeZ12: number;
+  strokeZ15: number;
+};
 
 // Every tunable style value lives here so the dev style-tuning panel and the
 // baked defaults share a single source of truth. The panel rebuilds
@@ -19,13 +35,9 @@ export type MapStyleKnobs = {
   basemapWashOpacity: number;
   colors: AgeCategoryColors;
   point: {
-    radiusZ12: number;
-    radiusZ15: number;
-    radiusZ18: number;
-    // Low-zoom white hairline; separates same-color dots in dense clusters
-    // that otherwise fuse into a stain
-    strokeZ12: number;
-    strokeZ15: number;
+    denseFrom: number;
+    sparse: PointLook;
+    dense: PointLook;
     // Per-age-category circle opacity; fading the very-old majority is
     // another lever besides color to make recent edits pop
     opacity: AgeCategoryValues<number>;
@@ -59,11 +71,25 @@ export const DEFAULT_STYLE_KNOBS: MapStyleKnobs = {
     "very-old": "#7ad151",
   },
   point: {
-    radiusZ12: 3.5,
-    radiusZ15: 5,
-    radiusZ18: 6,
-    strokeZ12: 1,
-    strokeZ15: 2,
+    denseFrom: 75,
+    sparse: {
+      radiusZ10: 2.5,
+      radiusZ12: 2.5,
+      radiusZ15: 4,
+      radiusZ18: 6,
+      strokeZ10: 0.5,
+      strokeZ12: 1.25,
+      strokeZ15: 1.5,
+    },
+    dense: {
+      radiusZ10: 1,
+      radiusZ12: 1.25,
+      radiusZ15: 4,
+      radiusZ18: 6,
+      strokeZ10: 0.25,
+      strokeZ12: 0.5,
+      strokeZ15: 1.5,
+    },
     // Full opacity: dots are tiny at low zoom, any transparency washes
     // them into the basemap
     opacity: { recent: 1, medium: 1, older: 1, "very-old": 1 },
@@ -119,17 +145,6 @@ export const AGE_SORT_KEY = ageStep({
   "very-old": 0,
 }) as unknown[];
 
-// Interpolate outputs may be per-feature expressions, which lets a single
-// zoom curve carry per-category radius boosts
-function applyRadiusBoosts(value: number, boosts: AgeCategoryValues<number>) {
-  return ageStep({
-    recent: value + boosts.recent,
-    medium: value + boosts.medium,
-    older: value + boosts.older,
-    "very-old": value + boosts["very-old"],
-  });
-}
-
 export function buildPolygonStrokeWidth(knobs: MapStyleKnobs) {
   // Wider stroke at low zoom keeps small polygons visible once their fill
   // shrinks below a pixel; firms up again at street level
@@ -162,51 +177,101 @@ export function buildLineWidth(knobs: MapStyleKnobs) {
   ];
 }
 
-
-// City-zoom radius scales with density: sparse points keep a touch more bulk
-// on city-wide views, dense ones stay tiny so they don't blend into a blob.
-// At high zoom individual features become the subject, so radius grows again.
-// The curve starts at z12 (the default view); below it MapLibre clamps to
-// the z12 value, keeping far-out dots small
-export function buildPointRadiusForCount(
-  count: number,
+export function pointLook(
+  pointsPerKm2: number,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
-) {
-  const densityFactor = count > 5000 ? 0.5 : count > 1500 ? 0.75 : 1;
-  const boosts = knobs.radiusBoost;
-  return [
-    "interpolate",
-    ["exponential", knobs.base],
-    ["zoom"],
-    12,
-    applyRadiusBoosts(knobs.point.radiusZ12 * densityFactor, boosts),
-    15,
-    applyRadiusBoosts(knobs.point.radiusZ15, boosts),
-    18,
-    applyRadiusBoosts(knobs.point.radiusZ18, boosts),
-  ];
+): PointLook {
+  return pointsPerKm2 >= knobs.point.denseFrom
+    ? knobs.point.dense
+    : knobs.point.sparse;
 }
 
-export function buildPointStrokeWidth(knobs: MapStyleKnobs) {
-  // White border fades in with the growing radius so bare dots at city zoom
-  // become outlined markers at street level; recent keeps a halo throughout
-  const halo = knobs.recent.haloWidth;
-  const withHalo = (stroke: number) =>
-    ageStep({
-      recent: Math.max(halo, stroke),
-      medium: stroke,
-      older: stroke,
-      "very-old": stroke,
-    });
-  return [
+function pointSizes(
+  look: PointLook,
+  knobs: MapStyleKnobs,
+  radiusAt: (radius: number) => unknown,
+  strokeAt: (stroke: number) => unknown
+) {
+  const curve = (stops: [zoom: number, value: unknown][]) => [
     "interpolate",
     ["exponential", knobs.base],
     ["zoom"],
-    12,
-    withHalo(knobs.point.strokeZ12),
-    15,
-    withHalo(knobs.point.strokeZ15),
+    ...stops.flat(),
   ];
+  return {
+    "circle-radius": curve([
+      [10, radiusAt(look.radiusZ10)],
+      [12, radiusAt(look.radiusZ12)],
+      [15, radiusAt(look.radiusZ15)],
+      [18, radiusAt(look.radiusZ18)],
+    ]),
+    "circle-stroke-width": curve([
+      [10, strokeAt(look.strokeZ10)],
+      [12, strokeAt(look.strokeZ12)],
+      [15, strokeAt(look.strokeZ15)],
+    ]),
+  };
+}
+
+export function buildPointLayer(
+  look: PointLook,
+  curatedTheme: CuratedTheme | null,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+): { paint: Record<string, unknown>; layout: Record<string, unknown> } {
+  const boosts = knobs.radiusBoost;
+  if (!curatedTheme) {
+    const halo = knobs.recent.haloWidth;
+    return {
+      paint: {
+        ...pointSizes(
+          look,
+          knobs,
+          (radius) =>
+            ageStep({
+              recent: radius + boosts.recent,
+              medium: radius + boosts.medium,
+              older: radius + boosts.older,
+              "very-old": radius + boosts["very-old"],
+            }),
+          (stroke) =>
+            ageStep({
+              recent: Math.max(halo, stroke),
+              medium: stroke,
+              older: stroke,
+              "very-old": stroke,
+            })
+        ),
+        "circle-color": ageStep(knobs.colors),
+        "circle-opacity": ageStep(knobs.point.opacity),
+        "circle-stroke-color": knobs.point.strokeColor,
+      },
+      layout: { "circle-sort-key": AGE_SORT_KEY },
+    };
+  }
+  const { categorical } = PALETTES;
+  return {
+    paint: {
+      // A tag view sizes every dot as the default view's majority, so only colors change
+      ...pointSizes(
+        look,
+        knobs,
+        (radius) => radius + boosts["very-old"],
+        (stroke) => stroke
+      ),
+      "circle-color": whenTagMissing(
+        curatedTheme,
+        categorical.hollowFill,
+        buildCuratedColorExpression(curatedTheme)
+      ),
+      "circle-opacity": 1,
+      "circle-stroke-color": whenTagMissing(
+        curatedTheme,
+        categorical.missingRing,
+        categorical.stroke
+      ),
+    },
+    layout: { "circle-sort-key": whenTagMissing(curatedTheme, 0, 1) },
+  };
 }
 
 export function buildBoundaryStyle(knobs: MapStyleKnobs) {
@@ -242,17 +307,6 @@ export function buildLineStyle(knobs: MapStyleKnobs) {
   };
 }
 
-export function buildPointStyle(knobs: MapStyleKnobs) {
-  return {
-    "circle-radius": 2,
-    "circle-color": ageStep(knobs.colors),
-    "circle-opacity": ageStep(knobs.point.opacity),
-    "circle-stroke-width": buildPointStrokeWidth(knobs),
-    "circle-stroke-color": knobs.point.strokeColor,
-  };
-}
-
 export const BOUNDARY_STYLE = buildBoundaryStyle(DEFAULT_STYLE_KNOBS);
 export const POLYGON_STYLE = buildPolygonStyle(DEFAULT_STYLE_KNOBS);
 export const LINE_STYLE = buildLineStyle(DEFAULT_STYLE_KNOBS);
-export const POINT_STYLE = buildPointStyle(DEFAULT_STYLE_KNOBS);

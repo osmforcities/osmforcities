@@ -38,7 +38,12 @@ export const TagViewWithOtherAndMissing: Story = {
       { id: "apartments", label: "apartments", color: PALETTES.categorical.tableau10[0] },
       { id: "house", label: "house", color: PALETTES.categorical.tableau10[1] },
       { id: OTHER_CATEGORY, label: "Other", color: PALETTES.categorical.other },
-      { id: MISSING_CATEGORY, label: "Not specified", color: PALETTES.categorical.missing },
+      {
+        id: MISSING_CATEGORY,
+        label: "Not specified",
+        color: PALETTES.categorical.missingRing,
+        hollow: true,
+      },
     ],
   },
   play: async ({ canvasElement }) => {
@@ -47,5 +52,9 @@ export const TagViewWithOtherAndMissing: Story = {
     await expect(canvas.getByText("apartments")).toBeVisible();
     await expect(canvas.getByText("Not specified")).toBeVisible();
     await expect(canvas.queryByText("Last Edited")).toBeNull();
+    const swatch = (label: string) =>
+      canvas.getByText(label).previousElementSibling as HTMLElement;
+    await expect(swatch("Not specified").style.backgroundColor).toBe("rgb(255, 255, 255)");
+    await expect(swatch("apartments").style.backgroundColor).not.toBe("rgb(255, 255, 255)");
   },
 };

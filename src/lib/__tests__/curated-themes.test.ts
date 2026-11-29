@@ -129,6 +129,15 @@ describe("buildLegendRows", () => {
     expect(rows.map((r) => r.label)).toEqual(["APPLE", "ZEBRA"]);
   });
 
+  it("draws the Missing row hollow in the ring gray, like untagged points", () => {
+    const [missing] = buildLegendRows(
+      { ...baseTheme, missingCount: 2 },
+      opts
+    ).slice(-1);
+    expect(missing.hollow).toBe(true);
+    expect(missing.color).toBe(PALETTES.categorical.missingRing);
+  });
+
   it("appends Other then Missing (muted) after the value rows", () => {
     const rows = buildLegendRows(
       { ...baseTheme, otherCount: 5, missingCount: 2 },

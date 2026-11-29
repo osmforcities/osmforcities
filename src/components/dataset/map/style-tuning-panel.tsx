@@ -7,11 +7,12 @@ import { BASEMAP_WASH_LAYER_ID } from "@/lib/map-tiles";
 import {
   DEFAULT_STYLE_KNOBS,
   buildLineWidth,
-  buildPointRadiusForCount,
-  buildPointStrokeWidth,
+  buildPointLayer,
   buildPolygonStrokeWidth,
+  pointLook,
   type AgeCategoryColors,
   type MapStyleKnobs,
+  type PointLook,
 } from "./layers/map-style";
 import {
   POLYGON_LAYER_ID,
@@ -135,8 +136,18 @@ const TEXT = {
 };
 
 type StyleTuningPanelProps = {
-  pointCount: number;
+  pointsPerKm2: number;
 };
+
+const POINT_LOOK_KNOBS: { key: keyof PointLook; label: string; max: number; step: number }[] = [
+  { key: "radiusZ10", label: "Radius z10", max: 8, step: 0.25 },
+  { key: "radiusZ12", label: "Radius z12", max: 8, step: 0.25 },
+  { key: "radiusZ15", label: "Radius z15", max: 12, step: 0.5 },
+  { key: "radiusZ18", label: "Radius z18", max: 16, step: 0.5 },
+  { key: "strokeZ10", label: "Stroke z10", max: 2, step: 0.25 },
+  { key: "strokeZ12", label: "Stroke z12", max: 2, step: 0.25 },
+  { key: "strokeZ15", label: "Stroke z15", max: 4, step: 0.25 },
+];
 
 function Knob({
   label,
@@ -214,7 +225,7 @@ function Group({
   );
 }
 
-function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
+function StyleTuningPanelInner({ pointsPerKm2 }: StyleTuningPanelProps) {
   const { current: mapRef } = useMap();
   const [open, setOpen] = useState(false);
   const [knobs, setKnobs] = useState<MapStyleKnobs>(DEFAULT_STYLE_KNOBS);
@@ -258,19 +269,10 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
       knobs.basemapWashOpacity
     );
 
-    setPaint(
-      POINT_LAYER_ID,
-      "circle-radius",
-      buildPointRadiusForCount(pointCount, knobs)
-    );
-    setPaint(POINT_LAYER_ID, "circle-color", ageColor);
-    setPaint(POINT_LAYER_ID, "circle-opacity", ageStep(knobs.point.opacity));
-    setPaint(
-      POINT_LAYER_ID,
-      "circle-stroke-width",
-      buildPointStrokeWidth(knobs)
-    );
-    setPaint(POINT_LAYER_ID, "circle-stroke-color", knobs.point.strokeColor);
+    const point = buildPointLayer(pointLook(pointsPerKm2, knobs), null, knobs);
+    for (const [prop, value] of Object.entries(point.paint)) {
+      setPaint(POINT_LAYER_ID, prop, value);
+    }
 
     setPaint(LINE_LAYER_ID, "line-color", ageColor);
     setPaint(LINE_LAYER_ID, "line-width", buildLineWidth(knobs));
@@ -286,7 +288,7 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
     setPaint("aoi-boundary", "line-color", knobs.boundary.color);
     setPaint("aoi-boundary", "line-width", knobs.boundary.width);
     setPaint("aoi-boundary", "line-opacity", knobs.boundary.opacity);
-  }, [mapRef, knobs, pointCount]);
+  }, [mapRef, knobs, pointsPerKm2]);
 
   const copyValues = () => {
     const payload = JSON.stringify(knobs, null, 2);
@@ -334,44 +336,12 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
 
       <Group title="Points" defaultOpen>
         <Knob
-          label="Radius z12"
-          value={knobs.point.radiusZ12}
-          min={0.5}
-          max={8}
-          step={0.5}
-          onChange={(v) => update((k) => (k.point.radiusZ12 = v))}
-        />
-        <Knob
-          label="Radius z15"
-          value={knobs.point.radiusZ15}
-          min={1}
-          max={12}
-          step={0.5}
-          onChange={(v) => update((k) => (k.point.radiusZ15 = v))}
-        />
-        <Knob
-          label="Radius z18"
-          value={knobs.point.radiusZ18}
-          min={1}
-          max={16}
-          step={0.5}
-          onChange={(v) => update((k) => (k.point.radiusZ18 = v))}
-        />
-        <Knob
-          label="Stroke z12"
-          value={knobs.point.strokeZ12}
-          min={0}
-          max={2}
-          step={0.25}
-          onChange={(v) => update((k) => (k.point.strokeZ12 = v))}
-        />
-        <Knob
-          label="Stroke z15"
-          value={knobs.point.strokeZ15}
-          min={0}
-          max={4}
-          step={0.5}
-          onChange={(v) => update((k) => (k.point.strokeZ15 = v))}
+          label="Dense from /km2"
+          value={knobs.point.denseFrom}
+          min={5}
+          max={500}
+          step={5}
+          onChange={(v) => update((k) => (k.point.denseFrom = v))}
         />
         <ColorKnob
           label="Stroke color"
@@ -379,6 +349,26 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
           onChange={(v) => update((k) => (k.point.strokeColor = v))}
         />
       </Group>
+
+      {(["sparse", "dense"] as const).map((name) => (
+        <Group
+          key={name}
+          title={`${name} points${pointLook(pointsPerKm2, knobs) === knobs.point[name] ? " (this dataset)" : ""}`}
+          defaultOpen
+        >
+          {POINT_LOOK_KNOBS.map(({ key, label, max, step }) => (
+            <Knob
+              key={key}
+              label={label}
+              value={knobs.point[name][key]}
+              min={0}
+              max={max}
+              step={step}
+              onChange={(v) => update((k) => (k.point[name][key] = v))}
+            />
+          ))}
+        </Group>
+      ))}
 
       <Group title="Radius boost by age" defaultOpen>
         {AGE_CATEGORIES.map(({ key, label }) => (
