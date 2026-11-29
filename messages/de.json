@@ -289,7 +289,7 @@
     "searching": "Suche läuft...",
     "searchFailed": "Suche fehlgeschlagen, bitte versuch es noch einmal.",
     "areasFound": "{count, plural, one {# Gebiet gefunden} other {# Gebiete gefunden}}",
-    "typeMoreChars": "Gib noch {count} Zeichen{count, plural, one {} other {}} ein, um zu suchen",
+    "typeMoreChars": "{count, plural, one {Gib noch ein Zeichen ein, um zu suchen.} other {Gib noch # Zeichen ein, um zu suchen.}}",
     "searchHint": "Wähle zuerst ein Gebiet und durchsuche dann seine Datensätze.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} Einwohner} other {{count, number, ::compact-short .#} Einwohner}}",
     "clearSearch": "Suche löschen"

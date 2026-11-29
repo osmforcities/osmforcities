@@ -289,7 +289,7 @@
     "searching": "Recherche...",
     "searchFailed": "La recherche a échoué, veuillez réessayer.",
     "areasFound": "{count, plural, one {# zone trouvée} other {# zones trouvées}}",
-    "typeMoreChars": "Saisissez {count} caractère{count, plural, one {} other {s}} de plus pour rechercher",
+    "typeMoreChars": "{count, plural, one {Saisissez un caractère de plus pour rechercher.} other {Saisissez # caractères de plus pour rechercher.}}",
     "searchHint": "Choisissez d’abord une zone, puis cherchez ses jeux de données.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitant} other {{count, number, ::compact-short .#} habitants}}",
     "clearSearch": "Effacer la recherche"
