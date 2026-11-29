@@ -549,10 +549,10 @@ function buildHighlightLayers(
       layout: base.polygonOutline.layout,
     },
     // A casing closes into a ring around a dot-sized polygon; on a larger one these hide its inner side
-    highlightedPolygonOnTop: {
+    selectedPolygonOnTop: {
       paint: {
         "fill-color": base.polygonFill.paint["fill-color"],
-        "fill-opacity": ringOpacity,
+        "fill-opacity": whenSelected(1, 0),
       },
       layout: base.polygonFill.layout,
     },

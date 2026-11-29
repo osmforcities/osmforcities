@@ -49,9 +49,9 @@ Polygons take a sparse or a dense look from `geometryMix.areasPerKm2`, dense fro
 Hover and selection are map feature state on the feature itself. The tiles source promotes `@id`, and `useFeatureSelection` sets `hover` and `selected` on the hit.
 
 - Hover: a thin dark ring. Selected: a wider dark ring with a white halo outside it. The feature keeps its color in every view.
-- The rings are layers of the tiles source above every data layer, one halo and one ring per geometry kind. Every feature is in them and only a highlighted one is opaque. Each shares the layout of the layer it rings.
+- The rings are layers of the tiles source, one halo and one ring per geometry kind. Every feature is in them and only a highlighted one is opaque. Each shares the layout of the layer it rings. Line and point rings sit above every data layer. Polygon rings sit under the line and point layers, so a selected area never covers what is inside it.
 - A selected point is redrawn above its neighbors.
-- A polygon's ring is a casing around its outline, so it closes into a round ring when the polygon is dot-sized at city zoom. The highlighted polygon's fill and outline are redrawn on top, opaque, which hides the casing's inner side on larger polygons.
+- A polygon's ring is a casing around its outline, so it closes into a round ring when the polygon is dot-sized at city zoom. A highlighted polygon's outline is redrawn on top. A selected polygon's fill is redrawn on top too, opaque, which hides the casing's inner side on larger polygons. A hovered one keeps its fill, and its thin ring reads as a border across the edge.
 - The polygon outline is interactive: at city zoom a small polygon's fill is subpixel, so the outline is the only mark under the pointer.
 - Selecting another feature, clicking off the data or closing the panel clears the ring.
 - Out of scope: a selected feature that the tiles drop at a lower zoom loses its ring when zooming out.

@@ -386,11 +386,11 @@ describe("buildHighlightLayers", () => {
     ]);
   });
 
-  it("redraws a highlighted polygon on top, opaque, hiding the inner side of its ring", () => {
+  it("redraws only a selected polygon's fill opaque on top, hiding the inner side of its ring", () => {
     const { layers, polygon } = build(surfaceTheme);
-    const fill = layers.highlightedPolygonOnTop;
+    const fill = layers.selectedPolygonOnTop;
     expect(fill.paint["fill-color"]).toEqual(polygon.fill.paint["fill-color"]);
-    expect(fill.paint["fill-opacity"]).toEqual(ringOpacity);
+    expect(fill.paint["fill-opacity"]).toEqual(selectedOrHovered(1, 0));
     expect(fill.layout).toBe(polygon.fill.layout);
     const outline = layers.highlightedPolygonOutlineOnTop;
     expect(outline.paint["line-color"]).toEqual(polygon.outline.paint["line-color"]);
@@ -423,7 +423,7 @@ describe("buildHighlightLayers", () => {
     const { layers, polygon, line, point } = build(surfaceTheme);
     expect(layers.polygonRing.layout).toBe(polygon.outline.layout);
     expect(layers.polygonHalo.layout).toBe(polygon.outline.layout);
-    expect(layers.highlightedPolygonOnTop.layout).toBe(polygon.fill.layout);
+    expect(layers.selectedPolygonOnTop.layout).toBe(polygon.fill.layout);
     expect(layers.lineRing.layout).toBe(line.layout);
     expect(layers.pointRing.layout).toBe(point.layout);
     expect(layers.selectedPointOnTop.layout).toBe(point.layout);

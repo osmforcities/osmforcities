@@ -83,14 +83,14 @@ export function useFeatureSelection(onFeatureSelect?: FeatureSelectHandler) {
   const hovered = useRef<HighlightTarget | null>(null);
   const selected = useRef<HighlightTarget | null>(null);
 
-  const markSelected = useCallback((target: HighlightTarget | null) => {
-    selected.current = moveHighlight(selected.current, target, "selected");
-  }, []);
-
   const handleFeatureClick = useCallback(
     async (event: MapLayerMouseEvent) => {
       const click = ++latestClick.current;
-      markSelected(highlightTarget(event));
+      selected.current = moveHighlight(
+        selected.current,
+        highlightTarget(event),
+        "selected"
+      );
       const hit = event.features?.[0];
       if (!hit) {
         onFeatureSelect?.(null);
@@ -110,7 +110,7 @@ export function useFeatureSelection(onFeatureSelect?: FeatureSelectHandler) {
         () => click === latestClick.current
       );
     },
-    [onFeatureSelect, markSelected]
+    [onFeatureSelect]
   );
 
   const handleMouseMove = useCallback((event: MapLayerMouseEvent) => {
@@ -127,9 +127,9 @@ export function useFeatureSelection(onFeatureSelect?: FeatureSelectHandler) {
 
   const handleDeselect = useCallback(() => {
     latestClick.current++;
-    markSelected(null);
+    selected.current = moveHighlight(selected.current, null, "selected");
     onFeatureSelect?.(null);
-  }, [onFeatureSelect, markSelected]);
+  }, [onFeatureSelect]);
 
   return {
     handleFeatureClick,

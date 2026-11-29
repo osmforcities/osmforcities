@@ -17,7 +17,6 @@ import { TILES_SOURCE_LAYER } from "@/lib/dataset-tiles";
 
 const TILES_SOURCE_ID = "dataset-tiles";
 
-
 // ["geometry-type"] folds Multi* into the base type, so three filters cover
 // every feature.
 function geometryFilter(
@@ -49,6 +48,22 @@ export function TilesLayerGroup({
     () => buildDatasetLayers(profile, curatedTheme),
     [profile, curatedTheme]
   );
+
+  const highlightLayers = (polygons: boolean) =>
+    HIGHLIGHT_LAYERS.filter(
+      ({ geometry }) => (geometry === "Polygon") === polygons
+    ).map(({ key, id, type, geometry }) => (
+      <Layer
+        key={id}
+        id={id}
+        source-layer={TILES_SOURCE_LAYER}
+        beforeId={BASEMAP_LABELS_ANCHOR}
+        type={type}
+        filter={geometryFilter(geometry, visibilityFilter)}
+        paint={highlight[key].paint}
+        layout={highlight[key].layout}
+      />
+    ));
 
   return (
     <Source
@@ -84,6 +99,7 @@ export function TilesLayerGroup({
         paint={polygon.outline.paint}
         layout={polygon.outline.layout}
       />
+      {highlightLayers(true)}
       <Layer
         id={LINE_LAYER_ID}
         source-layer={TILES_SOURCE_LAYER}
@@ -102,18 +118,7 @@ export function TilesLayerGroup({
         paint={point.paint}
         layout={point.layout}
       />
-      {HIGHLIGHT_LAYERS.map(({ key, id, type, geometry }) => (
-        <Layer
-          key={id}
-          id={id}
-          source-layer={TILES_SOURCE_LAYER}
-          beforeId={BASEMAP_LABELS_ANCHOR}
-          type={type}
-          filter={geometryFilter(geometry, visibilityFilter)}
-          paint={highlight[key].paint}
-          layout={highlight[key].layout}
-        />
-      ))}
+      {highlightLayers(false)}
     </Source>
   );
 }

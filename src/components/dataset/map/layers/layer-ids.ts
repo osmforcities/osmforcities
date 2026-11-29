@@ -4,11 +4,11 @@ export const POLYGON_STROKE_LAYER_ID = "detailed-polygons-stroke";
 export const LINE_LAYER_ID = "detailed-lines";
 export const POINT_LAYER_ID = "detailed-points";
 
-// Bottom to top, above every data layer so a ring never hides under a neighbor
+// Bottom to top. Polygon rings go under lines and points, so a selected area never covers what is inside it.
 export const HIGHLIGHT_LAYERS = [
   { key: "polygonHalo", id: "highlight-polygons-halo", type: "line", geometry: "Polygon" },
   { key: "polygonRing", id: "highlight-polygons-ring", type: "line", geometry: "Polygon" },
-  { key: "highlightedPolygonOnTop", id: "highlight-polygons-fill", type: "fill", geometry: "Polygon" },
+  { key: "selectedPolygonOnTop", id: "highlight-polygons-fill", type: "fill", geometry: "Polygon" },
   { key: "highlightedPolygonOutlineOnTop", id: "highlight-polygons-outline", type: "line", geometry: "Polygon" },
   { key: "lineHalo", id: "highlight-lines-halo", type: "line", geometry: "LineString" },
   { key: "lineRing", id: "highlight-lines-ring", type: "line", geometry: "LineString" },
