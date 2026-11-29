@@ -1,16 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Map from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { FeatureCollection } from "geojson";
 import { mapStyle } from "@/lib/map-tiles";
 import { ensurePmtilesProtocol } from "@/lib/pmtiles-protocol";
-import { GeoJSONFeatureCollectionSchema } from "@/types/geojson";
-import { processOSMFeaturesForVisualization } from "@/lib/osm-data-processor";
-import { MapLayers } from "@/components/dataset/map/layers";
 import { Link } from "@/i18n/navigation";
-import { TILES_ENABLED } from "@/lib/dataset-tiles";
 import { TilesLayerGroup } from "@/components/dataset/map/layers/tiles-layer-group";
 import {
   DatasetFullMap,
@@ -19,15 +14,19 @@ import {
 import type { Dataset } from "@/schemas/dataset";
 import {
   GALLERY_ZOOMS,
+  isDue,
+  markLine,
+  nextDueStopIndex,
+  reviewTally,
   type GalleryCase,
-  type GalleryRenderMode,
+  type ReviewMark,
+  type ReviewMarks,
 } from "@/lib/map-gallery";
 
 ensurePmtilesProtocol();
 
 type GalleryDataset = {
   detail: Dataset;
-  renderModes: GalleryRenderMode[];
   center: [number, number] | null;
   tilesPath: string | null;
   pointCount: number;
@@ -42,17 +41,18 @@ type GalleryCell = {
   rowIndex: number;
   captureOrder: number;
   zoom: number;
-  renderMode: GalleryRenderMode;
 };
 
 type Selection = {
   rowIndex: number;
-  renderMode: GalleryRenderMode;
   position: MapPosition;
 };
 
+const REVIEW_STORAGE_KEY = "map-gallery-review";
+const MARK_RING = { ok: "ring-2 ring-green-600", notOk: "ring-2 ring-red-600" };
+const CURRENT_STOP_OUTLINE = "outline outline-2 outline-offset-2 outline-gray-900";
+
 const CELL_SIZE = 112;
-const OPENING_ZOOM = 12;
 // A map that never goes idle (failed style, lost WebGL context) would stall every cell after it
 const CAPTURE_TIMEOUT_MS = 20_000;
 
@@ -62,71 +62,51 @@ const TEXT = {
   intro: [
     `Use this page to check a map style change on many kinds of data at once. Each row on the right is a real dataset from the local database, drawn at zooms ${GALLERY_ZOOMS.join(", ")} around the same spot.`,
     "Click a cell to open it in the big map, then pan, zoom and switch views from the legend like on the dataset page. Change a style, reload, and compare.",
+    "Rows need the local tiler running. Over-cap cases like Amsterdam buildings can't be created without it. Setup is in docs/features/large-datasets.md.",
     "A row marked missing needs its dataset first: sign in, open its link, then reload this page. To add a case, add one line in src/lib/map-gallery.ts.",
   ],
   heading: (c: GalleryCase) => `${c.label}: ${c.templateId} in ${c.areaName}`,
   missing: (c: GalleryCase) =>
     `Missing locally: ${c.templateId} in relation ${c.osmRelationId}.`,
   createLink: "Open the dataset page to create it",
-  tilesOff:
-    "Tiles are off. Over-cap cases like Amsterdam buildings can't be created until the local tiler runs. Setup is in docs/features/large-datasets.md.",
-  nothingToRender:
-    "Nothing to render: no stored geojson, no served archive (tiles-only lane off?) or no center.",
+  nothingToRender: "Nothing to render: no served archive or no center.",
   nothingSelected: "No local dataset to show yet.",
   zoom: (zoom: number) => `z${zoom}`,
-  cellLabel: (cell: GalleryCell) => `Open ${cell.renderMode} at z${cell.zoom}`,
+  cellLabel: (cell: GalleryCell) => `Open at z${cell.zoom}`,
   timedOut: "Timed out",
+  review: {
+    intro:
+      "Review: the bar above the map walks through every dataset at every zoom. Press o for ok, or n, type what is wrong and press Enter. [ and ] step back and forth. Zoom, pan, hover and switch the legend view freely: a mark records the zoom and view on screen. Marks stay in this browser.",
+    stop: (index: number, total: number) => `Stop ${index + 1}/${total}`,
+    noStop: "Not a review stop",
+    ok: "Ok (o)",
+    notOk: "Not ok",
+    notePlaceholder: "Not ok: what is wrong? (n, then Enter)",
+    marked: (mark: ReviewMark) => (mark.ok ? "marked ok" : "marked not ok"),
+    before: (mark: ReviewMark) =>
+      `Changed since your mark: ${mark.ok ? "ok" : "not ok"}${mark.note && `, "${mark.note}"`}`,
+    tally: ({ ok, notOk, left }: ReturnType<typeof reviewTally>) =>
+      `${ok} ok, ${notOk} not ok, ${left || "none"} left${left === 0 ? ": review done, copy the marks" : ""}`,
+    copy: "Copy marks",
+    copied: "Copied",
+    stopLabel: (c: GalleryCase, zoom: number) =>
+      `${c.templateId} in ${c.areaName} z${zoom}`,
+  },
 };
-
-function toVisualFeatures(geojson: unknown): FeatureCollection | null {
-  const parsed = GeoJSONFeatureCollectionSchema.safeParse(geojson);
-  if (!parsed.success) return null;
-  return processOSMFeaturesForVisualization(parsed.data as FeatureCollection);
-}
-
-function openingSelection(rows: GalleryRow[]): Selection | null {
-  const rowIndex = rows.findIndex(({ dataset }) => dataset?.center && dataset.renderModes.length);
-  const dataset = rows[rowIndex]?.dataset;
-  if (!dataset?.center) return null;
-  const [longitude, latitude] = dataset.center;
-  return {
-    rowIndex,
-    renderMode: dataset.renderModes[0],
-    position: { longitude, latitude, zoom: OPENING_ZOOM },
-  };
-}
 
 // Picker cells are captured images, one live map at a time: browsers cap live WebGL contexts at about 16, the grid holds up to 64
 export function MapGallery({ rows }: { rows: GalleryRow[] }) {
   const [captures, setCaptures] = useState<(string | null)[]>([]);
-  const [selection, setSelection] = useState(() => openingSelection(rows));
+  const [selection, setSelection] = useState<Selection | null>(null);
   const [mapVersion, setMapVersion] = useState(0);
 
-  const featuresByRow = useMemo(
-    () =>
-      rows.map(({ dataset }) =>
-        dataset?.renderModes.includes("geojson")
-          ? toVisualFeatures(dataset.detail.geojson)
-          : null
-      ),
-    [rows]
-  );
-
-  const renderGroupsByRow = useMemo(() => {
+  const cellsByRow = useMemo(() => {
     let captureOrder = 0;
     return rows.map(({ dataset }, rowIndex) => {
-      if (!dataset?.center) return [];
-      return dataset.renderModes.map((renderMode) => ({
-        renderMode,
-        cells: GALLERY_ZOOMS.map(
-          (zoom): GalleryCell => ({
-            rowIndex,
-            captureOrder: captureOrder++,
-            zoom,
-            renderMode,
-          })
-        ),
-      }));
+      if (!dataset?.center || !dataset.tilesPath) return [];
+      return GALLERY_ZOOMS.map(
+        (zoom): GalleryCell => ({ rowIndex, captureOrder: captureOrder++, zoom })
+      );
     });
   }, [rows]);
 
@@ -139,6 +119,21 @@ export function MapGallery({ rows }: { rows: GalleryRow[] }) {
     []
   );
 
+  const reviewStops = useMemo(() => cellsByRow.flat(), [cellsByRow]);
+  const stopLabels = useMemo(
+    () =>
+      reviewStops.map((cell) =>
+        TEXT.review.stopLabel(rows[cell.rowIndex].galleryCase, cell.zoom)
+      ),
+    [reviewStops, rows]
+  );
+  const [marks, setMarks] = useState<ReviewMarks>({});
+  const [stopIndex, setStopIndex] = useState(-1);
+  const [noteDraft, setNoteDraft] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const mapPaneRef = useRef<HTMLDivElement>(null);
+  const noteRef = useRef<HTMLInputElement>(null);
+
   const openCell = useCallback(
     (cell: GalleryCell) => {
       const center = rows[cell.rowIndex].dataset?.center;
@@ -146,24 +141,85 @@ export function MapGallery({ rows }: { rows: GalleryRow[] }) {
       const [longitude, latitude] = center;
       setSelection({
         rowIndex: cell.rowIndex,
-        renderMode: cell.renderMode,
         position: { longitude, latitude, zoom: cell.zoom },
       });
       setMapVersion((v) => v + 1);
+      setStopIndex(cell.captureOrder);
+      setNoteDraft(null);
     },
     [rows]
   );
+
+  useEffect(() => {
+    let stored: ReviewMarks = {};
+    try {
+      stored = JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) ?? "{}");
+    } catch {
+      // a hand-edited value that no longer parses starts the review over
+    }
+    setMarks(stored);
+    const stop = reviewStops[Math.max(nextDueStopIndex(stopLabels, -1, stored), 0)];
+    if (stop) openCell(stop);
+  }, [reviewStops, stopLabels, openCell]);
+
+  const stop: GalleryCell | undefined = reviewStops[stopIndex];
+  const savedMark = stop && marks[stopLabels[stopIndex]];
+  const noteValue = noteDraft ?? (isDue(savedMark) ? "" : savedMark?.note) ?? "";
+
+  const markStop = (ok: boolean) => {
+    if (!stop || !selection) return;
+    const next: ReviewMarks = {
+      ...marks,
+      [stopLabels[stopIndex]]: {
+        ok,
+        note: ok ? "" : noteValue.trim(),
+        zoom: Number(selection.position.zoom.toFixed(1)),
+        view:
+          mapPaneRef.current
+            ?.querySelector<HTMLSelectElement>("select[aria-label]")
+            ?.selectedOptions[0]?.textContent?.trim() ?? "",
+      },
+    };
+    setMarks(next);
+    localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(next));
+    setCopied(false);
+    noteRef.current?.blur();
+    const nextStop = reviewStops[nextDueStopIndex(stopLabels, stopIndex, next)];
+    if (nextStop) openCell(nextStop);
+    else setNoteDraft(null);
+  };
+
+  const copyMarks = async () => {
+    await navigator.clipboard.writeText(
+      stopLabels.map((label) => markLine(label, marks[label])).join("\n")
+    );
+    setCopied(true);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const typing =
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLSelectElement;
+      if (typing) return;
+      if (event.key === "o") markStop(true);
+      if (event.key === "n") {
+        event.preventDefault();
+        noteRef.current?.focus();
+      }
+      if (event.key === "[" && reviewStops[stopIndex - 1]) openCell(reviewStops[stopIndex - 1]);
+      if (event.key === "]" && reviewStops[stopIndex + 1]) openCell(reviewStops[stopIndex + 1]);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   const keepPosition = useCallback(
     (position: MapPosition) =>
       setSelection((prev) => prev && { ...prev, position }),
     []
   );
-
-  const switchRenderMode = useCallback((renderMode: GalleryRenderMode) => {
-    setSelection((prev) => prev && { ...prev, renderMode });
-    setMapVersion((v) => v + 1);
-  }, []);
 
   const selectedRow = selection ? rows[selection.rowIndex] : null;
 
@@ -174,23 +230,66 @@ export function MapGallery({ rows }: { rows: GalleryRow[] }) {
           <>
             <div className="flex items-center gap-3 px-4 py-2 border-b border-gray-200 text-sm">
               <span className="font-medium">{TEXT.heading(selectedRow.galleryCase)}</span>
-              {selectedRow.dataset.renderModes.length > 1 &&
-                selectedRow.dataset.renderModes.map((renderMode) => (
-                  <button
-                    key={renderMode}
-                    type="button"
-                    aria-pressed={renderMode === selection.renderMode}
-                    onClick={() => switchRenderMode(renderMode)}
-                    className="px-2 py-0.5 border border-gray-300 aria-pressed:bg-gray-900 aria-pressed:text-white"
-                  >
-                    {renderMode}
-                  </button>
-                ))}
+              <span className="ml-auto tabular-nums text-gray-600">
+                {TEXT.review.tally(reviewTally(stopLabels, marks))}
+              </span>
+              <button
+                type="button"
+                onClick={copyMarks}
+                className="px-2 py-0.5 border border-gray-300"
+              >
+                {copied ? TEXT.review.copied : TEXT.review.copy}
+              </button>
             </div>
-            <div className="flex-1 min-h-0">
+            <form
+              className="flex items-center gap-2 px-4 py-2 border-b border-gray-200 text-sm"
+              onSubmit={(event) => {
+                event.preventDefault();
+                markStop(false);
+              }}
+            >
+              <span className="font-medium tabular-nums">
+                {stop
+                  ? TEXT.review.stop(stopIndex, reviewStops.length)
+                  : TEXT.review.noStop}
+              </span>
+              {savedMark &&
+                (savedMark.stale ? (
+                  <span className="text-gray-600">{TEXT.review.before(savedMark)}</span>
+                ) : (
+                  <span className={savedMark.ok ? "text-green-700" : "text-red-700"}>
+                    {TEXT.review.marked(savedMark)}
+                  </span>
+                ))}
+              <button
+                type="button"
+                disabled={!stop}
+                onClick={() => markStop(true)}
+                className="px-2 py-0.5 border border-gray-300 disabled:opacity-40"
+              >
+                {TEXT.review.ok}
+              </button>
+              <input
+                ref={noteRef}
+                value={noteValue}
+                onChange={(event) => setNoteDraft(event.target.value)}
+                disabled={!stop}
+                placeholder={TEXT.review.notePlaceholder}
+                aria-label={TEXT.review.notePlaceholder}
+                className="flex-1 min-w-0 px-2 py-0.5 border border-gray-300"
+              />
+              <button
+                type="submit"
+                disabled={!stop}
+                className="px-2 py-0.5 border border-gray-300 disabled:opacity-40"
+              >
+                {TEXT.review.notOk}
+              </button>
+            </form>
+            <div ref={mapPaneRef} className="flex-1 min-h-0">
               <DatasetFullMap
                 key={mapVersion}
-                dataset={datasetInMode(selectedRow.dataset.detail, selection.renderMode)}
+                dataset={selectedRow.dataset.detail}
                 boundary={null}
                 initialPosition={selection.position}
                 onPositionChange={keepPosition}
@@ -210,7 +309,7 @@ export function MapGallery({ rows }: { rows: GalleryRow[] }) {
               {line}
             </p>
           ))}
-          {!TILES_ENABLED && <Placeholder>{TEXT.tilesOff}</Placeholder>}
+          <p className="text-sm text-gray-900 mt-2">{TEXT.review.intro}</p>
         </header>
         {rows.map(({ galleryCase, dataset }, rowIndex) => {
           const center = dataset?.center;
@@ -228,37 +327,33 @@ export function MapGallery({ rows }: { rows: GalleryRow[] }) {
                     {TEXT.createLink}
                   </Link>
                 </Placeholder>
-              ) : !center || renderGroupsByRow[rowIndex].length === 0 ? (
+              ) : !center || cellsByRow[rowIndex].length === 0 ? (
                 <Placeholder>{TEXT.nothingToRender}</Placeholder>
               ) : (
-                renderGroupsByRow[rowIndex].map(({ renderMode, cells }) => (
-                  <div key={renderMode} className="flex items-center gap-1 mt-1">
-                    <span className="w-12 text-xs text-gray-600">{renderMode}</span>
-                    {cells.map((cell) => (
-                      <figure key={cell.zoom} style={{ width: CELL_SIZE }}>
-                        <button
-                          type="button"
-                          aria-label={TEXT.cellLabel(cell)}
-                          onClick={() => openCell(cell)}
-                          className="block hover:ring-2 hover:ring-gray-900"
-                        >
-                          <GalleryCellView
-                            cell={cell}
-                            center={center}
-                            dataset={dataset}
-                            features={featuresByRow[rowIndex]}
-                            capture={captures[cell.captureOrder]}
-                            isLive={cell.captureOrder === captures.length}
-                            onCapture={addCapture}
-                          />
-                        </button>
-                        <figcaption className="text-xs text-gray-600">
-                          {TEXT.zoom(cell.zoom)}
-                        </figcaption>
-                      </figure>
-                    ))}
-                  </div>
-                ))
+                <div className="flex items-center gap-1 mt-1">
+                  {cellsByRow[rowIndex].map((cell) => (
+                    <figure key={cell.zoom} style={{ width: CELL_SIZE }}>
+                      <button
+                        type="button"
+                        aria-label={TEXT.cellLabel(cell)}
+                        onClick={() => openCell(cell)}
+                        className={`block hover:ring-2 hover:ring-gray-900 ${markRing(marks[stopLabels[cell.captureOrder]])} ${cell === stop ? CURRENT_STOP_OUTLINE : ""}`}
+                      >
+                        <GalleryCellView
+                          cell={cell}
+                          center={center}
+                          dataset={dataset}
+                          capture={captures[cell.captureOrder]}
+                          isLive={cell.captureOrder === captures.length}
+                          onCapture={addCapture}
+                        />
+                      </button>
+                      <figcaption className="text-xs text-gray-600">
+                        {TEXT.zoom(cell.zoom)}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
               )}
             </section>
           );
@@ -268,8 +363,9 @@ export function MapGallery({ rows }: { rows: GalleryRow[] }) {
   );
 }
 
-function datasetInMode(dataset: Dataset, renderMode: GalleryRenderMode): Dataset {
-  return renderMode === "geojson" ? { ...dataset, tilesServedJobId: null } : dataset;
+function markRing(mark: ReviewMark | undefined) {
+  if (!mark || isDue(mark)) return "";
+  return mark.ok ? MARK_RING.ok : MARK_RING.notOk;
 }
 
 function Placeholder({ children }: { children: React.ReactNode }) {
@@ -284,7 +380,6 @@ function GalleryCellView({
   cell,
   center,
   dataset,
-  features,
   capture,
   isLive,
   onCapture,
@@ -292,7 +387,6 @@ function GalleryCellView({
   cell: GalleryCell;
   center: [number, number];
   dataset: GalleryDataset;
-  features: FeatureCollection | null;
   capture: string | null | undefined;
   isLive: boolean;
   onCapture: (captureOrder: number, capture: string | null) => void;
@@ -337,14 +431,12 @@ function GalleryCellView({
           )
         }
       >
-        {cell.renderMode === "tiles" && dataset.tilesPath ? (
+        {dataset.tilesPath && (
           <TilesLayerGroup
             tilesUrl={`pmtiles://${dataset.tilesPath}`}
             pointCount={dataset.pointCount}
             curatedTheme={null}
           />
-        ) : (
-          features && <MapLayers geoJSONData={features} curatedTheme={null} />
         )}
       </Map>
     </div>

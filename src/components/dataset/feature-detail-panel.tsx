@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import type { Feature } from "geojson";
 import { AGE_TS_KEY, featureTs } from "@/lib/feature-age";
+import type { TagSet } from "@/lib/tiles-full-tags";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -17,39 +18,35 @@ import {
 const KEY_CELL_CLASSES =
   "py-1.5 pr-3 text-sm font-medium text-gray-500 align-top whitespace-nowrap";
 const VALUE_CELL_CLASSES = "py-1.5 text-sm text-gray-800 break-all";
+const ROW_CLASSES = "border-b border-gray-200 last:border-b-0";
+const SKELETON_ROWS = ["a", "b", "c", "d", "e"];
 
 type FeatureDetailPanelProps = {
   feature: Feature;
+  tagSet: TagSet;
   onBack: () => void;
 };
 
-const HIDDEN_KEYS = new Set([
-  "id",
-  AGE_TS_KEY,
-  "uid",
-  "user",
-  "timestamp",
-  "version",
-  "changeset",
-]);
+const HIDDEN_KEYS = new Set(["id", AGE_TS_KEY]);
 
 export function FeatureDetailPanel({
   feature,
+  tagSet,
   onBack,
 }: FeatureDetailPanelProps) {
   const t = useTranslations("DatasetMap");
   const format = useFormatter();
   const properties = feature.properties || {};
+  const loading = tagSet === "loading";
 
-  // osmtogeojson outputs a combined "id" field like "node/12345" or "way/67890"
+  // Tile hits carry "id" as "node/12345" (copied from "@id" on selection)
   const osmFeatureId = properties["id"];
   const [osmType, osmId] =
     typeof osmFeatureId === "string" && osmFeatureId.includes("/")
       ? osmFeatureId.split("/")
       : [undefined, undefined];
 
-  const osmUser = properties.user == null ? undefined : String(properties.user);
-  // Tiles carry no editor name, only _ts; bare member nodes carry _ts 0
+  // Bare member nodes carry _ts 0
   const editedTs = featureTs(feature);
 
   let name: string | undefined;
@@ -67,10 +64,6 @@ export function FeatureDetailPanel({
     osmType && osmId
       ? `https://www.openstreetmap.org/${osmType}/${osmId}`
       : null;
-
-  const osmUserUrl = osmUser
-    ? `https://www.openstreetmap.org/user/${encodeURIComponent(osmUser)}`
-    : null;
 
   const formattedDate = editedTs
     ? format.dateTime(new Date(editedTs * 1000), { dateStyle: "medium" })
@@ -99,7 +92,7 @@ export function FeatureDetailPanel({
           )}
         </div>
 
-        {displayTags.length > 0 && (
+        {(displayTags.length > 0 || loading) && (
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-gray-900">{t("tags")}</h3>
             <Table aria-label={t("tags")} className="w-full">
@@ -112,38 +105,37 @@ export function FeatureDetailPanel({
                 </Column>
               </TableHeader>
               <TableBody>
-                {displayTags.map(([key, value]) => (
-                  <Row
-                    key={key}
-                    className="border-b border-gray-200 last:border-b-0"
-                  >
-                    <Cell className={KEY_CELL_CLASSES}>{key}</Cell>
-                    <Cell className={VALUE_CELL_CLASSES}>{value}</Cell>
-                  </Row>
-                ))}
+                {loading
+                  ? SKELETON_ROWS.map((row) => (
+                      <Row key={row} className={ROW_CLASSES}>
+                        <Cell className={KEY_CELL_CLASSES}>
+                          <span className="block h-5 w-3/4 animate-pulse rounded bg-gray-200" />
+                        </Cell>
+                        <Cell className={VALUE_CELL_CLASSES}>
+                          <span className="block h-5 w-2/3 animate-pulse rounded bg-gray-200" />
+                        </Cell>
+                      </Row>
+                    ))
+                  : displayTags.map(([key, value]) => (
+                      <Row key={key} className={ROW_CLASSES}>
+                        <Cell className={KEY_CELL_CLASSES}>{key}</Cell>
+                        <Cell className={VALUE_CELL_CLASSES}>{value}</Cell>
+                      </Row>
+                    ))}
               </TableBody>
             </Table>
           </div>
         )}
+        <span role="status" className="sr-only">
+          {loading ? t("loadingFullTags") : ""}
+        </span>
+        {tagSet === "drawn" && (
+          <p className="text-sm text-gray-500">{t("zoomInForFullTags")}</p>
+        )}
 
-        {(osmUser || formattedDate) && (
+        {formattedDate && (
           <p className="text-xs text-gray-400">
-            {osmUser && osmUserUrl
-              ? t.rich("lastEditedBy", {
-                  user: osmUser,
-                  link: (chunks) => (
-                    <a
-                      href={osmUserUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-400 hover:underline"
-                    >
-                      {chunks}
-                    </a>
-                  ),
-                })
-              : formattedDate && t("lastEditedOn", { date: formattedDate })}
-            {osmUser && formattedDate ? ` · ${formattedDate}` : null}
+            {t("lastEditedOn", { date: formattedDate })}
           </p>
         )}
       </div>
