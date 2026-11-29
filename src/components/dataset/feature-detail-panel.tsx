@@ -134,7 +134,7 @@ export function FeatureDetailPanel({
         )}
 
         {formattedDate && (
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-500">
             {t("lastEditedOn", { date: formattedDate })}
           </p>
         )}
