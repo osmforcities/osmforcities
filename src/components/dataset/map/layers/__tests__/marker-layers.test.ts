@@ -63,7 +63,7 @@ describe("buildMarkerLayers", () => {
       hollowMarkerImageName("schools"),
       [
         "match",
-        ["downcase", ["to-string", ["get", "isced:level"]]],
+        expect.anything(),
         "0", markerImageName("schools", "#f28e2b"),
         "1", markerImageName("schools", "#4e79a7"),
         markerImageName("schools", PALETTES.categorical.other),

@@ -159,10 +159,20 @@ export function buildLegendRows(
   return rows;
 }
 
-/** Normalized tag accessor: lowercased string value of the field. */
+// The appended ";" gives single values a separator for index-of to find
 const tagValue = (field: string) => [
-  "downcase",
-  ["to-string", ["get", field]],
+  "let",
+  "listValue",
+  ["concat", ["to-string", ["get", field]], ";"],
+  [
+    "downcase",
+    [
+      "slice",
+      ["var", "listValue"],
+      0,
+      ["index-of", ";", ["var", "listValue"]],
+    ],
+  ],
 ];
 
 /**

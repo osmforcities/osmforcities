@@ -237,6 +237,21 @@ describe("buildAgeVisibilityFilter", () => {
   });
 });
 
+const surfaceFirstValue = [
+  "let",
+  "listValue",
+  ["concat", ["to-string", ["get", "surface"]], ";"],
+  [
+    "downcase",
+    [
+      "slice",
+      ["var", "listValue"],
+      0,
+      ["index-of", ";", ["var", "listValue"]],
+    ],
+  ],
+];
+
 describe("buildTagVisibilityFilter", () => {
   const theme = surfaceTheme();
 
@@ -253,7 +268,7 @@ describe("buildTagVisibilityFilter", () => {
       true,
       [
         "match",
-        ["downcase", ["to-string", ["get", "surface"]]],
+        surfaceFirstValue,
         ["asphalt"],
         true,
         ["gravel"],
@@ -275,7 +290,7 @@ describe("buildTagVisibilityFilter", () => {
       false,
       [
         "match",
-        ["downcase", ["to-string", ["get", "surface"]]],
+        surfaceFirstValue,
         ["asphalt", "gravel"],
         true,
         false,
@@ -292,7 +307,7 @@ describe("buildCuratedColorExpression", () => {
       ["to-color", PALETTES.categorical.missing],
       [
         "match",
-        ["downcase", ["to-string", ["get", "surface"]]],
+        surfaceFirstValue,
         "asphalt",
         PALETTES.categorical.tableau10[0],
         "gravel",
