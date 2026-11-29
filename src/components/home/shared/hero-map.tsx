@@ -6,6 +6,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { HERO_LOCATIONS } from "./hero-map-locations";
 import { mapStyle } from "@/lib/map-tiles";
 import { MapZoomControl } from "@/components/ui/map-zoom-control";
+import { ensureRtlTextPlugin } from "@/lib/maplibre-rtl-text";
+
+ensureRtlTextPlugin();
 
 export function HeroMap() {
 
