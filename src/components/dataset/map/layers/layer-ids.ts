@@ -1,3 +1,4 @@
+export const POLYGON_RING_LAYER_ID = "detailed-polygons-ring";
 export const POLYGON_LAYER_ID = "detailed-polygons";
 export const POLYGON_STROKE_LAYER_ID = "detailed-polygons-stroke";
 export const LINE_LAYER_ID = "detailed-lines";

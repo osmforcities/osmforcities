@@ -8,9 +8,16 @@ import {
   whenTagMissing,
   type CuratedTheme,
 } from "@/lib/curated-themes";
+import type { GeometryProfile } from "@/lib/geometry-profile";
 import { PALETTES } from "@/lib/map-palettes";
 
 export type AgeCategoryColors = AgeCategoryValues<string>;
+
+// Loose typing: the builders emit expression arrays that MapLibre's strict literal types reject
+type LayerStyle = {
+  paint: Record<string, unknown>;
+  layout: Record<string, unknown>;
+};
 
 export type PointLook = {
   radiusZ10: number;
@@ -21,6 +28,28 @@ export type PointLook = {
   strokeZ12: number;
   strokeZ15: number;
 };
+
+type SeparatorSpan = {
+  separatorFromZoom: number;
+  separatorToZoom: number;
+};
+
+export type SparsePolygonLook = SeparatorSpan & {
+  pointDiameterShare: number;
+};
+
+type CityZoomWidths = {
+  widthZ10: number;
+  widthZ12: number;
+};
+
+export type DensePolygonLook = SeparatorSpan & CityZoomWidths;
+
+export type PolygonOutline = SeparatorSpan &
+  CityZoomWidths & {
+    ringZ10: number;
+    ringZ12: number;
+  };
 
 // Every tunable style value lives here so the dev style-tuning panel and the
 // baked defaults share a single source of truth. The panel rebuilds
@@ -53,7 +82,17 @@ export type MapStyleKnobs = {
     haloWidth: number;
   };
   line: { widthZ8: number; widthZ13: number; widthZ18: number };
-  polygonStroke: { widthZ8: number; widthZ13: number; widthZ18: number };
+  polygon: {
+    denseFrom: number;
+    // Outlined and ringed like this dataset's points, so a subpixel pool reads as a dot
+    sparse: SparsePolygonLook;
+    // A thin outline: the footprints read as a texture
+    dense: DensePolygonLook;
+    // Street zoom: a translucent dark hairline keeps touching footprints apart
+    separatorColor: string;
+    separatorWidth: number;
+    separatorOpacity: number;
+  };
   boundary: { color: string; width: number; opacity: number };
 };
 
@@ -106,10 +145,16 @@ export const DEFAULT_STYLE_KNOBS: MapStyleKnobs = {
   recent: {
     haloWidth: 1.5,
   },
-  // Thinner to match the point marker's restraint; areas take a thin white
-  // outline (buildPolygonStyle) like the point's stroke ring
-  line: { widthZ8: 2, widthZ13: 1.5, widthZ18: 3 },
-  polygonStroke: { widthZ8: 1, widthZ13: 1, widthZ18: 1.5 },
+  line: { widthZ8: 2.5, widthZ13: 2.5, widthZ18: 6 },
+  polygon: {
+    denseFrom: 75,
+    // Under a full diameter: a full one turns schools and parks into blobs
+    sparse: { pointDiameterShare: 0.7, separatorFromZoom: 14, separatorToZoom: 16 },
+    dense: { widthZ10: 1, widthZ12: 1, separatorFromZoom: 13, separatorToZoom: 14 },
+    separatorColor: "#000000",
+    separatorWidth: 0.5,
+    separatorOpacity: 0.3,
+  },
   // Administrative boundary: brand olive (design token olive-500) so it
   // reads as chrome, not data; the old #0b4ad8 blue collided with the
   // teal/blue-green data ramps
@@ -145,36 +190,168 @@ export const AGE_SORT_KEY = ageStep({
   "very-old": 0,
 }) as unknown[];
 
-export function buildPolygonStrokeWidth(knobs: MapStyleKnobs) {
-  // Wider stroke at low zoom keeps small polygons visible once their fill
-  // shrinks below a pixel; firms up again at street level
+type ZoomStop = [zoom: number, value: unknown];
+
+function zoomCurve(interpolation: unknown[], stops: ZoomStop[]) {
+  return ["interpolate", interpolation, ["zoom"], ...stops.flat()];
+}
+
+function whenUntagged(
+  curatedTheme: CuratedTheme | null,
+  missing: unknown,
+  present: unknown
+) {
+  return curatedTheme ? whenTagMissing(curatedTheme, missing, present) : present;
+}
+
+function untaggedBelow(curatedTheme: CuratedTheme) {
+  return whenTagMissing(curatedTheme, 0, 1);
+}
+
+function featureColor(curatedTheme: CuratedTheme | null, knobs: MapStyleKnobs) {
+  return curatedTheme
+    ? buildCuratedColorExpression(curatedTheme)
+    : ageStep(knobs.colors);
+}
+
+export function buildLineLayer(
+  curatedTheme: CuratedTheme | null,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+): LayerStyle {
+  return {
+    paint: {
+      "line-color": whenUntagged(
+        curatedTheme,
+        PALETTES.categorical.missingRing,
+        featureColor(curatedTheme, knobs)
+      ),
+      "line-width": zoomCurve(
+        ["exponential", knobs.base],
+        [
+          [8, knobs.line.widthZ8],
+          [13, knobs.line.widthZ13],
+          [18, knobs.line.widthZ18],
+        ]
+      ),
+      "line-opacity": 0.9,
+    },
+    layout: {
+      "line-sort-key": curatedTheme ? untaggedBelow(curatedTheme) : AGE_SORT_KEY,
+    },
+  };
+}
+
+export function polygonOutline(
+  profile: GeometryProfile,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+): PolygonOutline {
+  const { polygon } = knobs;
+  if (profile.areasPerKm2 >= polygon.denseFrom) {
+    return { ...polygon.dense, ringZ10: 0, ringZ12: 0 };
+  }
+  const points = pointLook(profile.pointsPerKm2, knobs);
+  const { pointDiameterShare, ...span } = polygon.sparse;
+  const width = (radius: number) =>
+    2 * (radius + knobs.radiusBoost["very-old"]) * pointDiameterShare;
+  return {
+    ...span,
+    widthZ10: width(points.radiusZ10),
+    widthZ12: width(points.radiusZ12),
+    ringZ10: points.strokeZ10,
+    ringZ12: points.strokeZ12,
+  };
+}
+
+// Stops must ascend, whatever the Tune panel's to-zoom slider says
+function separatorSpan(span: SeparatorSpan) {
+  const from = span.separatorFromZoom;
+  return { from, to: Math.max(span.separatorToZoom, from + 0.5) };
+}
+
+function outlineWidths(
+  { widthZ10, widthZ12 }: CityZoomWidths,
+  { from, to }: { from: number; to: number },
+  separatorWidth: number
+): ZoomStop[] {
   return [
-    "interpolate",
-    ["exponential", knobs.base],
-    ["zoom"],
-    8,
-    knobs.polygonStroke.widthZ8,
-    13,
-    knobs.polygonStroke.widthZ13,
-    18,
-    knobs.polygonStroke.widthZ18,
+    [10, widthZ10],
+    [12, widthZ12],
+    [from, widthZ12],
+    [to, separatorWidth],
   ];
 }
 
-export function buildLineWidth(knobs: MapStyleKnobs) {
-  // Wider lines at low zoom so short segments stay readable, growing toward
-  // street level so lines feel attached to the ground, not painted on glass
-  return [
-    "interpolate",
-    ["exponential", knobs.base],
-    ["zoom"],
-    8,
-    knobs.line.widthZ8,
-    13,
-    knobs.line.widthZ13,
-    18,
-    knobs.line.widthZ18,
-  ];
+export function buildPolygonLayers(
+  outline: PolygonOutline,
+  curatedTheme: CuratedTheme | null,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+): Record<"ring" | "fill" | "outline", LayerStyle> {
+  const { categorical } = PALETTES;
+  const span = separatorSpan(outline);
+  const { from, to } = span;
+  const { separatorColor, separatorWidth, separatorOpacity } = knobs.polygon;
+  const color = featureColor(curatedTheme, knobs);
+  const sortKey = curatedTheme ? untaggedBelow(curatedTheme) : undefined;
+  // Round joins turn the thick outline of a subpixel footprint into a dot
+  const outlineLayout = {
+    "line-join": "round",
+    ...(sortKey && { "line-sort-key": sortKey }),
+  };
+  const hasRing = outline.ringZ10 > 0 || outline.ringZ12 > 0;
+  return {
+    // Drawn below the fills, so it shows only outside each shape
+    ring: {
+      paint: {
+        "line-color": curatedTheme ? categorical.stroke : knobs.point.strokeColor,
+        "line-width": zoomCurve(
+          ["linear"],
+          outlineWidths(
+            {
+              widthZ10: outline.widthZ10 + 2 * outline.ringZ10,
+              widthZ12: outline.widthZ12 + 2 * outline.ringZ12,
+            },
+            span,
+            separatorWidth
+          )
+        ),
+        "line-opacity": hasRing
+          ? zoomCurve(["linear"], [[from, 1], [to, 0]])
+          : 0,
+      },
+      layout: outlineLayout,
+    },
+    fill: {
+      paint: {
+        "fill-color": whenUntagged(curatedTheme, categorical.hollowFill, color),
+        "fill-opacity": 0.7,
+      },
+      layout: sortKey ? { "fill-sort-key": sortKey } : {},
+    },
+    // A white outline eats small footprints at city zoom, so it takes the fill's color there
+    outline: {
+      paint: {
+        "line-color": zoomCurve(
+          ["linear"],
+          [
+            [from, whenUntagged(curatedTheme, categorical.missingRing, color)],
+            [to, separatorColor],
+          ]
+        ),
+        "line-width": zoomCurve(
+          ["linear"],
+          outlineWidths(outline, span, separatorWidth)
+        ),
+        "line-opacity": zoomCurve(
+          ["linear"],
+          [
+            [from, 1],
+            [to, separatorOpacity],
+          ]
+        ),
+      },
+      layout: outlineLayout,
+    },
+  };
 }
 
 export function pointLook(
@@ -217,7 +394,7 @@ export function buildPointLayer(
   look: PointLook,
   curatedTheme: CuratedTheme | null,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
-): { paint: Record<string, unknown>; layout: Record<string, unknown> } {
+): LayerStyle {
   const boosts = knobs.radiusBoost;
   if (!curatedTheme) {
     const halo = knobs.recent.haloWidth;
@@ -270,7 +447,7 @@ export function buildPointLayer(
         categorical.stroke
       ),
     },
-    layout: { "circle-sort-key": whenTagMissing(curatedTheme, 0, 1) },
+    layout: { "circle-sort-key": untaggedBelow(curatedTheme) },
   };
 }
 
@@ -283,30 +460,4 @@ export function buildBoundaryStyle(knobs: MapStyleKnobs) {
   };
 }
 
-export function buildPolygonStyle(knobs: MapStyleKnobs) {
-  return {
-    fill: {
-      "fill-color": ageStep(knobs.colors),
-      "fill-opacity": 0.7,
-    },
-    stroke: {
-      // White outline, like the point's stroke ring — replaces the old
-      // darker-viridis outline so the area reads as one color, not two
-      "line-color": knobs.point.strokeColor,
-      "line-width": buildPolygonStrokeWidth(knobs),
-      "line-opacity": 0.9,
-    },
-  };
-}
-
-export function buildLineStyle(knobs: MapStyleKnobs) {
-  return {
-    "line-color": ageStep(knobs.colors),
-    "line-width": buildLineWidth(knobs),
-    "line-opacity": 0.9,
-  };
-}
-
 export const BOUNDARY_STYLE = buildBoundaryStyle(DEFAULT_STYLE_KNOBS);
-export const POLYGON_STYLE = buildPolygonStyle(DEFAULT_STYLE_KNOBS);
-export const LINE_STYLE = buildLineStyle(DEFAULT_STYLE_KNOBS);

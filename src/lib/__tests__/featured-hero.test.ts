@@ -50,7 +50,7 @@ describe("heroTiles", () => {
   it("points at the served archive with the stored local density, bbox and dimensions", () => {
     expect(heroTiles(servedRow)).toEqual({
       url: "pmtiles:///api/tiles/ds-1-3.pmtiles",
-      pointsPerKm2: 40,
+      profile: { pointsPerKm2: 40, areasPerKm2: 900 },
       bbox: [4.7, 52.2, 5.1, 52.5],
       filterDimensions: [surfaceDimension, lanesDimension],
     });
@@ -59,7 +59,10 @@ describe("heroTiles", () => {
   it("falls back to a density over the bbox and no dimensions when stats are missing", () => {
     expect(heroTiles({ ...servedRow, stats: null })).toMatchObject({
       // 4 x 500 features over a bbox of about 902 km2
-      pointsPerKm2: expect.closeTo(2.22, 2),
+      profile: {
+        pointsPerKm2: expect.closeTo(2.22, 2),
+        areasPerKm2: expect.closeTo(2.22, 2),
+      },
       filterDimensions: [],
     });
   });

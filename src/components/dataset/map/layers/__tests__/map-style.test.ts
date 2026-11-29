@@ -5,8 +5,11 @@ import { PALETTES } from "@/lib/map-palettes";
 import {
   AGE_SORT_KEY,
   DEFAULT_STYLE_KNOBS,
+  buildLineLayer,
   buildPointLayer,
+  buildPolygonLayers,
   pointLook,
+  polygonOutline,
 } from "../map-style";
 
 // ageStep reads the clock: freeze it so expected and built expressions match
@@ -140,5 +143,127 @@ describe("buildPointLayer, tag view", () => {
     );
     expect(paint["circle-opacity"]).toBe(1);
     expect(layout["circle-sort-key"]).toEqual(whenMissing(0, 1));
+  });
+});
+
+describe("polygonOutline", () => {
+  const sparseProfile = { pointsPerKm2: 0, areasPerKm2: 74.9 };
+
+  it("is the dense look's thin outline, with no ring, from 75 polygons per km2", () => {
+    const { dense } = knobs.polygon;
+    expect(polygonOutline({ pointsPerKm2: 0, areasPerKm2: 75 })).toEqual({
+      ...dense,
+      ringZ10: 0,
+      ringZ12: 0,
+    });
+  });
+
+  it("is 70% of the point diameter, ringed like a point, under 75", () => {
+    const points = knobs.point.sparse;
+    const veryOld = knobs.radiusBoost["very-old"];
+    const outline = polygonOutline(sparseProfile);
+    expect(outline.widthZ10).toBeCloseTo(0.7 * 2 * (points.radiusZ10 + veryOld));
+    expect(outline.widthZ12).toBeCloseTo(0.7 * 2 * (points.radiusZ12 + veryOld));
+    expect(outline.ringZ10).toBe(points.strokeZ10);
+    expect(outline.ringZ12).toBe(points.strokeZ12);
+  });
+
+  it("follows the dataset's own point look", () => {
+    const withDensePoints = polygonOutline({ ...sparseProfile, pointsPerKm2: 75 });
+    expect(withDensePoints.widthZ12).toBeLessThan(polygonOutline(sparseProfile).widthZ12);
+  });
+});
+
+describe("buildPolygonLayers", () => {
+  const sparse = polygonOutline({ pointsPerKm2: 0, areasPerKm2: 1 });
+  const { separatorWidth, separatorOpacity } = knobs.polygon;
+
+  it("outlines sparse polygons in their fill color, turning into a dark separator from z14 to z16", () => {
+    const { outline } = buildPolygonLayers(sparse, null);
+    const ageColor = ageStep(knobs.colors);
+    expect(zoomStops(outline.paint["line-color"])).toEqual([
+      [14, ageColor],
+      [16, knobs.polygon.separatorColor],
+    ]);
+    expect(zoomStops(outline.paint["line-width"])).toEqual([
+      [10, sparse.widthZ10],
+      [12, sparse.widthZ12],
+      [14, sparse.widthZ12],
+      [16, separatorWidth],
+    ]);
+    expect(zoomStops(outline.paint["line-opacity"])).toEqual([
+      [14, 1],
+      [16, separatorOpacity],
+    ]);
+    expect(outline.layout["line-join"]).toBe("round");
+  });
+
+  it("rings sparse polygons in white under the fills, gone once the separator shows", () => {
+    const { ring } = buildPolygonLayers(sparse, null);
+    expect(ring.paint["line-color"]).toBe(knobs.point.strokeColor);
+    expect(zoomStops(ring.paint["line-width"])).toEqual([
+      [10, sparse.widthZ10 + 2 * sparse.ringZ10],
+      [12, sparse.widthZ12 + 2 * sparse.ringZ12],
+      [14, sparse.widthZ12 + 2 * sparse.ringZ12],
+      [16, separatorWidth],
+    ]);
+    expect(zoomStops(ring.paint["line-opacity"])).toEqual([
+      [14, 1],
+      [16, 0],
+    ]);
+  });
+
+  it("gives dense polygons a thin outline and no ring, separator from z13 to z14", () => {
+    const dense = polygonOutline({ pointsPerKm2: 0, areasPerKm2: 500 });
+    const { outline, ring } = buildPolygonLayers(dense, null);
+    expect(zoomStops(outline.paint["line-width"])).toEqual([
+      [10, 1],
+      [12, 1],
+      [13, 1],
+      [14, separatorWidth],
+    ]);
+    expect(ring.paint["line-opacity"]).toBe(0);
+  });
+
+  it("fills by age in the default view", () => {
+    const { fill } = buildPolygonLayers(sparse, null);
+    expect(fill.paint).toEqual({ "fill-color": ageStep(knobs.colors), "fill-opacity": 0.7 });
+  });
+
+  it("draws the same outlines in a tag view, untagged polygons hollow and below", () => {
+    const { fill, outline, ring } = buildPolygonLayers(sparse, surfaceTheme);
+    const [, , , tagColor] = fill.paint["fill-color"] as unknown[];
+    expect(fill.paint["fill-color"]).toEqual(whenMissing(PALETTES.categorical.hollowFill, tagColor));
+    expect(fill.layout["fill-sort-key"]).toEqual(whenMissing(0, 1));
+    expect(zoomStops(outline.paint["line-color"])).toEqual([
+      [14, whenMissing(PALETTES.categorical.missingRing, tagColor)],
+      [16, knobs.polygon.separatorColor],
+    ]);
+    expect(outline.paint["line-width"]).toEqual(
+      buildPolygonLayers(sparse, null).outline.paint["line-width"]
+    );
+    expect(outline.layout["line-sort-key"]).toEqual(whenMissing(0, 1));
+    expect(ring.paint["line-color"]).toBe(PALETTES.categorical.stroke);
+  });
+});
+
+describe("buildLineLayer", () => {
+  it("draws 2.5, 2.5 and 6 px at z8, z13 and z18, newer on top", () => {
+    const { paint, layout } = buildLineLayer(null);
+    expect(zoomStops(paint["line-width"])).toEqual([
+      [8, 2.5],
+      [13, 2.5],
+      [18, 6],
+    ]);
+    expect(paint["line-color"]).toEqual(ageStep(knobs.colors));
+    expect(layout["line-sort-key"]).toEqual(AGE_SORT_KEY);
+  });
+
+  it("draws untagged lines in the legend's missing ring gray, below the tagged ones", () => {
+    const { paint, layout } = buildLineLayer(surfaceTheme);
+    const [, , , tagColor] = paint["line-color"] as unknown[];
+    expect(paint["line-color"]).toEqual(whenMissing(PALETTES.categorical.missingRing, tagColor));
+    expect(paint["line-width"]).toEqual(buildLineLayer(null).paint["line-width"]);
+    expect(layout["line-sort-key"]).toEqual(whenMissing(0, 1));
   });
 });
