@@ -119,7 +119,6 @@ const DATASET_DETAIL_SELECT = {
       centerLat: true,
       centerLon: true,
       refreshedAt: true,
-      geojson: true,
     },
   },
   user: {
@@ -170,6 +169,13 @@ async function hasStoredGeojson(id: string): Promise<boolean> {
   return count > 0;
 }
 
+const AREA_FOR_CREATE_SELECT = {
+  id: true,
+  name: true,
+  bounds: true,
+  refreshedAt: true,
+} as const;
+
 async function createDatasetWithArea(
   areaId: number,
   template: NonNullable<Awaited<ReturnType<typeof resolveTemplate>>>,
@@ -177,6 +183,7 @@ async function createDatasetWithArea(
 ) {
   let area = await prisma.area.findUnique({
     where: { id: areaId },
+    select: AREA_FOR_CREATE_SELECT,
   });
 
   if (area) {
@@ -226,6 +233,7 @@ async function createDatasetWithArea(
         where: { id: areaId },
         update: data,
         create: { id: areaId, ...data },
+        select: AREA_FOR_CREATE_SELECT,
       });
     } catch (error) {
       logger.error("Failed to fetch area data", { areaId, error });

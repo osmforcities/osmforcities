@@ -27,7 +27,6 @@ const dataset: Dataset = {
     name: "Berlin",
     countryCode: "DE",
     bounds: null,
-    geojson: null,
   },
   canRefresh: true,
 };
