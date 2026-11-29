@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import {
   createTestUser,
   cleanupTestUser,
+  cleanupTestAreas,
   setupAuthenticationWithLogin,
   type TestUser,
 } from "./utils/auth";
@@ -30,7 +31,7 @@ test.describe("Dataset Save Button", () => {
     const testArea = await prisma.area.create({
       data: {
         id: randomId,
-        name: "Test Area",
+        name: "Test City",
         countryCode: "US",
         bounds: "40.4774,-74.2591,40.9176,-73.7004",
         geojson: {
@@ -68,9 +69,7 @@ test.describe("Dataset Save Button", () => {
     if (testUser) {
       await cleanupTestUser(testUser.id);
     }
-    const prisma = new PrismaClient();
-    await prisma.area.deleteMany({ where: { id: testDataset.area.id } });
-    await prisma.$disconnect();
+    await cleanupTestAreas();
   });
 
   test("should display save button for datasets", async ({ page }) => {
