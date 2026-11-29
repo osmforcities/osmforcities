@@ -16,7 +16,7 @@ test.describe("User Dashboard", () => {
   });
 
   test.afterEach(async () => {
-    await cleanupTestUser(testUser.id);
+    if (testUser) await cleanupTestUser(testUser.id);
     await cleanupTestAreas();
   });
 
