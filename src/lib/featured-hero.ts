@@ -1,12 +1,11 @@
 import type { Prisma } from "@prisma/client";
 import { datasetTilesPath, tilesPointCount } from "@/lib/dataset-tiles";
-import { MAP_SCREEN_WHERE } from "@/lib/dataset-screen";
 import { readStats } from "@/lib/dataset-stats";
 import type { FilterDimension } from "@/lib/filter-dimensions";
 import { BboxSchema, type Bbox } from "@/types/geojson";
 
 export function featuredHeroWhere(): Prisma.DatasetWhereInput {
-  return { isFeatured: true, ...MAP_SCREEN_WHERE };
+  return { isFeatured: true, tilesServedJobId: { not: null } };
 }
 
 export type HeroTiles = {

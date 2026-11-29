@@ -30,22 +30,21 @@ export async function GET(
     return NextResponse.json({ error: "Dataset not found" }, { status: 404 });
   }
 
-  const reply = (status: TilesStatus) => NextResponse.json(status);
   // Raw tiler errors stay operator-only: the page reads them server-side.
   const failed: TilesStatus = { state: "failed" };
 
   const screen = datasetScreen(dataset);
   if (isCountScreen(screen)) {
-    return reply(
+    return NextResponse.json<TilesStatus>(
       (await resumeCountProbeIfDue(dataset))
         ? { state: "pending", stage: "counting" }
         : failed
     );
   }
-  if (screen === "map") return reply({ state: "done" });
-  if (isFailedScreen(screen)) return reply(failed);
-  if (screen === "empty" || !dataset.tilesJobId) return reply({ state: "none" });
-  if (!tilerEnabled()) return reply({ state: "pending" });
+  if (screen === "map") return NextResponse.json<TilesStatus>({ state: "done" });
+  if (isFailedScreen(screen)) return NextResponse.json<TilesStatus>(failed);
+  if (screen === "empty" || !dataset.tilesJobId) return NextResponse.json<TilesStatus>({ state: "none" });
+  if (!tilerEnabled()) return NextResponse.json<TilesStatus>({ state: "pending" });
 
   try {
     const job = await getTileJob(dataset.tilesJobId);
@@ -53,9 +52,9 @@ export async function GET(
       { id: dataset.id, tilesJobId: dataset.tilesJobId },
       job
     );
-    if (result.outcome === "completed") return reply({ state: "done" });
-    if (result.outcome === "failed") return reply(failed);
-    return reply({
+    if (result.outcome === "completed") return NextResponse.json<TilesStatus>({ state: "done" });
+    if (result.outcome === "failed") return NextResponse.json<TilesStatus>(failed);
+    return NextResponse.json<TilesStatus>({
       state: "pending",
       stage: job?.state,
       progress: job?.progress ?? null,
@@ -64,6 +63,6 @@ export async function GET(
   } catch (error) {
     // Tiler unreachable or pull hiccup: stay pending, the wait page keeps polling
     console.error(`tiles-status failed for dataset ${id}:`, error);
-    return reply({ state: "pending" });
+    return NextResponse.json<TilesStatus>({ state: "pending" });
   }
 }

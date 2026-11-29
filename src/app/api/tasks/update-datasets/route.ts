@@ -7,7 +7,7 @@ import { submitTilesForDataset } from "@/lib/tiler/submit";
 import { pollPendingTileJobs } from "@/lib/tiler/poll";
 import { pingTiler, tilerEnabled } from "@/lib/tiler/client";
 import { dueForRefreshWhere } from "@/lib/dataset-retry";
-import { FAILED_SCREEN_WHERE } from "@/lib/dataset-screen";
+import { NO_ARCHIVE_WHERE } from "@/lib/dataset-screen";
 import { trackEvent } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import {
@@ -47,7 +47,7 @@ async function deleteUnattendedDatasets(
     OR: [
       { createdAt: { lt: graceCutoff } },
       // Kept: bake or probe in flight, empty, too-large (its week-long wait)
-      ...(tilerConfigured ? [FAILED_SCREEN_WHERE] : []),
+      ...(tilerConfigured ? [NO_ARCHIVE_WHERE] : []),
     ],
   };
   const stale = await prisma.dataset.findMany({

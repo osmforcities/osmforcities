@@ -27,7 +27,7 @@ export function datasetScreen(row: ScreenRow): DatasetScreen {
     case "failed":
       return isTooLarge(row.tilesError) ? "tooLarge" : "failed";
   }
-  return row.dataCount === 0 ? "empty" : "failed";
+  return row.dataCount === 0 ? "empty" : "map";
 }
 
 export function isWaitScreen(screen: DatasetScreen): screen is WaitScreen {
@@ -42,11 +42,8 @@ export function isFailedScreen(screen: DatasetScreen): boolean {
   return screen === "failed" || screen === "countFailed" || screen === "tooLarge";
 }
 
-export const MAP_SCREEN_WHERE = {
-  tilesServedJobId: { not: null },
-} satisfies Prisma.DatasetWhereInput;
-
-export const FAILED_SCREEN_WHERE = {
+// Unlike datasetScreen, counts unbaked rows with features: the cleanup drops them so a visit recreates them as bakes
+export const NO_ARCHIVE_WHERE = {
   tilesServedJobId: null,
   AND: [NOT_TOO_LARGE],
   OR: [{ tilesState: "failed" }, { tilesState: null, dataCount: { gt: 0 } }],

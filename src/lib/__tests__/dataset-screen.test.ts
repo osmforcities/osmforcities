@@ -36,9 +36,9 @@ const cases: [string, Partial<ScreenRow>, DatasetScreen][] = [
   ],
   ["count found nothing", { tilesState: null, dataCount: 0 }, "empty"],
   [
-    "features but never baked",
+    "features but never baked draw from stored features",
     { tilesState: null, dataCount: 12 },
-    "failed",
+    "map",
   ],
   [
     "bake done but no archive served, nothing counted",
@@ -48,7 +48,7 @@ const cases: [string, Partial<ScreenRow>, DatasetScreen][] = [
   [
     "bake done but no archive served, features counted",
     { tilesState: "done", dataCount: 12 },
-    "failed",
+    "map",
   ],
   ["served archive", { ...served, tilesState: "done" }, "map"],
   ["rebuild pending", { ...served, tilesState: "pending" }, "map"],

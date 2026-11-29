@@ -14,6 +14,7 @@ import { TrackView } from "@/components/analytics/track-view";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getSaveLimit } from "@/lib/save-limit";
 import { datasetScreen } from "@/lib/dataset-screen";
+import { tilerEnabled } from "@/lib/tiler/client";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,8 @@ async function getSavedDatasets(userId: string) {
 
   return savedDatasets.map(({ dataset }) => ({
     ...dataset,
-    screen: datasetScreen(dataset),
+    // The dataset page gates on the tiler the same way
+    screen: tilerEnabled() ? datasetScreen(dataset) : ("map" as const),
   }));
 }
 
