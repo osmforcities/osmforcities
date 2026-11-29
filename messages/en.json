@@ -234,7 +234,7 @@
     "signInNotice": "This site doesn't use passwords. We'll email you a magic link to sign in. Beyond that, we only email you about datasets you save, and you can turn that off in Preferences."
   },
   "AreaPage": {
-    "backToHome": "← Back to Home",
+    "backToHome": "Back to Home",
     "osmId": "OSM ID",
     "adminLevel": "Admin Level",
     "population": "Population",
@@ -332,7 +332,7 @@
     "noAreasFound": "No areas found. Try a different search term.",
     "boundingBox": "Bounding Box: [",
     "boundingBoxEnd": "]",
-    "viewOnOsm": "View on OpenStreetMap →",
+    "viewOnOsm": "View on OpenStreetMap",
     "change": "Change"
   },
   "CreateDatasetWizard": {
@@ -352,7 +352,7 @@
     "selectedTemplate": "Selected Template:"
   },
   "CreateDatasetPage": {
-    "backToHome": "← Back to Home",
+    "backToHome": "Back to Home",
     "createNewDataset": "Create New Dataset",
     "createDescription": "Follow the steps below to create a new dataset for tracking OpenStreetMap data."
   },
@@ -708,8 +708,8 @@
     "description": "Discover open data from cities worldwide",
     "noDatasets": "No featured datasets yet.",
     "noDatasetsFound": "No datasets found",
-    "seeAll": "See all →",
-    "backToExplore": "← Back to Explore",
+    "seeAll": "See all",
+    "backToExplore": "Back to Explore",
     "stats": {
       "features": "Features",
       "contributors": "Contributors",

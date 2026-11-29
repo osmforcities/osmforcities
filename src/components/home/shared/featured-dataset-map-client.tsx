@@ -204,7 +204,7 @@ export function FeaturedDatasetMapClient({
           <ArrowRight
             aria-hidden
             strokeWidth={2.5}
-            className="shrink-0 w-5 h-5 text-neutral-500 transition-all group-hover:translate-x-0.5 group-hover:text-olive-600"
+            className="shrink-0 w-5 h-5 text-neutral-500 transition-all rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-olive-600"
           />
         </div>
       </Link>

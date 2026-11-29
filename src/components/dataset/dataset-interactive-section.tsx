@@ -90,7 +90,7 @@ export function DatasetInteractiveSection({
                   href={categoryHref}
                   className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 hover:underline transition-colors"
                 >
-                  <ArrowLeft className="size-3.5 flex-shrink-0" aria-hidden />
+                  <ArrowLeft className="size-3.5 flex-shrink-0 rtl:-scale-x-100" aria-hidden />
                   {t("back")}
                 </Link>
               </div>

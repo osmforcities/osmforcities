@@ -41,7 +41,7 @@ export function HeroContent() {
           >
             <Link href="/explore" className="gap-2">
               {t("hero.exploreDatasets")}
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-4 rtl:-scale-x-100" />
             </Link>
           </Button>
           <Button

@@ -302,7 +302,7 @@ export function DatasetPanelStats({ dataset }: DatasetPanelStatsProps) {
                     pct={c.pct}
                     leading={
                       <span className="block truncate text-[12px] text-gray-700">
-                        {c.label}
+                        <bdi>{c.label}</bdi>
                       </span>
                     }
                     value={formatPct(c.pct)}
