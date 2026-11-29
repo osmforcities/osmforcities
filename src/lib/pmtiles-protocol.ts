@@ -1,4 +1,4 @@
-import maplibregl from "maplibre-gl";
+import { addProtocol } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 
 const SCHEME = "pmtiles://";
@@ -12,7 +12,7 @@ let registered = false;
  */
 export function ensurePmtilesProtocol(): void {
   if (registered || typeof window === "undefined") return;
-  maplibregl.addProtocol("pmtiles", protocol.tile);
+  addProtocol("pmtiles", protocol.tile);
   registered = true;
 }
 

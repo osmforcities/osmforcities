@@ -7,7 +7,7 @@ import { MapPin, Users, Target, Spline, Pentagon, Tag } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Dataset } from "@/schemas/dataset";
 import { SegmentedBar, type BarSegment } from "@/components/ui/segmented-bar";
-import { formatCompactNumber } from "@/lib/dataset-stats";
+import { formatCompactNumber, formatPct } from "@/lib/dataset-stats";
 import { formatArea, formatLength } from "@/lib/dataset-measure";
 import { RECENCY_BANDS } from "@/lib/dataset-recency";
 import { tagLabel, type MessageResolver } from "@/lib/tag-i18n";
@@ -82,7 +82,7 @@ export function DatasetPanelStats({ dataset }: DatasetPanelStatsProps) {
     const groups: { label: string; keys: string[]; pct: number; extra: number }[] =
       [];
     for (const { key, pct } of sortedTags) {
-      const label = formatPct(pct);
+      const label = formatPct(pct, locale);
       let g = groups[groups.length - 1];
       if (!g || g.label !== label) {
         if (groups.length >= MAX_LINES) break;
@@ -93,7 +93,7 @@ export function DatasetPanelStats({ dataset }: DatasetPanelStatsProps) {
       else g.extra++;
     }
     return groups;
-  }, [sortedTags]);
+  }, [sortedTags, locale]);
 
   // Share of features carrying each of the template's curated tags; absent = 0%.
   const coverageItems = useMemo(() => {
@@ -179,7 +179,7 @@ export function DatasetPanelStats({ dataset }: DatasetPanelStatsProps) {
   const within1y = dataset.stats?.qualityMetrics?.recentlyUpdatedElementsPercentage;
   let freshnessSegments: BarSegment[] | null = null;
   if (editBands) {
-    freshnessSegments = recencyBandSegments(editBands, recencyLabels, formatPct);
+    freshnessSegments = recencyBandSegments(editBands, recencyLabels, (p) => formatPct(p, locale));
   } else if (stale != null && within1y != null) {
     const midPct = Math.max(0, 100 - within1y - stale);
     freshnessSegments = [
@@ -187,19 +187,19 @@ export function DatasetPanelStats({ dataset }: DatasetPanelStatsProps) {
         pct: within1y,
         colorClass: RECENCY_COLORS[1],
         label: t("bandWithin1y"),
-        value: formatPct(within1y),
+        value: formatPct(within1y, locale),
       },
       {
         pct: midPct,
         colorClass: RECENCY_COLORS[2],
         label: t("band1yTo2y"),
-        value: formatPct(midPct),
+        value: formatPct(midPct, locale),
       },
       {
         pct: stale,
         colorClass: RECENCY_COLORS[3],
         label: t("band2yPlus"),
-        value: formatPct(stale),
+        value: formatPct(stale, locale),
       },
     ];
   }
@@ -219,7 +219,7 @@ export function DatasetPanelStats({ dataset }: DatasetPanelStatsProps) {
       <Section>
         <SectionHeader
           title={t("titleFeatures")}
-          value={formatCompactNumber(dataset.dataCount)}
+          value={formatCompactNumber(dataset.dataCount, locale)}
           icon={MapPin}
         />
         {geomSegments && geomItems && (
@@ -265,7 +265,7 @@ export function DatasetPanelStats({ dataset }: DatasetPanelStatsProps) {
       <Section>
         <SectionHeader
           title={t("titleMappers")}
-          value={editors != null ? formatCompactNumber(editors) : "—"}
+          value={editors != null ? formatCompactNumber(editors, locale) : "—"}
           icon={Users}
         />
         {mappersSegments && (
@@ -305,7 +305,7 @@ export function DatasetPanelStats({ dataset }: DatasetPanelStatsProps) {
                         {c.label}
                       </span>
                     }
-                    value={formatPct(c.pct)}
+                    value={formatPct(c.pct, locale)}
                   />
                 ))}
               </div>
@@ -370,6 +370,7 @@ function BreakdownDetail({
   totalLabel: string;
   nf: Intl.NumberFormat;
 }) {
+  const locale = useLocale();
   const total = items.reduce((sum, it) => sum + it.count, 0);
   return (
     <div>
@@ -389,7 +390,7 @@ function BreakdownDetail({
             {nf.format(count)}
           </span>
           <span className="min-w-[3ch] text-right tabular-nums text-gray-400">
-            {formatPct(total > 0 ? (count / total) * 100 : 0)}
+            {formatPct(total > 0 ? (count / total) * 100 : 0, locale)}
           </span>
         </Fragment>
         ))}
@@ -399,7 +400,7 @@ function BreakdownDetail({
           {nf.format(total)}
         </span>
         <span className="min-w-[3ch] text-right tabular-nums text-gray-400">
-          {formatPct(100)}
+          {formatPct(100, locale)}
         </span>
       </div>
     </div>
@@ -529,14 +530,6 @@ function SectionHeader({
       )}
     </div>
   );
-}
-
-function formatPct(pct: number): string {
-  if (pct > 0 && pct < 1) return "<1%"; // avoid a misleading "0%" for a nonzero count
-  if (pct > 0 && pct < 100 && Math.round(pct) === 100) {
-    return `${pct.toFixed(1)}%`; // avoid a misleading "100%" short of full
-  }
-  return `${Math.round(pct)}%`;
 }
 
 function bandsIfPopulated(bands: number[] | undefined): number[] | null {
