@@ -7,7 +7,7 @@ import { MapPin, Users, Target, Spline, Pentagon, Tag } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Dataset } from "@/schemas/dataset";
 import { SegmentedBar, type BarSegment } from "@/components/ui/segmented-bar";
-import { formatCompactNumber } from "@/lib/dataset-stats";
+import { formatCompactNumber, formatPct } from "@/lib/dataset-stats";
 import { formatArea, formatLength } from "@/lib/dataset-measure";
 import { RECENCY_BANDS } from "@/lib/dataset-recency";
 import { tagLabel, type MessageResolver } from "@/lib/tag-i18n";
@@ -530,14 +530,6 @@ function SectionHeader({
       )}
     </div>
   );
-}
-
-function formatPct(pct: number, locale: string): string {
-  const percent = (value: number, digits: number) =>
-    new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value / 100);
-  if (pct > 0 && pct < 1) return `<${percent(1, 0)}`; // avoid a misleading "0%" for a nonzero count
-  if (pct > 0 && pct < 100 && Math.round(pct) === 100) return percent(pct, 1); // avoid a misleading "100%" short of full
-  return percent(pct, 0);
 }
 
 function bandsIfPopulated(bands: number[] | undefined): number[] | null {

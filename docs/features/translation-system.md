@@ -42,7 +42,7 @@ The registry entry's `dir` sets `dir` on `<html>` and on emails (`isRTL` in `src
 
 - Use logical Tailwind classes: `ms-`/`me-`, `ps-`/`pe-`, `inset-s-`/`inset-e-`, `text-start`/`text-end`, `border-s`/`border-e`, `rounded-s`/`rounded-e`, `gap-` instead of `space-x-`. A unit test (`logical-direction-classes.test.ts`) fails on physical ones.
 - The map is not mirrored: the zoom control stays top-left. Overlays placed against map corners keep physical classes, marked with a `physical-direction:` comment on the line above, which the test skips.
-- Directional icons (`ArrowLeft`, `ArrowRight`, `ChevronRight`) flip with `rtl:-scale-x-100`. Arrow glyphs in messages are written per locale (`→` for back in right-to-left).
+- Directional icons (`ArrowLeft`, `ArrowRight`, `ChevronRight`) flip with `rtl:-scale-x-100`. Messages carry no arrow glyphs.
 - Raw OSM tag text (keys, values, untranslated legend labels) goes in `<bdi>` so Latin text keeps its order.
 - Numbers and dates go through `Intl` or `useFormatter` with the app locale, never hand formatting.
 - MapLibre's RTL text plugin (`src/lib/maplibre-rtl-text.ts`, vendored in `public/vendor/`) shapes right-to-left place names on the map in every locale.

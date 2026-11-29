@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readStats, processDatasetStats, formatCompactNumber } from "@/lib/dataset-stats";
+import { readStats, processDatasetStats, formatCompactNumber, formatPct } from "@/lib/dataset-stats";
 
 describe("readStats", () => {
   it("returns null for null, scalar, and array stats values", () => {
@@ -53,5 +53,19 @@ describe("formatCompactNumber", () => {
     expect(formatCompactNumber("2,500,000", "en")).toBe("2.5M");
     expect(formatCompactNumber(999, "en")).toBe("999");
     expect(formatCompactNumber(1234, "ar")).toContain("ألف");
+  });
+});
+
+describe("formatPct", () => {
+  it("rounds to a whole percent in the locale", () => {
+    expect(formatPct(42.4, "en")).toBe("42%");
+    expect(formatPct(0, "en")).toBe("0%");
+    expect(formatPct(42, "ar")).not.toBe("42%");
+  });
+
+  it("never shows 0% for a nonzero share or 100% for a partial one", () => {
+    expect(formatPct(0.3, "en")).toBe("<1%");
+    expect(formatPct(99.7, "en")).toBe("99.7%");
+    expect(formatPct(100, "en")).toBe("100%");
   });
 });

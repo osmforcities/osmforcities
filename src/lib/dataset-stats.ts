@@ -83,3 +83,11 @@ export function formatRelativeTime(
   if (absSec < 31536000) return rtf.format(Math.round(diffMs / 2592000000), "month");
   return rtf.format(Math.round(diffMs / 31536000000), "year");
 }
+
+export function formatPct(pct: number, locale: string): string {
+  const percent = (value: number, digits: number) =>
+    new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value / 100);
+  if (pct > 0 && pct < 1) return `<${percent(1, 0)}`;
+  if (pct > 0 && pct < 100 && Math.round(pct) === 100) return percent(pct, 1);
+  return percent(pct, 0);
+}

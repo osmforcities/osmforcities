@@ -233,7 +233,7 @@
     "signInNotice": "لا يستخدم هذا الموقع كلمات مرور. سنرسل إليك رابطًا سحريًا بالبريد الإلكتروني لتسجيل الدخول. وعدا ذلك، لا نراسلك إلا بشأن مجموعات البيانات التي تحفظها، ويمكنك إيقاف ذلك من التفضيلات."
   },
   "AreaPage": {
-    "backToHome": "→ العودة إلى الرئيسية",
+    "backToHome": "العودة إلى الرئيسية",
     "osmId": "معرّف OSM",
     "adminLevel": "المستوى الإداري",
     "population": "عدد السكان",
@@ -331,7 +331,7 @@
     "noAreasFound": "لم يُعثر على مناطق. جرّب عبارة بحث أخرى.",
     "boundingBox": "المربع المحيط: [",
     "boundingBoxEnd": "]",
-    "viewOnOsm": "عرض على OpenStreetMap ←",
+    "viewOnOsm": "عرض على OpenStreetMap",
     "change": "تغيير"
   },
   "CreateDatasetWizard": {
@@ -351,7 +351,7 @@
     "selectedTemplate": "القالب المحدد:"
   },
   "CreateDatasetPage": {
-    "backToHome": "→ العودة إلى الرئيسية",
+    "backToHome": "العودة إلى الرئيسية",
     "createNewDataset": "إنشاء مجموعة بيانات جديدة",
     "createDescription": "اتبع الخطوات أدناه لإنشاء مجموعة بيانات جديدة لتتبع بيانات OpenStreetMap."
   },
@@ -707,8 +707,8 @@
     "description": "اكتشف البيانات المفتوحة لمدن من جميع أنحاء العالم",
     "noDatasets": "لا توجد مجموعات بيانات مميزة بعد.",
     "noDatasetsFound": "لم يُعثر على مجموعات بيانات",
-    "seeAll": "عرض الكل ←",
-    "backToExplore": "→ العودة إلى الاستكشاف",
+    "seeAll": "عرض الكل",
+    "backToExplore": "العودة إلى الاستكشاف",
     "stats": {
       "features": "العناصر",
       "contributors": "المساهمون",

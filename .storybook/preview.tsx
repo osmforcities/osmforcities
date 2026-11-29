@@ -92,7 +92,7 @@ const preview: Preview = {
     (Story, context) => {
       const theme = context.globals.theme || 'light';
       const locale: AvailableLocale = context.globals.locale || 'en';
-      const dir = LOCALES[locale]?.dir ?? 'ltr';
+      const dir = LOCALES[locale].dir;
 
       React.useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);
