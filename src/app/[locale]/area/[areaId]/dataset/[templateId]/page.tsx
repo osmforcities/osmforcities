@@ -244,7 +244,7 @@ async function AreaTemplateDatasetView({
     // count the view twice
     let row = withTilesState(result.dataset);
     let screen = datasetScreen(row);
-    if (tilerEnabled() && screen !== "map" && screen !== "empty") {
+    if (screen !== "map" && screen !== "empty") {
       // A failed bake is retried by a later visit, not the creating one
       if (!result.wasCreated) {
         row = { ...row, ...(await retryFailedBake(row)) };

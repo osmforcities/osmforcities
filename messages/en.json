@@ -141,7 +141,7 @@
     "savedTitle": "Saved",
     "notifyConfirmedSub": "You'll get an email when the map is ready.",
     "tilesFailedDescription": "Open this page later to try again.",
-    "countFailedDescription": "Something went wrong while counting. Try again in at most {minutes, plural, one {# minute} other {# minutes}}.",
+    "countFailedDescription": "Try again in at most {minutes, plural, one {# minute} other {# minutes}}.",
     "backToHome": "Back to Home",
     "emptyDescription": "They may not exist here, or nobody has mapped them in OpenStreetMap yet.",
     "tooLargeDescription": "This dataset exceeds the current server capacity, which is expected over large metropolitan areas or with very detailed geometries.",

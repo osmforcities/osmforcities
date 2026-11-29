@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { MAX_SAVES_PER_USER } from "@/lib/constants";
@@ -48,12 +48,17 @@ const archiveServed = { ...firstBakePending, tilesState: "done", tilesServedJobI
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("TILER_URL", "http://127.0.0.1:8099");
   vi.mocked(prisma.dataset.findUnique).mockResolvedValue(firstBakePending as never);
   vi.mocked(prisma.datasetSave.findUnique).mockResolvedValue(null);
   tx.datasetSave.count.mockResolvedValue(0);
   tx.datasetSave.create.mockResolvedValue(save);
   tx.user.findUnique.mockResolvedValue({ saveLimit: null });
   vi.mocked(prisma.datasetSave.update).mockResolvedValue(save as never);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe("POST /api/datasets/[id]/save", () => {

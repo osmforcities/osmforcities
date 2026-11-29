@@ -12,7 +12,7 @@ import {
   TIMEOUT_VERDICT_TTL_MINUTES,
 } from "@/lib/constants";
 import type { WaitScreen } from "@/lib/dataset-screen";
-import { TilesStatusSchema, type TilesStatus } from "@/types/api";
+import type { TilesStatus } from "@/types/api";
 
 const POLL_MS = 4000;
 const MINUTE_MS = 60_000;
@@ -88,7 +88,7 @@ export function DatasetWaitPage({
       // The cron deleted the row: the refresh recreates it
       if (response.status === 404) return { state: "failed" };
       if (!response.ok) throw new Error(String(response.status));
-      return TilesStatusSchema.parse(await response.json());
+      return response.json() as Promise<TilesStatus>;
     },
     enabled: baking || (mood === "counting" && !!datasetId),
     refetchInterval: (query) => {

@@ -8,13 +8,13 @@ type GridDataset = ComponentProps<typeof DashboardGrid>["datasets"][number];
 const saved = (
   id: string,
   name: string,
-  screen: GridDataset["screen"]
+  tilesBadge: GridDataset["tilesBadge"]
 ): GridDataset => ({
   id,
   cityName: "Rotterdam",
   isActive: true,
   dataCount: 120,
-  screen,
+  tilesBadge,
   template: { id, name, category: { slug: "mobility" } },
   area: { id: 324431, name: "Rotterdam", countryCode: "NL" },
 });
@@ -28,15 +28,15 @@ const meta: Meta<typeof DashboardGrid> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The badge follows the screen each dataset shows: quiet once it has a map. */
+/** One badge per bake in flight or failed, none once a map shows. */
 export const BadgeFollowsScreen: Story = {
   args: {
     datasets: [
-      saved("bus-stops", "Bus stops", "map"),
-      saved("benches", "Benches", "counting"),
-      saved("buildings", "Buildings", "baking"),
-      saved("trees", "Trees", "countFailed"),
-      saved("parks", "Parks", "empty"),
+      saved("bus-stops", "Bus stops", null),
+      saved("benches", "Benches", "processing"),
+      saved("buildings", "Buildings", "processing"),
+      saved("trees", "Trees", "failed"),
+      saved("parks", "Parks", null),
     ],
   },
   play: async ({ canvas }) => {

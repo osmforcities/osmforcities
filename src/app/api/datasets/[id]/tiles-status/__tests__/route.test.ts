@@ -106,10 +106,10 @@ describe("GET /api/datasets/[id]/tiles-status", () => {
     });
   });
 
-  it("stays pending without touching the tiler when it is disabled", async () => {
+  it("reports done without touching the tiler when it is disabled, so the page shows the stored features", async () => {
     vi.stubEnv("TILER_URL", "");
     vi.mocked(prisma.dataset.findUnique).mockResolvedValue(row() as never);
-    expect(await (await get()).json()).toEqual({ state: "pending" });
+    expect(await (await get()).json()).toEqual({ state: "done" });
     expect(getTileJob).not.toHaveBeenCalled();
   });
 

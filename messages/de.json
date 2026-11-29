@@ -141,7 +141,7 @@
     "savedTitle": "Gespeichert",
     "notifyConfirmedSub": "Du bekommst eine E-Mail, sobald es fertig ist.",
     "tilesFailedDescription": "Öffne diese Seite später, um es erneut zu versuchen.",
-    "countFailedDescription": "Beim Zählen ist ein Fehler aufgetreten. Versuche es in spätestens {minutes, plural, one {# Minute} other {# Minuten}} erneut.",
+    "countFailedDescription": "Versuche es in spätestens {minutes, plural, one {# Minute} other {# Minuten}} erneut.",
     "backToHome": "Zurück zur Startseite",
     "emptyDescription": "Vielleicht gibt es sie hier nicht, oder niemand hat sie bisher in OpenStreetMap erfasst.",
     "tooLargeDescription": "Dieser Datensatz übersteigt die aktuelle Serverkapazität, was bei großen Metropolregionen oder sehr detaillierten Geometrien zu erwarten ist.",

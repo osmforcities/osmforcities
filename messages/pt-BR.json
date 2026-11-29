@@ -141,7 +141,7 @@
     "savedTitle": "Salvo",
     "notifyConfirmedSub": "Você receberá um e-mail quando ficar pronto.",
     "tilesFailedDescription": "Abra esta página mais tarde para tentar de novo.",
-    "countFailedDescription": "Algo deu errado na contagem. Tente novamente em até {minutes, plural, one {# minuto} other {# minutos}}.",
+    "countFailedDescription": "Tente novamente em até {minutes, plural, one {# minuto} other {# minutos}}.",
     "backToHome": "Voltar ao Início",
     "emptyDescription": "Podem não existir aqui, ou ninguém os mapeou ainda no OpenStreetMap.",
     "tooLargeDescription": "Este conjunto de dados excede a capacidade atual do servidor, o que é esperado em grandes regiões metropolitanas ou com geometrias muito detalhadas.",

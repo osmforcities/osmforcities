@@ -141,7 +141,7 @@
     "savedTitle": "Enregistré",
     "notifyConfirmedSub": "Un e-mail vous préviendra quand ce sera prêt.",
     "tilesFailedDescription": "Rouvrez cette page plus tard pour réessayer.",
-    "countFailedDescription": "Une erreur est survenue pendant le comptage. Réessayez d'ici {minutes, plural, one {# minute} other {# minutes}} au plus.",
+    "countFailedDescription": "Réessayez d'ici {minutes, plural, one {# minute} other {# minutes}} au plus.",
     "backToHome": "Retour à l'accueil",
     "emptyDescription": "Ils n'existent peut-être pas ici, ou personne ne les a encore cartographiés dans OpenStreetMap.",
     "tooLargeDescription": "Ce jeu de données dépasse la capacité actuelle du serveur, ce qui est attendu pour les grandes métropoles ou les géométries très détaillées.",

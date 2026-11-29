@@ -7,14 +7,14 @@ import { getTemplateIcon } from "@/lib/category-icons";
 import { resolveDatasetAreaName } from "@/lib/area-name";
 import { QuotaIndicator } from "@/components/dashboard/quota-indicator";
 import { useCategoryLabel } from "@/lib/category-label";
-import { isFailedScreen, type DatasetScreen } from "@/lib/dataset-screen";
+import type { TilesBadge } from "@/lib/dataset-screen";
 
 type Dataset = {
   id: string;
   cityName: string;
   isActive: boolean;
   dataCount: number;
-  screen: DatasetScreen;
+  tilesBadge: TilesBadge;
   template: {
     id: string;
     name: string;
@@ -151,12 +151,12 @@ export function DashboardGrid({ datasets, saveLimit }: DashboardGridProps) {
                       {t("saveCount", { count: dataset._count.savedBy })}
                     </span>
                   )}
-                  {(dataset.screen === "counting" || dataset.screen === "baking") && (
+                  {dataset.tilesBadge === "processing" && (
                     <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-yellow-100 text-yellow-700">
                       {t("tilesProcessing")}
                     </span>
                   )}
-                  {isFailedScreen(dataset.screen) && (
+                  {dataset.tilesBadge === "failed" && (
                     <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-orange-100 text-orange-700">
                       {t("tilesFailed")}
                     </span>

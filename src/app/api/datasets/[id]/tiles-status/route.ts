@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getTileJob, tilerEnabled } from "@/lib/tiler/client";
+import { getTileJob } from "@/lib/tiler/client";
 import { reconcileDataset } from "@/lib/tiler/poll";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
 import {
@@ -46,7 +46,6 @@ export async function GET(
   if (screen === "map") return NextResponse.json<TilesStatus>({ state: "done" });
   if (isFailedScreen(screen)) return NextResponse.json<TilesStatus>(failed);
   if (screen === "empty" || !dataset.tilesJobId) return NextResponse.json<TilesStatus>({ state: "none" });
-  if (!tilerEnabled()) return NextResponse.json<TilesStatus>({ state: "pending" });
 
   try {
     const job = await getTileJob(dataset.tilesJobId);
