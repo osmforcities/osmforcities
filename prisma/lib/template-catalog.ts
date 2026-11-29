@@ -33,11 +33,6 @@ export interface CatalogCategory {
   parent?: string;
 }
 
-interface Demonstrator {
-  area: number;
-  note?: string;
-}
-
 export interface CatalogError {
   file: string;
   path: string;
@@ -49,7 +44,7 @@ export interface Catalog {
   categories: CatalogCategory[];
   replacedBy: Record<string, string>;
   commonTemplates: string[];
-  demonstrators: Record<string, Demonstrator[]>;
+  demonstrators: LogicData["demonstrators"];
   errors: CatalogError[];
 }
 
@@ -60,7 +55,7 @@ export interface CatalogSources {
 
 // ; = OR, & = AND, a bare key or "key=" matches any value
 const CONDITION = String.raw`[a-z_][a-z0-9_:]*(?:=(?:[^;&=\s](?:[^;&=]*[^;&=\s])?)?)?`;
-const SELECTOR_PATTERN = new RegExp(`^${CONDITION}(?:[;&]${CONDITION})*$`, "i");
+const SELECTOR_PATTERN = new RegExp(`^${CONDITION}(?:[;&]${CONDITION})*$`);
 const KEBAB_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const TemplateId = z.string().regex(KEBAB_PATTERN, "must be kebab-case");
@@ -82,7 +77,7 @@ const TemplateRow = z
   .transform(([id, selector, category, icon, parent]) => ({
     id,
     selector,
-    orGroups: selector.split(";").map((group) => group.trim()).filter(Boolean),
+    orGroups: selector.split(";"),
     category,
     icon,
     parent,

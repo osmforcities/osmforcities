@@ -77,7 +77,7 @@ describe("loadCatalog", () => {
     expect(paths(catalog)).toEqual(["templates.yml templates[3][0]", "templates.yml templates[3][1]"]);
   });
 
-  it.each(["amenity =bench", "amenity bench", "amenity=bench ", " amenity=bench", "a=b=c", "amenity=bench;"])(
+  it.each(["Amenity=bench", "amenity =bench", "amenity bench", "amenity=bench ", " amenity=bench", "a=b=c", "amenity=bench;"])(
     "reports the malformed selector %j",
     (selector) => {
       const catalog = load({ templates: [...baseLogic.templates, ["seats", selector, "amenities", "bench_with_backrest"]] });
