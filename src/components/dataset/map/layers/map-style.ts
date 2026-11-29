@@ -300,16 +300,26 @@ export function hasDensePolygonLook(
   );
 }
 
+// The thick outline thins into the true shape over this span, ending where markers show
+const TRUE_SIZE_HANDOFF_ZOOMS = 0.5;
+
 export function polygonOutline(
   profile: GeometryProfile,
-  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS,
+  markersShown = false
 ): PolygonOutline {
   const { polygon } = knobs;
   if (hasDensePolygonLook(profile, knobs)) {
     return { ...polygon.dense, ringZ10: 0, ringZ12: 0 };
   }
   const points = pointLook(profile.pointsPerKm2, knobs);
-  const { pointDiameterShare, ...span } = polygon.sparse;
+  const { pointDiameterShare, ...sparseSpan } = polygon.sparse;
+  // Once markers show, the polygon under each one draws at its true size instead of sticking out around it
+  const startZoom = markersShown ? markerStartZoom(profile, knobs) : null;
+  const span =
+    startZoom !== null && startZoom < sparseSpan.separatorToZoom
+      ? { separatorFromZoom: startZoom - TRUE_SIZE_HANDOFF_ZOOMS, separatorToZoom: startZoom }
+      : sparseSpan;
   const width = (radius: number) =>
     2 * (radius + knobs.radiusBoost["very-old"]) * pointDiameterShare;
   return {
@@ -332,12 +342,18 @@ function outlineWidths(
   { from, to }: { from: number; to: number },
   separatorWidth: number
 ): [zoom: number, width: number][] {
-  return [
-    [10, widthZ10],
-    [12, widthZ12],
-    [from, widthZ12],
-    [to, separatorWidth],
-  ];
+  if (from > 12) {
+    return [
+      [10, widthZ10],
+      [12, widthZ12],
+      [from, widthZ12],
+      [to, separatorWidth],
+    ];
+  }
+  const fromWidth = widthZ10 + ((widthZ12 - widthZ10) * Math.max(from - 10, 0)) / 2;
+  return from > 10
+    ? [[10, widthZ10], [from, fromWidth], [to, separatorWidth]]
+    : [[from, fromWidth], [to, separatorWidth]];
 }
 
 export function buildPolygonLayers(
@@ -640,9 +656,10 @@ function buildHighlightLayers(
 export function buildDatasetLayers(
   profile: GeometryProfile,
   curatedTheme: CuratedTheme | null,
-  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS,
+  markersShown = false
 ) {
-  const outline = polygonOutline(profile, knobs);
+  const outline = polygonOutline(profile, knobs, markersShown);
   const look = pointLook(profile.pointsPerKm2, knobs);
   const polygon = buildPolygonLayers(outline, curatedTheme, knobs);
   const line = buildLineLayer(curatedTheme, knobs);
