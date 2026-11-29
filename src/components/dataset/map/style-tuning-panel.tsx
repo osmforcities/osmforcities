@@ -295,10 +295,12 @@ function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
       knobs.basemapWashOpacity
     );
 
+    const markersShown = Boolean(map.getLayer(MARKER_LAYERS[0].id));
     const { polygon, line, point, highlight } = buildDatasetLayers(
       profile,
       null,
-      knobs
+      knobs,
+      markersShown
     );
     const layers = {
       [POINT_LAYER_ID]: point,
@@ -316,11 +318,13 @@ function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
       }
     }
 
+    let cancelled = false;
     const startZoom = markerStartZoom(profile, knobs);
-    if (startZoom !== null) {
+    if (startZoom !== null && markersShown) {
       const markers = buildMarkerLayers(startZoom, templateId, null, knobs);
       addMarkerImages(map, templateId, markerDiscColors(null, knobs), knobs)
         .then(() => {
+          if (cancelled) return;
           for (const { key, id } of MARKER_LAYERS) {
             if (!map.getLayer(id)) continue;
             map.setLayerZoomRange(id, markers[key].minzoom ?? 0, 24);
@@ -336,6 +340,9 @@ function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
     setPaint("aoi-boundary", "line-color", knobs.boundary.color);
     setPaint("aoi-boundary", "line-width", knobs.boundary.width);
     setPaint("aoi-boundary", "line-opacity", knobs.boundary.opacity);
+    return () => {
+      cancelled = true;
+    };
   }, [mapRef, knobs, profile, templateId]);
 
   const startZoom = markerStartZoom(profile, knobs);

@@ -64,8 +64,10 @@ On datasets sparse enough to carry them, every point and every polygon gets a di
 - No markers where polygons are the main kind and their mean area is 20,000 m2 or more (parks), and none on datasets without `cellOverlap` (baked before it was stored).
 - Close markers overlap, newer and tagged on top. Hiding them on collision would mix icons and dots.
 - One raster image per template and disc color, with ring and icon baked in (`use-marker-images.ts`), so overlapping markers cover each other whole and a template switch never shows a stale icon. A light disc gets a dark icon.
-- Polygons sit under their marker at its center. From the start zoom they draw at their true size, without the thick sparse outline, so a building does not stick out around its marker.
-- Markers are interactive. Their hover and selected rings are one ring image, opaque only on the highlighted feature.
+- Markers show at once from the start zoom, with no fade: a half-shown marker over its dot would mix icons and dots.
+- Polygons sit under their marker at its center. Once markers are drawn, polygons reach their true size at the start zoom, without the thick sparse outline, so a building does not stick out around its marker. Without markers (no template icon, images not loaded yet) the thick outline stays.
+- Markers are interactive. A hovered marker gets a thin dark ring, a selected one a dark ring with a white halo, each its own image and layer, opaque only on the highlighted feature.
+- Draw order: newer and tagged markers on top within each layer. Point markers always sit above polygon markers.
 - The Tune panel's Icon markers group holds every marker knob. It restyles markers live, but a dataset without markers at load needs a reload after the knobs change.
 - Out of scope: a polygon split by a tile edge can get two markers. The large-area rule is per dataset, not per feature. Icons on dense datasets.
 
