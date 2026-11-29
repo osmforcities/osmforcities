@@ -234,7 +234,6 @@
     "signInNotice": "Ce site n'utilise pas de mots de passe. Nous vous enverrons un lien magique par e-mail pour vous connecter. En dehors de cela, nous ne vous écrivons qu'au sujet des jeux de données que vous enregistrez, et vous pouvez le désactiver dans les Préférences."
   },
   "AreaPage": {
-    "backToHome": "Retour à l'accueil",
     "osmId": "ID OSM",
     "adminLevel": "Niveau administratif",
     "population": "Population",
@@ -332,7 +331,6 @@
     "noAreasFound": "Aucune zone trouvée. Essayez un autre terme de recherche.",
     "boundingBox": "Emprise : [",
     "boundingBoxEnd": "]",
-    "viewOnOsm": "Voir sur OpenStreetMap",
     "change": "Changer"
   },
   "CreateDatasetWizard": {
@@ -352,7 +350,6 @@
     "selectedTemplate": "Modèle sélectionné :"
   },
   "CreateDatasetPage": {
-    "backToHome": "Retour à l'accueil",
     "createNewDataset": "Créer un nouveau jeu de données",
     "createDescription": "Suivez les étapes ci-dessous pour créer un nouveau jeu de données de suivi des données OpenStreetMap."
   },
