@@ -4,6 +4,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import '../src/app/globals.css';
 import React from 'react';
 
+import { AVAILABLE_LOCALES, LOCALE_DISPLAY_NAMES, LOCALES, type AvailableLocale } from '../src/i18n/constants';
+import { AriaLocaleProvider } from '../src/components/aria-locale-provider';
+
 const messageFiles: Record<string, Record<string, unknown>> = import.meta.glob('../messages/*.json', {
   eager: true,
   import: 'default',
@@ -42,13 +45,7 @@ const preview: Preview = {
       toolbar: {
         title: 'Locale',
         icon: 'globe',
-        items: [
-          { value: 'en', title: 'English' },
-          { value: 'es', title: 'Español' },
-          { value: 'pt-BR', title: 'Português (BR)' },
-          { value: 'fr', title: 'Français' },
-          { value: 'de', title: 'Deutsch' },
-        ],
+        items: AVAILABLE_LOCALES.map((value) => ({ value, title: LOCALE_DISPLAY_NAMES[value] })),
         dynamicTitle: true,
       },
     },
@@ -61,19 +58,6 @@ const preview: Preview = {
         items: [
           { value: 'light', title: 'Light' },
           { value: 'dark', title: 'Dark' },
-        ],
-        dynamicTitle: true,
-      },
-    },
-    dir: {
-      description: 'Text direction',
-      defaultValue: 'ltr',
-      toolbar: {
-        title: 'Direction',
-        icon: 'transfer',
-        items: [
-          { value: 'ltr', title: 'LTR' },
-          { value: 'rtl', title: 'RTL' },
         ],
         dynamicTitle: true,
       },
@@ -91,14 +75,17 @@ const preview: Preview = {
             messages={localeMessages}
             timeZone="UTC"
           >
-            <Story />
+            <AriaLocaleProvider>
+              <Story />
+            </AriaLocaleProvider>
           </NextIntlClientProvider>
         </QueryProvider>
       );
     },
     (Story, context) => {
       const theme = context.globals.theme || 'light';
-      const dir = context.globals.dir || 'ltr';
+      const locale: AvailableLocale = context.globals.locale || 'en';
+      const dir = LOCALES[locale].dir;
 
       React.useEffect(() => {
         document.documentElement.setAttribute('data-theme', theme);
