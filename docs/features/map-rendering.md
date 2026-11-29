@@ -36,12 +36,12 @@ Points take a sparse or a dense look from the dataset's stored local density (`g
 
 ### Polygon and line looks
 
-Polygons take a sparse or a dense look from `geometryMix.areasPerKm2`, dense from 75 per km2, same fallback as points. Every view, tag views included, draws the same outlines.
+Polygons take a sparse or a dense look from `geometryMix.areasPerKm2`, dense from 75 per km2, same fallback as points. A dataset whose mean polygon is over 0.01 km2 (`areaKm2 / areas`) takes the dense look however sparse: a dot-sized outline bloats canals and lagoons. Every view, tag views included, draws the same outlines.
 
 - Sparse: an outline in the fill's own color, 70% of the dataset's point diameter, with a white ring drawn under the fills. A small polygon reads like a dot at city zoom.
 - Dense: a 1 px outline in the fill's color.
 - Street zoom: the outline turns into a thin dark separator between neighbors (dense z13 to z14, sparse z14 to z16), and the ring fades out.
-- Lines: one width curve, 2.5, 2.5 and 6 px at z8, z13 and z18.
+- Lines: one width curve, 1.5, 2 and 5 px at z8, z13 and z18. Wider merges parallel tracks into ribbons (Tokyo rail).
 - Untagged polygons in a tag view are hollow (white fill, gray outline), untagged lines gray, both below the tagged ones.
 
 ### Highlight

@@ -127,6 +127,7 @@
     "tilesNoteConverting": "Der Download wird in Formen umgewandelt, die die Karte zeichnen kann.",
     "tilesStageBaking": "Karte wird erstellt",
     "tilesNoteBaking": "Die Karte öffnet sich von selbst, sobald dies abgeschlossen ist. Große Gebiete können eine Weile dauern.",
+    "tilesWaited": "{minutes, plural, one {Bisher # Minute Wartezeit.} other {Bisher # Minuten Wartezeit.}}",
     "tilesStageCounting": "Datenmenge wird geprüft",
     "tilesStageCountingCold": "Prüfung läuft noch, großes Gebiet",
     "tilesNoteCounting": "Es wird gezählt, wie viele Objekte es in diesem Gebiet gibt.",

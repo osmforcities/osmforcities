@@ -3,6 +3,7 @@ import type { GeometryMix } from "@/schemas/dataset";
 export type GeometryProfile = {
   pointsPerKm2: number;
   areasPerKm2: number;
+  meanAreaKm2?: number;
 };
 
 // A count over the bbox reads 4 to 20 times lower than the local density on the gallery datasets
@@ -31,5 +32,6 @@ export function geometryProfile(dataset: {
   return {
     pointsPerKm2: mix?.pointsPerKm2 ?? overBbox(mix?.points),
     areasPerKm2: mix?.areasPerKm2 ?? overBbox(mix?.areas),
+    meanAreaKm2: mix?.areas ? mix.areaKm2 / mix.areas : undefined,
   };
 }

@@ -51,7 +51,7 @@ describe("heroTiles", () => {
   it("points at the served archive with the stored local density, bbox and dimensions", () => {
     expect(heroTiles(servedRow)).toEqual({
       url: "pmtiles:///api/tiles/ds-1-3.pmtiles",
-      profile: { pointsPerKm2: 40, areasPerKm2: 900 },
+      profile: { pointsPerKm2: 40, areasPerKm2: 900, meanAreaKm2: 3 / 488 },
       bbox: [4.7, 52.2, 5.1, 52.5],
       filterDimensions: [surfaceDimension, lanesDimension],
     });

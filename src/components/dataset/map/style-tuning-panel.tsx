@@ -8,6 +8,7 @@ import { BASEMAP_WASH_LAYER_ID } from "@/lib/map-tiles";
 import {
   DEFAULT_STYLE_KNOBS,
   buildDatasetLayers,
+  hasDensePolygonLook,
   pointLook,
   type AgeCategoryColors,
   type MapStyleKnobs,
@@ -510,6 +511,14 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
           step={5}
           onChange={(v) => update((k) => (k.polygon.denseFrom = v))}
         />
+        <Knob
+          label="Sparse max mean km2"
+          value={knobs.polygon.sparseMaxMeanKm2}
+          min={0.001}
+          max={1}
+          step={0.001}
+          onChange={(v) => update((k) => (k.polygon.sparseMaxMeanKm2 = v))}
+        />
         <ColorKnob
           label="Separator color"
           value={knobs.polygon.separatorColor}
@@ -534,8 +543,7 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
       </Group>
 
       {(["sparse", "dense"] as const).map((name) => {
-        const thisDataset =
-          (profile.areasPerKm2 >= knobs.polygon.denseFrom) === (name === "dense");
+        const thisDataset = hasDensePolygonLook(profile, knobs) === (name === "dense");
         return (
           <Group
             key={name}
