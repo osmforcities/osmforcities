@@ -4,8 +4,8 @@ import type { MapGeoJSONFeature } from "maplibre-gl";
 import type { MapLayerMouseEvent } from "react-map-gl/maplibre";
 import {
   highlightTarget,
+  moveHighlight,
   selectFromTiles,
-  setHighlight,
   toSelectedFeature,
 } from "../use-feature-selection";
 import { POINT_LAYER_ID } from "../../layers/layer-ids";
@@ -129,16 +129,29 @@ describe("highlight feature state", () => {
     expect(highlightTarget(noId)).toBeNull();
   });
 
-  it("sets and clears the state on the feature itself", () => {
+  it("clears the previous feature's ring before ringing the next one", () => {
     const map = fakeMap();
-    const target = highlightTarget(mouseOn(map, "node/1"));
+    const first = highlightTarget(mouseOn(map, "node/1"));
+    const second = highlightTarget(mouseOn(map, "way/2"));
 
-    setHighlight(target, "selected", true);
-    setHighlight(target, "selected", false);
+    const current = moveHighlight(null, first, "selected");
+    expect(moveHighlight(current, second, "selected")).toBe(second);
 
     expect(map.setFeatureState.mock.calls).toEqual([
       [{ source: "dataset-tiles", sourceLayer: "features", id: "node/1" }, { selected: true }],
       [{ source: "dataset-tiles", sourceLayer: "features", id: "node/1" }, { selected: false }],
+      [{ source: "dataset-tiles", sourceLayer: "features", id: "way/2" }, { selected: true }],
+    ]);
+  });
+
+  it("clears the ring when nothing replaces it", () => {
+    const map = fakeMap();
+    const hovered = highlightTarget(mouseOn(map, "node/1"));
+
+    expect(moveHighlight(hovered, null, "hover")).toBeNull();
+
+    expect(map.setFeatureState.mock.calls).toEqual([
+      [{ source: "dataset-tiles", sourceLayer: "features", id: "node/1" }, { hover: false }],
     ]);
   });
 
@@ -149,10 +162,9 @@ describe("highlight feature state", () => {
       source: "dataset-tiles",
       sourceLayer: "features",
       id: "node/1",
-    } as unknown as Parameters<typeof setHighlight>[0];
+    } as unknown as Parameters<typeof moveHighlight>[0];
 
-    setHighlight(stale, "hover", false);
-    setHighlight(null, "hover", false);
+    moveHighlight(stale, null, "hover");
 
     expect(map.setFeatureState).not.toHaveBeenCalled();
   });

@@ -56,7 +56,7 @@ export function highlightTarget(
   };
 }
 
-export function setHighlight(
+function setHighlight(
   target: HighlightTarget | null,
   state: "hover" | "selected",
   on: boolean
@@ -67,6 +67,16 @@ export function setHighlight(
   map.setFeatureState(feature, { [state]: on });
 }
 
+export function moveHighlight(
+  current: HighlightTarget | null,
+  next: HighlightTarget | null,
+  state: "hover" | "selected"
+) {
+  setHighlight(current, state, false);
+  setHighlight(next, state, true);
+  return next;
+}
+
 export function useFeatureSelection(onFeatureSelect?: FeatureSelectHandler) {
   const [cursor, setCursor] = useState<string>("grab");
   const latestClick = useRef(0);
@@ -74,9 +84,7 @@ export function useFeatureSelection(onFeatureSelect?: FeatureSelectHandler) {
   const selected = useRef<HighlightTarget | null>(null);
 
   const markSelected = useCallback((target: HighlightTarget | null) => {
-    setHighlight(selected.current, "selected", false);
-    selected.current = target;
-    setHighlight(target, "selected", true);
+    selected.current = moveHighlight(selected.current, target, "selected");
   }, []);
 
   const handleFeatureClick = useCallback(
@@ -108,16 +116,13 @@ export function useFeatureSelection(onFeatureSelect?: FeatureSelectHandler) {
   const handleMouseMove = useCallback((event: MapLayerMouseEvent) => {
     const target = highlightTarget(event);
     if (target?.id === hovered.current?.id) return;
-    setHighlight(hovered.current, "hover", false);
-    hovered.current = target;
-    setHighlight(target, "hover", true);
+    hovered.current = moveHighlight(hovered.current, target, "hover");
   }, []);
 
   const handleMouseEnter = useCallback(() => setCursor("pointer"), []);
   const handleMouseLeave = useCallback(() => {
     setCursor("grab");
-    setHighlight(hovered.current, "hover", false);
-    hovered.current = null;
+    hovered.current = moveHighlight(hovered.current, null, "hover");
   }, []);
 
   const handleDeselect = useCallback(() => {

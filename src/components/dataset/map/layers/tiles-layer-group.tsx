@@ -102,13 +102,13 @@ export function TilesLayerGroup({
         paint={point.paint}
         layout={point.layout}
       />
-      {HIGHLIGHT_LAYERS.map(({ key, id, type, geometry }) => (
+      {HIGHLIGHT_LAYERS.map(({ key, id, geometry }) => (
         <Layer
           key={id}
           id={id}
           source-layer={TILES_SOURCE_LAYER}
           beforeId={BASEMAP_LABELS_ANCHOR}
-          type={type}
+          type={geometry === "Point" ? "circle" : "line"}
           filter={geometryFilter(geometry, visibilityFilter)}
           paint={highlight[key].paint}
           layout={highlight[key].layout}
