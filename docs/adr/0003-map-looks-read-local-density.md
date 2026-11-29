@@ -2,7 +2,7 @@
 
 The map draws sparse datasets with large dots and dense ones with small dots ([#789]). It picks the look from one number per geometry kind, the local density: `geometryMix.pointsPerKm2` and `geometryMix.areasPerKm2`. The tiler computes it at bake time ([definition]), the app only stores and reads it.
 
-How it works: put a grid of about 500 m cells over the features. Ask each feature how many features share its cell, itself included. Average the answers over the features and divide by the cell area. Busy cells weigh more because more features live in them, so empty space and a few far outliers do not make a town read as sparse. Ecology calls this Lloyd's mean crowding (not our `cellOverlap`).
+How it works: put a grid of about 500 m cells over the features. Ask each feature how many features share its cell, itself included. Average the answers over the features and divide by the cell area. Busy cells weigh more because more features live in them, so empty space and a few far outliers do not make a town read as sparse. Ecology calls this Lloyd's mean crowding plus one, since a feature alone in its cell counts as 1 (not our `cellOverlap`).
 
 ## Considered
 
