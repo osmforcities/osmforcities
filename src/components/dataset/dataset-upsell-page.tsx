@@ -27,7 +27,7 @@ export function DatasetUpsellPage({
           href={`/area/${areaId}`}
           className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors mb-8"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={16} className="rtl:-scale-x-100" />
           {t("back")}
         </Link>
 

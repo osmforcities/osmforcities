@@ -234,7 +234,6 @@
     "signInNotice": "Este site não usa senhas. Vamos enviar um link mágico para o seu email para você entrar. Fora isso, só enviamos emails sobre os conjuntos de dados que você salvar, e você pode desativar isso em Preferências."
   },
   "AreaPage": {
-    "backToHome": "← Voltar ao Início",
     "osmId": "ID OSM",
     "adminLevel": "Nível Administrativo",
     "population": "População",
@@ -332,7 +331,6 @@
     "noAreasFound": "Nenhuma área encontrada. Tente um termo de pesquisa diferente.",
     "boundingBox": "Caixa Delimitadora: [",
     "boundingBoxEnd": "]",
-    "viewOnOsm": "Ver no OpenStreetMap →",
     "change": "Alterar"
   },
   "CreateDatasetWizard": {
@@ -352,7 +350,6 @@
     "selectedTemplate": "Modelo Selecionado:"
   },
   "CreateDatasetPage": {
-    "backToHome": "← Voltar ao Início",
     "createNewDataset": "Criar Novo Conjunto de Dados",
     "createDescription": "Siga os passos abaixo para criar um novo conjunto de dados para acompanhar dados do OpenStreetMap."
   },
@@ -717,8 +714,8 @@
     "description": "Descubra dados abertos de cidades do mundo todo",
     "noDatasets": "Ainda não há conjuntos de dados em destaque.",
     "noDatasetsFound": "Nenhum conjunto de dados encontrado",
-    "seeAll": "Ver todos →",
-    "backToExplore": "← Voltar para Explorar",
+    "seeAll": "Ver todos",
+    "backToExplore": "Voltar para Explorar",
     "stats": {
       "features": "Elementos",
       "contributors": "Contribuidores",

@@ -75,7 +75,7 @@ export function FeatureDetailPanel({
         onClick={onBack}
         className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-4 -ms-1 self-start"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft className="size-4 rtl:-scale-x-100" />
         {t("back")}
       </button>
 
@@ -118,8 +118,8 @@ export function FeatureDetailPanel({
                     ))
                   : displayTags.map(([key, value]) => (
                       <Row key={key} className={ROW_CLASSES}>
-                        <Cell className={KEY_CELL_CLASSES}>{key}</Cell>
-                        <Cell className={VALUE_CELL_CLASSES}>{value}</Cell>
+                        <Cell className={KEY_CELL_CLASSES}><bdi>{key}</bdi></Cell>
+                        <Cell className={VALUE_CELL_CLASSES}><bdi>{value}</bdi></Cell>
                       </Row>
                     ))}
               </TableBody>
