@@ -1,7 +1,6 @@
 import type { Dataset } from "@/schemas/dataset";
 import { DatasetSchema } from "@/schemas/dataset";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
-import type { FeatureCollection } from "geojson";
 import type { User } from "next-auth";
 
 type RawDataset = {
@@ -12,10 +11,6 @@ type RawDataset = {
     translations?: Array<unknown>;
     name: string;
     description: string | null;
-    [key: string]: unknown;
-  };
-  area?: {
-    geojson?: unknown;
     [key: string]: unknown;
   };
   savedBy?: Array<unknown>;
@@ -74,10 +69,6 @@ export function transformDataset(
       ...resolvedTemplate,
       category: (resolvedTemplate as { category?: { id: string; name: string; slug: string } | null }).category ?? null,
     },
-    area: rawDataset.area ? {
-      ...rawDataset.area,
-      geojson: rawDataset.area.geojson as FeatureCollection | null,
-    } : rawDataset.area,
     isSaved,
     savedCount: rawDataset._count?.savedBy ?? rawDataset.savedBy?.length ?? 0,
     ...permissions,

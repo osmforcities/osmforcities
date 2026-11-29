@@ -153,6 +153,8 @@ describe("refreshAreaInfo", () => {
     });
     expect(arg.data.refreshedAt).toBeInstanceOf(Date);
     expect("geojson" in arg.data).toBe(false);
+    expect(arg.select).toHaveProperty("id");
+    expect(arg.select).not.toHaveProperty("geojson");
   });
 
   it("invalidates the cached boundary when bounds changed", async () => {

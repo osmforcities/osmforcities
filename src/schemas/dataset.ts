@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { GeoJSONFeatureCollectionSchema } from "@/types/geojson";
 import { RECENCY_BANDS } from "@/lib/dataset-recency";
 
 export const RecencyBandsSchema = z
@@ -137,7 +136,6 @@ export const DatasetSchema = z.object({
     bounds: z.string().nullable(),
     centerLat: z.number().nullish(),
     centerLon: z.number().nullish(),
-    geojson: GeoJSONFeatureCollectionSchema.nullable(),
   }),
   savedBy: z
     .array(

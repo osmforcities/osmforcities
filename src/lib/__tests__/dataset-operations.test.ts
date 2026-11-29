@@ -20,6 +20,7 @@ vi.mock("@/lib/db", () => ({
         geojson: null,
       }),
       update: vi.fn(),
+      upsert: vi.fn(),
     },
   },
 }));
@@ -75,6 +76,8 @@ import { refreshAreaInfoIfStale } from "@/lib/area-refresh";
 import { tilerEnabled } from "@/lib/tiler/client";
 import { startCountProbe } from "@/lib/dataset-count-probe";
 import { prisma } from "@/lib/db";
+import { fetchOsmRelationData } from "@/lib/area-boundary";
+import { getAreaDetailsById } from "@/lib/nominatim";
 
 const mockDatasetFindFirst = vi.mocked(prisma.dataset.findFirst);
 const mockRefreshAreaInfoIfStale = vi.mocked(refreshAreaInfoIfStale);
@@ -101,7 +104,6 @@ const existingDatasetRow = {
     centerLat: 38.7,
     centerLon: -9.1,
     refreshedAt: new Date(),
-    geojson: null,
   },
   user: null,
   savedBy: [],
@@ -140,6 +142,16 @@ describe("getOrCreateDataset — stored geojson", () => {
       "geojson"
     );
     expect(dataset.hasGeojson).toBe(true);
+  });
+
+  it("never reads the Area geojson", async () => {
+    mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
+
+    await getOrCreateDataset(1, "test-template", "en");
+
+    const select = mockDatasetFindFirst.mock.calls[0]?.[0]?.select;
+    expect(select).toHaveProperty("area.select");
+    expect(select).not.toHaveProperty("area.select.geojson");
   });
 });
 
@@ -187,6 +199,35 @@ describe("getOrCreateDataset — creation", () => {
     });
     const { lastAttempted } = vi.mocked(prisma.dataset.create).mock.calls[0][0].data;
     expect(startCountProbe).toHaveBeenCalledWith(dataset.id, lastAttempted);
+  });
+
+  it("reads the Area without its geojson", async () => {
+    vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
+
+    await getOrCreateDataset(1, "test-template", "en");
+
+    const select = vi.mocked(prisma.area.findUnique).mock.calls[0]?.[0]?.select;
+    expect(select).toHaveProperty("id");
+    expect(select).not.toHaveProperty("geojson");
+  });
+
+  it("stores a new Area without reading its geojson back", async () => {
+    vi.mocked(prisma.area.findUnique).mockResolvedValueOnce(null);
+    vi.mocked(fetchOsmRelationData).mockResolvedValueOnce({
+      name: "Test City",
+      names: {},
+      bounds: "38.69,-9.2,38.79,-9.1",
+      convertedGeojson: { type: "FeatureCollection", features: [] },
+    } as never);
+    vi.mocked(getAreaDetailsById).mockResolvedValueOnce(null as never);
+    vi.mocked(prisma.area.upsert).mockResolvedValueOnce({ id: 1, name: "Test City" } as never);
+    vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
+
+    await getOrCreateDataset(1, "test-template", "en");
+
+    const select = vi.mocked(prisma.area.upsert).mock.calls[0]?.[0]?.select;
+    expect(select).toHaveProperty("id");
+    expect(select).not.toHaveProperty("geojson");
   });
 
   describe("without a tiler", () => {

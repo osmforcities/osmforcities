@@ -85,7 +85,6 @@ describe("transformDataset geojson", () => {
       name: "Berlin",
       countryCode: "DE",
       bounds: null,
-      geojson: null,
     },
   };
 
