@@ -267,6 +267,8 @@ function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
     });
   }, []);
 
+  const startZoom = markerStartZoom(profile, knobs);
+
   // Zoom readout so stop values (z12/z15/z18) can be judged in context
   useEffect(() => {
     const map = mapRef?.getMap();
@@ -319,10 +321,14 @@ function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
     }
 
     let cancelled = false;
-    const startZoom = markerStartZoom(profile, knobs);
+    if (markersShown) {
+      for (const { id } of MARKER_LAYERS) {
+        map.setLayoutProperty(id, "visibility", startZoom === null ? "none" : "visible");
+      }
+    }
     if (startZoom !== null && markersShown) {
       const markers = buildMarkerLayers(startZoom, templateId, null, knobs);
-      addMarkerImages(map, templateId, markerDiscColors(null, knobs), knobs)
+      addMarkerImages(map, templateId, markerDiscColors(null, knobs), knobs, () => cancelled)
         .then(() => {
           if (cancelled) return;
           for (const { key, id } of MARKER_LAYERS) {
@@ -343,9 +349,7 @@ function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
     return () => {
       cancelled = true;
     };
-  }, [mapRef, knobs, profile, templateId]);
-
-  const startZoom = markerStartZoom(profile, knobs);
+  }, [mapRef, knobs, profile, templateId, startZoom]);
 
   const copyValues = () => {
     const payload = JSON.stringify(knobs, null, 2);

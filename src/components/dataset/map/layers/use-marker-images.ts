@@ -110,7 +110,8 @@ export async function addMarkerImages(
   map: MapLibreMap,
   templateId: string,
   colors: string[],
-  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS,
+  isStale: () => boolean = () => false
 ) {
   const icon = getTemplateIconSymbol(templateId);
   if (!icon) return false;
@@ -134,6 +135,7 @@ export async function addMarkerImages(
       drawMarker(glyph, color, knobs.point.strokeColor, knobs.marker),
     ]);
   }
+  if (isStale()) return false;
   for (const [name, image] of images) {
     if (map.hasImage(name)) map.removeImage(name);
     map.addImage(name, image, { pixelRatio: IMAGE_PIXEL_RATIO });
@@ -143,6 +145,7 @@ export async function addMarkerImages(
 }
 
 /** True once the marker layers can draw this template's images in these colors. */
+/** Pass `colors` memoized: a new array redraws the images. */
 export function useMarkerImages(templateId: string | undefined, colors: string[]) {
   const { current: mapRef } = useMap();
   const imagesKey = templateId && JSON.stringify([templateId, colors]);
@@ -151,9 +154,8 @@ export function useMarkerImages(templateId: string | undefined, colors: string[]
   useEffect(() => {
     const map = mapRef?.getMap();
     if (!map || !templateId || !imagesKey) return;
-    const [, keyColors] = JSON.parse(imagesKey) as [string, string[]];
     let cancelled = false;
-    addMarkerImages(map, templateId, keyColors)
+    addMarkerImages(map, templateId, colors)
       .then((drawn) => {
         if (drawn && !cancelled) setReadyFor(imagesKey);
       })
@@ -162,7 +164,7 @@ export function useMarkerImages(templateId: string | undefined, colors: string[]
     return () => {
       cancelled = true;
     };
-  }, [mapRef, templateId, imagesKey]);
+  }, [mapRef, templateId, colors, imagesKey]);
 
   return Boolean(imagesKey) && readyFor === imagesKey;
 }
