@@ -10,6 +10,7 @@ import {
 } from "@/lib/curated-themes";
 import type { GeometryProfile } from "@/lib/geometry-profile";
 import { PALETTES } from "@/lib/map-palettes";
+import type { HighlightLayerKey } from "./layer-ids";
 
 export type AgeCategoryColors = AgeCategoryValues<string>;
 
@@ -95,6 +96,14 @@ export type MapStyleKnobs = {
     separatorWidth: number;
     separatorOpacity: number;
   };
+  // Dark plus a white halo is the one pair absent from every data palette
+  highlight: {
+    color: string;
+    haloColor: string;
+    selectedWidth: number;
+    hoverWidth: number;
+    haloWidth: number;
+  };
   boundary: { color: string; width: number; opacity: number };
 };
 
@@ -158,6 +167,13 @@ export const DEFAULT_STYLE_KNOBS: MapStyleKnobs = {
     separatorWidth: 0.5,
     separatorOpacity: 0.3,
   },
+  highlight: {
+    color: "#111827",
+    haloColor: "#ffffff",
+    selectedWidth: 2,
+    hoverWidth: 1,
+    haloWidth: 1,
+  },
   // Administrative boundary: brand olive (design token olive-500) so it
   // reads as chrome, not data; the old #0b4ad8 blue collided with the
   // teal/blue-green data ramps
@@ -217,6 +233,17 @@ function featureColor(curatedTheme: CuratedTheme | null, knobs: MapStyleKnobs) {
     : ageStep(knobs.colors);
 }
 
+function lineWidth(knobs: MapStyleKnobs, grow = 0) {
+  return zoomCurve(
+    ["exponential", knobs.base],
+    [
+      [8, knobs.line.widthZ8 + grow],
+      [13, knobs.line.widthZ13 + grow],
+      [18, knobs.line.widthZ18 + grow],
+    ]
+  );
+}
+
 export function buildLineLayer(
   curatedTheme: CuratedTheme | null,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
@@ -228,14 +255,7 @@ export function buildLineLayer(
         PALETTES.categorical.missingRing,
         featureColor(curatedTheme, knobs)
       ),
-      "line-width": zoomCurve(
-        ["exponential", knobs.base],
-        [
-          [8, knobs.line.widthZ8],
-          [13, knobs.line.widthZ13],
-          [18, knobs.line.widthZ18],
-        ]
-      ),
+      "line-width": lineWidth(knobs),
       "line-opacity": 0.9,
     },
     layout: {
@@ -286,7 +306,7 @@ function outlineWidths(
   { widthZ10, widthZ12 }: CityZoomWidths,
   { from, to }: { from: number; to: number },
   separatorWidth: number
-): ZoomStop[] {
+): [zoom: number, width: number][] {
   return [
     [10, widthZ10],
     [12, widthZ12],
@@ -377,31 +397,60 @@ export function pointLook(
     : knobs.point.sparse;
 }
 
-function pointSizes(
-  look: PointLook,
-  knobs: MapStyleKnobs,
-  radiusAt: (radius: number) => unknown,
-  strokeAt: (stroke: number) => unknown
-) {
-  const curve = (stops: [zoom: number, value: unknown][]) => [
-    "interpolate",
-    ["exponential", knobs.base],
-    ["zoom"],
-    ...stops.flat(),
-  ];
+type PointSize = (category: AgeCategory) => number;
+
+function pointSizes(look: PointLook, knobs: MapStyleKnobs) {
+  const radius = (r: number): PointSize => (category) =>
+    r + knobs.radiusBoost[category];
+  const stroke = (s: number): PointSize => (category) =>
+    category === "recent" ? Math.max(knobs.recent.haloWidth, s) : s;
+  const edge = (r: number, s: number): PointSize => (category) =>
+    radius(r)(category) + stroke(s)(category);
   return {
-    "circle-radius": curve([
-      [10, radiusAt(look.radiusZ10)],
-      [12, radiusAt(look.radiusZ12)],
-      [15, radiusAt(look.radiusZ15)],
-      [18, radiusAt(look.radiusZ18)],
-    ]),
-    "circle-stroke-width": curve([
-      [10, strokeAt(look.strokeZ10)],
-      [12, strokeAt(look.strokeZ12)],
-      [15, strokeAt(look.strokeZ15)],
-    ]),
-  };
+    radius: [
+      [10, radius(look.radiusZ10)],
+      [12, radius(look.radiusZ12)],
+      [15, radius(look.radiusZ15)],
+      [18, radius(look.radiusZ18)],
+    ],
+    stroke: [
+      [10, stroke(look.strokeZ10)],
+      [12, stroke(look.strokeZ12)],
+      [15, stroke(look.strokeZ15)],
+    ],
+    edge: [
+      [10, edge(look.radiusZ10, look.strokeZ10)],
+      [12, edge(look.radiusZ12, look.strokeZ12)],
+      [15, edge(look.radiusZ15, look.strokeZ15)],
+      [18, edge(look.radiusZ18, look.strokeZ15)],
+    ],
+  } satisfies Record<string, [zoom: number, size: PointSize][]>;
+}
+
+// A tag view sizes every dot as the default view's majority, so only colors change
+function byAge(curatedTheme: CuratedTheme | null, size: PointSize) {
+  if (curatedTheme) return size("very-old");
+  return ageStep({
+    recent: size("recent"),
+    medium: size("medium"),
+    older: size("older"),
+    "very-old": size("very-old"),
+  });
+}
+
+function pointCurve(
+  stops: [zoom: number, size: PointSize][],
+  curatedTheme: CuratedTheme | null,
+  knobs: MapStyleKnobs,
+  grow = 0
+) {
+  return zoomCurve(
+    ["exponential", knobs.base],
+    stops.map(([zoom, size]) => [
+      zoom,
+      byAge(curatedTheme, (category) => size(category) + grow),
+    ])
+  );
 }
 
 export function buildPointLayer(
@@ -409,29 +458,15 @@ export function buildPointLayer(
   curatedTheme: CuratedTheme | null,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
 ): LayerStyle {
-  const boosts = knobs.radiusBoost;
+  const sizes = pointSizes(look, knobs);
+  const size = {
+    "circle-radius": pointCurve(sizes.radius, curatedTheme, knobs),
+    "circle-stroke-width": pointCurve(sizes.stroke, curatedTheme, knobs),
+  };
   if (!curatedTheme) {
-    const halo = knobs.recent.haloWidth;
     return {
       paint: {
-        ...pointSizes(
-          look,
-          knobs,
-          (radius) =>
-            ageStep({
-              recent: radius + boosts.recent,
-              medium: radius + boosts.medium,
-              older: radius + boosts.older,
-              "very-old": radius + boosts["very-old"],
-            }),
-          (stroke) =>
-            ageStep({
-              recent: Math.max(halo, stroke),
-              medium: stroke,
-              older: stroke,
-              "very-old": stroke,
-            })
-        ),
+        ...size,
         "circle-color": ageStep(knobs.colors),
         "circle-opacity": ageStep(knobs.point.opacity),
         "circle-stroke-color": knobs.point.strokeColor,
@@ -442,13 +477,7 @@ export function buildPointLayer(
   const { categorical } = PALETTES;
   return {
     paint: {
-      // A tag view sizes every dot as the default view's majority, so only colors change
-      ...pointSizes(
-        look,
-        knobs,
-        (radius) => radius + boosts["very-old"],
-        (stroke) => stroke
-      ),
+      ...size,
       "circle-color": whenTagMissing(
         curatedTheme,
         categorical.hollowFill,
@@ -463,6 +492,144 @@ export function buildPointLayer(
     },
     layout: { "circle-sort-key": untaggedBelow(curatedTheme) },
   };
+}
+
+const SELECTED = ["boolean", ["feature-state", "selected"], false];
+const HOVERED = ["boolean", ["feature-state", "hover"], false];
+
+function whenSelected(selected: unknown, otherwise: unknown) {
+  return ["case", SELECTED, selected, otherwise];
+}
+
+function buildHighlightLayers(
+  base: {
+    polygonFill: LayerStyle;
+    polygonOutline: LayerStyle;
+    line: LayerStyle;
+    point: LayerStyle;
+  },
+  outline: PolygonOutline,
+  look: PointLook,
+  curatedTheme: CuratedTheme | null,
+  knobs: MapStyleKnobs
+): Record<HighlightLayerKey, LayerStyle> {
+  const { color, haloColor, selectedWidth, hoverWidth, haloWidth } =
+    knobs.highlight;
+  const ringWidth = whenSelected(selectedWidth, hoverWidth);
+  const ringOpacity = ["case", ["any", SELECTED, HOVERED], 1, 0];
+  const haloOpacity = whenSelected(1, 0);
+  const edge = pointSizes(look, knobs).edge;
+  const outlineStops = outlineWidths(
+    outline,
+    separatorSpan(outline),
+    knobs.polygon.separatorWidth
+  );
+  const polygonCasing = (grow: number) =>
+    zoomCurve(
+      ["linear"],
+      outlineStops.map(([zoom, width]) => [zoom, width + grow])
+    );
+  return {
+    polygonHalo: {
+      paint: {
+        "line-gap-width": polygonCasing(2 * selectedWidth),
+        "line-width": haloWidth,
+        "line-color": haloColor,
+        "line-opacity": haloOpacity,
+      },
+      layout: base.polygonOutline.layout,
+    },
+    polygonRing: {
+      paint: {
+        "line-gap-width": polygonCasing(0),
+        "line-width": ringWidth,
+        "line-color": color,
+        "line-opacity": ringOpacity,
+      },
+      layout: base.polygonOutline.layout,
+    },
+    // A casing closes into a ring around a dot-sized polygon; on a larger one these hide its inner side
+    selectedPolygonOnTop: {
+      paint: {
+        "fill-color": base.polygonFill.paint["fill-color"],
+        "fill-opacity": whenSelected(1, 0),
+      },
+      layout: base.polygonFill.layout,
+    },
+    highlightedPolygonOutlineOnTop: {
+      paint: {
+        ...base.polygonOutline.paint,
+        "line-opacity": ringOpacity,
+      },
+      layout: base.polygonOutline.layout,
+    },
+    lineHalo: {
+      paint: {
+        "line-gap-width": lineWidth(knobs, 2 * selectedWidth),
+        "line-width": haloWidth,
+        "line-color": haloColor,
+        "line-opacity": haloOpacity,
+      },
+      layout: base.line.layout,
+    },
+    lineRing: {
+      paint: {
+        "line-gap-width": lineWidth(knobs),
+        "line-width": ringWidth,
+        "line-color": color,
+        "line-opacity": ringOpacity,
+      },
+      layout: base.line.layout,
+    },
+    pointHalo: {
+      paint: {
+        "circle-radius": pointCurve(edge, curatedTheme, knobs, selectedWidth),
+        "circle-opacity": 0,
+        "circle-stroke-width": haloWidth,
+        "circle-stroke-color": haloColor,
+        "circle-stroke-opacity": haloOpacity,
+      },
+      layout: base.point.layout,
+    },
+    pointRing: {
+      paint: {
+        "circle-radius": pointCurve(edge, curatedTheme, knobs),
+        "circle-opacity": 0,
+        "circle-stroke-width": ringWidth,
+        "circle-stroke-color": color,
+        "circle-stroke-opacity": ringOpacity,
+      },
+      layout: base.point.layout,
+    },
+    selectedPointOnTop: {
+      paint: {
+        ...base.point.paint,
+        "circle-opacity": whenSelected(base.point.paint["circle-opacity"], 0),
+        "circle-stroke-opacity": haloOpacity,
+      },
+      layout: base.point.layout,
+    },
+  };
+}
+
+export function buildDatasetLayers(
+  profile: GeometryProfile,
+  curatedTheme: CuratedTheme | null,
+  knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
+) {
+  const outline = polygonOutline(profile, knobs);
+  const look = pointLook(profile.pointsPerKm2, knobs);
+  const polygon = buildPolygonLayers(outline, curatedTheme, knobs);
+  const line = buildLineLayer(curatedTheme, knobs);
+  const point = buildPointLayer(look, curatedTheme, knobs);
+  const highlight = buildHighlightLayers(
+    { polygonFill: polygon.fill, polygonOutline: polygon.outline, line, point },
+    outline,
+    look,
+    curatedTheme,
+    knobs
+  );
+  return { polygon, line, point, highlight };
 }
 
 export function buildBoundaryStyle(knobs: MapStyleKnobs) {

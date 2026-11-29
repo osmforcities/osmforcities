@@ -9,7 +9,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import Map, { Source, Layer } from "react-map-gl/maplibre";
+import Map from "react-map-gl/maplibre";
 import type { MapRef, ViewState } from "react-map-gl/maplibre";
 import "@/lib/maplibre-client";
 import { useTranslations, useLocale } from "next-intl";
@@ -33,7 +33,7 @@ import { INTERACTIVE_LAYER_IDS } from "./map/layers/layer-ids";
 import type { FeatureCollection } from "geojson";
 import { MapNoDataState } from "./map/map-states";
 import { MapZoomControl } from "@/components/ui/map-zoom-control";
-import { mapStyle, BASEMAP_LABELS_ANCHOR } from "@/lib/map-tiles";
+import { mapStyle } from "@/lib/map-tiles";
 import { ageLegendRow } from "./map/layers/map-style";
 import type { AgeCategory } from "@/lib/feature-age";
 import {
@@ -81,8 +81,8 @@ export const DatasetFullMap = forwardRef<
   const profile = useMemo(() => geometryProfile(dataset), [dataset]);
 
   const {
-    selectedFeature,
     handleFeatureClick,
+    handleMouseMove,
     handleMouseEnter,
     handleMouseLeave,
     handleDeselect,
@@ -219,6 +219,7 @@ export const DatasetFullMap = forwardRef<
             style={{ width: "100%", height: "100%" }}
             cursor={cursor}
             onClick={handleFeatureClick}
+            onMouseMove={handleMouseMove}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
             interactiveLayerIds={tilesPath ? INTERACTIVE_LAYER_IDS : undefined}
@@ -243,53 +244,6 @@ export const DatasetFullMap = forwardRef<
             {/* Panel writes age paint to the shared layers; keep it out of
                 curated-theme views so it cannot stomp their colors */}
             {!activeTheme && <StyleTuningPanel profile={profile} />}
-            {selectedFeature && (
-              <Source
-                id="highlight-feature"
-                type="geojson"
-                data={{
-                  type: "Feature",
-                  geometry: selectedFeature.geometry,
-                  properties: selectedFeature.properties,
-                }}
-              >
-                <Layer
-                  id="highlight-fill"
-                  type="fill"
-                  beforeId={BASEMAP_LABELS_ANCHOR}
-                  filter={["==", "$type", "Polygon"]}
-                  paint={{
-                    "fill-color": "#0b4ad8",
-                    "fill-opacity": 0.3,
-                  }}
-                />
-                <Layer
-                  id="highlight-stroke"
-                  type="line"
-                  beforeId={BASEMAP_LABELS_ANCHOR}
-                  filter={["!=", "$type", "Point"]}
-                  paint={{
-                    "line-color": "#0b4ad8",
-                    "line-width": 3,
-                    "line-opacity": 1,
-                  }}
-                />
-                {/* Point filter: without it a selected polygon/line gets a
-                    circle drawn on every vertex */}
-                <Layer
-                  id="highlight-point"
-                  type="circle"
-                  beforeId={BASEMAP_LABELS_ANCHOR}
-                  filter={["==", "$type", "Point"]}
-                  paint={{
-                    "circle-radius": 6,
-                    "circle-color": "#0b4ad8",
-                    "circle-stroke-width": 2,
-                    "circle-stroke-color": "#06256d",
-                  }}
-                />
-              </Source>
-            )}
           </Map>
         ) : (
           <MapNoDataState />

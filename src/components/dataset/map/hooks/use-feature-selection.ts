@@ -1,15 +1,13 @@
 import { useState, useCallback, useRef } from "react";
 import type { MapLayerMouseEvent } from "react-map-gl/maplibre";
-import type { MapGeoJSONFeature } from "maplibre-gl";
+import type { Map as MapLibreMap, MapGeoJSONFeature } from "maplibre-gl";
 import type { Feature } from "geojson";
 import { hasDrawnTagsOnly } from "@/lib/dataset-tiles";
 import { openedArchive } from "@/lib/pmtiles-protocol";
 import { withFullTags, type TagSet } from "@/lib/tiles-full-tags";
 
 export function toSelectedFeature(hit: MapGeoJSONFeature): Feature {
-  // Vector tiles carry the OSM id as "@id" (raw-tag convention), while the
-  // detail panel reads "id". No spread: a tile hit's geometry is a prototype
-  // getter, so a spread copy loses it (no highlight).
+  // No spread: a tile hit's geometry is a prototype getter, which a spread copy drops
   const props = hit.properties;
   if (props && !props.id && props["@id"]) {
     return {
@@ -38,22 +36,67 @@ export async function selectFromTiles(
   select(full ?? feature, full ? "full" : "drawn");
 }
 
+type HighlightTarget = {
+  map: MapLibreMap;
+  source: string;
+  sourceLayer?: string;
+  id: string | number;
+};
+
+export function highlightTarget(
+  event: MapLayerMouseEvent
+): HighlightTarget | null {
+  const hit = event.features?.[0];
+  if (hit?.id === undefined) return null;
+  return {
+    map: event.target,
+    source: hit.source,
+    sourceLayer: hit.sourceLayer,
+    id: hit.id,
+  };
+}
+
+function setHighlight(
+  target: HighlightTarget | null,
+  state: "hover" | "selected",
+  on: boolean
+) {
+  // The source is gone once the map switched archives or unmounted
+  if (!target?.map.getSource(target.source)) return;
+  const { map, ...feature } = target;
+  map.setFeatureState(feature, { [state]: on });
+}
+
+export function moveHighlight(
+  current: HighlightTarget | null,
+  next: HighlightTarget | null,
+  state: "hover" | "selected"
+) {
+  setHighlight(current, state, false);
+  setHighlight(next, state, true);
+  return next;
+}
+
 export function useFeatureSelection(onFeatureSelect?: FeatureSelectHandler) {
-  const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
   const [cursor, setCursor] = useState<string>("grab");
   const latestClick = useRef(0);
+  const hovered = useRef<HighlightTarget | null>(null);
+  const selected = useRef<HighlightTarget | null>(null);
 
   const handleFeatureClick = useCallback(
     async (event: MapLayerMouseEvent) => {
       const click = ++latestClick.current;
+      selected.current = moveHighlight(
+        selected.current,
+        highlightTarget(event),
+        "selected"
+      );
       const hit = event.features?.[0];
       if (!hit) {
-        setSelectedFeature(null);
         onFeatureSelect?.(null);
         return;
       }
       const feature = toSelectedFeature(hit);
-      setSelectedFeature(feature);
       const map = event.target;
       const source = map.getSource(hit.source);
       if (!hasDrawnTagsOnly(map.getZoom(), source)) {
@@ -63,25 +106,34 @@ export function useFeatureSelection(onFeatureSelect?: FeatureSelectHandler) {
       await selectFromTiles(
         feature,
         () => withFullTags(feature, openedArchive(source), event.lngLat),
-        (selected, tagSet) => onFeatureSelect?.(selected, tagSet),
+        (chosen, tagSet) => onFeatureSelect?.(chosen, tagSet),
         () => click === latestClick.current
       );
     },
     [onFeatureSelect]
   );
 
+  const handleMouseMove = useCallback((event: MapLayerMouseEvent) => {
+    const target = highlightTarget(event);
+    if (target?.id === hovered.current?.id) return;
+    hovered.current = moveHighlight(hovered.current, target, "hover");
+  }, []);
+
   const handleMouseEnter = useCallback(() => setCursor("pointer"), []);
-  const handleMouseLeave = useCallback(() => setCursor("grab"), []);
+  const handleMouseLeave = useCallback(() => {
+    setCursor("grab");
+    hovered.current = moveHighlight(hovered.current, null, "hover");
+  }, []);
 
   const handleDeselect = useCallback(() => {
     latestClick.current++;
-    setSelectedFeature(null);
+    selected.current = moveHighlight(selected.current, null, "selected");
     onFeatureSelect?.(null);
   }, [onFeatureSelect]);
 
   return {
-    selectedFeature,
     handleFeatureClick,
+    handleMouseMove,
     handleMouseEnter,
     handleMouseLeave,
     handleDeselect,

@@ -7,12 +7,9 @@ import type { GeometryProfile } from "@/lib/geometry-profile";
 import { BASEMAP_WASH_LAYER_ID } from "@/lib/map-tiles";
 import {
   DEFAULT_STYLE_KNOBS,
-  buildLineLayer,
-  buildPointLayer,
-  buildPolygonLayers,
+  buildDatasetLayers,
   hasDensePolygonLook,
   pointLook,
-  polygonOutline,
   type AgeCategoryColors,
   type MapStyleKnobs,
   type PointLook,
@@ -23,6 +20,7 @@ import {
   POLYGON_STROKE_LAYER_ID,
   LINE_LAYER_ID,
   POINT_LAYER_ID,
+  HIGHLIGHT_LAYERS,
 } from "./layers/layer-ids";
 
 const AGE_CATEGORIES: { key: AgeCategory; label: string }[] = [
@@ -272,13 +270,20 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
       knobs.basemapWashOpacity
     );
 
-    const polygon = buildPolygonLayers(polygonOutline(profile, knobs), null, knobs);
+    const { polygon, line, point, highlight } = buildDatasetLayers(
+      profile,
+      null,
+      knobs
+    );
     const layers = {
-      [POINT_LAYER_ID]: buildPointLayer(pointLook(profile.pointsPerKm2, knobs), null, knobs),
-      [LINE_LAYER_ID]: buildLineLayer(null, knobs),
+      [POINT_LAYER_ID]: point,
+      [LINE_LAYER_ID]: line,
       [POLYGON_RING_LAYER_ID]: polygon.ring,
       [POLYGON_LAYER_ID]: polygon.fill,
       [POLYGON_STROKE_LAYER_ID]: polygon.outline,
+      ...Object.fromEntries(
+        HIGHLIGHT_LAYERS.map(({ key, id }) => [id, highlight[key]])
+      ),
     };
     for (const [layer, { paint }] of Object.entries(layers)) {
       for (const [prop, value] of Object.entries(paint)) {
@@ -583,6 +588,36 @@ function StyleTuningPanelInner({ profile }: StyleTuningPanelProps) {
           </Group>
         );
       })}
+
+      <Group title="Highlight">
+        <ColorKnob
+          label="Ring color"
+          value={knobs.highlight.color}
+          onChange={(v) => update((k) => (k.highlight.color = v))}
+        />
+        <ColorKnob
+          label="Halo color"
+          value={knobs.highlight.haloColor}
+          onChange={(v) => update((k) => (k.highlight.haloColor = v))}
+        />
+        {(
+          [
+            ["hoverWidth", "Hover ring width"],
+            ["selectedWidth", "Selected ring width"],
+            ["haloWidth", "Halo width"],
+          ] as const
+        ).map(([key, label]) => (
+          <Knob
+            key={key}
+            label={label}
+            value={knobs.highlight[key]}
+            min={0}
+            max={6}
+            step={0.25}
+            onChange={(v) => update((k) => (k.highlight[key] = v))}
+          />
+        ))}
+      </Group>
 
       <Group title="Interpolation">
         <Knob
