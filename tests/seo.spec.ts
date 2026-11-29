@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { AVAILABLE_LOCALES } from "../src/i18n/constants";
+import { AVAILABLE_LOCALES, LOCALES } from "../src/i18n/constants";
 
 test.describe("SEO Implementation", () => {
   test.describe("English Locale (en)", () => {
@@ -140,5 +140,16 @@ test.describe("SEO Implementation", () => {
       expect(text).toContain("<loc>https://osmforcities.org/es/about</loc>");
       expect(text).toContain("<loc>https://osmforcities.org/fr/about</loc>");
     });
+  });
+
+  test.describe("Document language and direction", () => {
+    for (const locale of AVAILABLE_LOCALES) {
+      test(`${locale} sets lang and dir on <html> from the locale registry`, async ({ page }) => {
+        await page.goto(`/${locale}`);
+        const html = page.locator("html");
+        await expect(html).toHaveAttribute("lang", locale);
+        await expect(html).toHaveAttribute("dir", LOCALES[locale].dir);
+      });
+    }
   });
 });
