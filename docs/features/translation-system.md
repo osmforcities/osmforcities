@@ -73,7 +73,7 @@ The registry entry's `dir` sets `dir` on `<html>` and on emails (`isRTL` in `src
 
 Layout, emails, React Aria and map labels need no code change: `dir: "rtl"` in the registry entry is the switch. What changes per language:
 
-- **Font:** Geist covers Latin only. Check that `--font-sans` in `src/app/globals.css` lists a system font for the script on macOS, Windows and Android. If not, add one after Geist. A script that needs its own typeface style rather than a system fallback means loading a web font: agree on it before adding the download.
+- **Font:** Geist covers Latin only, and browsers fall back to a system font for other scripts. Check that the script renders legibly on macOS, Windows and Android. Name a fallback in `--font-sans` (`src/app/globals.css`) only where the browser default does not. A script that needs its own typeface style means loading a web font: agree on it before adding the download.
 - **Plurals:** each language has its own CLDR plural categories. List them with `new Intl.PluralRules("<locale>").resolvedOptions().pluralCategories` and write every one in each plural message. `i18n:check` compares each message's structure with English: a branch can leave out `#` only where the English branch does (English writes `one {Type one more character…}` for this reason).
 - **Digits:** `Intl` and `useFormatter` use the locale's default digits, which for some locales are not Latin digits. Check that formatted numbers and any numbers written inside messages read consistently.
 - **Mixed text:** review screens where Latin text (tag keys and values, brand names, URLs) sits inside the language's sentences. Wrap any new raw tag text in `<bdi>`.
