@@ -42,8 +42,6 @@ const verdict = (status: string, checkedAt = new Date()) =>
     areaId: 1,
     templateId: "tpl-1",
     status,
-    estimatedBytes: null,
-    actualBytes: null,
     checkedAt,
   }) as never;
 
