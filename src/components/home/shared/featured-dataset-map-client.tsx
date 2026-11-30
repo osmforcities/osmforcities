@@ -148,11 +148,9 @@ export function FeaturedDatasetMapClient({
         <MapZoomControl />
       </Map>
 
-      {/* Bottom is owned by the info card on small screens, so the legend moves
-          to the top-right corner there (top-left holds the shared zoom control) */}
       {tiles && (
         // physical-direction: the map is not mirrored, so overlays keep its corners
-        <div className="absolute right-3 top-3 sm:right-auto sm:left-4 sm:top-auto sm:bottom-4">
+        <div className="absolute right-3 top-3 sm:right-4 sm:top-4">
           <CompactLegend title={legend.title} rows={legend.rows} />
         </div>
       )}
