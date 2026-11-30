@@ -6,11 +6,7 @@ import {
   findOpeningTheme,
   type CuratedTheme,
 } from "./curated-themes";
-import {
-  resolveFilterDimensions,
-  type FilterDimension,
-  type FilterDimensionValue,
-} from "./filter-dimensions";
+import { resolveFilterDimensions, type FilterDimension } from "./filter-dimensions";
 
 export const AGE_VIEW_ID = "age";
 
@@ -23,15 +19,10 @@ export type MapPaint = PaintSource & {
   visibilityFilter?: FilterSpecification;
 };
 
-export type LegendViews = {
-  themes: CuratedTheme[];
-  ageValues: FilterDimensionValue[];
-};
-
 export function legendViews(
   filterableTags: readonly string[],
   storedDimensions: FilterDimension[] | undefined
-): LegendViews {
+) {
   const dimensions = resolveFilterDimensions(filterableTags, storedDimensions);
   return {
     themes: buildCuratedThemesFromDimensions(dimensions),
@@ -84,7 +75,7 @@ export function toggleLegendRow(state: LegendState, rowId: string): LegendState 
 export function mapPaint(
   theme: CuratedTheme | null,
   ageClockS: number | null,
-  hidden: ReadonlySet<string> = NOTHING_HIDDEN
+  hidden: ReadonlySet<string>
 ): MapPaint {
   return {
     theme,

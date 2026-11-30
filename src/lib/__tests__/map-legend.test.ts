@@ -134,7 +134,7 @@ describe("age view", () => {
   });
 
   it("paints each bucket with as many Features as the tiler counted at the Snapshot", () => {
-    const shown = mapPaint(null, SNAPSHOT_S);
+    const shown = mapPaint(null, SNAPSHOT_S, new Set());
     for (const row of rows) {
       const painted = AGE_SAMPLES.filter((f) => paintedColor(shown, f) === rowColor(row));
       expect(painted.length, row.id).toBe(row.count);
@@ -142,7 +142,7 @@ describe("age view", () => {
   });
 
   it("paints everything very old when no Snapshot landed", () => {
-    const shown = mapPaint(null, null);
+    const shown = mapPaint(null, null, new Set());
     const veryOld = String(Color.parse(AGE_COLORS["very-old"]));
     for (const feature of AGE_SAMPLES) expect(paintedColor(shown, feature)).toBe(veryOld);
   });
