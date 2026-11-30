@@ -144,7 +144,7 @@ function buildFixedColorTheme(
   };
 }
 
-// Skips an all-missing theme, which would open on an empty legend
+// Skips a theme with no colored values (all missing, or none on its fixed list): it would open on an empty legend
 export function findOpeningTheme(
   themes: CuratedTheme[],
   defaultView: string | null | undefined
