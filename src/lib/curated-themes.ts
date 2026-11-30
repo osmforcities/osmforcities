@@ -175,23 +175,22 @@ const tagValue = (field: string) => [
   ],
 ];
 
-/**
- * MapLibre filter hiding the given age buckets, bucketing `_ts` at call time
- * like the paint expressions. Features without a valid `_ts` follow the
- * "very-old" bucket, mirroring ageStep's fallback. Returns undefined when
- * nothing is hidden (no filter).
- */
+/** Features without a valid `_ts` fall in very-old, as in ageStep */
 export function buildAgeVisibilityFilter(
-  hidden: ReadonlySet<string>
+  hidden: ReadonlySet<string>,
+  clockS: number | null
 ): FilterSpecification | undefined {
   if (hidden.size === 0) return undefined;
   const [recent, medium, older, veryOld] = AGE_CATEGORY_ORDER;
-  const filter = ageStep({
-    recent: !hidden.has(recent),
-    medium: !hidden.has(medium),
-    older: !hidden.has(older),
-    "very-old": !hidden.has(veryOld),
-  });
+  const filter = ageStep(
+    {
+      recent: !hidden.has(recent),
+      medium: !hidden.has(medium),
+      older: !hidden.has(older),
+      "very-old": !hidden.has(veryOld),
+    },
+    clockS
+  );
   // ageStep collapses to a bare boolean when every bucket is hidden; a filter
   // root must be an expression
   return (

@@ -83,6 +83,7 @@ const DATASET_DETAIL_SELECT = {
   tilesState: true,
   tilesJobId: true,
   tilesServedJobId: true,
+  tilesUpdatedAt: true,
   // Picks the failed screen on the server; DatasetSchema drops it before the
   // client sees the dataset
   tilesError: true,

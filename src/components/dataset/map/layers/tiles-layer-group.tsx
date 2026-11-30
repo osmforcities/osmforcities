@@ -17,7 +17,7 @@ import {
   HIGHLIGHT_LAYERS,
   MARKER_LAYERS,
 } from "./layer-ids";
-import type { CuratedTheme } from "@/lib/curated-themes";
+import type { MapPaint } from "@/lib/map-legend";
 import type { GeometryProfile } from "@/lib/geometry-profile";
 import { BASEMAP_LABELS_ANCHOR } from "@/lib/map-tiles";
 import { TILES_SOURCE_LAYER } from "@/lib/dataset-tiles";
@@ -40,8 +40,7 @@ type TilesLayerGroupProps = {
   /** pmtiles:// URL of the archive. */
   tilesUrl: string;
   profile: GeometryProfile;
-  curatedTheme: CuratedTheme | null;
-  visibilityFilter?: FilterSpecification;
+  paint: MapPaint;
   /** Template whose icon the markers carry. Without it, no icon markers. */
   templateId?: string;
 };
@@ -49,12 +48,12 @@ type TilesLayerGroupProps = {
 export function TilesLayerGroup({
   tilesUrl,
   profile,
-  curatedTheme,
-  visibilityFilter,
+  paint,
   templateId,
 }: TilesLayerGroupProps) {
+  const { theme, ageClockS, visibilityFilter } = paint;
   const startZoom = useMemo(() => markerStartZoom(profile), [profile]);
-  const markerColors = useMemo(() => markerDiscColors(curatedTheme), [curatedTheme]);
+  const markerColors = useMemo(() => markerDiscColors(theme), [theme]);
   const markerImagesReady = useMarkerImages(
     startZoom === null ? undefined : templateId,
     markerColors
@@ -62,15 +61,14 @@ export function TilesLayerGroup({
   const markers = useMemo(
     () =>
       markerImagesReady && templateId && startZoom !== null
-        ? buildMarkerLayers(startZoom, templateId, curatedTheme)
+        ? buildMarkerLayers(startZoom, templateId, { theme, ageClockS })
         : null,
-    [markerImagesReady, templateId, startZoom, curatedTheme]
+    [markerImagesReady, templateId, startZoom, theme, ageClockS]
   );
   const markersShown = markers !== null;
-  // ageStep stamps Date.now(), so a rebuild on every render would reload the tiles
   const { polygon, line, point, highlight } = useMemo(
-    () => buildDatasetLayers(profile, curatedTheme, undefined, markersShown),
-    [profile, curatedTheme, markersShown]
+    () => buildDatasetLayers(profile, { theme, ageClockS }, undefined, markersShown),
+    [profile, theme, ageClockS, markersShown]
   );
 
   const highlightLayers = (polygons: boolean) =>

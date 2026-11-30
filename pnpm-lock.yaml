@@ -136,6 +136,9 @@ importers:
       '@lingual/i18n-check':
         specifier: ^0.8.4
         version: 0.8.4
+      '@maplibre/maplibre-gl-style-spec':
+        specifier: 26.9.0
+        version: 26.9.0
       '@playwright/test':
         specifier: ^1.58.0
         version: 1.58.2

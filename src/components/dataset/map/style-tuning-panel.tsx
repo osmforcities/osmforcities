@@ -147,6 +147,7 @@ const TEXT = {
 type StyleTuningPanelProps = {
   profile: GeometryProfile;
   templateId: string;
+  ageClockS: number | null;
 };
 
 const MARKER_KNOBS: {
@@ -252,7 +253,7 @@ function Group({
   );
 }
 
-function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
+function StyleTuningPanelInner({ profile, templateId, ageClockS }: StyleTuningPanelProps) {
   const { current: mapRef } = useMap();
   const [open, setOpen] = useState(false);
   const [knobs, setKnobs] = useState<MapStyleKnobs>(DEFAULT_STYLE_KNOBS);
@@ -298,9 +299,10 @@ function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
     );
 
     const markersShown = Boolean(map.getLayer(MARKER_LAYERS[0].id));
+    const agePaint = { theme: null, ageClockS };
     const { polygon, line, point, highlight } = buildDatasetLayers(
       profile,
-      null,
+      agePaint,
       knobs,
       markersShown
     );
@@ -327,7 +329,7 @@ function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
       }
     }
     if (startZoom !== null && markersShown) {
-      const markers = buildMarkerLayers(startZoom, templateId, null, knobs);
+      const markers = buildMarkerLayers(startZoom, templateId, agePaint, knobs);
       addMarkerImages(map, templateId, markerDiscColors(null, knobs), knobs, () => cancelled)
         .then(() => {
           if (cancelled) return;
@@ -349,7 +351,7 @@ function StyleTuningPanelInner({ profile, templateId }: StyleTuningPanelProps) {
     return () => {
       cancelled = true;
     };
-  }, [mapRef, knobs, profile, templateId, startZoom]);
+  }, [mapRef, knobs, profile, templateId, startZoom, ageClockS]);
 
   const copyValues = () => {
     const payload = JSON.stringify(knobs, null, 2);

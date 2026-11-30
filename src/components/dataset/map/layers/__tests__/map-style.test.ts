@@ -1,10 +1,10 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import type { CuratedTheme } from "@/lib/curated-themes";
 import { ageStep } from "@/lib/feature-age";
 import { PALETTES } from "@/lib/map-palettes";
 import {
-  AGE_SORT_KEY,
   DEFAULT_STYLE_KNOBS,
+  ageSortKey,
   buildDatasetLayers,
   buildLineLayer,
   buildPointLayer,
@@ -13,18 +13,22 @@ import {
   polygonOutline,
 } from "../map-style";
 
-// ageStep reads the clock: freeze it so expected and built expressions match
-vi.useFakeTimers({ now: new Date("2026-11-29T12:00:00Z") });
+const BAKE_S = Date.parse("2026-11-29T12:00:00Z") / 1000;
 
 const knobs = DEFAULT_STYLE_KNOBS;
 
 const boostedByAge = (radius: number) =>
-  ageStep({
-    recent: radius + knobs.radiusBoost.recent,
-    medium: radius + knobs.radiusBoost.medium,
-    older: radius + knobs.radiusBoost.older,
-    "very-old": radius + knobs.radiusBoost["very-old"],
-  });
+  ageStep(
+    {
+      recent: radius + knobs.radiusBoost.recent,
+      medium: radius + knobs.radiusBoost.medium,
+      older: radius + knobs.radiusBoost.older,
+      "very-old": radius + knobs.radiusBoost["very-old"],
+    },
+    BAKE_S
+  );
+
+const agePaint = { theme: null, ageClockS: BAKE_S };
 
 const surfaceTheme: CuratedTheme = {
   field: "surface",
@@ -34,6 +38,7 @@ const surfaceTheme: CuratedTheme = {
   missingCount: 2,
   presorted: false,
 };
+const surfacePaint = { theme: surfaceTheme, ageClockS: BAKE_S };
 
 const whenMissing = (missing: unknown, present: unknown) => [
   "case",
@@ -74,7 +79,7 @@ describe("pointLook", () => {
 });
 
 describe("buildPointLayer, default view", () => {
-  const { paint, layout } = buildPointLayer(knobs.point.sparse, null);
+  const { paint, layout } = buildPointLayer(knobs.point.sparse, agePaint);
 
   it("sizes each age by the look plus its boost, from z10", () => {
     const { sparse } = knobs.point;
@@ -90,12 +95,15 @@ describe("buildPointLayer, default view", () => {
     const { sparse } = knobs.point;
     const halo = knobs.recent.haloWidth;
     const ring = (stroke: number) =>
-      ageStep({
-        recent: Math.max(halo, stroke),
-        medium: stroke,
-        older: stroke,
-        "very-old": stroke,
-      });
+      ageStep(
+        {
+          recent: Math.max(halo, stroke),
+          medium: stroke,
+          older: stroke,
+          "very-old": stroke,
+        },
+        BAKE_S
+      );
     expect(zoomStops(paint["circle-stroke-width"])).toEqual([
       [10, ring(sparse.strokeZ10)],
       [12, ring(sparse.strokeZ12)],
@@ -104,21 +112,21 @@ describe("buildPointLayer, default view", () => {
   });
 
   it("colors by age with a white ring, newer on top", () => {
-    expect(paint["circle-color"]).toEqual(ageStep(knobs.colors));
-    expect(paint["circle-opacity"]).toEqual(ageStep(knobs.point.opacity));
+    expect(paint["circle-color"]).toEqual(ageStep(knobs.colors, BAKE_S));
+    expect(paint["circle-opacity"]).toEqual(ageStep(knobs.point.opacity, BAKE_S));
     expect(paint["circle-stroke-color"]).toBe(knobs.point.strokeColor);
-    expect(layout["circle-sort-key"]).toEqual(AGE_SORT_KEY);
+    expect(layout["circle-sort-key"]).toEqual(ageSortKey(BAKE_S));
   });
 
   it("takes the dense look's sizes for dense points", () => {
-    const dense = buildPointLayer(knobs.point.dense, null).paint;
+    const dense = buildPointLayer(knobs.point.dense, agePaint).paint;
     const [z10] = zoomStops(dense["circle-radius"]);
     expect(z10).toEqual([10, boostedByAge(knobs.point.dense.radiusZ10)]);
   });
 });
 
 describe("buildPointLayer, tag view", () => {
-  const { paint, layout } = buildPointLayer(knobs.point.sparse, surfaceTheme);
+  const { paint, layout } = buildPointLayer(knobs.point.sparse, surfacePaint);
 
   it("sizes every point as the default view's majority (very old)", () => {
     const { sparse } = knobs.point;
@@ -214,8 +222,8 @@ describe("buildPolygonLayers", () => {
   const { separatorWidth, separatorOpacity } = knobs.polygon;
 
   it("outlines sparse polygons in their fill color, turning into a dark separator from z14 to z16", () => {
-    const { outline } = buildPolygonLayers(sparse, null);
-    const ageColor = ageStep(knobs.colors);
+    const { outline } = buildPolygonLayers(sparse, agePaint);
+    const ageColor = ageStep(knobs.colors, BAKE_S);
     expect(zoomStops(outline.paint["line-color"])).toEqual([
       [14, ageColor],
       [16, knobs.polygon.separatorColor],
@@ -234,7 +242,7 @@ describe("buildPolygonLayers", () => {
   });
 
   it("rings sparse polygons in white under the fills, gone once the separator shows", () => {
-    const { ring } = buildPolygonLayers(sparse, null);
+    const { ring } = buildPolygonLayers(sparse, agePaint);
     expect(ring.paint["line-color"]).toBe(knobs.point.strokeColor);
     expect(zoomStops(ring.paint["line-width"])).toEqual([
       [10, sparse.widthZ10 + 2 * sparse.ringZ10],
@@ -250,7 +258,7 @@ describe("buildPolygonLayers", () => {
 
   it("ends the thick outline at the marker start zoom with ascending stops", () => {
     const underMarkers = { ...sparse, separatorFromZoom: 10.5, separatorToZoom: 11 };
-    const { outline } = buildPolygonLayers(underMarkers, null);
+    const { outline } = buildPolygonLayers(underMarkers, agePaint);
     const fromWidth = sparse.widthZ10 + ((sparse.widthZ12 - sparse.widthZ10) * 0.5) / 2;
     expect(zoomStops(outline.paint["line-width"])).toEqual([
       [10, sparse.widthZ10],
@@ -261,7 +269,7 @@ describe("buildPolygonLayers", () => {
 
   it("gives dense polygons a thin outline and no ring, separator from z13 to z14", () => {
     const dense = polygonOutline({ pointsPerKm2: 0, areasPerKm2: 500 });
-    const { outline, ring } = buildPolygonLayers(dense, null);
+    const { outline, ring } = buildPolygonLayers(dense, agePaint);
     expect(zoomStops(outline.paint["line-width"])).toEqual([
       [10, 1],
       [12, 1],
@@ -272,12 +280,12 @@ describe("buildPolygonLayers", () => {
   });
 
   it("fills by age in the default view", () => {
-    const { fill } = buildPolygonLayers(sparse, null);
-    expect(fill.paint).toEqual({ "fill-color": ageStep(knobs.colors), "fill-opacity": 0.7 });
+    const { fill } = buildPolygonLayers(sparse, agePaint);
+    expect(fill.paint).toEqual({ "fill-color": ageStep(knobs.colors, BAKE_S), "fill-opacity": 0.7 });
   });
 
   it("draws the same outlines in a tag view, untagged polygons hollow and below", () => {
-    const { fill, outline, ring } = buildPolygonLayers(sparse, surfaceTheme);
+    const { fill, outline, ring } = buildPolygonLayers(sparse, surfacePaint);
     const [, , , tagColor] = fill.paint["fill-color"] as unknown[];
     expect(fill.paint["fill-color"]).toEqual(whenMissing(PALETTES.categorical.hollowFill, tagColor));
     expect(fill.layout["fill-sort-key"]).toEqual(whenMissing(0, 1));
@@ -286,7 +294,7 @@ describe("buildPolygonLayers", () => {
       [16, knobs.polygon.separatorColor],
     ]);
     expect(outline.paint["line-width"]).toEqual(
-      buildPolygonLayers(sparse, null).outline.paint["line-width"]
+      buildPolygonLayers(sparse, agePaint).outline.paint["line-width"]
     );
     expect(outline.layout["line-sort-key"]).toEqual(whenMissing(0, 1));
     expect(ring.paint["line-color"]).toBe(PALETTES.categorical.stroke);
@@ -295,21 +303,21 @@ describe("buildPolygonLayers", () => {
 
 describe("buildLineLayer", () => {
   it("draws 1.5, 2 and 5 px at z8, z13 and z18, newer on top", () => {
-    const { paint, layout } = buildLineLayer(null);
+    const { paint, layout } = buildLineLayer(agePaint);
     expect(zoomStops(paint["line-width"])).toEqual([
       [8, 1.5],
       [13, 2],
       [18, 5],
     ]);
-    expect(paint["line-color"]).toEqual(ageStep(knobs.colors));
-    expect(layout["line-sort-key"]).toEqual(AGE_SORT_KEY);
+    expect(paint["line-color"]).toEqual(ageStep(knobs.colors, BAKE_S));
+    expect(layout["line-sort-key"]).toEqual(ageSortKey(BAKE_S));
   });
 
   it("draws untagged lines in the legend's missing ring gray, below the tagged ones", () => {
-    const { paint, layout } = buildLineLayer(surfaceTheme);
+    const { paint, layout } = buildLineLayer(surfacePaint);
     const [, , , tagColor] = paint["line-color"] as unknown[];
     expect(paint["line-color"]).toEqual(whenMissing(PALETTES.categorical.missingRing, tagColor));
-    expect(paint["line-width"]).toEqual(buildLineLayer(null).paint["line-width"]);
+    expect(paint["line-width"]).toEqual(buildLineLayer(agePaint).paint["line-width"]);
     expect(layout["line-sort-key"]).toEqual(whenMissing(0, 1));
   });
 });
@@ -333,9 +341,9 @@ describe("buildHighlightLayers", () => {
     0,
   ];
 
-  function build(curatedTheme: CuratedTheme | null) {
+  function build(theme: CuratedTheme | null) {
     const profile = { pointsPerKm2: 0, areasPerKm2: 1 };
-    const { highlight, ...base } = buildDatasetLayers(profile, curatedTheme);
+    const { highlight, ...base } = buildDatasetLayers(profile, { theme, ageClockS: BAKE_S });
     return { ...base, outline: polygonOutline(profile), layers: highlight };
   }
 
@@ -394,12 +402,15 @@ describe("buildHighlightLayers", () => {
     const edgeOf = (boost: number, stroke: number) =>
       sparse.radiusZ10 + boost + stroke;
     expect(z10).toEqual(
-      ageStep({
-        recent: edgeOf(knobs.radiusBoost.recent, Math.max(knobs.recent.haloWidth, sparse.strokeZ10)),
-        medium: edgeOf(knobs.radiusBoost.medium, sparse.strokeZ10),
-        older: edgeOf(knobs.radiusBoost.older, sparse.strokeZ10),
-        "very-old": edgeOf(knobs.radiusBoost["very-old"], sparse.strokeZ10),
-      })
+      ageStep(
+        {
+          recent: edgeOf(knobs.radiusBoost.recent, Math.max(knobs.recent.haloWidth, sparse.strokeZ10)),
+          medium: edgeOf(knobs.radiusBoost.medium, sparse.strokeZ10),
+          older: edgeOf(knobs.radiusBoost.older, sparse.strokeZ10),
+          "very-old": edgeOf(knobs.radiusBoost["very-old"], sparse.strokeZ10),
+        },
+        BAKE_S
+      )
     );
   });
 
