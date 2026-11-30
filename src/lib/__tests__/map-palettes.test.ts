@@ -17,8 +17,8 @@ type Matrix = [Rgb, Rgb, Rgb];
 const MIN_CONTRAST = 3;
 // Majority backdrops (minor streets, asphalt) may stay light so the rest reads against them
 const QUIET_VALUES: Record<string, string[]> = {
-  highway: ["unclassified", "residential", "living_street"],
-  surface: ["asphalt", "concrete"],
+  highway: ["unclassified", "residential", "living_street", "footway"],
+  surface: ["asphalt", "concrete", "paving_stones"],
 };
 const QUIET_MIN_CONTRAST = 2;
 // CIE76 distance two legend swatches need to read as different colors
