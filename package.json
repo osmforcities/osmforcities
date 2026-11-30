@@ -72,6 +72,7 @@
     "@changesets/cli": "^2.31.1",
     "@eslint/eslintrc": "^3",
     "@lingual/i18n-check": "^0.8.4",
+    "@maplibre/maplibre-gl-style-spec": "26.9.0",
     "@playwright/test": "^1.58.0",
     "@storybook/addon-a11y": "^10.6.8",
     "@storybook/addon-docs": "^10.6.8",

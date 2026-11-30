@@ -6,7 +6,7 @@ import type { MapRef } from "react-map-gl/maplibre";
 import "@/lib/maplibre-client";
 import { Link } from "react-aria-components";
 import { ArrowRight } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { mapStyle } from "@/lib/map-tiles";
 import { MapZoomControl } from "@/components/ui/map-zoom-control";
 import { getTemplateIcon } from "@/lib/category-icons";
@@ -20,14 +20,7 @@ import type { HeroTiles } from "@/lib/featured-hero";
 import type { Bbox } from "@/types/geojson";
 import { AoiBoundaryLayer } from "@/components/dataset/map/aoi-boundary-layer";
 import { CompactLegend } from "@/components/dataset/map/compact-legend";
-import { ageLegendRow } from "@/components/dataset/map/layers/map-style";
-import {
-  buildCuratedThemesFromDimensions,
-  buildLegendRows,
-  findOpeningTheme,
-} from "@/lib/curated-themes";
-import { tagLabel, tagValue, type MessageResolver } from "@/lib/tag-i18n";
-import { AGE_CATEGORY_ORDER } from "@/lib/feature-age";
+import { useMapLegend } from "@/components/dataset/map/use-map-legend";
 import { useAreaBoundary } from "@/hooks/useAreaBoundary";
 
 ensurePmtilesProtocol();
@@ -63,6 +56,7 @@ type FeaturedDatasetMapClientProps = {
   /** Template slug for the template-specific icon */
   templateId: string;
   defaultView: string | null;
+  filterableTags: string[];
   tiles: HeroTiles | null;
   stats: ProcessedDatasetStats;
   href: string;
@@ -76,44 +70,21 @@ export function FeaturedDatasetMapClient({
   category,
   templateId,
   defaultView,
+  filterableTags,
   tiles,
   stats,
   href,
 }: FeaturedDatasetMapClientProps) {
   const t = useTranslations("Home.featuredDataset");
-  const tMap = useTranslations("DatasetMap");
-  const tTagLabel = useTranslations("TagLabel") as unknown as MessageResolver;
-  const tTagValue = useTranslations("TagValue") as unknown as MessageResolver;
-  const locale = useLocale();
   const mapRef = useRef<MapRef | null>(null);
   const boundary = useAreaBoundary(areaId);
 
-  const storedDimensions = tiles?.filterDimensions;
-  const openingTheme = useMemo(() => {
-    if (!defaultView || !storedDimensions) return null;
-    return findOpeningTheme(
-      buildCuratedThemesFromDimensions(storedDimensions),
-      defaultView
-    );
-  }, [storedDimensions, defaultView]);
-
-  const legend = openingTheme
-    ? {
-        title: tagLabel(tTagLabel, openingTheme.field),
-        rows: buildLegendRows(openingTheme, {
-          localizeValue: (value) =>
-            tagValue(tTagValue, openingTheme.field, value),
-          locale,
-          otherLabel: tMap("legendOther"),
-          missingLabel: tMap("legendMissing"),
-        }),
-      }
-    : {
-        title: tMap("lastEditedLegend"),
-        rows: AGE_CATEGORY_ORDER.map((category) =>
-          ageLegendRow(category, tMap)
-        ),
-      };
+  const legend = useMapLegend({
+    filterableTags,
+    filterDimensions: tiles?.filterDimensions,
+    defaultView,
+    ageClockS: tiles?.ageClockS ?? null,
+  });
 
   // Client-side navigation swaps props without remounting the Map, so
   // initialViewState alone would keep the old view. area is read via
@@ -170,7 +141,7 @@ export function FeaturedDatasetMapClient({
           <TilesLayerGroup
             tilesUrl={tiles.url}
             profile={tiles.profile}
-            curatedTheme={openingTheme}
+            paint={legend.paint}
             templateId={templateId}
           />
         )}

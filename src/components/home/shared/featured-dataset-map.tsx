@@ -13,6 +13,7 @@ import { FeaturedDatasetMapClient } from "./featured-dataset-map-client";
 const FEATURED_DATASET_SELECT = {
   ...DATASET_SELECT,
   tilesServedJobId: true,
+  tilesUpdatedAt: true,
   bbox: true,
   area: {
     select: {
@@ -23,7 +24,11 @@ const FEATURED_DATASET_SELECT = {
     },
   },
   template: {
-    select: { ...DATASET_SELECT.template.select, defaultView: true },
+    select: {
+      ...DATASET_SELECT.template.select,
+      defaultView: true,
+      filterableTags: true,
+    },
   },
 } as const;
 
@@ -72,6 +77,7 @@ export async function FeaturedDatasetMap() {
       category={resolvedTemplate.category?.slug ?? "other"}
       templateId={dataset.templateId}
       defaultView={dataset.template.defaultView}
+      filterableTags={dataset.template.filterableTags}
       tiles={heroTiles(dataset)}
       stats={stats}
       href={getDatasetPath({
