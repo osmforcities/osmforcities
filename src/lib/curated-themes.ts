@@ -124,17 +124,17 @@ function buildFixedColorTheme(
 ): CuratedTheme {
   const listOrder = Object.keys(fixedColors);
   const listPosition = (value: string) => listOrder.indexOf(value.toLowerCase());
-  const listed = dim.values
+  const selected = dim.values.slice(0, TOP_VALUES_COUNT);
+  const listed = selected
     .filter((v) => listPosition(v.value) !== -1)
-    .slice(0, TOP_VALUES_COUNT)
     .sort((a, b) => listPosition(a.value) - listPosition(b.value));
   const listedColors = listed.map((v) => fixedColors[v.value.toLowerCase()]);
   const fallbackColors = RANK_COLORS.filter((color) =>
     listedColors.every((listedColor) => colorDistance(color, listedColor) >= MIN_FALLBACK_DISTANCE)
   );
-  const unlisted = dim.values
+  const unlisted = selected
     .filter((v) => listPosition(v.value) === -1)
-    .slice(0, Math.min(fallbackColors.length, TOP_VALUES_COUNT - listed.length));
+    .slice(0, fallbackColors.length);
   const topValues = [...listed, ...unlisted];
   return {
     field: dim.key,

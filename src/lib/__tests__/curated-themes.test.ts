@@ -297,16 +297,23 @@ describe("buildCuratedThemesFromDimensions — fixed tag colors", () => {
     expect(RANK_COLORS).toContain(theme.colorMap.get("made_up"));
   });
 
-  it("keeps listed values ahead of more common unlisted ones", () => {
-    const unlisted = Array.from(
-      { length: TOP_VALUES_COUNT },
-      (_, i): [string, number] => [`rare_sport_${i}`, 10]
-    );
-    const theme = themeFor("sport", [...unlisted, ["boules", 1]]);
+  it("picks the legend by count, so common unlisted values beat rare listed ones", () => {
+    const theme = themeFor("surface", [
+      ["asphalt", 92],
+      ["clay", 78],
+      ["tartan", 78],
+      ["concrete", 81],
+      ["artificial_turf", 51],
+      ["compacted", 39],
+      ["grass", 32],
+      ["sand", 30],
+      ["gravel", 5],
+    ]);
+    const shown = theme.topValues.map((v) => v.value);
 
-    expect(theme.topValues[0].value).toBe("boules");
-    expect(theme.colorMap.get("boules")).toBe(TAG_VALUE_COLORS.sport.boules);
-    expect(theme.topValues.length).toBeLessThanOrEqual(TOP_VALUES_COUNT);
+    expect(shown).toEqual(expect.arrayContaining(["clay", "tartan", "artificial_turf"]));
+    expect(shown).not.toContain("gravel");
+    expect(theme.otherCount).toBe(5);
   });
 
   it("skips rank colors that look like a listed color in the same legend", () => {
