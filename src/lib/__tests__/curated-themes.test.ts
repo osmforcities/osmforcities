@@ -9,6 +9,7 @@ import {
   buildLegendRows,
   findOpeningTheme,
   numericValue,
+  MIN_FALLBACK_DISTANCE,
   OTHER_CATEGORY,
   MISSING_CATEGORY,
   TOP_VALUES_COUNT,
@@ -16,6 +17,8 @@ import {
 } from "../curated-themes";
 import {
   NUMERIC_RAMP,
+  colorDistance,
+  rampColor,
   PALETTES,
   RANK_COLORS,
   TAG_VALUE_COLORS,
@@ -75,7 +78,21 @@ describe("buildCuratedThemesFromDimensions — numeric ramp", () => {
 
     expect(theme.presorted).toBe(true);
     expect(theme.topValues.map((v) => v.value)).toEqual(["2", "5", "10"]);
-    expect(colorsInOrder(theme)).toEqual([NUMERIC_RAMP[0], NUMERIC_RAMP[4], NUMERIC_RAMP[7]]);
+    expect(colorsInOrder(theme)).toEqual([rampColor(0), rampColor(3 / 8), rampColor(1)]);
+  });
+
+  it("places each value by where it sits between the smallest and largest", () => {
+    const theme = themeFor("maxspeed", [
+      ["30", 13018],
+      ["50", 1460],
+      ["20", 579],
+      ["90", 16],
+      ["10", 12],
+    ]);
+    expect(theme.colorMap.get("10")).toBe(NUMERIC_RAMP[0]);
+    expect(theme.colorMap.get("30")).toBe(rampColor(0.25));
+    expect(theme.colorMap.get("50")).toBe(rampColor(0.5));
+    expect(theme.colorMap.get("90")).toBe(NUMERIC_RAMP[NUMERIC_RAMP.length - 1]);
   });
 
   it("uses every ramp step at the top-values cap", () => {
@@ -123,7 +140,7 @@ describe("buildCuratedThemesFromDimensions — numeric ramp", () => {
   });
 
   it("stays categorical when numbers are a minority", () => {
-    const theme = themeFor("lit", [
+    const theme = themeFor("smoking", [
       ["yes", 3],
       ["2", 1],
     ]);
@@ -269,15 +286,32 @@ describe("buildCuratedThemesFromDimensions — fixed tag colors", () => {
     expect(theme.colorMap.get("pond")).toBe(water.pond);
   });
 
-  it("counts unlisted values on a listed tag as Other", () => {
+  it("gives unlisted values a rank color after the listed ones", () => {
     const theme = themeFor("water", [
       ["made_up", 2],
       ["pond", 1],
     ]);
 
-    expect(theme.topValues.map((v) => v.value)).toEqual(["pond"]);
-    expect(theme.otherCount).toBe(2);
-    expect(theme.colorMap.has("made_up")).toBe(false);
+    expect(theme.topValues.map((v) => v.value)).toEqual(["pond", "made_up"]);
+    expect(theme.otherCount).toBe(0);
+    expect(RANK_COLORS).toContain(theme.colorMap.get("made_up"));
+  });
+
+  it("skips rank colors that look like a listed color in the same legend", () => {
+    const theme = themeFor("surface", [
+      ["asphalt", 5],
+      ["artificial_turf", 4],
+      ["clay", 3],
+      ["tartan", 2],
+    ]);
+    const listed = theme.colorMap.get("asphalt")!;
+    const unlisted = ["artificial_turf", "clay", "tartan"].map((v) => theme.colorMap.get(v)!);
+
+    expect(new Set(unlisted).size).toBe(3);
+    for (const color of unlisted) {
+      expect(RANK_COLORS).toContain(color);
+      expect(colorDistance(color, listed)).toBeGreaterThanOrEqual(MIN_FALLBACK_DISTANCE);
+    }
   });
 
   it("orders a listed tag's values by list order and marks it presorted", () => {
@@ -311,11 +345,11 @@ describe("buildCuratedThemesFromDimensions — fixed tag colors", () => {
 
 describe("buildCuratedThemesFromDimensions — yes/no on unlisted tags", () => {
   it("gives yes and no the shared pair whatever their rank", () => {
-    const yesFirst = themeFor("lit", [
+    const yesFirst = themeFor("smoking", [
       ["yes", 2],
       ["no", 1],
     ]);
-    const noFirst = themeFor("lit", [
+    const noFirst = themeFor("smoking", [
       ["no", 2],
       ["yes", 1],
     ]);
@@ -327,7 +361,7 @@ describe("buildCuratedThemesFromDimensions — yes/no on unlisted tags", () => {
   });
 
   it("gives other values rank colors never used by yes/no or by each other", () => {
-    const theme = themeFor("lit", [
+    const theme = themeFor("smoking", [
       ["wlan", 3],
       ["yes", 2],
       ["partial", 1],
@@ -347,7 +381,7 @@ describe("buildCuratedThemesFromDimensions — yes/no on unlisted tags", () => {
       { length: TOP_VALUES_COUNT },
       (_, i): [string, number] => [`v${i}`, 1]
     );
-    const colors = [...themeFor("lit", values).colorMap.values()];
+    const colors = [...themeFor("smoking", values).colorMap.values()];
 
     expect(colors.every(Boolean)).toBe(true);
     expect(new Set(colors).size).toBe(TOP_VALUES_COUNT);

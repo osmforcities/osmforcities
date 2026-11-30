@@ -1011,7 +1011,8 @@
       "broadleaved": "Feuillu",
       "needleleaved": "Résineux",
       "mixed": "Mixte",
-      "leafless": "Sans feuilles"
+      "leafless": "Sans feuilles",
+      "palm": "Palmier"
     },
     "leaf_cycle": {
       "evergreen": "Persistant",
@@ -1056,7 +1057,9 @@
       "customers": "Clients",
       "permissive": "Toléré",
       "designated": "Réservé",
-      "permit": "Sur autorisation"
+      "permit": "Sur autorisation",
+      "public": "Public",
+      "destination": "Riverains"
     },
     "public_bookcase:type": {
       "metal_cabinet": "Armoire métallique",
@@ -1159,7 +1162,8 @@
       "gravel": "Gravier",
       "ground": "Sol naturel",
       "dirt": "Terre",
-      "grass": "Herbe"
+      "grass": "Herbe",
+      "sand": "Sable"
     },
     "traffic_signals:sound": {
       "locate": "Localisation uniquement",
@@ -1280,6 +1284,60 @@
       "flush": "Affleurant",
       "raised": "Surélevé",
       "rolled": "Arrondi"
+    },
+    "water": {
+      "lake": "Lac",
+      "pond": "Étang",
+      "river": "Rivière",
+      "oxbow": "Bras mort",
+      "reservoir": "Réservoir",
+      "basin": "Bassin",
+      "canal": "Canal",
+      "wastewater": "Bassin d'eaux usées"
+    },
+    "wetland": {
+      "bog": "Tourbière",
+      "swamp": "Marécage",
+      "marsh": "Marais",
+      "wet_meadow": "Prairie humide",
+      "reedbed": "Roselière",
+      "mangrove": "Mangrove",
+      "saltmarsh": "Marais côtier",
+      "tidalflat": "Vasière"
+    },
+    "trees": {
+      "olive_trees": "Oliviers",
+      "coffea_plants": "Caféiers",
+      "oil_palms": "Palmiers à huile",
+      "apple_trees": "Pommiers",
+      "banana_plants": "Bananiers",
+      "tea_plants": "Théiers",
+      "coconut_palms": "Cocotiers",
+      "orange_trees": "Orangers"
+    },
+    "wheelchair": {
+      "designated": "Dédié"
+    },
+    "tactile_paving": {
+      "partial": "Partiel",
+      "incorrect": "Incorrect"
+    },
+    "crossing": {
+      "traffic_signals": "Avec feux",
+      "marked": "Marquée",
+      "uncontrolled": "Marquage seul",
+      "unmarked": "Sans marquage"
+    },
+    "sport": {
+      "soccer": "Football",
+      "tennis": "Tennis",
+      "basketball": "Basket-ball",
+      "table_tennis": "Tennis de table",
+      "athletics": "Athlétisme",
+      "boules": "Boules",
+      "multi": "Multisport",
+      "handball": "Handball",
+      "volleyball": "Volley-ball"
     }
   }
 }

@@ -5,8 +5,9 @@ import type {
 import type { FilterDimension } from "./filter-dimensions";
 import { AGE_CATEGORY_ORDER, ageStep } from "./feature-age";
 import {
-  NUMERIC_RAMP,
+  colorDistance,
   PALETTES,
+  rampColor,
   RANK_COLORS,
   TAG_VALUE_COLORS,
   YES_NO_COLORS,
@@ -93,11 +94,10 @@ export function buildCuratedThemesFromDimensions(
 function assignRampColors(
   numbers: Array<{ value: string; number: number }>
 ): Map<string, string> {
-  const steps = [...new Set(numbers.map((n) => n.number))].sort((a, b) => a - b);
-  const lastStep = NUMERIC_RAMP.length - 1;
-  const stepColor = (number: number) =>
-    NUMERIC_RAMP[Math.round((steps.indexOf(number) * lastStep) / Math.max(steps.length - 1, 1))];
-  return new Map(numbers.map(({ value, number }) => [value.toLowerCase(), stepColor(number)]));
+  const all = numbers.map((n) => n.number);
+  const [low, high] = [Math.min(...all), Math.max(...all)];
+  const position = (number: number) => (number - low) / (high - low || 1);
+  return new Map(numbers.map(({ value, number }) => [value.toLowerCase(), rampColor(position(number))]));
 }
 
 function assignRankColors(
@@ -115,34 +115,41 @@ function assignRankColors(
   );
 }
 
+// A rank color this close to a listed color in the same legend would read as that value
+export const MIN_FALLBACK_DISTANCE = 20;
+
 function buildFixedColorTheme(
   dim: FilterDimension,
   fixedColors: ValueColors
 ): CuratedTheme {
   const listOrder = Object.keys(fixedColors);
   const listPosition = (value: string) => listOrder.indexOf(value.toLowerCase());
-  const topValues = dim.values
+  const selected = dim.values.slice(0, TOP_VALUES_COUNT);
+  const listed = selected
     .filter((v) => listPosition(v.value) !== -1)
-    .slice(0, TOP_VALUES_COUNT)
     .sort((a, b) => listPosition(a.value) - listPosition(b.value));
-  const shownCount = countOf(topValues);
-  const totalCount = countOf(dim.values);
+  const listedColors = listed.map((v) => fixedColors[v.value.toLowerCase()]);
+  const fallbackColors = RANK_COLORS.filter((color) =>
+    listedColors.every((listedColor) => colorDistance(color, listedColor) >= MIN_FALLBACK_DISTANCE)
+  );
+  const unlisted = selected
+    .filter((v) => listPosition(v.value) === -1)
+    .slice(0, fallbackColors.length);
+  const topValues = [...listed, ...unlisted];
   return {
     field: dim.key,
-    colorMap: new Map(
-      topValues.map(({ value }) => {
-        const lower = value.toLowerCase();
-        return [lower, fixedColors[lower]];
-      })
-    ),
+    colorMap: new Map([
+      ...listed.map(({ value }): [string, string] => [value.toLowerCase(), fixedColors[value.toLowerCase()]]),
+      ...unlisted.map(({ value }, i): [string, string] => [value.toLowerCase(), fallbackColors[i]]),
+    ]),
     topValues,
-    otherCount: totalCount - shownCount,
+    otherCount: countOf(dim.values) - countOf(topValues),
     missingCount: dim.missing,
     presorted: true,
   };
 }
 
-// Skips a theme with no colored values (all missing, or none on its fixed list): it would open on an empty legend
+// Skips an all-missing theme, which would open on an empty legend
 export function findOpeningTheme(
   themes: CuratedTheme[],
   defaultView: string | null | undefined

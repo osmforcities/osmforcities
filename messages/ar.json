@@ -1011,7 +1011,8 @@
       "broadleaved": "عريضة الأوراق",
       "needleleaved": "إبرية",
       "mixed": "مختلط",
-      "leafless": "بدون أوراق"
+      "leafless": "بدون أوراق",
+      "palm": "نخيل"
     },
     "leaf_cycle": {
       "evergreen": "دائمة الخضرة",
@@ -1056,7 +1057,9 @@
       "customers": "للعملاء",
       "permissive": "مسموح ضمنيًا",
       "designated": "مخصص",
-      "permit": "بتصريح"
+      "permit": "بتصريح",
+      "public": "عام",
+      "destination": "للوجهة فقط"
     },
     "public_bookcase:type": {
       "metal_cabinet": "خزانة معدنية",
@@ -1159,7 +1162,8 @@
       "gravel": "حصى",
       "ground": "أرض طبيعية",
       "dirt": "تراب",
-      "grass": "عشب"
+      "grass": "عشب",
+      "sand": "رمل"
     },
     "traffic_signals:sound": {
       "locate": "تحديد الموقع فقط",
@@ -1280,6 +1284,60 @@
       "flush": "مستوية",
       "raised": "مرتفعة",
       "rolled": "مستديرة"
+    },
+    "water": {
+      "lake": "بحيرة",
+      "pond": "بركة ماء",
+      "river": "نهر",
+      "oxbow": "بحيرة هلالية",
+      "reservoir": "خزان مياه",
+      "basin": "حوض",
+      "canal": "قناة",
+      "wastewater": "حوض مياه الصرف"
+    },
+    "wetland": {
+      "bog": "مستنقع خثي",
+      "swamp": "مستنقع",
+      "marsh": "هور",
+      "wet_meadow": "مرج رطب",
+      "reedbed": "مقصبة",
+      "mangrove": "غابات المانغروف",
+      "saltmarsh": "سبخة ساحلية",
+      "tidalflat": "سهل مدّي"
+    },
+    "trees": {
+      "olive_trees": "أشجار زيتون",
+      "coffea_plants": "نباتات بن",
+      "oil_palms": "نخيل الزيت",
+      "apple_trees": "أشجار تفاح",
+      "banana_plants": "نباتات موز",
+      "tea_plants": "نباتات شاي",
+      "coconut_palms": "نخيل جوز الهند",
+      "orange_trees": "أشجار برتقال"
+    },
+    "wheelchair": {
+      "designated": "مخصص"
+    },
+    "tactile_paving": {
+      "partial": "جزئي",
+      "incorrect": "غير صحيح"
+    },
+    "crossing": {
+      "traffic_signals": "بإشارات مرور",
+      "marked": "معلّم",
+      "uncontrolled": "علامات الطريق فقط",
+      "unmarked": "غير معلّم"
+    },
+    "sport": {
+      "soccer": "كرة القدم",
+      "tennis": "التنس",
+      "basketball": "كرة السلة",
+      "table_tennis": "تنس الطاولة",
+      "athletics": "ألعاب القوى",
+      "boules": "البولز",
+      "multi": "رياضات متعددة",
+      "handball": "كرة اليد",
+      "volleyball": "الكرة الطائرة"
     }
   }
 }

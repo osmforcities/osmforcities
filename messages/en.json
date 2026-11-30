@@ -1011,7 +1011,8 @@
       "broadleaved": "Broadleaved",
       "needleleaved": "Needleleaved",
       "mixed": "Mixed",
-      "leafless": "Leafless"
+      "leafless": "Leafless",
+      "palm": "Palm"
     },
     "leaf_cycle": {
       "evergreen": "Evergreen",
@@ -1056,7 +1057,9 @@
       "customers": "Customers",
       "permissive": "Permissive",
       "designated": "Designated",
-      "permit": "By permit"
+      "permit": "By permit",
+      "public": "Public",
+      "destination": "Destination only"
     },
     "public_bookcase:type": {
       "metal_cabinet": "Metal cabinet",
@@ -1159,7 +1162,8 @@
       "gravel": "Gravel",
       "ground": "Ground",
       "dirt": "Dirt",
-      "grass": "Grass"
+      "grass": "Grass",
+      "sand": "Sand"
     },
     "traffic_signals:sound": {
       "locate": "Locate only",
@@ -1280,6 +1284,60 @@
       "flush": "Flush",
       "raised": "Raised",
       "rolled": "Rolled"
+    },
+    "water": {
+      "lake": "Lake",
+      "pond": "Pond",
+      "river": "River",
+      "oxbow": "Oxbow lake",
+      "reservoir": "Reservoir",
+      "basin": "Basin",
+      "canal": "Canal",
+      "wastewater": "Wastewater basin"
+    },
+    "wetland": {
+      "bog": "Bog",
+      "swamp": "Swamp",
+      "marsh": "Marsh",
+      "wet_meadow": "Wet meadow",
+      "reedbed": "Reed bed",
+      "mangrove": "Mangrove",
+      "saltmarsh": "Salt marsh",
+      "tidalflat": "Tidal flat"
+    },
+    "trees": {
+      "olive_trees": "Olive trees",
+      "coffea_plants": "Coffee plants",
+      "oil_palms": "Oil palms",
+      "apple_trees": "Apple trees",
+      "banana_plants": "Banana plants",
+      "tea_plants": "Tea plants",
+      "coconut_palms": "Coconut palms",
+      "orange_trees": "Orange trees"
+    },
+    "wheelchair": {
+      "designated": "Designated"
+    },
+    "tactile_paving": {
+      "partial": "Partial",
+      "incorrect": "Incorrect"
+    },
+    "crossing": {
+      "traffic_signals": "Traffic signals",
+      "marked": "Marked",
+      "uncontrolled": "Road markings only",
+      "unmarked": "Unmarked"
+    },
+    "sport": {
+      "soccer": "Soccer",
+      "tennis": "Tennis",
+      "basketball": "Basketball",
+      "table_tennis": "Table tennis",
+      "athletics": "Athletics",
+      "boules": "Boules",
+      "multi": "Multi-sport",
+      "handball": "Handball",
+      "volleyball": "Volleyball"
     }
   }
 }
