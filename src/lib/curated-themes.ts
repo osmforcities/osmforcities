@@ -82,7 +82,7 @@ export function buildCuratedThemesFromDimensions(
       const isNumeric =
         numbers.length >= 2 && countOf(numbers) >= MIN_NUMERIC_SHARE * countOf(selected);
       const topValues = isNumeric
-        ? numbers.sort((a, b) => a.number - b.number).map(({ value, count }) => ({ value, count }))
+        ? numbers.sort((a, b) => a.number - b.number)
         : selected;
       return {
         field: dim.key,
@@ -101,9 +101,7 @@ function assignRampColors(
   const steps = [...new Set(numbers.map((n) => n.number))].sort((a, b) => a - b);
   const lastStep = NUMERIC_RAMP.length - 1;
   const stepColor = (number: number) =>
-    NUMERIC_RAMP[
-      steps.length === 1 ? 0 : Math.round((steps.indexOf(number) * lastStep) / (steps.length - 1))
-    ];
+    NUMERIC_RAMP[Math.round((steps.indexOf(number) * lastStep) / Math.max(steps.length - 1, 1))];
   return new Map(numbers.map(({ value, number }) => [value.toLowerCase(), stepColor(number)]));
 }
 
@@ -132,8 +130,8 @@ function buildFixedColorTheme(
     .filter((v) => listPosition(v.value) !== -1)
     .slice(0, TOP_VALUES_COUNT)
     .sort((a, b) => listPosition(a.value) - listPosition(b.value));
-  const shownCount = topValues.reduce((sum, v) => sum + v.count, 0);
-  const totalCount = dim.values.reduce((sum, v) => sum + v.count, 0);
+  const shownCount = countOf(topValues);
+  const totalCount = countOf(dim.values);
   return {
     field: dim.key,
     colorMap: new Map(
