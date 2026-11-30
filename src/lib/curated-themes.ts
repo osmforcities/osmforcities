@@ -77,7 +77,7 @@ export function buildCuratedThemesFromDimensions(
   return dimensions
     .filter((dim) => dim.kind === "tag")
     .map((dim) => {
-      const fixedColors = TAG_VALUE_COLORS[dim.key];
+      const fixedColors = Object.hasOwn(TAG_VALUE_COLORS, dim.key) ? TAG_VALUE_COLORS[dim.key] : undefined;
       if (fixedColors) return buildFixedColorTheme(dim, fixedColors);
 
       // Keep the top values (dim.values is count-desc); sortForDisplay orders

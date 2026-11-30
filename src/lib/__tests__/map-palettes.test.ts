@@ -77,6 +77,10 @@ const LISTS: Record<string, ValueColors> = {
   ...TAG_VALUE_COLORS,
   "yes/no pair": YES_NO_COLORS,
   "last edited age": AGE_COLORS,
+  "rank colors with the yes/no pair": {
+    ...Object.fromEntries(RANK_COLORS.map((color, i) => [`rank ${i + 1}`, color])),
+    ...YES_NO_COLORS,
+  },
 };
 
 describe.each(Object.entries(LISTS))("%s colors", (tag, colors) => {

@@ -37,12 +37,21 @@ export type ValueColors = Record<string, string>;
 
 // Never gray: gray means Other/Missing
 export const YES_NO_COLORS: ValueColors = {
-  yes: '#4e79a7',
-  no: '#c16400',
+  yes: '#3c78ac',
+  no: '#c06400',
 };
 
-// Tableau 10 minus the yes/no blue and orange and its gray (reads as Other), plus a dark teal to keep 8
-export const RANK_COLORS = [...PALETTES.categorical.tableau10.slice(2, 9), '#17607d'];
+// Tableau 10 hues minus blue, orange (yes/no) and gray (Other), darkened for 3:1 contrast, plus a teal to keep 8
+export const RANK_COLORS = [
+  '#d04d5c',
+  '#349284',
+  '#4f943b',
+  '#71661f',
+  '#9e6d99',
+  '#b86275',
+  '#826046',
+  '#17607d',
+];
 
 // Wheelmap grades (Radix grass9, orange9, ruby9), darkened for contrast
 const ACCESS_GOOD = '#379747';
