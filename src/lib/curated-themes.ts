@@ -13,16 +13,11 @@ import {
   type ValueColors,
 } from "./map-palettes";
 
-/**
- * A curated categorical theme for an allow-listed tag. Unlike the old
- * auto-detected themes, curation means the tag was explicitly approved as
- * meaningful to color by — no scoring, no coverage gating.
- */
 export type CuratedTheme = {
   field: string;
   /** lowercased value -> color, for topValues only */
   colorMap: Map<string, string>;
-  /** Top values by count, dominant casing preserved for display */
+  /** The colored values: count order, fixed-list order, or ascending numbers */
   topValues: Array<{ value: string; count: number }>;
   /** Features whose value falls beyond topValues */
   otherCount: number;

@@ -113,6 +113,14 @@ describe.each(Object.entries(LISTS))("%s colors", (tag, colors) => {
   });
 });
 
+describe("numeric ramp", () => {
+  it("gets darker at every step, so low to high reads as light to dark", () => {
+    const lightness = NUMERIC_RAMP.map((color) => toLab(toLinearRgb(color))[0]);
+    const notDarker = lightness.slice(1).filter((l, i) => l >= lightness[i]);
+    expect(notDarker).toEqual([]);
+  });
+});
+
 describe("rank colors", () => {
   it("never read as the Other or Missing gray", () => {
     const grays = [PALETTES.categorical.other, PALETTES.categorical.missing];
