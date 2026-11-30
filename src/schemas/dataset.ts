@@ -108,6 +108,8 @@ export const DatasetSchema = z.object({
   // The archive the map renders: /api/tiles/{tilesServedJobId}.pmtiles. Moves
   // only when a bake lands (blue/green)
   tilesServedJobId: z.string().nullable().optional(),
+  // When the served archive's Bake landed: the clock its age colours read against
+  tilesUpdatedAt: z.coerce.date().nullable().optional(),
   // The geojson itself never reaches the page; this gates the export button
   hasGeojson: z.boolean(),
   dataCount: z.number(),

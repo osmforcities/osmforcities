@@ -1,10 +1,9 @@
 import { describe, it, expect } from "vitest";
 import type { Feature } from "geojson";
-import { AGE_TS_KEY, ageStep, featureTs } from "../feature-age";
+import { AGE_TS_KEY, ageStep, featureTs, snapshotClockS } from "../feature-age";
 
 const DAY_S = 86_400;
-const NOW_MS = 1_700_000_000_000; // fixed reference, ms
-const NOW_S = NOW_MS / 1000;
+const NOW_S = 1_700_000_000;
 
 const tsDaysAgo = (days: number) => NOW_S - days * DAY_S;
 
@@ -17,7 +16,7 @@ describe("ageStep", () => {
   };
 
   it("builds a step expression on _ts with ascending cutoffs at 90/30/7 days", () => {
-    expect(ageStep(values, NOW_MS)).toEqual([
+    expect(ageStep(values, NOW_S)).toEqual([
       "step",
       ["number", ["get", AGE_TS_KEY], 0],
       "v",
@@ -32,7 +31,7 @@ describe("ageStep", () => {
 
   it("buckets each boundary inclusively (<=7, <=30, <=90 days)", () => {
     // Evaluate the step expression by hand: last stop whose input <= ts wins
-    const expr = ageStep(values, NOW_MS) as unknown[];
+    const expr = ageStep(values, NOW_S) as unknown[];
     const evaluate = (ts: number | undefined) => {
       const input = typeof ts === "number" ? ts : 0;
       let result = expr[2];
@@ -50,10 +49,27 @@ describe("ageStep", () => {
     expect(evaluate(undefined)).toBe("v");
   });
 
+  it("paints everything very old when there is no Snapshot clock", () => {
+    expect(ageStep(values, null)).toBe("v");
+  });
+
   it("collapses to the bare value when all buckets match", () => {
     expect(
-      ageStep({ recent: 1, medium: 1, older: 1, "very-old": 1 }, NOW_MS)
+      ageStep({ recent: 1, medium: 1, older: 1, "very-old": 1 }, NOW_S)
     ).toBe(1);
+  });
+});
+
+describe("snapshotClockS", () => {
+  it("reads the Snapshot time in epoch seconds, as a Date or a cached ISO string", () => {
+    const iso = "2026-11-29T12:00:00.000Z";
+    expect(snapshotClockS(new Date(iso))).toBe(Date.parse(iso) / 1000);
+    expect(snapshotClockS(iso)).toBe(Date.parse(iso) / 1000);
+  });
+
+  it("is null before the first Bake lands", () => {
+    expect(snapshotClockS(null)).toBeNull();
+    expect(snapshotClockS("not a date")).toBeNull();
   });
 });
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { CuratedTheme } from "@/lib/curated-themes";
 import { ageStep } from "@/lib/feature-age";
 import { PALETTES } from "@/lib/map-palettes";
@@ -14,7 +14,8 @@ import {
 } from "../map-style";
 import { INTERACTIVE_LAYER_IDS, MARKER_LAYERS } from "../layer-ids";
 
-vi.useFakeTimers({ now: new Date("2026-11-29T12:00:00Z") });
+const SNAPSHOT_S = Date.parse("2026-11-29T12:00:00Z") / 1000;
+const agePaint = { theme: null, ageClockS: SNAPSHOT_S };
 
 const { colors } = DEFAULT_STYLE_KNOBS;
 
@@ -32,31 +33,31 @@ const levelTheme: CuratedTheme = {
 
 describe("buildMarkerLayers", () => {
   it("shows every marker from the start zoom at once, no fade over the dots", () => {
-    const layers = buildMarkerLayers(13.1, "bus-stops", null);
+    const layers = buildMarkerLayers(13.1, "bus-stops", agePaint);
     for (const layer of Object.values(layers)) expect(layer.minzoom).toBe(13.1);
     expect(layers.marker.paint["icon-opacity"]).toBeUndefined();
   });
 
   it("keeps every marker, overlapping ones included", () => {
-    const { marker } = buildMarkerLayers(11, "schools", null);
+    const { marker } = buildMarkerLayers(11, "schools", agePaint);
     expect(marker.layout["icon-allow-overlap"]).toBe(true);
     expect(marker.layout["icon-ignore-placement"]).toBe(true);
   });
 
   it("picks the image of the feature's age color, newer on top", () => {
-    const { marker } = buildMarkerLayers(11, "schools", null);
+    const { marker } = buildMarkerLayers(11, "schools", agePaint);
     expect(marker.layout["icon-image"]).toEqual(
       ageStep({
         recent: markerImageName("schools", colors.recent),
         medium: markerImageName("schools", colors.medium),
         older: markerImageName("schools", colors.older),
         "very-old": markerImageName("schools", colors["very-old"]),
-      })
+      }, SNAPSHOT_S)
     );
   });
 
   it("picks the image of the tag value's color, hollow without the tag", () => {
-    const { marker } = buildMarkerLayers(11, "schools", levelTheme);
+    const { marker } = buildMarkerLayers(11, "schools", { theme: levelTheme, ageClockS: SNAPSHOT_S });
     expect(marker.layout["icon-image"]).toEqual([
       "case",
       ["!", ["has", "isced:level"]],
@@ -72,7 +73,7 @@ describe("buildMarkerLayers", () => {
   });
 
   it("rings a hovered marker thin and a selected one with a halo", () => {
-    const { markerHoverRing, markerRing } = buildMarkerLayers(11, "schools", null);
+    const { markerHoverRing, markerRing } = buildMarkerLayers(11, "schools", agePaint);
     const selected = ["boolean", ["feature-state", "selected"], false];
     const hovered = ["boolean", ["feature-state", "hover"], false];
     expect(markerHoverRing.layout["icon-image"]).toBe(MARKER_HOVER_RING_IMAGE);

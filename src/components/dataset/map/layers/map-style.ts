@@ -10,6 +10,7 @@ import {
   whenTagMissing,
   type CuratedTheme,
 } from "@/lib/curated-themes";
+import type { PaintSource } from "@/lib/map-legend";
 import type { CellOverlap, GeometryProfile } from "@/lib/geometry-profile";
 import { PALETTES } from "@/lib/map-palettes";
 import type { HighlightLayerKey } from "./layer-ids";
@@ -227,12 +228,9 @@ export function ageLegendRow(
 
 // Draw order within a layer: strictly newer above older, so recent never
 // hides under the very-old majority and very-old never covers older
-export const AGE_SORT_KEY = ageStep({
-  recent: 3,
-  medium: 2,
-  older: 1,
-  "very-old": 0,
-}) as unknown[];
+export function ageSortKey(clockS: number | null) {
+  return ageStep({ recent: 3, medium: 2, older: 1, "very-old": 0 }, clockS);
+}
 
 type ZoomStop = [zoom: number, value: unknown];
 
@@ -252,10 +250,8 @@ function untaggedBelow(curatedTheme: CuratedTheme) {
   return whenTagMissing(curatedTheme, 0, 1);
 }
 
-function featureColor(curatedTheme: CuratedTheme | null, knobs: MapStyleKnobs) {
-  return curatedTheme
-    ? buildCuratedColorExpression(curatedTheme)
-    : ageStep(knobs.colors);
+function featureColor({ theme, ageClockS }: PaintSource, knobs: MapStyleKnobs) {
+  return theme ? buildCuratedColorExpression(theme) : ageStep(knobs.colors, ageClockS);
 }
 
 function lineWidth(knobs: MapStyleKnobs, grow = 0) {
@@ -270,21 +266,22 @@ function lineWidth(knobs: MapStyleKnobs, grow = 0) {
 }
 
 export function buildLineLayer(
-  curatedTheme: CuratedTheme | null,
+  paint: PaintSource,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
 ): LayerStyle {
+  const { theme } = paint;
   return {
     paint: {
       "line-color": whenUntagged(
-        curatedTheme,
+        theme,
         PALETTES.categorical.missingRing,
-        featureColor(curatedTheme, knobs)
+        featureColor(paint, knobs)
       ),
       "line-width": lineWidth(knobs),
       "line-opacity": 0.9,
     },
     layout: {
-      "line-sort-key": curatedTheme ? untaggedBelow(curatedTheme) : AGE_SORT_KEY,
+      "line-sort-key": theme ? untaggedBelow(theme) : ageSortKey(paint.ageClockS),
     },
   };
 }
@@ -358,15 +355,16 @@ function outlineWidths(
 
 export function buildPolygonLayers(
   outline: PolygonOutline,
-  curatedTheme: CuratedTheme | null,
+  paint: PaintSource,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
 ): Record<"ring" | "fill" | "outline", LayerStyle> {
   const { categorical } = PALETTES;
   const span = separatorSpan(outline);
   const { from, to } = span;
   const { separatorColor, separatorWidth, separatorOpacity } = knobs.polygon;
-  const color = featureColor(curatedTheme, knobs);
-  const sortKey = curatedTheme ? untaggedBelow(curatedTheme) : undefined;
+  const { theme } = paint;
+  const color = featureColor(paint, knobs);
+  const sortKey = theme ? untaggedBelow(theme) : undefined;
   // Round joins turn the thick outline of a subpixel footprint into a dot
   const outlineLayout = {
     "line-join": "round",
@@ -377,7 +375,7 @@ export function buildPolygonLayers(
     // Drawn below the fills, so it shows only outside each shape
     ring: {
       paint: {
-        "line-color": curatedTheme ? categorical.stroke : knobs.point.strokeColor,
+        "line-color": theme ? categorical.stroke : knobs.point.strokeColor,
         "line-width": zoomCurve(
           ["linear"],
           outlineWidths(
@@ -397,7 +395,7 @@ export function buildPolygonLayers(
     },
     fill: {
       paint: {
-        "fill-color": whenUntagged(curatedTheme, categorical.hollowFill, color),
+        "fill-color": whenUntagged(theme, categorical.hollowFill, color),
         "fill-opacity": 0.7,
       },
       layout: sortKey ? { "fill-sort-key": sortKey } : {},
@@ -408,7 +406,7 @@ export function buildPolygonLayers(
         "line-color": zoomCurve(
           ["linear"],
           [
-            [from, whenUntagged(curatedTheme, categorical.missingRing, color)],
+            [from, whenUntagged(theme, categorical.missingRing, color)],
             [to, separatorColor],
           ]
         ),
@@ -469,19 +467,22 @@ function pointSizes(look: PointLook, knobs: MapStyleKnobs) {
 }
 
 // A tag view sizes every dot as the default view's majority, so only colors change
-function byAge(curatedTheme: CuratedTheme | null, size: PointSize) {
-  if (curatedTheme) return size("very-old");
-  return ageStep({
-    recent: size("recent"),
-    medium: size("medium"),
-    older: size("older"),
-    "very-old": size("very-old"),
-  });
+function byAge({ theme, ageClockS }: PaintSource, size: PointSize) {
+  if (theme) return size("very-old");
+  return ageStep(
+    {
+      recent: size("recent"),
+      medium: size("medium"),
+      older: size("older"),
+      "very-old": size("very-old"),
+    },
+    ageClockS
+  );
 }
 
 function pointCurve(
   stops: [zoom: number, size: PointSize][],
-  curatedTheme: CuratedTheme | null,
+  paint: PaintSource,
   knobs: MapStyleKnobs,
   grow = 0
 ) {
@@ -489,30 +490,31 @@ function pointCurve(
     ["exponential", knobs.base],
     stops.map(([zoom, size]) => [
       zoom,
-      byAge(curatedTheme, (category) => size(category) + grow),
+      byAge(paint, (category) => size(category) + grow),
     ])
   );
 }
 
 export function buildPointLayer(
   look: PointLook,
-  curatedTheme: CuratedTheme | null,
+  paint: PaintSource,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
 ): LayerStyle {
   const sizes = pointSizes(look, knobs);
   const size = {
-    "circle-radius": pointCurve(sizes.radius, curatedTheme, knobs),
-    "circle-stroke-width": pointCurve(sizes.stroke, curatedTheme, knobs),
+    "circle-radius": pointCurve(sizes.radius, paint, knobs),
+    "circle-stroke-width": pointCurve(sizes.stroke, paint, knobs),
   };
-  if (!curatedTheme) {
+  const { theme, ageClockS } = paint;
+  if (!theme) {
     return {
       paint: {
         ...size,
-        "circle-color": ageStep(knobs.colors),
-        "circle-opacity": ageStep(knobs.point.opacity),
+        "circle-color": ageStep(knobs.colors, ageClockS),
+        "circle-opacity": ageStep(knobs.point.opacity, ageClockS),
         "circle-stroke-color": knobs.point.strokeColor,
       },
-      layout: { "circle-sort-key": AGE_SORT_KEY },
+      layout: { "circle-sort-key": ageSortKey(ageClockS) },
     };
   }
   const { categorical } = PALETTES;
@@ -520,18 +522,18 @@ export function buildPointLayer(
     paint: {
       ...size,
       "circle-color": whenTagMissing(
-        curatedTheme,
+        theme,
         categorical.hollowFill,
-        buildCuratedColorExpression(curatedTheme)
+        buildCuratedColorExpression(theme)
       ),
       "circle-opacity": 1,
       "circle-stroke-color": whenTagMissing(
-        curatedTheme,
+        theme,
         categorical.missingRing,
         categorical.stroke
       ),
     },
-    layout: { "circle-sort-key": untaggedBelow(curatedTheme) },
+    layout: { "circle-sort-key": untaggedBelow(theme) },
   };
 }
 
@@ -551,7 +553,7 @@ function buildHighlightLayers(
   },
   outline: PolygonOutline,
   look: PointLook,
-  curatedTheme: CuratedTheme | null,
+  paint: PaintSource,
   knobs: MapStyleKnobs
 ): Record<HighlightLayerKey, LayerStyle> {
   const { color, haloColor, selectedWidth, hoverWidth, haloWidth } =
@@ -624,7 +626,7 @@ function buildHighlightLayers(
     },
     pointHalo: {
       paint: {
-        "circle-radius": pointCurve(edge, curatedTheme, knobs, selectedWidth),
+        "circle-radius": pointCurve(edge, paint, knobs, selectedWidth),
         "circle-opacity": 0,
         "circle-stroke-width": haloWidth,
         "circle-stroke-color": haloColor,
@@ -634,7 +636,7 @@ function buildHighlightLayers(
     },
     pointRing: {
       paint: {
-        "circle-radius": pointCurve(edge, curatedTheme, knobs),
+        "circle-radius": pointCurve(edge, paint, knobs),
         "circle-opacity": 0,
         "circle-stroke-width": ringWidth,
         "circle-stroke-color": color,
@@ -655,20 +657,20 @@ function buildHighlightLayers(
 
 export function buildDatasetLayers(
   profile: GeometryProfile,
-  curatedTheme: CuratedTheme | null,
+  paint: PaintSource,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS,
   markersShown = false
 ) {
   const outline = polygonOutline(profile, knobs, markersShown);
   const look = pointLook(profile.pointsPerKm2, knobs);
-  const polygon = buildPolygonLayers(outline, curatedTheme, knobs);
-  const line = buildLineLayer(curatedTheme, knobs);
-  const point = buildPointLayer(look, curatedTheme, knobs);
+  const polygon = buildPolygonLayers(outline, paint, knobs);
+  const line = buildLineLayer(paint, knobs);
+  const point = buildPointLayer(look, paint, knobs);
   const highlight = buildHighlightLayers(
     { polygonFill: polygon.fill, polygonOutline: polygon.outline, line, point },
     outline,
     look,
-    curatedTheme,
+    paint,
     knobs
   );
   return { polygon, line, point, highlight };
@@ -741,11 +743,11 @@ export function markerGlyphColor(discColor: string, knobs: MapStyleKnobs = DEFAU
 }
 
 export function markerDiscColors(
-  curatedTheme: CuratedTheme | null,
+  theme: CuratedTheme | null,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
 ) {
-  return curatedTheme
-    ? [...new Set([...curatedTheme.colorMap.values(), PALETTES.categorical.other])]
+  return theme
+    ? [...new Set([...theme.colorMap.values(), PALETTES.categorical.other])]
     : [...new Set(Object.values(knobs.colors))];
 }
 
@@ -759,7 +761,7 @@ function mapAgeValues<T, U>(values: AgeCategoryValues<T>, map: (value: T) => U) 
 export function buildMarkerLayers(
   startZoom: number,
   templateId: string,
-  curatedTheme: CuratedTheme | null,
+  { theme, ageClockS }: PaintSource,
   knobs: MapStyleKnobs = DEFAULT_STYLE_KNOBS
 ): Record<"marker" | "markerHoverRing" | "markerRing", LayerStyle> {
   const image = (color: string) => markerImageName(templateId, color);
@@ -773,14 +775,14 @@ export function buildMarkerLayers(
       minzoom: startZoom,
       layout: {
         ...placement,
-        "icon-image": curatedTheme
+        "icon-image": theme
           ? whenTagMissing(
-              curatedTheme,
+              theme,
               hollowMarkerImageName(templateId),
-              buildCuratedValueExpression(curatedTheme, image)
+              buildCuratedValueExpression(theme, image)
             )
-          : ageStep(mapAgeValues(knobs.colors, image)),
-        "symbol-sort-key": curatedTheme ? untaggedBelow(curatedTheme) : AGE_SORT_KEY,
+          : ageStep(mapAgeValues(knobs.colors, image), ageClockS),
+        "symbol-sort-key": theme ? untaggedBelow(theme) : ageSortKey(ageClockS),
       },
       paint: {},
     },
