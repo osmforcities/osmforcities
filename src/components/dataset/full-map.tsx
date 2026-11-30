@@ -23,7 +23,7 @@ import type { FeatureCollection } from "geojson";
 import { MapNoDataState } from "./map/map-states";
 import { MapZoomControl } from "@/components/ui/map-zoom-control";
 import { mapStyle } from "@/lib/map-tiles";
-import { snapshotClockS } from "@/lib/feature-age";
+import { bakeClockS } from "@/lib/feature-age";
 
 export interface DatasetFullMapHandle {
   deselectFeature: () => void;
@@ -79,7 +79,7 @@ export const DatasetFullMap = forwardRef<
     filterableTags,
     filterDimensions: dataset.stats?.filterDimensions,
     defaultView: dataset.template.defaultView,
-    ageClockS: snapshotClockS(dataset.tilesUpdatedAt),
+    ageClockS: bakeClockS(dataset.tilesUpdatedAt),
   });
 
   return (

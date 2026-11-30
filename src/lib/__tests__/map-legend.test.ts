@@ -32,7 +32,7 @@ import {
   type MapPaint,
 } from "../map-legend";
 
-const SNAPSHOT_S = Date.parse("2026-11-29T12:00:00Z") / 1000;
+const BAKE_S = Date.parse("2026-11-29T12:00:00Z") / 1000;
 const DAY_S = 86_400;
 
 const COLOR_SPEC = {
@@ -46,7 +46,7 @@ function pointFeature(properties: Feature["properties"]): Feature {
 }
 
 const editedDaysAgo = (days: number) =>
-  pointFeature({ [AGE_TS_KEY]: SNAPSHOT_S - days * DAY_S });
+  pointFeature({ [AGE_TS_KEY]: BAKE_S - days * DAY_S });
 
 const AGE_SAMPLES = [
   editedDaysAgo(0),
@@ -113,7 +113,7 @@ function tilerBucket(feature: Feature): AgeCategory {
   const ts = feature.properties[AGE_TS_KEY];
   const index =
     typeof ts === "number"
-      ? AGE_BUCKET_DAYS.filter((days) => SNAPSHOT_S - ts > days * DAY_S).length
+      ? AGE_BUCKET_DAYS.filter((days) => BAKE_S - ts > days * DAY_S).length
       : AGE_BUCKET_DAYS.length;
   return AGE_CATEGORY_ORDER[index];
 }
@@ -130,18 +130,18 @@ describe("age view", () => {
   }));
 
   it("paints every Feature in a legend row and hiding a row hides exactly its Features", () => {
-    expectRowsMatchPaint(rows, (hidden) => mapPaint(null, SNAPSHOT_S, hidden), AGE_SAMPLES);
+    expectRowsMatchPaint(rows, (hidden) => mapPaint(null, BAKE_S, hidden), AGE_SAMPLES);
   });
 
-  it("paints each bucket with as many Features as the tiler counted at the Snapshot", () => {
-    const shown = mapPaint(null, SNAPSHOT_S, new Set());
+  it("paints each bucket with as many Features as the tiler counted at Bake time", () => {
+    const shown = mapPaint(null, BAKE_S, new Set());
     for (const row of rows) {
       const painted = AGE_SAMPLES.filter((f) => paintedColor(shown, f) === rowColor(row));
       expect(painted.length, row.id).toBe(row.count);
     }
   });
 
-  it("paints everything very old when no Snapshot landed", () => {
+  it("paints everything very old before the first Bake lands", () => {
     const shown = mapPaint(null, null, new Set());
     const veryOld = String(Color.parse(AGE_COLORS["very-old"]));
     for (const feature of AGE_SAMPLES) expect(paintedColor(shown, feature)).toBe(veryOld);
@@ -169,7 +169,7 @@ describe("tag view", () => {
   });
 
   it("paints every Feature in a legend row and hiding a row hides exactly its Features", () => {
-    expectRowsMatchPaint(rows, (hidden) => mapPaint(theme, SNAPSHOT_S, hidden), SURFACE_SAMPLES);
+    expectRowsMatchPaint(rows, (hidden) => mapPaint(theme, BAKE_S, hidden), SURFACE_SAMPLES);
   });
 });
 

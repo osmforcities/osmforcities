@@ -13,7 +13,7 @@ import {
   polygonOutline,
 } from "../map-style";
 
-const SNAPSHOT_S = Date.parse("2026-11-29T12:00:00Z") / 1000;
+const BAKE_S = Date.parse("2026-11-29T12:00:00Z") / 1000;
 
 const knobs = DEFAULT_STYLE_KNOBS;
 
@@ -25,10 +25,10 @@ const boostedByAge = (radius: number) =>
       older: radius + knobs.radiusBoost.older,
       "very-old": radius + knobs.radiusBoost["very-old"],
     },
-    SNAPSHOT_S
+    BAKE_S
   );
 
-const agePaint = { theme: null, ageClockS: SNAPSHOT_S };
+const agePaint = { theme: null, ageClockS: BAKE_S };
 
 const surfaceTheme: CuratedTheme = {
   field: "surface",
@@ -38,7 +38,7 @@ const surfaceTheme: CuratedTheme = {
   missingCount: 2,
   presorted: false,
 };
-const surfacePaint = { theme: surfaceTheme, ageClockS: SNAPSHOT_S };
+const surfacePaint = { theme: surfaceTheme, ageClockS: BAKE_S };
 
 const whenMissing = (missing: unknown, present: unknown) => [
   "case",
@@ -102,7 +102,7 @@ describe("buildPointLayer, default view", () => {
           older: stroke,
           "very-old": stroke,
         },
-        SNAPSHOT_S
+        BAKE_S
       );
     expect(zoomStops(paint["circle-stroke-width"])).toEqual([
       [10, ring(sparse.strokeZ10)],
@@ -112,10 +112,10 @@ describe("buildPointLayer, default view", () => {
   });
 
   it("colors by age with a white ring, newer on top", () => {
-    expect(paint["circle-color"]).toEqual(ageStep(knobs.colors, SNAPSHOT_S));
-    expect(paint["circle-opacity"]).toEqual(ageStep(knobs.point.opacity, SNAPSHOT_S));
+    expect(paint["circle-color"]).toEqual(ageStep(knobs.colors, BAKE_S));
+    expect(paint["circle-opacity"]).toEqual(ageStep(knobs.point.opacity, BAKE_S));
     expect(paint["circle-stroke-color"]).toBe(knobs.point.strokeColor);
-    expect(layout["circle-sort-key"]).toEqual(ageSortKey(SNAPSHOT_S));
+    expect(layout["circle-sort-key"]).toEqual(ageSortKey(BAKE_S));
   });
 
   it("takes the dense look's sizes for dense points", () => {
@@ -223,7 +223,7 @@ describe("buildPolygonLayers", () => {
 
   it("outlines sparse polygons in their fill color, turning into a dark separator from z14 to z16", () => {
     const { outline } = buildPolygonLayers(sparse, agePaint);
-    const ageColor = ageStep(knobs.colors, SNAPSHOT_S);
+    const ageColor = ageStep(knobs.colors, BAKE_S);
     expect(zoomStops(outline.paint["line-color"])).toEqual([
       [14, ageColor],
       [16, knobs.polygon.separatorColor],
@@ -281,7 +281,7 @@ describe("buildPolygonLayers", () => {
 
   it("fills by age in the default view", () => {
     const { fill } = buildPolygonLayers(sparse, agePaint);
-    expect(fill.paint).toEqual({ "fill-color": ageStep(knobs.colors, SNAPSHOT_S), "fill-opacity": 0.7 });
+    expect(fill.paint).toEqual({ "fill-color": ageStep(knobs.colors, BAKE_S), "fill-opacity": 0.7 });
   });
 
   it("draws the same outlines in a tag view, untagged polygons hollow and below", () => {
@@ -309,8 +309,8 @@ describe("buildLineLayer", () => {
       [13, 2],
       [18, 5],
     ]);
-    expect(paint["line-color"]).toEqual(ageStep(knobs.colors, SNAPSHOT_S));
-    expect(layout["line-sort-key"]).toEqual(ageSortKey(SNAPSHOT_S));
+    expect(paint["line-color"]).toEqual(ageStep(knobs.colors, BAKE_S));
+    expect(layout["line-sort-key"]).toEqual(ageSortKey(BAKE_S));
   });
 
   it("draws untagged lines in the legend's missing ring gray, below the tagged ones", () => {
@@ -343,7 +343,7 @@ describe("buildHighlightLayers", () => {
 
   function build(theme: CuratedTheme | null) {
     const profile = { pointsPerKm2: 0, areasPerKm2: 1 };
-    const { highlight, ...base } = buildDatasetLayers(profile, { theme, ageClockS: SNAPSHOT_S });
+    const { highlight, ...base } = buildDatasetLayers(profile, { theme, ageClockS: BAKE_S });
     return { ...base, outline: polygonOutline(profile), layers: highlight };
   }
 
@@ -409,7 +409,7 @@ describe("buildHighlightLayers", () => {
           older: edgeOf(knobs.radiusBoost.older, sparse.strokeZ10),
           "very-old": edgeOf(knobs.radiusBoost["very-old"], sparse.strokeZ10),
         },
-        SNAPSHOT_S
+        BAKE_S
       )
     );
   });

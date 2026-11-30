@@ -14,8 +14,8 @@ import {
 } from "../map-style";
 import { INTERACTIVE_LAYER_IDS, MARKER_LAYERS } from "../layer-ids";
 
-const SNAPSHOT_S = Date.parse("2026-11-29T12:00:00Z") / 1000;
-const agePaint = { theme: null, ageClockS: SNAPSHOT_S };
+const BAKE_S = Date.parse("2026-11-29T12:00:00Z") / 1000;
+const agePaint = { theme: null, ageClockS: BAKE_S };
 
 const { colors } = DEFAULT_STYLE_KNOBS;
 
@@ -52,12 +52,12 @@ describe("buildMarkerLayers", () => {
         medium: markerImageName("schools", colors.medium),
         older: markerImageName("schools", colors.older),
         "very-old": markerImageName("schools", colors["very-old"]),
-      }, SNAPSHOT_S)
+      }, BAKE_S)
     );
   });
 
   it("picks the image of the tag value's color, hollow without the tag", () => {
-    const { marker } = buildMarkerLayers(11, "schools", { theme: levelTheme, ageClockS: SNAPSHOT_S });
+    const { marker } = buildMarkerLayers(11, "schools", { theme: levelTheme, ageClockS: BAKE_S });
     expect(marker.layout["icon-image"]).toEqual([
       "case",
       ["!", ["has", "isced:level"]],

@@ -40,7 +40,7 @@ export function featureTs(feature: Feature): number | undefined {
 }
 
 /** The clock every age bucket reads against, null before the first Bake lands */
-export function snapshotClockS(
+export function bakeClockS(
   bakeLandedAt: Date | string | null | undefined
 ): number | null {
   if (!bakeLandedAt) return null;

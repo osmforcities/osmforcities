@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Feature } from "geojson";
-import { AGE_TS_KEY, ageStep, featureTs, snapshotClockS } from "../feature-age";
+import { AGE_TS_KEY, ageStep, featureTs, bakeClockS } from "../feature-age";
 
 const DAY_S = 86_400;
 const NOW_S = 1_700_000_000;
@@ -49,7 +49,7 @@ describe("ageStep", () => {
     expect(evaluate(undefined)).toBe("v");
   });
 
-  it("paints everything very old when there is no Snapshot clock", () => {
+  it("paints everything very old before the first Bake lands", () => {
     expect(ageStep(values, null)).toBe("v");
   });
 
@@ -60,16 +60,16 @@ describe("ageStep", () => {
   });
 });
 
-describe("snapshotClockS", () => {
-  it("reads the Snapshot time in epoch seconds, as a Date or a cached ISO string", () => {
+describe("bakeClockS", () => {
+  it("reads the Bake time in epoch seconds, as a Date or a cached ISO string", () => {
     const iso = "2026-11-29T12:00:00.000Z";
-    expect(snapshotClockS(new Date(iso))).toBe(Date.parse(iso) / 1000);
-    expect(snapshotClockS(iso)).toBe(Date.parse(iso) / 1000);
+    expect(bakeClockS(new Date(iso))).toBe(Date.parse(iso) / 1000);
+    expect(bakeClockS(iso)).toBe(Date.parse(iso) / 1000);
   });
 
   it("is null before the first Bake lands", () => {
-    expect(snapshotClockS(null)).toBeNull();
-    expect(snapshotClockS("not a date")).toBeNull();
+    expect(bakeClockS(null)).toBeNull();
+    expect(bakeClockS("not a date")).toBeNull();
   });
 });
 

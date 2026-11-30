@@ -15,11 +15,11 @@ const lanesDimension: FilterDimension = {
   missing: 0,
 };
 
-const SNAPSHOT_ISO = "2026-11-29T12:00:00.000Z";
+const BAKE_ISO = "2026-11-29T12:00:00.000Z";
 
 const servedRow = {
   tilesServedJobId: "ds-1-3",
-  tilesUpdatedAt: new Date(SNAPSHOT_ISO),
+  tilesUpdatedAt: new Date(BAKE_ISO),
   dataCount: 500,
   bbox: [4.7, 52.2, 5.1, 52.5],
   stats: {
@@ -51,19 +51,19 @@ describe("heroTiles", () => {
     expect(heroTiles({ ...servedRow, tilesServedJobId: null })).toBeNull();
   });
 
-  it("points at the served archive with the stored local density, bbox, dimensions and Snapshot clock", () => {
+  it("points at the served archive with the stored local density, bbox, dimensions and Bake clock", () => {
     expect(heroTiles(servedRow)).toEqual({
       url: "pmtiles:///api/tiles/ds-1-3.pmtiles",
       profile: expect.objectContaining({ pointsPerKm2: 40, areasPerKm2: 900, meanAreaKm2: 3 / 488 }),
       bbox: [4.7, 52.2, 5.1, 52.5],
       filterDimensions: [surfaceDimension, lanesDimension],
-      ageClockS: Date.parse(SNAPSHOT_ISO) / 1000,
+      ageClockS: Date.parse(BAKE_ISO) / 1000,
     });
   });
 
-  it("reads the Snapshot clock from the cached row's ISO string", () => {
-    expect(heroTiles({ ...servedRow, tilesUpdatedAt: SNAPSHOT_ISO })?.ageClockS).toBe(
-      Date.parse(SNAPSHOT_ISO) / 1000
+  it("reads the Bake clock from the cached row's ISO string", () => {
+    expect(heroTiles({ ...servedRow, tilesUpdatedAt: BAKE_ISO })?.ageClockS).toBe(
+      Date.parse(BAKE_ISO) / 1000
     );
   });
 

@@ -208,16 +208,16 @@ describe("buildCuratedThemesFromDimensions", () => {
 });
 
 describe("buildAgeVisibilityFilter", () => {
-  const SNAPSHOT_S = 1_700_000_000;
+  const BAKE_S = 1_700_000_000;
 
   it("returns undefined when nothing is hidden", () => {
-    expect(buildAgeVisibilityFilter(new Set(), SNAPSHOT_S)).toBeUndefined();
+    expect(buildAgeVisibilityFilter(new Set(), BAKE_S)).toBeUndefined();
   });
 
   it("maps each bucket to its visibility via a step on _ts with very-old as base", () => {
     const filter = buildAgeVisibilityFilter(
       new Set(["recent", "very-old"]),
-      SNAPSHOT_S
+      BAKE_S
     ) as unknown[];
 
     expect(filter[0]).toBe("step");
@@ -234,7 +234,7 @@ describe("buildAgeVisibilityFilter", () => {
   it("stays a valid expression when every bucket is hidden", () => {
     const filter = buildAgeVisibilityFilter(
       new Set(["recent", "medium", "older", "very-old"]),
-      SNAPSHOT_S
+      BAKE_S
     );
 
     expect(filter).toEqual(["literal", false]);

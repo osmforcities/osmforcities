@@ -3,7 +3,7 @@ import { datasetTilesPath } from "@/lib/dataset-tiles";
 import { geometryProfile, type GeometryProfile } from "@/lib/geometry-profile";
 import { readStats } from "@/lib/dataset-stats";
 import type { FilterDimension } from "@/lib/filter-dimensions";
-import { snapshotClockS } from "@/lib/feature-age";
+import { bakeClockS } from "@/lib/feature-age";
 import { BboxSchema, type Bbox } from "@/types/geojson";
 
 /** A featured row whose first bake is pending or failed has nothing to draw. */
@@ -39,6 +39,6 @@ export function heroTiles(dataset: {
     profile: geometryProfile({ dataCount: dataset.dataCount, bbox, stats }),
     bbox,
     filterDimensions: stats?.filterDimensions ?? [],
-    ageClockS: snapshotClockS(dataset.tilesUpdatedAt),
+    ageClockS: bakeClockS(dataset.tilesUpdatedAt),
   };
 }

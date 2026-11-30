@@ -17,7 +17,7 @@ import {
 } from "@/components/dataset/full-map";
 import type { Dataset } from "@/schemas/dataset";
 import type { GeometryProfile } from "@/lib/geometry-profile";
-import { snapshotClockS } from "@/lib/feature-age";
+import { bakeClockS } from "@/lib/feature-age";
 import {
   GALLERY_ZOOMS,
   isDue,
@@ -453,7 +453,7 @@ function GalleryCellView({
           <TilesLayerGroup
             tilesUrl={`pmtiles://${dataset.tilesPath}`}
             profile={dataset.profile}
-            paint={{ theme: null, ageClockS: snapshotClockS(dataset.detail.tilesUpdatedAt) }}
+            paint={{ theme: null, ageClockS: bakeClockS(dataset.detail.tilesUpdatedAt) }}
             templateId={dataset.detail.template.id}
           />
         )}
