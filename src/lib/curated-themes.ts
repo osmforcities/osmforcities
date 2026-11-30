@@ -5,8 +5,9 @@ import type {
 import type { FilterDimension } from "./filter-dimensions";
 import { AGE_CATEGORY_ORDER, ageStep } from "./feature-age";
 import {
-  NUMERIC_RAMP,
+  colorDistance,
   PALETTES,
+  rampColor,
   RANK_COLORS,
   TAG_VALUE_COLORS,
   YES_NO_COLORS,
@@ -17,7 +18,7 @@ export type CuratedTheme = {
   field: string;
   /** lowercased value -> color, for topValues only */
   colorMap: Map<string, string>;
-  /** The colored values: count order, fixed-list order, or ascending numbers */
+  /** The colored values: by count, ascending numbers, or a fixed list's values then others by count */
   topValues: Array<{ value: string; count: number }>;
   /** Features whose value falls beyond topValues */
   otherCount: number;
@@ -93,11 +94,10 @@ export function buildCuratedThemesFromDimensions(
 function assignRampColors(
   numbers: Array<{ value: string; number: number }>
 ): Map<string, string> {
-  const steps = [...new Set(numbers.map((n) => n.number))].sort((a, b) => a - b);
-  const lastStep = NUMERIC_RAMP.length - 1;
-  const stepColor = (number: number) =>
-    NUMERIC_RAMP[Math.round((steps.indexOf(number) * lastStep) / Math.max(steps.length - 1, 1))];
-  return new Map(numbers.map(({ value, number }) => [value.toLowerCase(), stepColor(number)]));
+  const all = numbers.map((n) => n.number);
+  const [low, high] = [Math.min(...all), Math.max(...all)];
+  const position = (number: number) => (number - low) / (high - low || 1);
+  return new Map(numbers.map(({ value, number }) => [value.toLowerCase(), rampColor(position(number))]));
 }
 
 function assignRankColors(
@@ -115,34 +115,45 @@ function assignRankColors(
   );
 }
 
+// A rank color this close to a listed color in the same legend would read as that value
+export const MIN_FALLBACK_DISTANCE = 20;
+
+// Rare off-list values (crossing=zebra) stay in Other instead of growing the legend
+const MIN_FALLBACK_SHARE = 0.01;
+
 function buildFixedColorTheme(
   dim: FilterDimension,
   fixedColors: ValueColors
 ): CuratedTheme {
   const listOrder = Object.keys(fixedColors);
   const listPosition = (value: string) => listOrder.indexOf(value.toLowerCase());
-  const topValues = dim.values
+  const selected = dim.values.slice(0, TOP_VALUES_COUNT);
+  const listed = selected
     .filter((v) => listPosition(v.value) !== -1)
-    .slice(0, TOP_VALUES_COUNT)
     .sort((a, b) => listPosition(a.value) - listPosition(b.value));
-  const shownCount = countOf(topValues);
-  const totalCount = countOf(dim.values);
+  const listedColors = listed.map((v) => fixedColors[v.value.toLowerCase()]);
+  const fallbackColors = RANK_COLORS.filter((color) =>
+    listedColors.every((listedColor) => colorDistance(color, listedColor) >= MIN_FALLBACK_DISTANCE)
+  );
+  const minCount = MIN_FALLBACK_SHARE * countOf(dim.values);
+  const unlisted = selected
+    .filter((v) => listPosition(v.value) === -1 && v.count >= minCount)
+    .slice(0, fallbackColors.length);
+  const topValues = [...listed, ...unlisted];
   return {
     field: dim.key,
-    colorMap: new Map(
-      topValues.map(({ value }) => {
-        const lower = value.toLowerCase();
-        return [lower, fixedColors[lower]];
-      })
-    ),
+    colorMap: new Map([
+      ...listed.map(({ value }, i): [string, string] => [value.toLowerCase(), listedColors[i]]),
+      ...unlisted.map(({ value }, i): [string, string] => [value.toLowerCase(), fallbackColors[i]]),
+    ]),
     topValues,
-    otherCount: totalCount - shownCount,
+    otherCount: countOf(dim.values) - countOf(topValues),
     missingCount: dim.missing,
     presorted: true,
   };
 }
 
-// Skips a theme with no colored values (all missing, or none on its fixed list): it would open on an empty legend
+// Skips a theme with no colored values: it would open on an empty legend
 export function findOpeningTheme(
   themes: CuratedTheme[],
   defaultView: string | null | undefined

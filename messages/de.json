@@ -1011,7 +1011,8 @@
       "broadleaved": "Laubbäume",
       "needleleaved": "Nadelbäume",
       "mixed": "Gemischt",
-      "leafless": "Blattlos"
+      "leafless": "Blattlos",
+      "palm": "Palme"
     },
     "leaf_cycle": {
       "evergreen": "Immergrün",
@@ -1056,7 +1057,9 @@
       "customers": "Kunden",
       "permissive": "Geduldet",
       "designated": "Ausgewiesen",
-      "permit": "Mit Genehmigung"
+      "permit": "Mit Genehmigung",
+      "public": "Öffentlich",
+      "destination": "Anlieger"
     },
     "public_bookcase:type": {
       "metal_cabinet": "Metallschrank",
@@ -1159,7 +1162,8 @@
       "gravel": "Schotter",
       "ground": "Naturboden",
       "dirt": "Erde",
-      "grass": "Gras"
+      "grass": "Gras",
+      "sand": "Sand"
     },
     "traffic_signals:sound": {
       "locate": "Nur Auffindesignal",
@@ -1280,6 +1284,60 @@
       "flush": "Bündig",
       "raised": "Erhöht",
       "rolled": "Abgerundet"
+    },
+    "water": {
+      "lake": "See",
+      "pond": "Teich",
+      "river": "Fluss",
+      "oxbow": "Altgewässer",
+      "reservoir": "Speicherbecken",
+      "basin": "Rückhaltebecken",
+      "canal": "Kanal",
+      "wastewater": "Abwasserbecken"
+    },
+    "wetland": {
+      "bog": "Hochmoor",
+      "swamp": "Bruchwald",
+      "marsh": "Sumpf",
+      "wet_meadow": "Nasswiese",
+      "reedbed": "Röhricht",
+      "mangrove": "Mangroven",
+      "saltmarsh": "Salzwiese",
+      "tidalflat": "Watt"
+    },
+    "trees": {
+      "olive_trees": "Olivenbäume",
+      "coffea_plants": "Kaffeepflanzen",
+      "oil_palms": "Ölpalmen",
+      "apple_trees": "Apfelbäume",
+      "banana_plants": "Bananenstauden",
+      "tea_plants": "Teepflanzen",
+      "coconut_palms": "Kokospalmen",
+      "orange_trees": "Orangenbäume"
+    },
+    "wheelchair": {
+      "designated": "Ausgewiesen"
+    },
+    "tactile_paving": {
+      "partial": "Teilweise",
+      "incorrect": "Fehlerhaft"
+    },
+    "crossing": {
+      "traffic_signals": "Mit Ampel",
+      "marked": "Markiert",
+      "uncontrolled": "Nur Fahrbahnmarkierung",
+      "unmarked": "Unmarkiert"
+    },
+    "sport": {
+      "soccer": "Fußball",
+      "tennis": "Tennis",
+      "basketball": "Basketball",
+      "table_tennis": "Tischtennis",
+      "athletics": "Leichtathletik",
+      "boules": "Boule",
+      "multi": "Mehrere Sportarten",
+      "handball": "Handball",
+      "volleyball": "Volleyball"
     }
   }
 }

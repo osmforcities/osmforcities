@@ -1020,7 +1020,8 @@
       "broadleaved": "Latifoliadas",
       "needleleaved": "Aciculifoliadas",
       "mixed": "Mixto",
-      "leafless": "Sin hojas"
+      "leafless": "Sin hojas",
+      "palm": "Palmera"
     },
     "leaf_cycle": {
       "evergreen": "Perenne",
@@ -1065,7 +1066,9 @@
       "customers": "Clientes",
       "permissive": "Permisivo",
       "designated": "Designado",
-      "permit": "Con permiso"
+      "permit": "Con permiso",
+      "public": "Público",
+      "destination": "Solo destino"
     },
     "public_bookcase:type": {
       "metal_cabinet": "Armario metálico",
@@ -1168,7 +1171,8 @@
       "gravel": "Grava",
       "ground": "Tierra",
       "dirt": "Tierra suelta",
-      "grass": "Césped"
+      "grass": "Césped",
+      "sand": "Arena"
     },
     "traffic_signals:sound": {
       "locate": "Solo localización",
@@ -1289,6 +1293,60 @@
       "flush": "Al ras",
       "raised": "Elevado",
       "rolled": "Redondeado"
+    },
+    "water": {
+      "lake": "Lago",
+      "pond": "Estanque",
+      "river": "Río",
+      "oxbow": "Brazo muerto",
+      "reservoir": "Embalse",
+      "basin": "Balsa de retención",
+      "canal": "Canal",
+      "wastewater": "Cuenca de aguas residuales"
+    },
+    "wetland": {
+      "bog": "Turbera",
+      "swamp": "Ciénaga",
+      "marsh": "Marisma",
+      "wet_meadow": "Prado húmedo",
+      "reedbed": "Juncal",
+      "mangrove": "Manglar",
+      "saltmarsh": "Saladar",
+      "tidalflat": "Llanura de marea"
+    },
+    "trees": {
+      "olive_trees": "Olivos",
+      "coffea_plants": "Cafetos",
+      "oil_palms": "Palmas aceiteras",
+      "apple_trees": "Manzanos",
+      "banana_plants": "Bananos",
+      "tea_plants": "Plantas de té",
+      "coconut_palms": "Cocoteros",
+      "orange_trees": "Naranjos"
+    },
+    "wheelchair": {
+      "designated": "Designado"
+    },
+    "tactile_paving": {
+      "partial": "Parcial",
+      "incorrect": "Incorrecto"
+    },
+    "crossing": {
+      "traffic_signals": "Con semáforo",
+      "marked": "Señalizado",
+      "uncontrolled": "Solo marcas viales",
+      "unmarked": "Sin señalizar"
+    },
+    "sport": {
+      "soccer": "Fútbol",
+      "tennis": "Tenis",
+      "basketball": "Baloncesto",
+      "table_tennis": "Tenis de mesa",
+      "athletics": "Atletismo",
+      "boules": "Petanca",
+      "multi": "Polideportivo",
+      "handball": "Balonmano",
+      "volleyball": "Voleibol"
     }
   }
 }

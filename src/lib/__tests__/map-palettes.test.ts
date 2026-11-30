@@ -7,6 +7,8 @@ import {
   TAG_VALUE_COLORS,
   YES_NO_COLORS,
   type ValueColors,
+  labFromLinear,
+  linearRgb,
 } from "../map-palettes";
 import { AGE_COLORS } from "@/components/dataset/map/layers/map-style";
 
@@ -19,6 +21,7 @@ const MIN_CONTRAST = 3;
 const QUIET_VALUES: Record<string, string[]> = {
   highway: ["unclassified", "residential", "living_street", "footway"],
   surface: ["asphalt", "concrete", "paving_stones"],
+  footway: ["sidewalk"],
 };
 const QUIET_MIN_CONTRAST = 2;
 // CIE76 distance two legend swatches need to read as different colors
@@ -44,33 +47,18 @@ const COLOR_VISION: Record<string, Matrix | null> = {
   ],
 };
 
-const toLinearRgb = (hex: string): Rgb =>
-  [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  }) as Rgb;
-
 const multiply = (m: Matrix, v: Rgb): Rgb =>
   m.map((row) => Math.min(1, Math.max(0, row[0] * v[0] + row[1] * v[1] + row[2] * v[2]))) as Rgb;
 
 const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
 const contrast = (a: string, b: string) => {
-  const [hi, lo] = [luminance(toLinearRgb(a)), luminance(toLinearRgb(b))].sort((x, y) => y - x);
+  const [hi, lo] = [luminance(linearRgb(a)), luminance(linearRgb(b))].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
 
-const toLab = ([r, g, b]: Rgb): Rgb => {
-  const xyz = [
-    (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047,
-    0.2126 * r + 0.7152 * g + 0.0722 * b,
-    (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883,
-  ].map((t) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116));
-  return [116 * xyz[1] - 16, 500 * (xyz[0] - xyz[1]), 200 * (xyz[1] - xyz[2])];
-};
-
 const deltaE = (a: string, b: string, vision: Matrix | null) => {
-  const see = (hex: string) => toLab(vision ? multiply(vision, toLinearRgb(hex)) : toLinearRgb(hex));
+  const see = (hex: string) => labFromLinear(vision ? multiply(vision, linearRgb(hex)) : linearRgb(hex));
   const [la, lb] = [see(a), see(b)];
   return Math.hypot(la[0] - lb[0], la[1] - lb[1], la[2] - lb[2]);
 };
@@ -115,7 +103,7 @@ describe.each(Object.entries(LISTS))("%s colors", (tag, colors) => {
 
 describe("numeric ramp", () => {
   it("gets darker at every step, so low to high reads as light to dark", () => {
-    const lightness = NUMERIC_RAMP.map((color) => toLab(toLinearRgb(color))[0]);
+    const lightness = NUMERIC_RAMP.map((color) => labFromLinear(linearRgb(color))[0]);
     const notDarker = lightness.slice(1).filter((l, i) => l >= lightness[i]);
     expect(notDarker).toEqual([]);
   });

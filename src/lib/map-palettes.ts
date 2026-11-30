@@ -65,10 +65,48 @@ export const NUMERIC_RAMP = [
   '#360070',
 ];
 
+const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+/** The ramp color at t (0 = lowest value, 1 = highest), blended between neighbouring steps. */
+export function rampColor(t: number): string {
+  const position = Math.min(Math.max(t, 0), 1) * (NUMERIC_RAMP.length - 1);
+  const step = Math.floor(position);
+  const blend = position - step;
+  if (blend === 0) return NUMERIC_RAMP[step];
+  const [from, to] = [channels(NUMERIC_RAMP[step]), channels(NUMERIC_RAMP[step + 1])];
+  return `#${from
+    .map((c, i) => Math.round(c * (1 - blend) + to[i] * blend).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+export const linearRgb = (hex: string): [number, number, number] =>
+  channels(hex).map((value) => {
+    const c = value / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+
+export const labFromLinear = ([r, g, b]: [number, number, number]) => {
+  const [x, y, z] = [
+    (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047,
+    0.2126 * r + 0.7152 * g + 0.0722 * b,
+    (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883,
+  ].map((t) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116));
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+};
+
+/** CIE76 distance: about 10 is the least two legend swatches need to read as different colors. */
+export function colorDistance(a: string, b: string): number {
+  const [la, lb] = [labFromLinear(linearRgb(a)), labFromLinear(linearRgb(b))];
+  return Math.hypot(la[0] - lb[0], la[1] - lb[1], la[2] - lb[2]);
+}
+
 // Wheelmap grades (Radix grass9, orange9, ruby9), darkened for contrast
 const ACCESS_GOOD = '#379747';
 const ACCESS_PARTIAL = '#d54e00';
 const ACCESS_BAD = '#d14968';
+
+// yes is a service to the visitor, so it reads as go
+const SERVICE_YES_NO: ValueColors = { yes: ACCESS_GOOD, no: ACCESS_BAD };
 
 // Key order is legend order
 export const TAG_VALUE_COLORS: Record<string, ValueColors> = {
@@ -157,12 +195,12 @@ export const TAG_VALUE_COLORS: Record<string, ValueColors> = {
   },
   // open to closed: Wheelmap greens to reds
   access: {
-    yes: '#0b7a37',
+    yes: '#007936',
     public: '#079678',
-    permissive: '#65901c',
+    permissive: '#63903a',
     destination: '#1a87e6',
-    customers: '#775200',
-    permit: '#cd5802',
+    customers: '#a37900',
+    permit: '#b13600',
     private: '#da3d5f',
     no: '#5c1010',
   },
@@ -188,5 +226,43 @@ export const TAG_VALUE_COLORS: Record<string, ValueColors> = {
     yes: ACCESS_GOOD,
     limited: ACCESS_PARTIAL,
     no: ACCESS_BAD,
+  },
+  lit: SERVICE_YES_NO,
+  shelter: SERVICE_YES_NO,
+  bench: SERVICE_YES_NO,
+  covered: SERVICE_YES_NO,
+  outdoor_seating: SERVICE_YES_NO,
+  indoor_seating: SERVICE_YES_NO,
+  internet_access: SERVICE_YES_NO,
+  takeaway: SERVICE_YES_NO,
+  delivery: SERVICE_YES_NO,
+  // free is the visitor's good side; paid is amber, not red
+  fee: { no: ACCESS_GOOD, yes: ACCESS_PARTIAL },
+  // signalled, marked (uncontrolled is the older tag for marked), bare
+  crossing: {
+    traffic_signals: '#2f8a3f',
+    marked: '#1f5fa8',
+    uncontrolled: '#4f86c6',
+    unmarked: '#b87400',
+  },
+  // the court or field itself: grass, clay, tartan, sand; rarer sports fall back to rank colors
+  sport: {
+    soccer: '#14742f',
+    tennis: '#bb5a14',
+    basketball: '#84461a',
+    table_tennis: '#4880c6',
+    athletics: '#bc3857',
+    boules: '#947d4c',
+    multi: '#728c2b',
+    handball: '#6a4fa8',
+    volleyball: '#9952a0',
+  },
+  // sidewalk light as the majority backdrop
+  footway: {
+    sidewalk: '#dca088',
+    crossing: '#1f5fa8',
+    traffic_island: '#2f8f8a',
+    link: '#71661f',
+    access_aisle: '#7a3f73',
   },
 };
