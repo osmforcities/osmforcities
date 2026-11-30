@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   BASEMAP_BACKGROUND,
+  NUMERIC_RAMP,
   PALETTES,
   RANK_COLORS,
   TAG_VALUE_COLORS,
@@ -78,6 +79,7 @@ const LISTS: Record<string, ValueColors> = {
   ...TAG_VALUE_COLORS,
   "yes/no pair": YES_NO_COLORS,
   "last edited age": AGE_COLORS,
+  "numeric ramp": Object.fromEntries(NUMERIC_RAMP.map((color, i) => [`step ${i + 1}`, color])),
   "rank colors with the yes/no pair": {
     ...Object.fromEntries(RANK_COLORS.map((color, i) => [`rank ${i + 1}`, color])),
     ...YES_NO_COLORS,

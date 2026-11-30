@@ -3,6 +3,7 @@ import { expect, fn, within } from "storybook/test";
 import { InteractiveLegend } from "./interactive-legend";
 import {
   BASEMAP_BACKGROUND,
+  NUMERIC_RAMP,
   PALETTES,
   TAG_VALUE_COLORS,
   YES_NO_COLORS,
@@ -15,6 +16,9 @@ const YES_NO_SECTION = "yes/no (any other tag)";
 const SECTIONS: Record<string, ValueColors> = {
   ...TAG_VALUE_COLORS,
   [YES_NO_SECTION]: YES_NO_COLORS,
+  "numeric ramp (low to high)": Object.fromEntries(
+    NUMERIC_RAMP.map((color, i) => [`step ${i + 1}`, color])
+  ),
 };
 
 const legendRows = (field: string, colors: ValueColors): LegendCategory[] =>

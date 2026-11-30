@@ -8,13 +8,14 @@ import {
   buildCuratedColorExpression,
   buildLegendRows,
   findOpeningTheme,
-  sortForDisplay,
+  numericValue,
   OTHER_CATEGORY,
   MISSING_CATEGORY,
   TOP_VALUES_COUNT,
   type CuratedTheme,
 } from "../curated-themes";
 import {
+  NUMERIC_RAMP,
   PALETTES,
   RANK_COLORS,
   TAG_VALUE_COLORS,
@@ -42,53 +43,92 @@ const materialTheme = () =>
     ["gravel", 1],
   ]);
 
-describe("sortForDisplay", () => {
-  it("sorts numeric values ascending", () => {
-    const sorted = sortForDisplay([
-      { value: "10", count: 3 },
-      { value: "2", count: 2 },
-      { value: "5", count: 1 },
-    ]);
-    expect(sorted.map((v) => v.value)).toEqual(["2", "5", "10"]);
+describe("numericValue", () => {
+  it("reads plain numbers, decimals and negatives", () => {
+    expect(numericValue("50")).toBe(50);
+    expect(numericValue("1.5")).toBe(1.5);
+    expect(numericValue("-2")).toBe(-2);
   });
 
-  it("keeps count order for non-numeric values", () => {
-    const values = [
-      { value: "asphalt", count: 3 },
-      { value: "gravel", count: 1 },
-    ];
-    expect(sortForDisplay(values)).toEqual(values);
+  it("reads speeds with a unit in km/h", () => {
+    expect(numericValue("50 km/h")).toBe(50);
+    expect(numericValue("25 mph")).toBeCloseTo(40.2, 1);
+    expect(numericValue("10 knots")).toBeCloseTo(18.5, 1);
   });
 
-  it("keeps count order when values are mixed numeric/non-numeric", () => {
-    const values = [
-      { value: "yes", count: 3 },
-      { value: "2", count: 1 },
-    ];
-    expect(sortForDisplay(values)).toEqual(values);
-  });
-
-  it("handles decimals and negatives numerically", () => {
-    const sorted = sortForDisplay([
-      { value: "1.5", count: 1 },
-      { value: "-2", count: 1 },
-      { value: "10", count: 1 },
-    ]);
-    expect(sorted.map((v) => v.value)).toEqual(["-2", "1.5", "10"]);
+  it("returns null for words", () => {
+    expect(numericValue("walk")).toBeNull();
+    expect(numericValue("yes")).toBeNull();
   });
 });
 
-describe("buildCuratedThemesFromDimensions — numeric display order", () => {
-  it("selects top values by count but displays them ascending numerically", () => {
+describe("buildCuratedThemesFromDimensions — numeric ramp", () => {
+  const colorsInOrder = (theme: CuratedTheme) =>
+    theme.topValues.map((v) => theme.colorMap.get(v.value.toLowerCase()));
+
+  it("orders numeric values ascending and colors them light to dark along the ramp", () => {
     const theme = themeFor("capacity", [
       ["10", 3],
       ["2", 2],
       ["5", 1],
     ]);
 
+    expect(theme.presorted).toBe(true);
     expect(theme.topValues.map((v) => v.value)).toEqual(["2", "5", "10"]);
-    // colors are assigned in the displayed (numeric) order
-    expect(theme.colorMap.get("2")).toBe(RANK_COLORS[0]);
+    expect(colorsInOrder(theme)).toEqual([NUMERIC_RAMP[0], NUMERIC_RAMP[4], NUMERIC_RAMP[7]]);
+  });
+
+  it("uses every ramp step at the top-values cap", () => {
+    const values = Array.from(
+      { length: TOP_VALUES_COUNT },
+      (_, i): [string, number] => [`${(i + 1) * 5} mph`, TOP_VALUES_COUNT - i]
+    );
+    expect(colorsInOrder(themeFor("maxspeed", values))).toEqual(NUMERIC_RAMP);
+  });
+
+  it("sorts mixed units by speed", () => {
+    const theme = themeFor("maxspeed", [
+      ["50", 2],
+      ["25 mph", 1],
+    ]);
+    expect(theme.topValues.map((v) => v.value)).toEqual(["25 mph", "50"]);
+  });
+
+  it("counts a rare word as Other, so no rank color sits next to the ramp", () => {
+    const theme = themeFor("maxspeed", [
+      ["30", 13018],
+      ["50", 1460],
+      ["20", 579],
+      ["walk", 9],
+    ]);
+
+    expect(theme.topValues.map((v) => v.value)).toEqual(["20", "30", "50"]);
+    expect(theme.colorMap.get("50")).toBe(NUMERIC_RAMP[7]);
+    expect(theme.colorMap.has("walk")).toBe(false);
+    expect(theme.otherCount).toBe(9);
+  });
+
+  it("gives the same speed the same step whatever its unit", () => {
+    const theme = themeFor("maxspeed", [
+      ["50", 3],
+      ["50 km/h", 2],
+      ["30", 1],
+    ]);
+    expect(theme.colorMap.get("50")).toBe(theme.colorMap.get("50 km/h"));
+    expect(theme.colorMap.get("30")).toBe(NUMERIC_RAMP[0]);
+  });
+
+  it("stays categorical with a single number", () => {
+    expect(themeFor("capacity", [["10", 3]]).presorted).toBe(false);
+  });
+
+  it("stays categorical when numbers are a minority", () => {
+    const theme = themeFor("lit", [
+      ["yes", 3],
+      ["2", 1],
+    ]);
+    expect(theme.presorted).toBe(false);
+    expect(theme.colorMap.get("yes")).toBe(YES_NO_COLORS.yes);
   });
 });
 

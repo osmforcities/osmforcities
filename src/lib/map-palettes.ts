@@ -53,6 +53,18 @@ export const RANK_COLORS = [
   '#17607d',
 ];
 
+// Light to dark for low to high numbers; the hue turns gold to indigo since one hue can't keep 8 steps apart for color-blind readers
+export const NUMERIC_RAMP = [
+  '#a18b34',
+  '#a17241',
+  '#aa5316',
+  '#a53236',
+  '#7d3b43',
+  '#7b0e4f',
+  '#501b64',
+  '#360070',
+];
+
 // Wheelmap grades (Radix grass9, orange9, ruby9), darkened for contrast
 const ACCESS_GOOD = '#379747';
 const ACCESS_PARTIAL = '#d54e00';
