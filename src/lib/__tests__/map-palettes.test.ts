@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   BASEMAP_BACKGROUND,
+  NUMERIC_RAMP,
   PALETTES,
   RANK_COLORS,
   TAG_VALUE_COLORS,
@@ -16,8 +17,8 @@ type Matrix = [Rgb, Rgb, Rgb];
 const MIN_CONTRAST = 3;
 // Majority backdrops (minor streets, asphalt) may stay light so the rest reads against them
 const QUIET_VALUES: Record<string, string[]> = {
-  highway: ["unclassified", "residential", "living_street"],
-  surface: ["asphalt", "concrete"],
+  highway: ["unclassified", "residential", "living_street", "footway"],
+  surface: ["asphalt", "concrete", "paving_stones"],
 };
 const QUIET_MIN_CONTRAST = 2;
 // CIE76 distance two legend swatches need to read as different colors
@@ -78,6 +79,7 @@ const LISTS: Record<string, ValueColors> = {
   ...TAG_VALUE_COLORS,
   "yes/no pair": YES_NO_COLORS,
   "last edited age": AGE_COLORS,
+  "numeric ramp": Object.fromEntries(NUMERIC_RAMP.map((color, i) => [`step ${i + 1}`, color])),
   "rank colors with the yes/no pair": {
     ...Object.fromEntries(RANK_COLORS.map((color, i) => [`rank ${i + 1}`, color])),
     ...YES_NO_COLORS,
@@ -108,6 +110,14 @@ describe.each(Object.entries(LISTS))("%s colors", (tag, colors) => {
         .filter(({ deltaE }) => deltaE < MIN_DELTA_E)
     );
     expect(close).toEqual([]);
+  });
+});
+
+describe("numeric ramp", () => {
+  it("gets darker at every step, so low to high reads as light to dark", () => {
+    const lightness = NUMERIC_RAMP.map((color) => toLab(toLinearRgb(color))[0]);
+    const notDarker = lightness.slice(1).filter((l, i) => l >= lightness[i]);
+    expect(notDarker).toEqual([]);
   });
 });
 

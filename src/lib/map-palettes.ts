@@ -41,16 +41,28 @@ export const YES_NO_COLORS: ValueColors = {
   no: '#c06400',
 };
 
-// Tableau 10 hues minus blue, orange (yes/no) and gray (Other), darkened for 3:1 contrast, plus a teal to keep 8
+// Tableau 10 hues minus blue, orange (yes/no) and gray (Other), darkened for 3:1; red last since the first color paints the majority
 export const RANK_COLORS = [
-  '#d04d5c',
-  '#349284',
-  '#4f943b',
-  '#71661f',
-  '#9e6d99',
-  '#b86275',
   '#826046',
+  '#349284',
+  '#9e6d99',
+  '#71661f',
+  '#4f943b',
   '#17607d',
+  '#b86275',
+  '#d04d5c',
+];
+
+// Light to dark for low to high numbers; the hue turns gold to indigo since one hue can't keep 8 steps apart for color-blind readers
+export const NUMERIC_RAMP = [
+  '#a18b34',
+  '#a17241',
+  '#aa5316',
+  '#a53236',
+  '#7d3b43',
+  '#7b0e4f',
+  '#501b64',
+  '#360070',
 ];
 
 // Wheelmap grades (Radix grass9, orange9, ruby9), darkened for contrast
@@ -101,11 +113,11 @@ export const TAG_VALUE_COLORS: Record<string, ValueColors> = {
     coconut_palms: '#0f6e78',
     orange_trees: '#d54e00',
   },
-  // asphalt and concrete light as the backdrop, stone paving in warm hues, unpaved in StreetComplete hues
+  // the common paved surfaces light as the backdrop, sett in brick, unpaved in StreetComplete hues
   surface: {
     asphalt: '#93acc9',
     concrete: '#baab9a',
-    paving_stones: '#873481',
+    paving_stones: '#cc9ae6',
     sett: '#a76558',
     compacted: '#209670',
     fine_gravel: '#477e76',
@@ -126,7 +138,7 @@ export const TAG_VALUE_COLORS: Record<string, ValueColors> = {
     very_horrible: '#a70023',
     impassable: '#4a0a0a',
   },
-  // road classes in OSM Carto order and warm-to-cool hues, so main roads read first; then paths
+  // road classes in OSM Carto order, warm main roads over light minor streets; then paths, footway light as their majority
   highway: {
     motorway: '#b80031',
     trunk: '#a9360c',
@@ -138,7 +150,7 @@ export const TAG_VALUE_COLORS: Record<string, ValueColors> = {
     living_street: '#bb94e0',
     pedestrian: '#7a3f73',
     cycleway: '#1f6fb2',
-    footway: '#bf3a72',
+    footway: '#e8989c',
     path: '#9a7b3c',
     steps: '#2f8f8a',
     bridleway: '#593716',

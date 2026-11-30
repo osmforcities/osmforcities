@@ -5,6 +5,7 @@ import type {
 import type { FilterDimension } from "./filter-dimensions";
 import { AGE_CATEGORY_ORDER, ageStep } from "./feature-age";
 import {
+  NUMERIC_RAMP,
   PALETTES,
   RANK_COLORS,
   TAG_VALUE_COLORS,
@@ -12,16 +13,11 @@ import {
   type ValueColors,
 } from "./map-palettes";
 
-/**
- * A curated categorical theme for an allow-listed tag. Unlike the old
- * auto-detected themes, curation means the tag was explicitly approved as
- * meaningful to color by — no scoring, no coverage gating.
- */
 export type CuratedTheme = {
   field: string;
   /** lowercased value -> color, for topValues only */
   colorMap: Map<string, string>;
-  /** Top values by count, dominant casing preserved for display */
+  /** The colored values: count order, fixed-list order, or ascending numbers */
   topValues: Array<{ value: string; count: number }>;
   /** Features whose value falls beyond topValues */
   otherCount: number;
@@ -49,27 +45,20 @@ export const MISSING_CATEGORY = "__missing__";
 /** Values per theme that get their own color + legend row. */
 export const TOP_VALUES_COUNT = 8;
 
-/** A value is numeric if it is an integer or decimal (e.g. capacity "12"). */
-const NUMERIC_VALUE = /^-?\d+(\.\d+)?$/;
+const NUMBER_WITH_UNIT = /^(-?\d+(?:\.\d+)?)\s*(mph|km\/h|knots)?$/i;
+const TO_KMH: Record<string, number> = { mph: 1.609, knots: 1.852 };
 
-/** True when the dimension is numeric — every shown value parses as a number. */
-export function isNumericValues(
-  values: Array<{ value: string; count: number }>
-): boolean {
-  return values.length > 0 && values.every((v) => NUMERIC_VALUE.test(v.value));
+// A few words (maxspeed=walk) must not turn a numeric tag categorical; they go to Other
+const MIN_NUMERIC_SHARE = 0.8;
+
+export function numericValue(value: string): number | null {
+  const match = NUMBER_WITH_UNIT.exec(value.trim());
+  if (!match) return null;
+  return Number(match[1]) * (TO_KMH[match[2]?.toLowerCase() ?? ""] ?? 1);
 }
 
-/**
- * Order legend rows for display: numeric fields ascending (2,4,6,...), otherwise
- * keep the incoming count-desc order (the component re-sorts categorical rows by
- * localized label). Returns a new array only when it sorts.
- */
-export function sortForDisplay(
-  values: Array<{ value: string; count: number }>
-): Array<{ value: string; count: number }> {
-  if (!isNumericValues(values)) return values;
-  return [...values].sort((a, b) => Number(a.value) - Number(b.value));
-}
+const countOf = (values: Array<{ count: number }>) =>
+  values.reduce((sum, v) => sum + v.count, 0);
 
 export function buildCuratedThemesFromDimensions(
   dimensions: FilterDimension[]
@@ -80,26 +69,35 @@ export function buildCuratedThemesFromDimensions(
       const fixedColors = Object.hasOwn(TAG_VALUE_COLORS, dim.key) ? TAG_VALUE_COLORS[dim.key] : undefined;
       if (fixedColors) return buildFixedColorTheme(dim, fixedColors);
 
-      // Keep the top values (dim.values is count-desc); sortForDisplay orders
-      // numeric fields ascending and leaves categorical ones for the component.
       const selected = dim.values.slice(0, TOP_VALUES_COUNT);
-      const topValues = sortForDisplay(selected);
-      // sortForDisplay returns a new array only for numeric fields (it sorts
-      // them); an identical reference means categorical, so the component
-      // re-sorts those by localized label instead.
-      const presorted = topValues !== selected;
-      const otherCount = dim.values
-        .slice(TOP_VALUES_COUNT)
-        .reduce((sum, v) => sum + v.count, 0);
+      const numbers = selected.flatMap(({ value, count }) => {
+        const number = numericValue(value);
+        return number === null ? [] : [{ value, count, number }];
+      });
+      const isNumeric =
+        numbers.length >= 2 && countOf(numbers) >= MIN_NUMERIC_SHARE * countOf(selected);
+      const topValues = isNumeric
+        ? numbers.sort((a, b) => a.number - b.number)
+        : selected;
       return {
         field: dim.key,
-        colorMap: assignRankColors(topValues),
+        colorMap: isNumeric ? assignRampColors(numbers) : assignRankColors(selected),
         topValues,
-        otherCount,
+        otherCount: countOf(dim.values) - countOf(topValues),
         missingCount: dim.missing,
-        presorted,
+        presorted: isNumeric,
       };
     });
+}
+
+function assignRampColors(
+  numbers: Array<{ value: string; number: number }>
+): Map<string, string> {
+  const steps = [...new Set(numbers.map((n) => n.number))].sort((a, b) => a - b);
+  const lastStep = NUMERIC_RAMP.length - 1;
+  const stepColor = (number: number) =>
+    NUMERIC_RAMP[Math.round((steps.indexOf(number) * lastStep) / Math.max(steps.length - 1, 1))];
+  return new Map(numbers.map(({ value, number }) => [value.toLowerCase(), stepColor(number)]));
 }
 
 function assignRankColors(
@@ -127,8 +125,8 @@ function buildFixedColorTheme(
     .filter((v) => listPosition(v.value) !== -1)
     .slice(0, TOP_VALUES_COUNT)
     .sort((a, b) => listPosition(a.value) - listPosition(b.value));
-  const shownCount = topValues.reduce((sum, v) => sum + v.count, 0);
-  const totalCount = dim.values.reduce((sum, v) => sum + v.count, 0);
+  const shownCount = countOf(topValues);
+  const totalCount = countOf(dim.values);
   return {
     field: dim.key,
     colorMap: new Map(
