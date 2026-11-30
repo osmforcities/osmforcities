@@ -316,6 +316,25 @@ describe("buildCuratedThemesFromDimensions — fixed tag colors", () => {
     expect(theme.otherCount).toBe(5);
   });
 
+  it("leaves rare unlisted values in Other", () => {
+    const theme = themeFor("crossing", [
+      ["uncontrolled", 13063],
+      ["traffic_signals", 9857],
+      ["marked", 2276],
+      ["unmarked", 1114],
+      ["zebra", 31],
+      ["informal", 4],
+    ]);
+
+    expect(theme.topValues.map((v) => v.value)).toEqual([
+      "traffic_signals",
+      "marked",
+      "uncontrolled",
+      "unmarked",
+    ]);
+    expect(theme.otherCount).toBe(35);
+  });
+
   it("skips rank colors that look like a listed color in the same legend", () => {
     const theme = themeFor("surface", [
       ["asphalt", 5],

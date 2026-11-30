@@ -118,6 +118,9 @@ function assignRankColors(
 // A rank color this close to a listed color in the same legend would read as that value
 export const MIN_FALLBACK_DISTANCE = 20;
 
+// Rare off-list values (crossing=zebra) stay in Other instead of growing the legend
+const MIN_FALLBACK_SHARE = 0.01;
+
 function buildFixedColorTheme(
   dim: FilterDimension,
   fixedColors: ValueColors
@@ -132,8 +135,9 @@ function buildFixedColorTheme(
   const fallbackColors = RANK_COLORS.filter((color) =>
     listedColors.every((listedColor) => colorDistance(color, listedColor) >= MIN_FALLBACK_DISTANCE)
   );
+  const minCount = MIN_FALLBACK_SHARE * countOf(dim.values);
   const unlisted = selected
-    .filter((v) => listPosition(v.value) === -1)
+    .filter((v) => listPosition(v.value) === -1 && v.count >= minCount)
     .slice(0, fallbackColors.length);
   const topValues = [...listed, ...unlisted];
   return {
