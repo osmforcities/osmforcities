@@ -18,7 +18,7 @@ export type CuratedTheme = {
   field: string;
   /** lowercased value -> color, for topValues only */
   colorMap: Map<string, string>;
-  /** The colored values: count order, fixed-list order, or ascending numbers */
+  /** The colored values: by count, ascending numbers, or a fixed list's values then others by count */
   topValues: Array<{ value: string; count: number }>;
   /** Features whose value falls beyond topValues */
   otherCount: number;
@@ -124,17 +124,17 @@ function buildFixedColorTheme(
 ): CuratedTheme {
   const listOrder = Object.keys(fixedColors);
   const listPosition = (value: string) => listOrder.indexOf(value.toLowerCase());
-  const selected = dim.values.slice(0, TOP_VALUES_COUNT);
-  const listed = selected
+  const listed = dim.values
     .filter((v) => listPosition(v.value) !== -1)
+    .slice(0, TOP_VALUES_COUNT)
     .sort((a, b) => listPosition(a.value) - listPosition(b.value));
   const listedColors = listed.map((v) => fixedColors[v.value.toLowerCase()]);
   const fallbackColors = RANK_COLORS.filter((color) =>
     listedColors.every((listedColor) => colorDistance(color, listedColor) >= MIN_FALLBACK_DISTANCE)
   );
-  const unlisted = selected
+  const unlisted = dim.values
     .filter((v) => listPosition(v.value) === -1)
-    .slice(0, fallbackColors.length);
+    .slice(0, Math.min(fallbackColors.length, TOP_VALUES_COUNT - listed.length));
   const topValues = [...listed, ...unlisted];
   return {
     field: dim.key,

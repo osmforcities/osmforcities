@@ -297,6 +297,18 @@ describe("buildCuratedThemesFromDimensions — fixed tag colors", () => {
     expect(RANK_COLORS).toContain(theme.colorMap.get("made_up"));
   });
 
+  it("keeps listed values ahead of more common unlisted ones", () => {
+    const unlisted = Array.from(
+      { length: TOP_VALUES_COUNT },
+      (_, i): [string, number] => [`rare_sport_${i}`, 10]
+    );
+    const theme = themeFor("sport", [...unlisted, ["boules", 1]]);
+
+    expect(theme.topValues[0].value).toBe("boules");
+    expect(theme.colorMap.get("boules")).toBe(TAG_VALUE_COLORS.sport.boules);
+    expect(theme.topValues.length).toBeLessThanOrEqual(TOP_VALUES_COUNT);
+  });
+
   it("skips rank colors that look like a listed color in the same legend", () => {
     const theme = themeFor("surface", [
       ["asphalt", 5],
