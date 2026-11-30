@@ -143,7 +143,7 @@ function buildFixedColorTheme(
   return {
     field: dim.key,
     colorMap: new Map([
-      ...listed.map(({ value }): [string, string] => [value.toLowerCase(), fixedColors[value.toLowerCase()]]),
+      ...listed.map(({ value }, i): [string, string] => [value.toLowerCase(), listedColors[i]]),
       ...unlisted.map(({ value }, i): [string, string] => [value.toLowerCase(), fallbackColors[i]]),
     ]),
     topValues,
