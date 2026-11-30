@@ -103,7 +103,7 @@ describe("marker images", () => {
   });
 
   it("puts a dark icon on light discs and a white one on dark discs", () => {
-    expect(markerGlyphColor(colors["very-old"])).toBe(DEFAULT_STYLE_KNOBS.highlight.color);
+    expect(markerGlyphColor(PALETTES.categorical.other)).toBe(DEFAULT_STYLE_KNOBS.highlight.color);
     expect(markerGlyphColor(colors.recent)).toBe("#ffffff");
   });
 });

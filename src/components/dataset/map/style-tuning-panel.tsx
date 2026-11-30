@@ -97,9 +97,13 @@ const AGE_PALETTES: Record<string, AgeCategoryColors> = {
     older: "#7bccc4",
     "very-old": "#a8ddb5",
   },
-  // Viridis picks: multi-hue, colorblind safe, no step washes out
-  // (the baked default)
-  viridis: DEFAULT_STYLE_KNOBS.colors,
+  "warm-recent": DEFAULT_STYLE_KNOBS.colors,
+  viridis: {
+    recent: "#414487",
+    medium: "#2a788e",
+    older: "#22a884",
+    "very-old": "#7ad151",
+  },
   // CARTO Sunset picks: purple recent -> amber old, warm against cool basemap
   sunset: {
     recent: "#5c53a5",

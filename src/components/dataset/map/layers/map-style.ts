@@ -81,6 +81,8 @@ export type MapStyleKnobs = {
   // edits are a tiny minority; without emphasis they drown in the very-old
   // majority, so recent defaults to a positive boost.
   radiusBoost: AgeCategoryValues<number>;
+  // Lines and fills keep one width, so in the age view opacity alone lets recent edits stand out
+  shapeFade: AgeCategoryValues<number>;
   // Halo keeps a visible stroke on recent points even at low zoom where
   // other points have none
   recent: {
@@ -125,15 +127,12 @@ export type MapStyleKnobs = {
 export const DEFAULT_STYLE_KNOBS: MapStyleKnobs = {
   base: 1.5,
   basemapWashOpacity: 0.1,
-  // Viridis picks, dark end = recent. Multi-hue and colorblind safe; every
-  // step keeps full chroma so no category washes into the muted basemap.
-  // Chosen over single-hue ramps (BluGrn/teal) whose pale light end made
-  // the very-old majority near-invisible
+  // Warm recent edits over a gray majority; checked in map-palettes.test.ts
   colors: {
-    recent: "#414487",
-    medium: "#2a788e",
-    older: "#22a884",
-    "very-old": "#7ad151",
+    recent: "#9f2500",
+    medium: "#ae7210",
+    older: "#5e83af",
+    "very-old": "#79818e",
   },
   point: {
     denseFrom: 75,
@@ -168,6 +167,7 @@ export const DEFAULT_STYLE_KNOBS: MapStyleKnobs = {
     older: 1,
     "very-old": 0.5,
   },
+  shapeFade: { recent: 1, medium: 1, older: 0.55, "very-old": 0.35 },
   recent: {
     haloWidth: 1.5,
   },
@@ -254,6 +254,12 @@ function featureColor({ theme, ageClockS }: PaintSource, knobs: MapStyleKnobs) {
   return theme ? buildCuratedColorExpression(theme) : ageStep(knobs.colors, ageClockS);
 }
 
+function fadedByAge({ theme, ageClockS }: PaintSource, knobs: MapStyleKnobs, full: number) {
+  return theme
+    ? full
+    : ageStep(mapAgeValues(knobs.shapeFade, (fade) => full * fade), ageClockS);
+}
+
 function lineWidth(knobs: MapStyleKnobs, grow = 0) {
   return zoomCurve(
     ["exponential", knobs.base],
@@ -278,7 +284,7 @@ export function buildLineLayer(
         featureColor(paint, knobs)
       ),
       "line-width": lineWidth(knobs),
-      "line-opacity": 0.9,
+      "line-opacity": fadedByAge(paint, knobs, 0.9),
     },
     layout: {
       "line-sort-key": theme ? untaggedBelow(theme) : ageSortKey(paint.ageClockS),
@@ -364,12 +370,9 @@ export function buildPolygonLayers(
   const { separatorColor, separatorWidth, separatorOpacity } = knobs.polygon;
   const { theme } = paint;
   const color = featureColor(paint, knobs);
-  const sortKey = theme ? untaggedBelow(theme) : undefined;
+  const sortKey = theme ? untaggedBelow(theme) : ageSortKey(paint.ageClockS);
   // Round joins turn the thick outline of a subpixel footprint into a dot
-  const outlineLayout = {
-    "line-join": "round",
-    ...(sortKey && { "line-sort-key": sortKey }),
-  };
+  const outlineLayout = { "line-join": "round", "line-sort-key": sortKey };
   const hasRing = outline.ringZ10 > 0 || outline.ringZ12 > 0;
   return {
     // Drawn below the fills, so it shows only outside each shape
@@ -396,9 +399,9 @@ export function buildPolygonLayers(
     fill: {
       paint: {
         "fill-color": whenUntagged(theme, categorical.hollowFill, color),
-        "fill-opacity": 0.7,
+        "fill-opacity": fadedByAge(paint, knobs, 0.7),
       },
-      layout: sortKey ? { "fill-sort-key": sortKey } : {},
+      layout: { "fill-sort-key": sortKey },
     },
     // A white outline eats small footprints at city zoom, so it takes the fill's color there
     outline: {
@@ -417,7 +420,7 @@ export function buildPolygonLayers(
         "line-opacity": zoomCurve(
           ["linear"],
           [
-            [from, 1],
+            [from, fadedByAge(paint, knobs, 1)],
             [to, separatorOpacity],
           ]
         ),
