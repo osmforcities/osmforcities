@@ -97,7 +97,7 @@ const AGE_PALETTES: Record<string, AgeCategoryColors> = {
     older: "#7bccc4",
     "very-old": "#a8ddb5",
   },
-  "ink-slate": DEFAULT_STYLE_KNOBS.colors,
+  "warm-recent": DEFAULT_STYLE_KNOBS.colors,
   viridis: {
     recent: "#414487",
     medium: "#2a788e",

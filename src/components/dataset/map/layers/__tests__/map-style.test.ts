@@ -17,6 +17,13 @@ import {
 vi.useFakeTimers({ now: new Date("2026-11-29T12:00:00Z") });
 
 const knobs = DEFAULT_STYLE_KNOBS;
+const fadedByAge = (full: number) =>
+  ageStep({
+    recent: full * knobs.shapeFade.recent,
+    medium: full * knobs.shapeFade.medium,
+    older: full * knobs.shapeFade.older,
+    "very-old": full * knobs.shapeFade["very-old"],
+  });
 
 const boostedByAge = (radius: number) =>
   ageStep({
@@ -227,7 +234,7 @@ describe("buildPolygonLayers", () => {
       [16, separatorWidth],
     ]);
     expect(zoomStops(outline.paint["line-opacity"])).toEqual([
-      [14, 1],
+      [14, fadedByAge(1)],
       [16, separatorOpacity],
     ]);
     expect(outline.layout["line-join"]).toBe("round");
@@ -271,9 +278,12 @@ describe("buildPolygonLayers", () => {
     expect(ring.paint["line-opacity"]).toBe(0);
   });
 
-  it("fills by age in the default view", () => {
-    const { fill } = buildPolygonLayers(sparse, null);
-    expect(fill.paint).toEqual({ "fill-color": ageStep(knobs.colors), "fill-opacity": 0.7 });
+  it("fills by age in the default view, newer on top", () => {
+    const { fill, outline, ring } = buildPolygonLayers(sparse, null);
+    expect(fill.paint).toEqual({ "fill-color": ageStep(knobs.colors), "fill-opacity": fadedByAge(0.7) });
+    expect(fill.layout["fill-sort-key"]).toEqual(AGE_SORT_KEY);
+    expect(outline.layout["line-sort-key"]).toEqual(AGE_SORT_KEY);
+    expect(ring.layout["line-sort-key"]).toEqual(AGE_SORT_KEY);
   });
 
   it("draws the same outlines in a tag view, untagged polygons hollow and below", () => {
@@ -302,6 +312,7 @@ describe("buildLineLayer", () => {
       [18, 5],
     ]);
     expect(paint["line-color"]).toEqual(ageStep(knobs.colors));
+    expect(paint["line-opacity"]).toEqual(fadedByAge(0.9));
     expect(layout["line-sort-key"]).toEqual(AGE_SORT_KEY);
   });
 
@@ -310,6 +321,7 @@ describe("buildLineLayer", () => {
     const [, , , tagColor] = paint["line-color"] as unknown[];
     expect(paint["line-color"]).toEqual(whenMissing(PALETTES.categorical.missingRing, tagColor));
     expect(paint["line-width"]).toEqual(buildLineLayer(null).paint["line-width"]);
+    expect(paint["line-opacity"]).toBe(0.9);
     expect(layout["line-sort-key"]).toEqual(whenMissing(0, 1));
   });
 });

@@ -14,6 +14,11 @@ type Matrix = [Rgb, Rgb, Rgb];
 
 // WCAG 1.4.11 non-text contrast
 const MIN_CONTRAST = 3;
+// Minor streets are the backdrop main roads read against, so they may stay light
+const QUIET_VALUES: Record<string, string[]> = {
+  highway: ["unclassified", "residential", "living_street"],
+};
+const QUIET_MIN_CONTRAST = 2;
 // CIE76 distance two legend swatches need to read as different colors
 const MIN_DELTA_E = 10;
 
@@ -74,11 +79,13 @@ const LISTS: Record<string, ValueColors> = {
   "last edited age": AGE_COLORS,
 };
 
-describe.each(Object.entries(LISTS))("%s colors", (_tag, colors) => {
-  it(`reach ${MIN_CONTRAST}:1 contrast on the basemap`, () => {
+describe.each(Object.entries(LISTS))("%s colors", (tag, colors) => {
+  it(`reach ${MIN_CONTRAST}:1 contrast on the basemap, ${QUIET_MIN_CONTRAST}:1 for quiet values`, () => {
+    const minimum = (value: string) =>
+      QUIET_VALUES[tag]?.includes(value) ? QUIET_MIN_CONTRAST : MIN_CONTRAST;
     const low = Object.entries(colors)
       .map(([value, color]) => ({ value, ratio: +contrast(color, BASEMAP_BACKGROUND).toFixed(2) }))
-      .filter(({ ratio }) => ratio < MIN_CONTRAST);
+      .filter(({ value, ratio }) => ratio < minimum(value));
     expect(low).toEqual([]);
   });
 

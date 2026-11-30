@@ -24,7 +24,7 @@ Terms: attribution is required. MapLibre adds it from the source TileJSON (OpenF
 
 ## Style
 
-Single source of truth: `src/components/dataset/map/layers/map-style.ts` (`DEFAULT_STYLE_KNOBS`). Rationale for each choice is commented inline there. Highlights: ink-to-slate age ramp (strong blue = recent, gray = old), washed basemap, olive AOI boundary, size reinforces recency. Live-tune via the dev-only Tune panel (osmforcities-map-style-tuning skill).
+Single source of truth: `src/components/dataset/map/layers/map-style.ts` (`DEFAULT_STYLE_KNOBS`). Rationale for each choice is commented inline there. Highlights: warm-recent age ramp (red and amber = recent, gray = old), old lines and fills fade, washed basemap, olive AOI boundary, size reinforces recency. Live-tune via the dev-only Tune panel (osmforcities-map-style-tuning skill).
 
 ### Point looks
 

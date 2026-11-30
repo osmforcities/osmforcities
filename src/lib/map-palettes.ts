@@ -117,6 +117,23 @@ export const TAG_VALUE_COLORS: Record<string, ValueColors> = {
     very_horrible: '#a70023',
     impassable: '#4a0a0a',
   },
+  // road classes in OSM Carto order and warm-to-cool hues, so main roads read first; then paths
+  highway: {
+    motorway: '#b80031',
+    trunk: '#a9360c',
+    primary: '#b36e17',
+    secondary: '#7c8653',
+    tertiary: '#396b31',
+    unclassified: '#8baecc',
+    residential: '#808db1',
+    living_street: '#bb94e0',
+    pedestrian: '#7a3f73',
+    cycleway: '#1f6fb2',
+    footway: '#bf3a72',
+    path: '#9a7b3c',
+    steps: '#2f8f8a',
+    bridleway: '#593716',
+  },
   // open to closed: Wheelmap greens to reds
   access: {
     yes: '#0b7a37',
