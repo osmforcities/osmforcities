@@ -101,12 +101,12 @@ export const TAG_VALUE_COLORS: Record<string, ValueColors> = {
     coconut_palms: '#0f6e78',
     orange_trees: '#d54e00',
   },
-  // paved in tinted road grays, so blue stays water; unpaved in StreetComplete hues
+  // asphalt and concrete light as the backdrop, stone paving in warm hues, unpaved in StreetComplete hues
   surface: {
-    asphalt: '#3c312f',
-    concrete: '#7f8095',
-    paving_stones: '#636758',
-    sett: '#504750',
+    asphalt: '#93acc9',
+    concrete: '#baab9a',
+    paving_stones: '#873481',
+    sett: '#a76558',
     compacted: '#209670',
     fine_gravel: '#477e76',
     gravel: '#bb3ca4',

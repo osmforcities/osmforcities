@@ -14,9 +14,10 @@ type Matrix = [Rgb, Rgb, Rgb];
 
 // WCAG 1.4.11 non-text contrast
 const MIN_CONTRAST = 3;
-// Minor streets are the backdrop main roads read against, so they may stay light
+// Majority backdrops (minor streets, asphalt) may stay light so the rest reads against them
 const QUIET_VALUES: Record<string, string[]> = {
   highway: ["unclassified", "residential", "living_street"],
+  surface: ["asphalt", "concrete"],
 };
 const QUIET_MIN_CONTRAST = 2;
 // CIE76 distance two legend swatches need to read as different colors
