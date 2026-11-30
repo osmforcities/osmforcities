@@ -79,11 +79,13 @@ export function rampColor(t: number): string {
     .join('')}`;
 }
 
-const toLab = (hex: string) => {
-  const [r, g, b] = channels(hex).map((value) => {
+export const linearRgb = (hex: string): [number, number, number] =>
+  channels(hex).map((value) => {
     const c = value / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
+  }) as [number, number, number];
+
+export const labFromLinear = ([r, g, b]: [number, number, number]) => {
   const [x, y, z] = [
     (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047,
     0.2126 * r + 0.7152 * g + 0.0722 * b,
@@ -94,7 +96,7 @@ const toLab = (hex: string) => {
 
 /** CIE76 distance: about 10 is the least two legend swatches need to read as different colors. */
 export function colorDistance(a: string, b: string): number {
-  const [la, lb] = [toLab(a), toLab(b)];
+  const [la, lb] = [labFromLinear(linearRgb(a)), labFromLinear(linearRgb(b))];
   return Math.hypot(la[0] - lb[0], la[1] - lb[1], la[2] - lb[2]);
 }
 
