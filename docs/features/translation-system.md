@@ -292,9 +292,6 @@ Run the translation checker to ensure consistency:
 ```bash
 # Check for missing or invalid translations
 pnpm i18n:check
-
-# Auto-fix issues when possible
-pnpm i18n:check:fix
 ```
 
 ### Manual Testing

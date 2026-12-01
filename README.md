@@ -171,11 +171,6 @@ See [docs/features/translation-system.md](./docs/features/translation-system.md)
 pnpm i18n:check
 ```
 
-```bash
-# Check and automatically fix issues (when possible)
-pnpm i18n:check:fix
-```
-
 The i18n check runs automatically in CI/CD and before commits when translation files are modified.
 
 ## Development Tools
