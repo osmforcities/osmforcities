@@ -139,7 +139,7 @@ const expectOffsetRing = (element: Element) =>
     /rgb\(255, 255, 255\) 0px 0px 0px 2px, rgb\(\d+, \d+, \d+\) 0px 0px 0px 4px/
   );
 
-/** Tab focus draws the ring with a white gap, so it reads apart from the card. */
+/** Tab focus draws the ring with a white gap, and Hide/Show legend hand focus to each other. */
 export const KeyboardFocus: Story = {
   args: {
     views: [ageView, surfaceView],
@@ -149,7 +149,9 @@ export const KeyboardFocus: Story = {
     onViewChange: fn(),
     onToggle: fn(),
   },
-  play: async ({ canvas }) => {
+  play: async ({ canvasElement, canvas }) => {
+    await expect(canvasElement.contains(document.activeElement)).toBe(false);
+
     await userEvent.tab();
     const viewSelect = canvas.getByRole("combobox", { name: "Color by" });
     await expect(viewSelect).toHaveFocus();
@@ -170,33 +172,11 @@ export const KeyboardFocus: Story = {
     const expand = canvas.getByRole("button", { name: "Show legend" });
     await expect(expand).toHaveFocus();
     await expectOffsetRing(expand);
-  },
-};
-
-/** Hide and Show legend hand focus to each other, so keyboard users stay in the legend. */
-export const ToggleKeepsFocus: Story = {
-  args: {
-    views: [ageView, surfaceView],
-    activeViewId: "age",
-    categories: ageCategories,
-    hiddenIds: new Set<string>(),
-    onViewChange: fn(),
-    onToggle: fn(),
-  },
-  play: async ({ canvasElement, canvas }) => {
-    await expect(canvasElement.contains(document.activeElement)).toBe(false);
-
-    await userEvent.tab();
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Hide legend" })).toHaveFocus();
 
     await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByRole("button", { name: "Show legend" })).toHaveFocus();
-
-    await userEvent.keyboard("{Enter}");
-    const collapse = canvas.getByRole("button", { name: "Hide legend" });
-    await expect(collapse).toHaveFocus();
-    await expectOffsetRing(collapse);
+    const collapseAgain = canvas.getByRole("button", { name: "Hide legend" });
+    await expect(collapseAgain).toHaveFocus();
+    await expectOffsetRing(collapseAgain);
   },
 };
 
@@ -211,7 +191,7 @@ export const SmallScreenCollapseTakesNoFocus: Story = {
   },
   beforeEach: () => {
     const original = window.matchMedia;
-    window.matchMedia = (query) => ({ ...original(query), matches: true });
+    window.matchMedia = () => ({ matches: true }) as MediaQueryList;
     return () => {
       window.matchMedia = original;
     };
