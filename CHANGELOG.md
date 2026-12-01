@@ -1,5 +1,79 @@
 # osmforcities
 
+## 2.1.0
+
+### Added
+
+- Arabic, the first right-to-left language: the interface and every template name and description are translated, and the layout, icons and menu drawer mirror [#866], [#867], [#868], [#869]
+- Icon markers: on datasets sparse enough to carry them, each feature shows a disc with the template's icon, from the zoom where the markers fit. Polygons under markers draw at their true size [#881], [#883], [#884]
+- Fixed colors per tag value, the same in every city, for water, wetland, trees, surface, smoothness, road type, access, wheelchair, crossing, sport and more. Yes/no tags read green and red where yes is a service to the visitor [#896], [#901]
+- Numeric tags such as speed limit and capacity use a light-to-dark color ramp, and speeds with a unit (`25 mph`) count as numbers [#899], [#901]
+- The wait page shows how long the map has been building ("Waiting 2 minutes so far.") [#840], [#859]
+
+### Changed
+
+- Points, lines and polygons are sized by how dense the data is around them, so sparse datasets are easy to spot at city zoom and dense ones do not fuse. Tag views use the same sizes as the default view [#841], [#857], [#858], [#862]
+- Features without the tag are hollow on the map and in the legend [#857], [#858]
+- Hover and selection draw a ring around the feature, which keeps its color. Small polygons can be hovered and clicked at city zoom [#861]
+- The "Last edited" view has a new color ramp: recent edits in red and amber over blue-gray and gray, with old lines and fills faded. Colors count from the time the map was built, so they match the legend counts [#896], [#897]
+- Legend rows show translated labels for 44 more tag values [#901]
+- The home page map legend sits in the top-right corner on every screen size [#898]
+- Counts, percentages and report dates follow the selected language. In English `1.2k` reads `1.2K` [#865]
+- Dashboard cards show "Tiles processing" while features are still being counted, and no badge during a rebuild that still serves a map [#855]
+- Dataset pages no longer send the full area boundary to the browser [#854]
+- The map runs on MapLibre GL 6, which needs WebGL2 [#880]
+- A migration drops two unused columns from `area_size_checks`. An instance can no longer roll back to 1.x on the same database [#895]
+
+### Fixed
+
+- Arabic, Hebrew and Persian place names on the map read connected and in the right order [#864], [#880]
+- Tag views color a semicolon list value (`isced:level=0;1`) by its first value, so it matches a legend row and that row's toggle hides it [#893]
+- The map building bar no longer jumps back to zero between passes [#840]
+- A failed feature count says "Counting the features failed." instead of "took too long" [#855]
+- The too-large screen no longer shows loading placeholders that never resolve, and its notify button label wraps centred on phones [#843]
+- The search hint is a full sentence in every language (Spanish read "carácteres") [#871]
+- Dashboard cards no longer show an English-only tooltip [#878]
+- Accessibility: the dashboard bar is a navigation of links with the current page marked, the warning text and "Last edited" line meet AA contrast, and legend focus rings are easier to see [#874], [#879], [#902]
+
+### Security
+
+- Next.js 15.5.29 and refreshed transitive dependencies, clearing the open security advisories [#882], [#889]
+
+[#840]: https://github.com/osmforcities/osmforcities/pull/840
+[#841]: https://github.com/osmforcities/osmforcities/pull/841
+[#843]: https://github.com/osmforcities/osmforcities/pull/843
+[#854]: https://github.com/osmforcities/osmforcities/pull/854
+[#855]: https://github.com/osmforcities/osmforcities/pull/855
+[#857]: https://github.com/osmforcities/osmforcities/pull/857
+[#858]: https://github.com/osmforcities/osmforcities/pull/858
+[#859]: https://github.com/osmforcities/osmforcities/pull/859
+[#861]: https://github.com/osmforcities/osmforcities/pull/861
+[#862]: https://github.com/osmforcities/osmforcities/pull/862
+[#864]: https://github.com/osmforcities/osmforcities/pull/864
+[#865]: https://github.com/osmforcities/osmforcities/pull/865
+[#866]: https://github.com/osmforcities/osmforcities/pull/866
+[#867]: https://github.com/osmforcities/osmforcities/pull/867
+[#868]: https://github.com/osmforcities/osmforcities/pull/868
+[#869]: https://github.com/osmforcities/osmforcities/pull/869
+[#871]: https://github.com/osmforcities/osmforcities/pull/871
+[#874]: https://github.com/osmforcities/osmforcities/pull/874
+[#878]: https://github.com/osmforcities/osmforcities/pull/878
+[#879]: https://github.com/osmforcities/osmforcities/pull/879
+[#880]: https://github.com/osmforcities/osmforcities/pull/880
+[#881]: https://github.com/osmforcities/osmforcities/pull/881
+[#882]: https://github.com/osmforcities/osmforcities/pull/882
+[#883]: https://github.com/osmforcities/osmforcities/pull/883
+[#884]: https://github.com/osmforcities/osmforcities/pull/884
+[#889]: https://github.com/osmforcities/osmforcities/pull/889
+[#893]: https://github.com/osmforcities/osmforcities/pull/893
+[#895]: https://github.com/osmforcities/osmforcities/pull/895
+[#896]: https://github.com/osmforcities/osmforcities/pull/896
+[#897]: https://github.com/osmforcities/osmforcities/pull/897
+[#898]: https://github.com/osmforcities/osmforcities/pull/898
+[#899]: https://github.com/osmforcities/osmforcities/pull/899
+[#901]: https://github.com/osmforcities/osmforcities/pull/901
+[#902]: https://github.com/osmforcities/osmforcities/pull/902
+
 ## 2.0.0
 
 ### Changed
