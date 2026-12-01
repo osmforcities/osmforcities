@@ -165,11 +165,60 @@ export const KeyboardFocus: Story = {
     await expect(firstRow).toHaveFocus();
     await expectOffsetRing(canvas.getByText("≤ 7 days ago").closest("label")!);
 
-    await userEvent.click(collapse);
-    await userEvent.tab();
+    await userEvent.tab({ shift: true });
+    await userEvent.keyboard("{Enter}");
     const expand = canvas.getByRole("button", { name: "Show legend" });
     await expect(expand).toHaveFocus();
     await expectOffsetRing(expand);
+  },
+};
+
+/** Hide and Show legend hand focus to each other, so keyboard users stay in the legend. */
+export const ToggleKeepsFocus: Story = {
+  args: {
+    views: [ageView, surfaceView],
+    activeViewId: "age",
+    categories: ageCategories,
+    hiddenIds: new Set<string>(),
+    onViewChange: fn(),
+    onToggle: fn(),
+  },
+  play: async ({ canvasElement, canvas }) => {
+    await expect(canvasElement.contains(document.activeElement)).toBe(false);
+
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Hide legend" })).toHaveFocus();
+
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("button", { name: "Show legend" })).toHaveFocus();
+
+    await userEvent.keyboard("{Enter}");
+    const collapse = canvas.getByRole("button", { name: "Hide legend" });
+    await expect(collapse).toHaveFocus();
+    await expectOffsetRing(collapse);
+  },
+};
+
+export const SmallScreenCollapseTakesNoFocus: Story = {
+  args: {
+    views: [ageView],
+    activeViewId: "age",
+    categories: ageCategories,
+    hiddenIds: new Set<string>(),
+    onViewChange: fn(),
+    onToggle: fn(),
+  },
+  beforeEach: () => {
+    const original = window.matchMedia;
+    window.matchMedia = (query) => ({ ...original(query), matches: true });
+    return () => {
+      window.matchMedia = original;
+    };
+  },
+  play: async ({ canvasElement, canvas }) => {
+    await canvas.findByRole("button", { name: "Show legend" });
+    await expect(canvasElement.contains(document.activeElement)).toBe(false);
   },
 };
 
