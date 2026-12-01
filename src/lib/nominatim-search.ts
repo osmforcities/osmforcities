@@ -54,8 +54,8 @@ function normalizeSearchTerm(searchTerm: string): string {
   return searchTerm.trim().replace(/\s+/g, " ");
 }
 
-function cacheKey(searchTerm: string, language: string): string {
-  return `${language}:${normalizeSearchTerm(searchTerm).toLowerCase()}`;
+function cacheKey(term: string, language: string): string {
+  return `${language}:${term.toLowerCase()}`;
 }
 
 function readCache(key: string): AreaSearchResult[] | null {
@@ -101,7 +101,7 @@ async function searchAreasWithNominatim(
     )}`,
     {
       signal,
-      // The in-memory cache owns caching: cacheOnly lookups must never reach the fetch.
+      // A second cache would let a cached=1 answer disagree with a full search.
       cache: "no-store",
       headers: {
         "Accept-Language": language,
