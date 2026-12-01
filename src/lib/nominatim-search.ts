@@ -101,7 +101,8 @@ async function searchAreasWithNominatim(
     )}`,
     {
       signal,
-      next: { revalidate: CACHE_TTL_MS / 1000 },
+      // The in-memory cache owns caching: cacheOnly lookups must never reach the fetch.
+      cache: "no-store",
       headers: {
         "Accept-Language": language,
         "User-Agent": getUserAgent(),

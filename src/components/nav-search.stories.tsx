@@ -60,14 +60,19 @@ const parisResults = [
   toAreaSearchResult(NominatimSearchResponseSchema.parse(parisRaw)[0]),
 ];
 
-type AreaSearchStub = { cached: AreaSearchResult[] | null; busyOnce?: boolean };
+type AreaSearchStub = {
+  cached: AreaSearchResult[] | null;
+  busyOnce?: boolean;
+  failSearchOnce?: boolean;
+};
 
 let requests: URL[] = [];
 
-function stubAreaSearch({ cached, busyOnce = false }: AreaSearchStub) {
+function stubAreaSearch({ cached, busyOnce = false, failSearchOnce = false }: AreaSearchStub) {
   return () => {
     const realFetch = globalThis.fetch;
     let busy = busyOnce;
+    let failSearch = failSearchOnce;
     let stored = cached;
     requests = [];
     globalThis.fetch = async (input) => {
@@ -79,6 +84,10 @@ function stubAreaSearch({ cached, busyOnce = false }: AreaSearchStub) {
       }
       if (url.searchParams.get("cached") === "1") {
         return new Response(JSON.stringify({ results: stored }));
+      }
+      if (failSearch) {
+        failSearch = false;
+        return new Response(null, { status: 502 });
       }
       stored = parisResults;
       return new Response(JSON.stringify({ results: parisResults }));
@@ -174,5 +183,23 @@ export const BusyRetriesOnce: Story = {
       await body.findByRole("option", { name: 'Search for "paris"' }, { timeout: 8000 })
     ).toBeVisible();
     await expect(requests).toHaveLength(2);
+  },
+};
+
+/** Enter on the same term runs a failed search again. */
+export const EnterRetriesFailedSearch: Story = {
+  beforeEach: stubAreaSearch({ cached: null, failSearchOnce: true }),
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
+    await userEvent.keyboard("paris");
+    const body = within(canvasElement.ownerDocument.body);
+    await body.findByRole("option", { name: 'Search for "paris"' }, { timeout: 8000 });
+    await userEvent.keyboard("{Enter}");
+    await body.findByText("Search failed, please try again.", { selector: "p" }, { timeout: 8000 });
+
+    await userEvent.keyboard("{Enter}");
+    await expect(
+      await body.findByRole("option", { name: /Paris/ }, { timeout: 8000 })
+    ).toBeVisible();
   },
 };

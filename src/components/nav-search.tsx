@@ -89,7 +89,7 @@ function NavSearch() {
   }, [term]);
 
   const cacheOnly = debouncedSearchTerm !== submittedTerm;
-  const { data, isLoading, error } = useAreaSearch({
+  const { data, isLoading, error, refetch } = useAreaSearch({
     searchTerm: debouncedSearchTerm,
     language: locale,
     cacheOnly,
@@ -105,6 +105,7 @@ function NavSearch() {
     if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
     setDebouncedSearchTerm(term);
     setSubmittedTerm(term);
+    if (error && term === submittedTerm) refetch();
   };
 
   const searchResults = useMemo((): SearchResultItem[] => {
