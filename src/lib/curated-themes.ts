@@ -2,7 +2,7 @@ import type {
   ExpressionSpecification,
   FilterSpecification,
 } from "maplibre-gl";
-import type { FilterDimension } from "./filter-dimensions";
+import type { FilterDimension, FilterDimensionValue } from "./filter-dimensions";
 import { AGE_CATEGORY_ORDER, ageStep } from "./feature-age";
 import {
   colorDistance,
@@ -127,18 +127,29 @@ function buildFixedColorTheme(
 ): CuratedTheme {
   const listOrder = Object.keys(fixedColors);
   const listPosition = (value: string) => listOrder.indexOf(value.toLowerCase());
-  const selected = dim.values.slice(0, TOP_VALUES_COUNT);
-  const listed = selected
-    .filter((v) => listPosition(v.value) !== -1)
-    .sort((a, b) => listPosition(a.value) - listPosition(b.value));
-  const listedColors = listed.map((v) => fixedColors[v.value.toLowerCase()]);
-  const fallbackColors = RANK_COLORS.filter((color) =>
-    listedColors.every((listedColor) => colorDistance(color, listedColor) >= MIN_FALLBACK_DISTANCE)
-  );
   const minCount = MIN_FALLBACK_SHARE * countOf(dim.values);
-  const unlisted = selected
-    .filter((v) => listPosition(v.value) === -1 && v.count >= minCount)
-    .slice(0, fallbackColors.length);
+
+  const pickSlots = (maxUnlisted: number) => {
+    const listed: FilterDimensionValue[] = [];
+    const unlisted: FilterDimensionValue[] = [];
+    for (const v of dim.values) {
+      if (listed.length + unlisted.length === TOP_VALUES_COUNT) break;
+      if (listPosition(v.value) !== -1) listed.push(v);
+      else if (v.count >= minCount && unlisted.length < maxUnlisted) unlisted.push(v);
+    }
+    listed.sort((a, b) => listPosition(a.value) - listPosition(b.value));
+    const listedColors = listed.map((v) => fixedColors[v.value.toLowerCase()]);
+    const fallbackColors = RANK_COLORS.filter((color) =>
+      listedColors.every((listedColor) => colorDistance(color, listedColor) >= MIN_FALLBACK_DISTANCE)
+    );
+    return { listed, listedColors, unlisted, fallbackColors };
+  };
+
+  let slots = pickSlots(RANK_COLORS.length);
+  while (slots.unlisted.length > slots.fallbackColors.length) {
+    slots = pickSlots(slots.fallbackColors.length);
+  }
+  const { listed, listedColors, unlisted, fallbackColors } = slots;
   const topValues = [...listed, ...unlisted];
   return {
     field: dim.key,
