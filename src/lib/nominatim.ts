@@ -5,7 +5,6 @@ import type { Area } from "@/types/area";
 
 const PUBLIC_NOMINATIM_API_URL = "https://nominatim.openstreetmap.org";
 
-/** Read per call: the browser bundle has no NOMINATIM_API_URL and keeps the public host */
 export function nominatimApiUrl(): string {
   const url = process.env.NOMINATIM_API_URL || PUBLIC_NOMINATIM_API_URL;
   assertLocalInTests(url);

@@ -292,7 +292,8 @@
     "typeMoreChars": "{count, plural, one {Digite mais um caractere para buscar.} other {Digite mais # caracteres para buscar.}}",
     "searchHint": "Escolha uma área e depois busque os conjuntos de dados dela.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitante} other {{count, number, ::compact-short .#} habitantes}}",
-    "clearSearch": "Limpar pesquisa"
+    "clearSearch": "Limpar pesquisa",
+    "searchFor": "Buscar \"{term}\""
   },
   "AddressTypes": {
     "city": "Cidade",

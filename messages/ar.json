@@ -292,7 +292,8 @@
     "typeMoreChars": "{count, plural, zero {اكتب # حرف إضافي للبحث.} one {اكتب حرفًا إضافيًا واحدًا للبحث.} two {اكتب حرفين إضافيين للبحث.} few {اكتب # أحرف إضافية للبحث.} many {اكتب # حرفًا إضافيًا للبحث.} other {اكتب # حرف إضافي للبحث.}}",
     "searchHint": "اختر منطقة أولًا، ثم ابحث في مجموعات بياناتها.",
     "population": "{count, plural, zero {{count, number, ::compact-short .#} نسمة} one {{count, number, ::compact-short .#} نسمة} two {{count, number, ::compact-short .#} نسمة} few {{count, number, ::compact-short .#} نسمة} many {{count, number, ::compact-short .#} نسمة} other {{count, number, ::compact-short .#} نسمة}}",
-    "clearSearch": "مسح البحث"
+    "clearSearch": "مسح البحث",
+    "searchFor": "البحث عن «{term}»"
   },
   "AddressTypes": {
     "city": "مدينة",

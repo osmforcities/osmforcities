@@ -292,7 +292,8 @@
     "typeMoreChars": "{count, plural, one {Type one more character to search.} other {Type # more characters to search.}}",
     "searchHint": "Pick an area first, then search its datasets.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} person} other {{count, number, ::compact-short .#} people}}",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "searchFor": "Search for \"{term}\""
   },
   "AddressTypes": {
     "city": "City",

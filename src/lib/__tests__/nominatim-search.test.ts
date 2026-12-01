@@ -4,8 +4,9 @@ import saoPauloRaw from "./fixtures/nominatim-search-sao-paulo.json";
 import osascoRaw from "./fixtures/nominatim-search-osasco.json";
 import mexicoRaw from "./fixtures/nominatim-search-mexico.json";
 
-type Search = typeof import("@/lib/nominatim-search").searchAreasWithNominatim;
-let searchAreasWithNominatim: Search;
+type SearchModule = typeof import("@/lib/nominatim-search");
+let searchAreas: SearchModule["searchAreas"];
+let SearchBusyError: SearchModule["SearchBusyError"];
 
 function stubFetch(body: unknown) {
   const fetchMock = vi
@@ -17,13 +18,15 @@ function stubFetch(body: unknown) {
   return fetchMock;
 }
 
-describe("searchAreasWithNominatim", () => {
+const ids = (results: { id: number }[] | null) => results?.map((r) => r.id);
+
+describe("searchAreas", () => {
   beforeEach(async () => {
     // The helper refuses external calls under NODE_ENV=test; fetch is stubbed.
     vi.stubEnv("NODE_ENV", "development");
-    // Fresh module per test so the request throttle starts idle.
+    // Fresh module per test so the slot schedule and cache start empty.
     vi.resetModules();
-    ({ searchAreasWithNominatim } = await import("@/lib/nominatim-search"));
+    ({ searchAreas, SearchBusyError } = await import("@/lib/nominatim-search"));
   });
 
   afterEach(() => {
@@ -32,117 +35,189 @@ describe("searchAreasWithNominatim", () => {
     vi.unstubAllGlobals();
   });
 
-  it("requests extratags and the locale, without unused params", async () => {
+  it("requests extratags and the locale, with a User-Agent", async () => {
     const fetchMock = stubFetch([]);
-    await searchAreasWithNominatim("Paris", "pt-BR");
+    await searchAreas("  Paris  ", "pt-BR");
 
-    const url = new URL(fetchMock.mock.calls[0][0]);
+    const [requestUrl, init] = fetchMock.mock.calls[0];
+    const url = new URL(requestUrl);
     expect(url.searchParams.get("q")).toBe("Paris");
     expect(url.searchParams.get("extratags")).toBe("1");
     expect(url.searchParams.get("addressdetails")).toBe("1");
     expect(url.searchParams.get("accept-language")).toBe("pt-BR");
     expect(url.searchParams.has("polygon_geojson")).toBe(false);
-    expect(url.searchParams.has("osm_type")).toBe(false);
+    expect(init.headers["User-Agent"]).toMatch(/\S/);
   });
 
   it("collapses boundaries that are the same place", async () => {
     stubFetch(parisRaw);
-    expect((await searchAreasWithNominatim("Paris")).map((r) => r.osm_id)).toEqual([7444]);
+    expect(ids(await searchAreas("Paris", "en"))).toEqual([7444]);
 
     stubFetch(osascoRaw);
     vi.useFakeTimers();
-    const pending = searchAreasWithNominatim("Osasco");
+    const pending = searchAreas("Osasco", "en");
     await vi.advanceTimersByTimeAsync(1000);
-    expect((await pending).map((r) => r.osm_id)).toEqual([43713, 298470]);
+    expect(ids(await pending)).toEqual([43713, 298470]);
   });
 
   it("ranks cities before countries", async () => {
     stubFetch(mexicoRaw);
-    const results = await searchAreasWithNominatim("mexico");
-    expect(results.map((r) => r.osm_id)).toEqual([17483459, 114686]);
+    expect(ids(await searchAreas("mexico", "en"))).toEqual([17483459, 114686]);
   });
 
   it("drops non-relation results", async () => {
     stubFetch(saoPauloRaw);
-    const results = await searchAreasWithNominatim("São Paulo");
-    expect(results.map((r) => r.osm_id)).toEqual([298285, 298204]);
+    expect(ids(await searchAreas("São Paulo", "en"))).toEqual([298285, 298204]);
   });
 
   it("does not call Nominatim for fewer than 3 characters", async () => {
     const fetchMock = stubFetch([]);
-    expect(await searchAreasWithNominatim("Pa")).toEqual([]);
+    expect(await searchAreas(" Pa ", "en")).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("spaces requests at least one second apart", async () => {
-    vi.useFakeTimers();
-    const fetchMock = stubFetch([]);
+  describe("cache", () => {
+    it("serves a repeated term in the same language without a request", async () => {
+      const fetchMock = stubFetch(parisRaw);
+      await searchAreas("Paris", "en");
+      expect(ids(await searchAreas(" paris ", "en"))).toEqual([7444]);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
 
-    const first = searchAreasWithNominatim("Par");
-    const second = searchAreasWithNominatim("Pari");
-    const third = searchAreasWithNominatim("Paris");
+    it("keeps languages apart", async () => {
+      vi.useFakeTimers();
+      const fetchMock = stubFetch(parisRaw);
+      await searchAreas("Paris", "en");
+      const pending = searchAreas("Paris", "fr");
+      await vi.advanceTimersByTimeAsync(1000);
+      await pending;
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
 
-    await vi.advanceTimersByTimeAsync(0);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    it("returns null on a miss with cacheOnly, without a request", async () => {
+      const fetchMock = stubFetch(parisRaw);
+      expect(await searchAreas("Paris", "en", { cacheOnly: true })).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
 
-    await vi.advanceTimersByTimeAsync(999);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+      await searchAreas("Paris", "en");
+      expect(ids(await searchAreas("Paris", "en", { cacheOnly: true }))).toEqual([7444]);
+    });
 
-    await vi.advanceTimersByTimeAsync(1);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    it("caches an empty result", async () => {
+      const fetchMock = stubFetch([]);
+      await searchAreas("Nowhere", "en");
+      expect(await searchAreas("Nowhere", "en", { cacheOnly: true })).toEqual([]);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
 
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    it("expires after a day", async () => {
+      vi.useFakeTimers();
+      const fetchMock = stubFetch(parisRaw);
+      await searchAreas("Paris", "en");
+      vi.advanceTimersByTime(24 * 60 * 60 * 1000);
+      expect(await searchAreas("Paris", "en", { cacheOnly: true })).toBeNull();
+      await searchAreas("Paris", "en");
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
 
-    await Promise.all([first, second, third]);
+    it("does not cache a failed request", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(new Response("", { status: 503 }))
+      );
+      await expect(searchAreas("Paris", "en")).rejects.toThrow(/503/);
+      expect(await searchAreas("Paris", "en", { cacheOnly: true })).toBeNull();
+    });
   });
 
-  it("skips a queued search whose query was superseded", async () => {
-    vi.useFakeTimers();
-    const fetchMock = stubFetch([]);
-    const controller = new AbortController();
+  describe("rate", () => {
+    it("spaces requests one second apart by default", async () => {
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
 
-    const first = searchAreasWithNominatim("Par");
-    const stale = searchAreasWithNominatim(
-      "Pari",
-      "en",
-      controller.signal
-    ).catch((error: unknown) => error);
-    controller.abort();
+      const searches = [
+        searchAreas("Par", "en"),
+        searchAreas("Pari", "en"),
+        searchAreas("Paris", "en"),
+      ];
 
-    await vi.advanceTimersByTimeAsync(1000);
-    await first;
-    expect(await stale).toHaveProperty("name", "AbortError");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(999);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(fetchMock).toHaveBeenCalledTimes(3);
 
-  it("releases a superseded search's slot for the next search", async () => {
-    vi.useFakeTimers();
-    const fetchMock = stubFetch([]);
-    const controller = new AbortController();
+      await Promise.all(searches);
+    });
 
-    const first = searchAreasWithNominatim("Par");
-    let staleSettled = false;
-    const stale = searchAreasWithNominatim("Pari", "en", controller.signal)
-      .catch((error: unknown) => error)
-      .finally(() => {
-        staleSettled = true;
-      });
+    it("takes the interval from NOMINATIM_SEARCH_INTERVAL_MS", async () => {
+      vi.stubEnv("NOMINATIM_SEARCH_INTERVAL_MS", "500");
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
 
-    await vi.advanceTimersByTimeAsync(100);
-    controller.abort();
-    await vi.advanceTimersByTimeAsync(0);
-    // Rejects on abort, not after its slot would have opened.
-    expect(staleSettled).toBe(true);
+      const searches = [searchAreas("Par", "en"), searchAreas("Pari", "en")];
+      await vi.advanceTimersByTimeAsync(500);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      await Promise.all(searches);
+    });
 
-    const latest = searchAreasWithNominatim("Paris");
-    await vi.advanceTimersByTimeAsync(899);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    it("refuses a search that would queue longer than five seconds", async () => {
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
 
-    // Takes the freed slot at 1000ms instead of queueing behind it at 2000ms.
-    await vi.advanceTimersByTimeAsync(1);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+      const queued = ["aaa", "bbb", "ccc", "ddd", "eee", "fff"].map((term) =>
+        searchAreas(term, "en")
+      );
+      const refused = searchAreas("ggg", "en").catch((error: unknown) => error);
 
-    await Promise.all([first, stale, latest]);
+      expect(await refused).toBeInstanceOf(SearchBusyError);
+      expect(await refused).toHaveProperty("retryAfterMs", 6000);
+      await vi.advanceTimersByTimeAsync(5000);
+      await Promise.all(queued);
+      expect(fetchMock).toHaveBeenCalledTimes(6);
+    });
+
+    it("skips a queued search whose request was aborted", async () => {
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
+      const controller = new AbortController();
+
+      const first = searchAreas("Par", "en");
+      const stale = searchAreas("Pari", "en", {
+        signal: controller.signal,
+      }).catch((error: unknown) => error);
+      controller.abort();
+
+      await vi.advanceTimersByTimeAsync(1000);
+      await first;
+      expect(await stale).toHaveProperty("name", "AbortError");
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("releases an aborted search's slot for the next search", async () => {
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
+      const controller = new AbortController();
+
+      const first = searchAreas("Par", "en");
+      const stale = searchAreas("Pari", "en", {
+        signal: controller.signal,
+      }).catch((error: unknown) => error);
+
+      await vi.advanceTimersByTimeAsync(100);
+      controller.abort();
+      await stale;
+
+      const latest = searchAreas("Paris", "en");
+      await vi.advanceTimersByTimeAsync(899);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+
+      await Promise.all([first, latest]);
+    });
   });
 });

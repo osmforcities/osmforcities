@@ -12,14 +12,14 @@ import {
   Popover,
 } from "react-aria-components";
 import { Search, X } from "lucide-react";
-import { useNominatimAreas } from "@/hooks/useNominatimSearch";
+import { useAreaSearch } from "@/hooks/useAreaSearch";
 import type { AreaSearchResult as AreaSearchResultData } from "@/lib/area-search";
 import { AreaSearchResult } from "@/components/area-search-result";
 
 type SearchResultItem = AreaSearchResultData | SpecialSearchItem;
 
 type SpecialSearchItem = {
-  id: "no-results" | "error" | "loading" | "need-more-chars";
+  id: "no-results" | "error" | "loading" | "need-more-chars" | "search";
   name: string;
   displayName: "";
   osmType: "";
@@ -32,6 +32,7 @@ type SpecialSearchItem = {
 };
 
 const MIN_SEARCH_CHARS = 3;
+const NO_AREAS: AreaSearchResultData[] = [];
 
 /**
  * Creates a special search item with the given id and name
@@ -59,10 +60,12 @@ function NavSearch() {
 
   const [inputValue, setInputValue] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+  const [submittedTerm, setSubmittedTerm] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef(false);
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const term = inputValue.trim();
 
   // Debounce the search term with 500ms delay
   useEffect(() => {
@@ -70,9 +73,9 @@ function NavSearch() {
       clearTimeout(searchTimeoutRef.current);
     }
 
-    if (inputValue.length >= 3) {
+    if (term.length >= MIN_SEARCH_CHARS) {
       searchTimeoutRef.current = setTimeout(() => {
-        setDebouncedSearchTerm(inputValue);
+        setDebouncedSearchTerm(term);
       }, 500);
     } else {
       setDebouncedSearchTerm("");
@@ -83,22 +86,31 @@ function NavSearch() {
         clearTimeout(searchTimeoutRef.current);
       }
     };
-  }, [inputValue]);
+  }, [term]);
 
-  const {
-    data: areas = [],
-    isLoading,
-    error,
-  } = useNominatimAreas({
+  const cacheOnly = debouncedSearchTerm !== submittedTerm;
+  const { data, isLoading, error } = useAreaSearch({
     searchTerm: debouncedSearchTerm,
     language: locale,
+    cacheOnly,
     enabled: debouncedSearchTerm.length >= MIN_SEARCH_CHARS,
   });
+  const areas = data ?? NO_AREAS;
+  const notSearchedYet =
+    data === null && term.length >= MIN_SEARCH_CHARS && !isLoading;
+  const searchPrompt = t("searchFor", { term });
+
+  const submitSearch = () => {
+    if (term.length < MIN_SEARCH_CHARS) return;
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    setDebouncedSearchTerm(term);
+    setSubmittedTerm(term);
+  };
 
   const searchResults = useMemo((): SearchResultItem[] => {
     // Show "need more chars" message when input is 1-2 characters
-    if (inputValue.length > 0 && inputValue.length < MIN_SEARCH_CHARS) {
-      const charsNeeded = MIN_SEARCH_CHARS - inputValue.length;
+    if (term.length > 0 && term.length < MIN_SEARCH_CHARS) {
+      const charsNeeded = MIN_SEARCH_CHARS - term.length;
       return [
         createSpecialSearchItem(
           "need-more-chars",
@@ -108,13 +120,13 @@ function NavSearch() {
     }
 
     // Don't show dropdown for empty input
-    if (inputValue.length === 0) return [];
+    if (term.length === 0) return [];
 
     // Show loading state when:
     // 1. Input is >= 3 chars but debounced search hasn't triggered yet (debounce period)
     // 2. API is actually loading
     if (
-      (inputValue.length >= MIN_SEARCH_CHARS &&
+      (term.length >= MIN_SEARCH_CHARS &&
         debouncedSearchTerm.length < MIN_SEARCH_CHARS) ||
       isLoading
     ) {
@@ -128,17 +140,30 @@ function NavSearch() {
       return [createSpecialSearchItem("error", t("searchFailed"))];
     }
 
+    if (notSearchedYet) {
+      return [
+        createSpecialSearchItem("search", searchPrompt),
+      ];
+    }
+
     // Show no results when we have a valid search but no results
     if (areas.length === 0) {
       return [createSpecialSearchItem("no-results", t("noAreasFound"))];
     }
 
     return areas;
-  }, [inputValue, debouncedSearchTerm, areas, isLoading, error, t]);
+  }, [term, debouncedSearchTerm, areas, isLoading, error, notSearchedYet, searchPrompt, t]);
 
-  const handleInputChange = (value: string) => setInputValue(value);
+  const handleInputChange = (value: string) => {
+    if (value.trim() !== submittedTerm) setSubmittedTerm("");
+    setInputValue(value);
+  };
 
   const handleSelectionChange = (selectedKey: React.Key | null) => {
+    if (selectedKey === "search") {
+      submitSearch();
+      return;
+    }
     const selectedArea = areas.find(
       (area) => area.id.toString() === selectedKey
     );
@@ -151,6 +176,7 @@ function NavSearch() {
   const collapse = () => {
     setInputValue("");
     setDebouncedSearchTerm("");
+    setSubmittedTerm("");
     setIsExpanded(false);
   };
 
@@ -168,6 +194,12 @@ function NavSearch() {
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === "Escape") collapseToTrigger();
+    if (
+      event.key === "Enter" &&
+      !event.currentTarget.getAttribute("aria-activedescendant")
+    ) {
+      submitSearch();
+    }
   };
 
   if (!isExpanded) {
@@ -188,16 +220,18 @@ function NavSearch() {
     <div className="absolute inset-0 z-10 flex flex-col justify-center bg-white px-3 md:static md:flex-1 md:px-0">
       {/* Screen reader announcements for search state changes */}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {inputValue.length > 0 &&
-          inputValue.length < MIN_SEARCH_CHARS &&
+        {term.length > 0 &&
+          term.length < MIN_SEARCH_CHARS &&
           t("typeMoreChars", {
-            count: MIN_SEARCH_CHARS - inputValue.length,
+            count: MIN_SEARCH_CHARS - term.length,
           } as Parameters<typeof t>[1])}
         {isLoading && t("searching")}
         {error && t("searchFailed")}
         {areas.length > 0 && t("areasFound", { count: areas.length })}
-        {areas.length === 0 &&
-          inputValue.length >= MIN_SEARCH_CHARS &&
+        {notSearchedYet && searchPrompt}
+        {!notSearchedYet &&
+          areas.length === 0 &&
+          term.length >= MIN_SEARCH_CHARS &&
           !isLoading &&
           !error &&
           t("noAreasFound")}
@@ -207,6 +241,7 @@ function NavSearch() {
         items={searchResults}
         inputValue={inputValue}
         onInputChange={handleInputChange}
+        selectedKey={null}
         onSelectionChange={handleSelectionChange}
         allowsEmptyCollection
         menuTrigger="input"
@@ -226,9 +261,9 @@ function NavSearch() {
               if (inputValue === "" && !stillInside) collapse();
             }}
             className={`w-full px-3 py-1.5 text-sm border-0 rounded-s focus:outline-none bg-white transition-all duration-150 ${
-              inputValue.length > 0 && inputValue.length < MIN_SEARCH_CHARS
+              term.length > 0 && term.length < MIN_SEARCH_CHARS
                 ? "text-gray-500"
-                : inputValue.length >= MIN_SEARCH_CHARS
+                : term.length >= MIN_SEARCH_CHARS
                 ? "text-gray-900"
                 : ""
             }`}
@@ -243,7 +278,7 @@ function NavSearch() {
           </Button>
         </div>
 
-        {inputValue.length > 0 && (
+        {term.length > 0 && (
           <Popover
             className="mt-1 bg-white border border-gray-200 rounded-[4px] shadow-xl z-50 max-h-80 overflow-y-auto"
             style={{ width: "var(--trigger-width)" }}
@@ -262,6 +297,20 @@ function NavSearch() {
                       {item.id === "no-results" && (
                         <p className="mt-0.5 text-xs">{t("searchHint")}</p>
                       )}
+                    </ListBoxItem>
+                  );
+                }
+
+                if (item.id === "search") {
+                  return (
+                    <ListBoxItem
+                      key={item.id}
+                      id={item.id}
+                      textValue={inputValue}
+                      className="flex cursor-pointer items-center px-4 py-2.5 text-sm text-gray-900 data-[focused]:bg-olive-100 data-[hovered]:bg-olive-100"
+                    >
+                      <Search className="me-2 h-4 w-4 text-gray-500" aria-hidden />
+                      {item.name}
                     </ListBoxItem>
                   );
                 }
