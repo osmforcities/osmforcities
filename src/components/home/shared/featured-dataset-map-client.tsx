@@ -8,7 +8,6 @@ import { Link } from "react-aria-components";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { mapStyle } from "@/lib/map-tiles";
-import { MapZoomControl } from "@/components/ui/map-zoom-control";
 import { getTemplateIcon } from "@/lib/category-icons";
 import { computeInitialViewState } from "@/lib/utils";
 import type { InitialViewState } from "@/lib/utils";
@@ -127,12 +126,7 @@ export function FeaturedDatasetMapClient({
         ref={mapRef}
         mapStyle={mapStyle}
         initialViewState={computeInitialViewState(area, null)}
-        dragPan
-        scrollZoom={false}
-        dragRotate={false}
-        doubleClickZoom
-        touchZoomRotate
-        keyboard
+        interactive={false}
         reuseMaps
         style={{ width: "100%", height: "100%" }}
       >
@@ -145,8 +139,19 @@ export function FeaturedDatasetMapClient({
             templateId={templateId}
           />
         )}
-        <MapZoomControl />
       </Map>
+
+      {/* The card below is the accessible link, this one only widens the click target */}
+      <a
+        href={href}
+        aria-hidden
+        tabIndex={-1}
+        className="group/map absolute inset-0 cursor-pointer"
+      >
+        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/90 px-3 py-1.5 text-sm font-medium text-neutral-900 opacity-0 shadow transition-opacity group-hover/map:opacity-100 dark:bg-neutral-900/90 dark:text-neutral-100">
+          {t("viewDataset")}
+        </span>
+      </a>
 
       {tiles && (
         // physical-direction: the map is not mirrored, so overlays keep its corners
