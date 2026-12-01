@@ -1,6 +1,14 @@
 import { z } from "zod";
-import { GeoJSONFeatureCollectionSchema } from "@/types/geojson";
 import { RECENCY_BANDS } from "@/lib/dataset-recency";
+// The column is a plain string in Prisma, so rows are narrowed here when read
+export const TilesStateSchema = z.enum(["counting", "pending", "done", "failed"]);
+export type TilesState = z.infer<typeof TilesStateSchema>;
+
+export function withTilesState<T extends { tilesState: string | null }>(
+  row: T
+): Omit<T, "tilesState"> & { tilesState: TilesState | null } {
+  return { ...row, tilesState: TilesStateSchema.nullable().parse(row.tilesState) };
+}
 
 export const RecencyBandsSchema = z
   .array(z.number().int().nonnegative())
@@ -12,6 +20,9 @@ export const GeometryMixSchema = z.object({
   areas: z.number().int().nonnegative(),
   lineKm: z.number().nonnegative(),
   areaKm2: z.number().nonnegative(),
+  pointsPerKm2: z.number().nonnegative().optional(),
+  areasPerKm2: z.number().nonnegative().optional(),
+  cellOverlap: z.array(z.tuple([z.number().positive(), z.number().nonnegative()])).optional(),
 });
 export type GeometryMix = z.infer<typeof GeometryMixSchema>;
 
@@ -90,14 +101,15 @@ export const DatasetSchema = z.object({
   cityName: z.string(),
   isActive: z.boolean(),
   lastChecked: z.coerce.date().nullable(),
-  // Latest tile-bake job state ("pending" | "done" | "failed"); optional so
-  // card-shaped selects that don't fetch it still parse.
-  tilesState: z.string().nullable().optional(),
+  // Optional so card-shaped selects that don't fetch it still parse
+  tilesState: TilesStateSchema.nullable().optional(),
   // The bake in progress (tiles-status polling); serving never reads it
   tilesJobId: z.string().nullable().optional(),
   // The archive the map renders: /api/tiles/{tilesServedJobId}.pmtiles. Moves
   // only when a bake lands (blue/green)
   tilesServedJobId: z.string().nullable().optional(),
+  // When the served archive's Bake landed: the clock its age colours read against
+  tilesUpdatedAt: z.coerce.date().nullable().optional(),
   // The geojson itself never reaches the page; this gates the export button
   hasGeojson: z.boolean(),
   dataCount: z.number(),
@@ -135,7 +147,6 @@ export const DatasetSchema = z.object({
     bounds: z.string().nullable(),
     centerLat: z.number().nullish(),
     centerLon: z.number().nullish(),
-    geojson: GeoJSONFeatureCollectionSchema.nullable(),
   }),
   savedBy: z
     .array(

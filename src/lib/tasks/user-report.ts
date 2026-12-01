@@ -282,7 +282,7 @@ export async function generateNextUserReport(): Promise<{
     ds.changedInPeriod && ds.lastChanged ? [ds.lastChanged.getTime()] : []
   );
   const latestChangeDate =
-    changedTimes.length > 0 ? new Date(Math.max(...changedTimes)).toLocaleDateString() : null;
+    changedTimes.length > 0 ? new Date(Math.max(...changedTimes)).toLocaleDateString(userLocale) : null;
 
   return {
     userId: user.id,

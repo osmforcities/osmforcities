@@ -2,9 +2,7 @@
  * Feature edit-age buckets shared by the map paint expressions, the legend
  * counts, and the age visibility filter.
  *
- * Tile features carry a numeric `_ts` (epoch seconds, baked by the tiler); the
- * 7/30/90-day buckets are computed at render time against `now`, so colours
- * stay live.
+ * Tile features carry a numeric `_ts` (epoch seconds, baked by the tiler).
  *
  * These are the map's buckets — deliberately distinct from the stats panel's
  * recency bands (dataset-recency.ts); do not unify them.
@@ -30,16 +28,25 @@ export type AgeCategoryValues<T> = Record<AgeCategory, T>;
 
 const DAY_S = 86_400;
 
-/** Epoch seconds from the stamped `_ts`, else from the OSM meta timestamp of a tile hit (`@timestamp`) or of stored geojson (`timestamp`) */
+/** Epoch seconds from the stamped `_ts`, else from the tile hit's OSM meta timestamp (`@timestamp`) */
 export function featureTs(feature: Feature): number | undefined {
   const stamped = feature.properties?.[AGE_TS_KEY];
   if (typeof stamped === "number" && Number.isFinite(stamped)) return stamped;
 
-  const raw =
-    feature.properties?.["@timestamp"] || feature.properties?.timestamp;
+  const raw = feature.properties?.["@timestamp"];
   if (!raw) return undefined;
   const ms = new Date(raw).getTime();
   return isNaN(ms) ? undefined : Math.floor(ms / 1000);
+}
+
+/** The clock every age bucket reads against, null before the first Bake lands */
+export function bakeClockS(
+  bakeLandedAt: Date | string | null | undefined
+): number | null {
+  if (!bakeLandedAt) return null;
+  const ms =
+    typeof bakeLandedAt === "string" ? Date.parse(bakeLandedAt) : bakeLandedAt.getTime();
+  return Number.isFinite(ms) ? ms / 1000 : null;
 }
 
 /**
@@ -49,27 +56,27 @@ export function featureTs(feature: Feature): number | undefined {
  */
 export function ageStep<T>(
   values: AgeCategoryValues<T>,
-  nowMs = Date.now()
+  clockS: number | null
 ): T | unknown[] {
   const veryOld = values["very-old"];
   if (
-    values.recent === veryOld &&
-    values.medium === veryOld &&
-    values.older === veryOld
+    clockS === null ||
+    (values.recent === veryOld &&
+      values.medium === veryOld &&
+      values.older === veryOld)
   ) {
     return veryOld;
   }
-  const nowS = nowMs / 1000;
   const [recentDays, mediumDays, olderDays] = AGE_BUCKET_DAYS;
   return [
     "step",
     ["number", ["get", AGE_TS_KEY], 0],
     veryOld,
-    nowS - olderDays * DAY_S,
+    clockS - olderDays * DAY_S,
     values.older,
-    nowS - mediumDays * DAY_S,
+    clockS - mediumDays * DAY_S,
     values.medium,
-    nowS - recentDays * DAY_S,
+    clockS - recentDays * DAY_S,
     values.recent,
   ];
 }

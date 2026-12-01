@@ -31,7 +31,7 @@ const surfaceCategories: LegendCategory[] = [
   { id: "concrete", label: "concrete", color: PALETTES.categorical.tableau10[2], count: 96 },
   { id: "sand", label: "sand", color: PALETTES.categorical.tableau10[3], count: 12 },
   { id: OTHER_CATEGORY, label: "Other", color: PALETTES.categorical.other, count: 31 },
-  { id: MISSING_CATEGORY, label: "Not specified", color: PALETTES.categorical.missing, count: 1406, muted: true },
+  { id: MISSING_CATEGORY, label: "Not specified", color: PALETTES.categorical.missingRing, count: 1406, muted: true, hollow: true },
 ];
 
 /** Stateful wrapper so toggles and view switches work in the story canvas. */
@@ -98,6 +98,18 @@ export const TagViewWithOtherAndMissing: Story = {
     onViewChange: fn(),
     onToggle: fn(),
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const swatch = (name: RegExp) =>
+      canvas
+        .getByRole("checkbox", { name })
+        .closest("label")!
+        .querySelector<HTMLElement>("span[aria-hidden]")!;
+    const missing = canvas.getByRole("checkbox", { name: /Not specified/ });
+    await expect(missing).toBeChecked();
+    await expect(swatch(/Not specified/).style.backgroundColor).toBe("rgb(255, 255, 255)");
+    await expect(swatch(/asphalt/).style.backgroundColor).not.toBe("rgb(255, 255, 255)");
+  },
 };
 
 export const SomeCategoriesHidden: Story = {
@@ -119,6 +131,45 @@ export const AllHidden: Story = {
     hiddenIds: new Set(surfaceCategories.map((c) => c.id)),
     onViewChange: fn(),
     onToggle: fn(),
+  },
+};
+
+const expectOffsetRing = (element: Element) =>
+  expect(getComputedStyle(element).boxShadow).toMatch(
+    /rgb\(255, 255, 255\) 0px 0px 0px 2px, rgb\(\d+, \d+, \d+\) 0px 0px 0px 4px/
+  );
+
+/** Tab focus draws the ring with a white gap, so it reads apart from the card. */
+export const KeyboardFocus: Story = {
+  args: {
+    views: [ageView, surfaceView],
+    activeViewId: "age",
+    categories: ageCategories,
+    hiddenIds: new Set<string>(),
+    onViewChange: fn(),
+    onToggle: fn(),
+  },
+  play: async ({ canvas }) => {
+    await userEvent.tab();
+    const viewSelect = canvas.getByRole("combobox", { name: "Color by" });
+    await expect(viewSelect).toHaveFocus();
+    await expectOffsetRing(viewSelect);
+
+    await userEvent.tab();
+    const collapse = canvas.getByRole("button", { name: "Hide legend" });
+    await expect(collapse).toHaveFocus();
+    await expectOffsetRing(collapse);
+
+    await userEvent.tab();
+    const firstRow = canvas.getByRole("checkbox", { name: /7 days ago/ });
+    await expect(firstRow).toHaveFocus();
+    await expectOffsetRing(canvas.getByText("≤ 7 days ago").closest("label")!);
+
+    await userEvent.click(collapse);
+    await userEvent.tab();
+    const expand = canvas.getByRole("button", { name: "Show legend" });
+    await expect(expand).toHaveFocus();
+    await expectOffsetRing(expand);
   },
 };
 

@@ -126,7 +126,8 @@
     "tilesStageConverting": "Préparation des données",
     "tilesNoteConverting": "Transformation du téléchargement en formes que la carte peut dessiner.",
     "tilesStageBaking": "Construction de la carte",
-    "tilesNoteBaking": "Presque fini. La carte s'ouvre toute seule à la fin.",
+    "tilesNoteBaking": "La carte s'ouvre toute seule à la fin. Les grandes zones peuvent prendre du temps.",
+    "tilesWaited": "{minutes, plural, one {En attente depuis # minute.} other {En attente depuis # minutes.}}",
     "tilesStageCounting": "Vérification de la taille",
     "tilesStageCountingCold": "Vérification en cours, grande zone",
     "tilesNoteCounting": "Comptage des éléments présents dans cette zone.",
@@ -134,14 +135,14 @@
     "stateBakeFailed": "Échec de la génération.",
     "stateTooLarge": "Trop volumineux pour être généré.",
     "stateNoData": "Pas encore de données.",
-    "stateCountTimedOut": "Le chargement des données a pris trop de temps.",
+    "stateCountFailed": "Le comptage des éléments a échoué.",
     "notifySub": "Enregistrer et être prévenu quand ce sera prêt",
     "notifySubIfAvailable": "Enregistrer et être prévenu s'il est disponible",
     "notifySubIfMapped": "Enregistrer et être prévenu s'il est cartographié",
     "savedTitle": "Enregistré",
     "notifyConfirmedSub": "Un e-mail vous préviendra quand ce sera prêt.",
     "tilesFailedDescription": "Rouvrez cette page plus tard pour réessayer.",
-    "countTimedOutDescription": "La zone est peut-être très grande ou le serveur occupé. Réessayez d'ici {minutes, plural, one {# minute} other {# minutes}} au plus.",
+    "countFailedDescription": "Réessayez d'ici {minutes, plural, one {# minute} other {# minutes}} au plus.",
     "backToHome": "Retour à l'accueil",
     "emptyDescription": "Ils n'existent peut-être pas ici, ou personne ne les a encore cartographiés dans OpenStreetMap.",
     "tooLargeDescription": "Ce jeu de données dépasse la capacité actuelle du serveur, ce qui est attendu pour les grandes métropoles ou les géométries très détaillées.",
@@ -233,7 +234,6 @@
     "signInNotice": "Ce site n'utilise pas de mots de passe. Nous vous enverrons un lien magique par e-mail pour vous connecter. En dehors de cela, nous ne vous écrivons qu'au sujet des jeux de données que vous enregistrez, et vous pouvez le désactiver dans les Préférences."
   },
   "AreaPage": {
-    "backToHome": "← Retour à l'accueil",
     "osmId": "ID OSM",
     "adminLevel": "Niveau administratif",
     "population": "Population",
@@ -289,7 +289,7 @@
     "searching": "Recherche...",
     "searchFailed": "La recherche a échoué, veuillez réessayer.",
     "areasFound": "{count, plural, one {# zone trouvée} other {# zones trouvées}}",
-    "typeMoreChars": "Saisissez {count} caractère{count, plural, one {} other {s}} de plus pour rechercher",
+    "typeMoreChars": "{count, plural, one {Saisissez un caractère de plus pour rechercher.} other {Saisissez # caractères de plus pour rechercher.}}",
     "searchHint": "Choisissez d’abord une zone, puis cherchez ses jeux de données.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitant} other {{count, number, ::compact-short .#} habitants}}",
     "clearSearch": "Effacer la recherche"
@@ -331,7 +331,6 @@
     "noAreasFound": "Aucune zone trouvée. Essayez un autre terme de recherche.",
     "boundingBox": "Emprise : [",
     "boundingBoxEnd": "]",
-    "viewOnOsm": "Voir sur OpenStreetMap →",
     "change": "Changer"
   },
   "CreateDatasetWizard": {
@@ -351,7 +350,6 @@
     "selectedTemplate": "Modèle sélectionné :"
   },
   "CreateDatasetPage": {
-    "backToHome": "← Retour à l'accueil",
     "createNewDataset": "Créer un nouveau jeu de données",
     "createDescription": "Suivez les étapes ci-dessous pour créer un nouveau jeu de données de suivi des données OpenStreetMap."
   },
@@ -707,8 +705,8 @@
     "description": "Découvrez les données ouvertes de villes du monde entier",
     "noDatasets": "Aucun jeu de données en vedette pour l'instant.",
     "noDatasetsFound": "Aucun jeu de données trouvé",
-    "seeAll": "Tout voir →",
-    "backToExplore": "← Retour à Explorer",
+    "seeAll": "Tout voir",
+    "backToExplore": "Retour à Explorer",
     "stats": {
       "features": "Éléments",
       "contributors": "Contributeurs",
@@ -1013,7 +1011,8 @@
       "broadleaved": "Feuillu",
       "needleleaved": "Résineux",
       "mixed": "Mixte",
-      "leafless": "Sans feuilles"
+      "leafless": "Sans feuilles",
+      "palm": "Palmier"
     },
     "leaf_cycle": {
       "evergreen": "Persistant",
@@ -1058,7 +1057,9 @@
       "customers": "Clients",
       "permissive": "Toléré",
       "designated": "Réservé",
-      "permit": "Sur autorisation"
+      "permit": "Sur autorisation",
+      "public": "Public",
+      "destination": "Riverains"
     },
     "public_bookcase:type": {
       "metal_cabinet": "Armoire métallique",
@@ -1161,7 +1162,8 @@
       "gravel": "Gravier",
       "ground": "Sol naturel",
       "dirt": "Terre",
-      "grass": "Herbe"
+      "grass": "Herbe",
+      "sand": "Sable"
     },
     "traffic_signals:sound": {
       "locate": "Localisation uniquement",
@@ -1282,6 +1284,60 @@
       "flush": "Affleurant",
       "raised": "Surélevé",
       "rolled": "Arrondi"
+    },
+    "water": {
+      "lake": "Lac",
+      "pond": "Étang",
+      "river": "Rivière",
+      "oxbow": "Bras mort",
+      "reservoir": "Réservoir",
+      "basin": "Bassin",
+      "canal": "Canal",
+      "wastewater": "Bassin d'eaux usées"
+    },
+    "wetland": {
+      "bog": "Tourbière",
+      "swamp": "Marécage",
+      "marsh": "Marais",
+      "wet_meadow": "Prairie humide",
+      "reedbed": "Roselière",
+      "mangrove": "Mangrove",
+      "saltmarsh": "Marais côtier",
+      "tidalflat": "Vasière"
+    },
+    "trees": {
+      "olive_trees": "Oliviers",
+      "coffea_plants": "Caféiers",
+      "oil_palms": "Palmiers à huile",
+      "apple_trees": "Pommiers",
+      "banana_plants": "Bananiers",
+      "tea_plants": "Théiers",
+      "coconut_palms": "Cocotiers",
+      "orange_trees": "Orangers"
+    },
+    "wheelchair": {
+      "designated": "Dédié"
+    },
+    "tactile_paving": {
+      "partial": "Partiel",
+      "incorrect": "Incorrect"
+    },
+    "crossing": {
+      "traffic_signals": "Avec feux",
+      "marked": "Marquée",
+      "uncontrolled": "Marquage seul",
+      "unmarked": "Sans marquage"
+    },
+    "sport": {
+      "soccer": "Football",
+      "tennis": "Tennis",
+      "basketball": "Basket-ball",
+      "table_tennis": "Tennis de table",
+      "athletics": "Athlétisme",
+      "boules": "Boules",
+      "multi": "Multisport",
+      "handball": "Handball",
+      "volleyball": "Volley-ball"
     }
   }
 }

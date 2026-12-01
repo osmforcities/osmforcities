@@ -126,7 +126,8 @@
     "tilesStageConverting": "Preparando los datos",
     "tilesNoteConverting": "Convirtiendo la descarga en formas que el mapa puede dibujar.",
     "tilesStageBaking": "Construyendo el mapa",
-    "tilesNoteBaking": "Ya casi está. El mapa se abre solo al terminar.",
+    "tilesNoteBaking": "El mapa se abre solo al terminar. Las áreas grandes pueden tardar.",
+    "tilesWaited": "{minutes, plural, one {Esperando desde hace # minuto.} other {Esperando desde hace # minutos.}}",
     "tilesStageCounting": "Comprobando el tamaño",
     "tilesStageCountingCold": "Aún comprobando, área grande",
     "tilesNoteCounting": "Contando cuántos elementos hay en esta área.",
@@ -134,14 +135,14 @@
     "stateBakeFailed": "Error al generar.",
     "stateTooLarge": "Demasiado grande para generar.",
     "stateNoData": "Aún sin datos.",
-    "stateCountTimedOut": "Los datos tardaron demasiado en cargar.",
+    "stateCountFailed": "Error al contar los elementos.",
     "notifySub": "Guardar y recibir un correo cuando esté listo",
     "notifySubIfAvailable": "Guardar y recibir un correo si queda disponible",
     "notifySubIfMapped": "Guardar y recibir un correo si se mapea",
     "savedTitle": "Guardado",
     "notifyConfirmedSub": "Recibirás un correo cuando el mapa esté listo.",
     "tilesFailedDescription": "Vuelve a abrir esta página más tarde para intentarlo de nuevo.",
-    "countTimedOutDescription": "Puede que el área sea muy grande o que el servidor esté ocupado. Inténtalo de nuevo en un máximo de {minutes, plural, one {# minuto} other {# minutos}}.",
+    "countFailedDescription": "Inténtalo de nuevo en un máximo de {minutes, plural, one {# minuto} other {# minutos}}.",
     "backToHome": "Volver al Inicio",
     "emptyDescription": "Puede que no existan aquí, o que nadie los haya mapeado aún en OpenStreetMap.",
     "tooLargeDescription": "Este conjunto de datos supera la capacidad actual del servidor, algo esperado en grandes áreas metropolitanas o con geometrías muy detalladas.",
@@ -233,7 +234,6 @@
     "signInNotice": "Este sitio no usa contraseñas. Te enviaremos un enlace mágico por email para iniciar sesión. Aparte de eso, solo te escribimos sobre los conjuntos de datos que guardes, y puedes desactivarlo en Preferencias."
   },
   "AreaPage": {
-    "backToHome": "← Volver al Inicio",
     "osmId": "ID OSM",
     "adminLevel": "Nivel Administrativo",
     "population": "Población",
@@ -289,7 +289,7 @@
     "searching": "Buscando...",
     "searchFailed": "La búsqueda falló, inténtalo de nuevo.",
     "areasFound": "{count, plural, one {# área encontrada} other {# áreas encontradas}}",
-    "typeMoreChars": "Escribe {count} carácter{count, plural, one {} other {es}} más para buscar",
+    "typeMoreChars": "{count, plural, one {Escribe un carácter más para buscar.} other {Escribe # caracteres más para buscar.}}",
     "searchHint": "Elige primero un área y luego busca sus conjuntos de datos.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitante} other {{count, number, ::compact-short .#} habitantes}}",
     "clearSearch": "Limpiar búsqueda"
@@ -331,7 +331,6 @@
     "noAreasFound": "No se encontraron áreas. Prueba un término de búsqueda diferente.",
     "boundingBox": "Caja Delimitadora: [",
     "boundingBoxEnd": "]",
-    "viewOnOsm": "Ver en OpenStreetMap →",
     "change": "Cambiar"
   },
   "CreateDatasetWizard": {
@@ -351,7 +350,6 @@
     "selectedTemplate": "Plantilla Seleccionada:"
   },
   "CreateDatasetPage": {
-    "backToHome": "← Volver al Inicio",
     "createNewDataset": "Crear Nuevo Conjunto de Datos",
     "createDescription": "Sigue los pasos a continuación para crear un nuevo conjunto de datos para rastrear datos de OpenStreetMap."
   },
@@ -716,8 +714,8 @@
     "description": "Descubre datos abiertos de ciudades de todo el mundo",
     "noDatasets": "Aún no hay conjuntos de datos destacados.",
     "noDatasetsFound": "No se encontraron conjuntos de datos",
-    "seeAll": "Ver todos →",
-    "backToExplore": "← Volver a Explorar",
+    "seeAll": "Ver todos",
+    "backToExplore": "Volver a Explorar",
     "stats": {
       "features": "Elementos",
       "contributors": "Colaboradores",
@@ -1022,7 +1020,8 @@
       "broadleaved": "Latifoliadas",
       "needleleaved": "Aciculifoliadas",
       "mixed": "Mixto",
-      "leafless": "Sin hojas"
+      "leafless": "Sin hojas",
+      "palm": "Palmera"
     },
     "leaf_cycle": {
       "evergreen": "Perenne",
@@ -1067,7 +1066,9 @@
       "customers": "Clientes",
       "permissive": "Permisivo",
       "designated": "Designado",
-      "permit": "Con permiso"
+      "permit": "Con permiso",
+      "public": "Público",
+      "destination": "Solo destino"
     },
     "public_bookcase:type": {
       "metal_cabinet": "Armario metálico",
@@ -1170,7 +1171,8 @@
       "gravel": "Grava",
       "ground": "Tierra",
       "dirt": "Tierra suelta",
-      "grass": "Césped"
+      "grass": "Césped",
+      "sand": "Arena"
     },
     "traffic_signals:sound": {
       "locate": "Solo localización",
@@ -1291,6 +1293,60 @@
       "flush": "Al ras",
       "raised": "Elevado",
       "rolled": "Redondeado"
+    },
+    "water": {
+      "lake": "Lago",
+      "pond": "Estanque",
+      "river": "Río",
+      "oxbow": "Brazo muerto",
+      "reservoir": "Embalse",
+      "basin": "Balsa de retención",
+      "canal": "Canal",
+      "wastewater": "Cuenca de aguas residuales"
+    },
+    "wetland": {
+      "bog": "Turbera",
+      "swamp": "Ciénaga",
+      "marsh": "Marisma",
+      "wet_meadow": "Prado húmedo",
+      "reedbed": "Juncal",
+      "mangrove": "Manglar",
+      "saltmarsh": "Saladar",
+      "tidalflat": "Llanura de marea"
+    },
+    "trees": {
+      "olive_trees": "Olivos",
+      "coffea_plants": "Cafetos",
+      "oil_palms": "Palmas aceiteras",
+      "apple_trees": "Manzanos",
+      "banana_plants": "Bananos",
+      "tea_plants": "Plantas de té",
+      "coconut_palms": "Cocoteros",
+      "orange_trees": "Naranjos"
+    },
+    "wheelchair": {
+      "designated": "Designado"
+    },
+    "tactile_paving": {
+      "partial": "Parcial",
+      "incorrect": "Incorrecto"
+    },
+    "crossing": {
+      "traffic_signals": "Con semáforo",
+      "marked": "Señalizado",
+      "uncontrolled": "Solo marcas viales",
+      "unmarked": "Sin señalizar"
+    },
+    "sport": {
+      "soccer": "Fútbol",
+      "tennis": "Tenis",
+      "basketball": "Baloncesto",
+      "table_tennis": "Tenis de mesa",
+      "athletics": "Atletismo",
+      "boules": "Petanca",
+      "multi": "Polideportivo",
+      "handball": "Balonmano",
+      "volleyball": "Voleibol"
     }
   }
 }

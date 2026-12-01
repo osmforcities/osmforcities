@@ -95,6 +95,10 @@ test.describe("Homepage hero on the tiles lane", () => {
             ],
             missing: 1,
           },
+          // A bake carries one dimension per filterable tag, in the template's order
+          ...["wheelchair", "outdoor_seating", "takeaway", "delivery", "diet:vegetarian"].map(
+            (key) => ({ key, kind: "tag", values: [], missing: 6 })
+          ),
         ],
       },
     });

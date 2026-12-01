@@ -13,6 +13,8 @@ import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
 import { TrackView } from "@/components/analytics/track-view";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getSaveLimit } from "@/lib/save-limit";
+import { datasetScreen, tilesBadge } from "@/lib/dataset-screen";
+import { withTilesState } from "@/schemas/dataset";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +42,10 @@ async function getSavedDatasets(userId: string) {
     orderBy: { createdAt: "desc" },
   });
 
-  return savedDatasets.map((save) => save.dataset);
+  return savedDatasets.map(({ dataset }) => ({
+    ...dataset,
+    tilesBadge: tilesBadge(datasetScreen(withTilesState(dataset))),
+  }));
 }
 
 export default async function Dashboard() {

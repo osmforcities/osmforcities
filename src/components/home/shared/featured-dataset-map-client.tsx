@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import Map from "react-map-gl/maplibre";
 import type { MapRef } from "react-map-gl/maplibre";
-import "maplibre-gl/dist/maplibre-gl.css";
+import "@/lib/maplibre-client";
 import { Link } from "react-aria-components";
 import { ArrowRight } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { mapStyle } from "@/lib/map-tiles";
 import { MapZoomControl } from "@/components/ui/map-zoom-control";
 import { getTemplateIcon } from "@/lib/category-icons";
@@ -20,14 +20,7 @@ import type { HeroTiles } from "@/lib/featured-hero";
 import type { Bbox } from "@/types/geojson";
 import { AoiBoundaryLayer } from "@/components/dataset/map/aoi-boundary-layer";
 import { CompactLegend } from "@/components/dataset/map/compact-legend";
-import { ageLegendRow } from "@/components/dataset/map/layers/map-style";
-import {
-  buildCuratedThemesFromDimensions,
-  buildLegendRows,
-  findOpeningTheme,
-} from "@/lib/curated-themes";
-import { tagLabel, tagValue, type MessageResolver } from "@/lib/tag-i18n";
-import { AGE_CATEGORY_ORDER } from "@/lib/feature-age";
+import { useMapLegend } from "@/components/dataset/map/use-map-legend";
 import { useAreaBoundary } from "@/hooks/useAreaBoundary";
 
 ensurePmtilesProtocol();
@@ -63,6 +56,7 @@ type FeaturedDatasetMapClientProps = {
   /** Template slug for the template-specific icon */
   templateId: string;
   defaultView: string | null;
+  filterableTags: string[];
   tiles: HeroTiles | null;
   stats: ProcessedDatasetStats;
   href: string;
@@ -76,44 +70,21 @@ export function FeaturedDatasetMapClient({
   category,
   templateId,
   defaultView,
+  filterableTags,
   tiles,
   stats,
   href,
 }: FeaturedDatasetMapClientProps) {
   const t = useTranslations("Home.featuredDataset");
-  const tMap = useTranslations("DatasetMap");
-  const tTagLabel = useTranslations("TagLabel") as unknown as MessageResolver;
-  const tTagValue = useTranslations("TagValue") as unknown as MessageResolver;
-  const locale = useLocale();
   const mapRef = useRef<MapRef | null>(null);
   const boundary = useAreaBoundary(areaId);
 
-  const storedDimensions = tiles?.filterDimensions;
-  const openingTheme = useMemo(() => {
-    if (!defaultView || !storedDimensions) return null;
-    return findOpeningTheme(
-      buildCuratedThemesFromDimensions(storedDimensions),
-      defaultView
-    );
-  }, [storedDimensions, defaultView]);
-
-  const legend = openingTheme
-    ? {
-        title: tagLabel(tTagLabel, openingTheme.field),
-        rows: buildLegendRows(openingTheme, {
-          localizeValue: (value) =>
-            tagValue(tTagValue, openingTheme.field, value),
-          locale,
-          otherLabel: tMap("legendOther"),
-          missingLabel: tMap("legendMissing"),
-        }),
-      }
-    : {
-        title: tMap("lastEditedLegend"),
-        rows: AGE_CATEGORY_ORDER.map((category) =>
-          ageLegendRow(category, tMap)
-        ),
-      };
+  const legend = useMapLegend({
+    filterableTags,
+    filterDimensions: tiles?.filterDimensions,
+    defaultView,
+    ageClockS: tiles?.ageClockS ?? null,
+  });
 
   // Client-side navigation swaps props without remounting the Map, so
   // initialViewState alone would keep the old view. area is read via
@@ -169,17 +140,17 @@ export function FeaturedDatasetMapClient({
         {tiles && (
           <TilesLayerGroup
             tilesUrl={tiles.url}
-            pointCount={tiles.pointCount}
-            curatedTheme={openingTheme}
+            profile={tiles.profile}
+            paint={legend.paint}
+            templateId={templateId}
           />
         )}
         <MapZoomControl />
       </Map>
 
-      {/* Bottom is owned by the info card on small screens, so the legend moves
-          to the top-right corner there (top-left holds the shared zoom control) */}
       {tiles && (
-        <div className="absolute end-3 top-3 sm:end-auto sm:start-4 sm:top-auto sm:bottom-4">
+        // physical-direction: the map is not mirrored, so overlays keep its corners
+        <div className="absolute right-3 top-3 sm:right-4 sm:top-4">
           <CompactLegend title={legend.title} rows={legend.rows} />
         </div>
       )}
@@ -187,6 +158,7 @@ export function FeaturedDatasetMapClient({
       <Link
         href={href}
         aria-label={`${title} — ${t("viewDataset")}`}
+        // physical-direction: the map is not mirrored, so overlays keep its corners
         className="group absolute bottom-12 right-4 block max-w-xs bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.1)] p-4 transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
       >
         <div className="flex items-center gap-3">
@@ -202,7 +174,7 @@ export function FeaturedDatasetMapClient({
           <ArrowRight
             aria-hidden
             strokeWidth={2.5}
-            className="shrink-0 w-5 h-5 text-neutral-500 transition-all group-hover:translate-x-0.5 group-hover:text-olive-600"
+            className="shrink-0 w-5 h-5 text-neutral-500 transition-all rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-olive-600"
           />
         </div>
       </Link>

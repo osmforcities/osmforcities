@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useNow, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -11,14 +11,11 @@ import {
   COUNT_REQUEST_TIMEOUT_MS,
   TIMEOUT_VERDICT_TTL_MINUTES,
 } from "@/lib/constants";
-
-type TilesStatus = {
-  state: "pending" | "done" | "failed" | "none";
-  stage?: string;
-  progress?: { bytes?: number; pct?: number } | null;
-};
+import type { WaitScreen } from "@/lib/dataset-screen";
+import type { TilesStatus } from "@/types/api";
 
 const POLL_MS = 4000;
+const MINUTE_MS = 60_000;
 
 /**
  * The stages a person waits through. Counting is the app's own size probe,
@@ -46,14 +43,8 @@ type DatasetWaitPageProps = {
   areaId: number;
   categoryHref: string;
   summary?: ReactNode;
-  /**
-   * Counting is the probe before any bake; baking polls the tiler.
-   * Failed is retried by a later visit (or tick, once saved); timedOut is
-   * Overpass giving up on the count.
-   */
-  mood: "counting" | "baking" | "failed" | "timedOut";
-  /** Overrides when counting switches to the large-area label. */
-  coldAfterMs?: number;
+  /** Failed retries on a later visit or tick; countFailed after TIMEOUT_VERDICT_TTL_MINUTES. */
+  mood: WaitScreen;
   /** The save-and-email button. Nothing renders in its place without it. */
   notify?: ReactNode;
 };
@@ -73,20 +64,20 @@ export function DatasetWaitPage({
   categoryHref,
   summary,
   mood,
-  coldAfterMs = COUNT_REQUEST_TIMEOUT_MS,
   notify,
 }: DatasetWaitPageProps) {
   const t = useTranslations("DatasetPage");
   const format = useFormatter();
+  const now = useNow({ updateInterval: MINUTE_MS / 2 });
   const router = useRouter();
   const baking = mood === "baking";
   const [cold, setCold] = useState(false);
 
   useEffect(() => {
     if (mood !== "counting") return;
-    const timer = setTimeout(() => setCold(true), coldAfterMs);
+    const timer = setTimeout(() => setCold(true), COUNT_REQUEST_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [mood, coldAfterMs]);
+  }, [mood]);
 
   // A fetch error leaves data unset, so the interval keeps firing through
   // transient blips and stops only on a terminal state.
@@ -97,7 +88,7 @@ export function DatasetWaitPage({
       // The cron deleted the row: the refresh recreates it
       if (response.status === 404) return { state: "failed" };
       if (!response.ok) throw new Error(String(response.status));
-      return response.json();
+      return response.json() as Promise<TilesStatus>;
     },
     enabled: baking || (mood === "counting" && !!datasetId),
     refetchInterval: (query) => {
@@ -126,13 +117,16 @@ export function DatasetWaitPage({
         : isStage(reported)
           ? reported
           : "queued";
-  // Fetching reports bytes, not a percentage: the total is unknown until the
-  // fetch ends, so only the last two stages give the bar a value.
+  // Fetching reports bytes with no total, and baking runs several tippecanoe
+  // passes that each restart from 0, so only converting gives the bar a value.
   const pct = bakeLanded
     ? 100
-    : stage === "converting" || stage === "baking"
+    : stage === "converting"
       ? (status?.progress?.pct ?? 0)
       : undefined;
+  const elapsedMinutes = status?.startedAt
+    ? Math.floor((now.getTime() - Date.parse(status.startedAt)) / MINUTE_MS)
+    : 0;
   const mb = status?.progress?.bytes
     ? Math.round(status.progress.bytes / (1024 * 1024))
     : null;
@@ -141,19 +135,20 @@ export function DatasetWaitPage({
     stage === "counting" && cold ? "tilesStageCountingCold" : STAGES[stage].name
   );
   const stagePercent =
-    stage === "converting" || stage === "baking"
-      ? format.number(Math.round(pct ?? 0) / 100, { style: "percent" })
+    pct !== undefined
+      ? format.number(Math.round(pct) / 100, { style: "percent" })
       : null;
 
-  // One plain sentence on what the stage does. The megabytes live here, not
-  // in the label, so the label stays one short line.
-  const stageNote = t(STAGES[stage].note, { mb: mb ?? 0 });
+  // Minutes and megabytes stay out of the label so it fits one short line
+  const waited =
+    elapsedMinutes >= 1 ? `${t("tilesWaited", { minutes: elapsedMinutes })} ` : "";
+  const stageNote = waited + t(STAGES[stage].note, { mb: mb ?? 0 });
 
   const failure =
-    mood === "timedOut"
+    mood === "countFailed"
       ? {
-          lead: t("stateCountTimedOut"),
-          description: t("countTimedOutDescription", {
+          lead: t("stateCountFailed"),
+          description: t("countFailedDescription", {
             minutes: TIMEOUT_VERDICT_TTL_MINUTES,
           }),
         }
@@ -174,10 +169,7 @@ export function DatasetWaitPage({
           !failure && (
             <div className="space-y-3">
               <ProgressBar value={pct} label={stageName} />
-              {/* Only the stage name is announced. The percentage and the
-                  note's megabytes change on every poll, and the bar already
-                  carries the percentage. The live span stays mounted across
-                  stages, a freshly mounted one is not announced. */}
+              {/* Only the stage name is announced: the rest changes every poll, and a freshly mounted live span is not */}
               <p className="text-lg font-semibold text-gray-900 tabular-nums">
                 <span aria-live="polite">{stageName}</span>
                 {stagePercent && (

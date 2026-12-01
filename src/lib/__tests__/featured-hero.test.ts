@@ -15,12 +15,23 @@ const lanesDimension: FilterDimension = {
   missing: 0,
 };
 
+const BAKE_ISO = "2026-11-29T12:00:00.000Z";
+
 const servedRow = {
   tilesServedJobId: "ds-1-3",
+  tilesUpdatedAt: new Date(BAKE_ISO),
   dataCount: 500,
   bbox: [4.7, 52.2, 5.1, 52.5],
   stats: {
-    geometryMix: { points: 12, lines: 0, areas: 488, lineKm: 0, areaKm2: 3 },
+    geometryMix: {
+      points: 12,
+      lines: 0,
+      areas: 488,
+      lineKm: 0,
+      areaKm2: 3,
+      pointsPerKm2: 40,
+      areasPerKm2: 900,
+    },
     filterDimensions: [surfaceDimension, lanesDimension],
   },
 };
@@ -40,18 +51,29 @@ describe("heroTiles", () => {
     expect(heroTiles({ ...servedRow, tilesServedJobId: null })).toBeNull();
   });
 
-  it("points at the served archive with the stored point count, bbox and dimensions", () => {
+  it("points at the served archive with the stored local density, bbox, dimensions and Bake clock", () => {
     expect(heroTiles(servedRow)).toEqual({
       url: "pmtiles:///api/tiles/ds-1-3.pmtiles",
-      pointCount: 12,
+      profile: expect.objectContaining({ pointsPerKm2: 40, areasPerKm2: 900, meanAreaKm2: 3 / 488 }),
       bbox: [4.7, 52.2, 5.1, 52.5],
       filterDimensions: [surfaceDimension, lanesDimension],
+      ageClockS: Date.parse(BAKE_ISO) / 1000,
     });
   });
 
-  it("falls back to dataCount and no dimensions when stats are missing", () => {
+  it("reads the Bake clock from the cached row's ISO string", () => {
+    expect(heroTiles({ ...servedRow, tilesUpdatedAt: BAKE_ISO })?.ageClockS).toBe(
+      Date.parse(BAKE_ISO) / 1000
+    );
+  });
+
+  it("falls back to a density over the bbox and no dimensions when stats are missing", () => {
     expect(heroTiles({ ...servedRow, stats: null })).toMatchObject({
-      pointCount: 500,
+      // 4 x 500 features over a bbox of about 902 km2
+      profile: {
+        pointsPerKm2: expect.closeTo(2.22, 2),
+        areasPerKm2: expect.closeTo(2.22, 2),
+      },
       filterDimensions: [],
     });
   });

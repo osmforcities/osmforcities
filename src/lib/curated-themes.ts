@@ -4,18 +4,21 @@ import type {
 } from "maplibre-gl";
 import type { FilterDimension } from "./filter-dimensions";
 import { AGE_CATEGORY_ORDER, ageStep } from "./feature-age";
-import { PALETTES } from "./map-palettes";
+import {
+  colorDistance,
+  PALETTES,
+  rampColor,
+  RANK_COLORS,
+  TAG_VALUE_COLORS,
+  YES_NO_COLORS,
+  type ValueColors,
+} from "./map-palettes";
 
-/**
- * A curated categorical theme for an allow-listed tag. Unlike the old
- * auto-detected themes, curation means the tag was explicitly approved as
- * meaningful to color by — no scoring, no coverage gating.
- */
 export type CuratedTheme = {
   field: string;
   /** lowercased value -> color, for topValues only */
   colorMap: Map<string, string>;
-  /** Top values by count, dominant casing preserved for display */
+  /** The colored values: by count, ascending numbers, or a fixed list's values then others by count */
   topValues: Array<{ value: string; count: number }>;
   /** Features whose value falls beyond topValues */
   otherCount: number;
@@ -33,6 +36,7 @@ export type LegendCategory = {
   count: number;
   /** De-emphasize the label (synthetic rows like "Missing"). */
   muted?: boolean;
+  hollow?: boolean;
 };
 
 /** Legend/category ids for the synthetic buckets of a tag view. */
@@ -42,27 +46,20 @@ export const MISSING_CATEGORY = "__missing__";
 /** Values per theme that get their own color + legend row. */
 export const TOP_VALUES_COUNT = 8;
 
-/** A value is numeric if it is an integer or decimal (e.g. capacity "12"). */
-const NUMERIC_VALUE = /^-?\d+(\.\d+)?$/;
+const NUMBER_WITH_UNIT = /^(-?\d+(?:\.\d+)?)\s*(mph|km\/h|knots)?$/i;
+const TO_KMH: Record<string, number> = { mph: 1.609, knots: 1.852 };
 
-/** True when the dimension is numeric — every shown value parses as a number. */
-export function isNumericValues(
-  values: Array<{ value: string; count: number }>
-): boolean {
-  return values.length > 0 && values.every((v) => NUMERIC_VALUE.test(v.value));
+// A few words (maxspeed=walk) must not turn a numeric tag categorical; they go to Other
+const MIN_NUMERIC_SHARE = 0.8;
+
+export function numericValue(value: string): number | null {
+  const match = NUMBER_WITH_UNIT.exec(value.trim());
+  if (!match) return null;
+  return Number(match[1]) * (TO_KMH[match[2]?.toLowerCase() ?? ""] ?? 1);
 }
 
-/**
- * Order legend rows for display: numeric fields ascending (2,4,6,...), otherwise
- * keep the incoming count-desc order (the component re-sorts categorical rows by
- * localized label). Returns a new array only when it sorts.
- */
-export function sortForDisplay(
-  values: Array<{ value: string; count: number }>
-): Array<{ value: string; count: number }> {
-  if (!isNumericValues(values)) return values;
-  return [...values].sort((a, b) => Number(a.value) - Number(b.value));
-}
+const countOf = (values: Array<{ count: number }>) =>
+  values.reduce((sum, v) => sum + v.count, 0);
 
 export function buildCuratedThemesFromDimensions(
   dimensions: FilterDimension[]
@@ -70,35 +67,93 @@ export function buildCuratedThemesFromDimensions(
   return dimensions
     .filter((dim) => dim.kind === "tag")
     .map((dim) => {
-      // Keep the top values (dim.values is count-desc); sortForDisplay orders
-      // numeric fields ascending and leaves categorical ones for the component.
+      const fixedColors = Object.hasOwn(TAG_VALUE_COLORS, dim.key) ? TAG_VALUE_COLORS[dim.key] : undefined;
+      if (fixedColors) return buildFixedColorTheme(dim, fixedColors);
+
       const selected = dim.values.slice(0, TOP_VALUES_COUNT);
-      const topValues = sortForDisplay(selected);
-      // sortForDisplay returns a new array only for numeric fields (it sorts
-      // them); an identical reference means categorical, so the component
-      // re-sorts those by localized label instead.
-      const presorted = topValues !== selected;
-      const otherCount = dim.values
-        .slice(TOP_VALUES_COUNT)
-        .reduce((sum, v) => sum + v.count, 0);
-      const colorMap = new Map(
-        topValues.map((v, i) => [
-          v.value.toLowerCase(),
-          PALETTES.categorical.tableau10[i],
-        ])
-      );
+      const numbers = selected.flatMap(({ value, count }) => {
+        const number = numericValue(value);
+        return number === null ? [] : [{ value, count, number }];
+      });
+      const isNumeric =
+        numbers.length >= 2 && countOf(numbers) >= MIN_NUMERIC_SHARE * countOf(selected);
+      const topValues = isNumeric
+        ? numbers.sort((a, b) => a.number - b.number)
+        : selected;
       return {
         field: dim.key,
-        colorMap,
+        colorMap: isNumeric ? assignRampColors(numbers) : assignRankColors(selected),
         topValues,
-        otherCount,
+        otherCount: countOf(dim.values) - countOf(topValues),
         missingCount: dim.missing,
-        presorted,
+        presorted: isNumeric,
       };
     });
 }
 
-// Skips an all-missing theme, which would open on an empty legend
+function assignRampColors(
+  numbers: Array<{ value: string; number: number }>
+): Map<string, string> {
+  const all = numbers.map((n) => n.number);
+  const [low, high] = [Math.min(...all), Math.max(...all)];
+  const position = (number: number) => (number - low) / (high - low || 1);
+  return new Map(numbers.map(({ value, number }) => [value.toLowerCase(), rampColor(position(number))]));
+}
+
+function assignRankColors(
+  values: Array<{ value: string; count: number }>
+): Map<string, string> {
+  let nextRankColor = 0;
+  return new Map(
+    values.map(({ value }) => {
+      const lower = value.toLowerCase();
+      const color = Object.hasOwn(YES_NO_COLORS, lower)
+        ? YES_NO_COLORS[lower]
+        : RANK_COLORS[nextRankColor++];
+      return [lower, color];
+    })
+  );
+}
+
+// A rank color this close to a listed color in the same legend would read as that value
+export const MIN_FALLBACK_DISTANCE = 20;
+
+// Rare off-list values (crossing=zebra) stay in Other instead of growing the legend
+const MIN_FALLBACK_SHARE = 0.01;
+
+function buildFixedColorTheme(
+  dim: FilterDimension,
+  fixedColors: ValueColors
+): CuratedTheme {
+  const listOrder = Object.keys(fixedColors);
+  const listPosition = (value: string) => listOrder.indexOf(value.toLowerCase());
+  const selected = dim.values.slice(0, TOP_VALUES_COUNT);
+  const listed = selected
+    .filter((v) => listPosition(v.value) !== -1)
+    .sort((a, b) => listPosition(a.value) - listPosition(b.value));
+  const listedColors = listed.map((v) => fixedColors[v.value.toLowerCase()]);
+  const fallbackColors = RANK_COLORS.filter((color) =>
+    listedColors.every((listedColor) => colorDistance(color, listedColor) >= MIN_FALLBACK_DISTANCE)
+  );
+  const minCount = MIN_FALLBACK_SHARE * countOf(dim.values);
+  const unlisted = selected
+    .filter((v) => listPosition(v.value) === -1 && v.count >= minCount)
+    .slice(0, fallbackColors.length);
+  const topValues = [...listed, ...unlisted];
+  return {
+    field: dim.key,
+    colorMap: new Map([
+      ...listed.map(({ value }, i): [string, string] => [value.toLowerCase(), listedColors[i]]),
+      ...unlisted.map(({ value }, i): [string, string] => [value.toLowerCase(), fallbackColors[i]]),
+    ]),
+    topValues,
+    otherCount: countOf(dim.values) - countOf(topValues),
+    missingCount: dim.missing,
+    presorted: true,
+  };
+}
+
+// Skips a theme with no colored values: it would open on an empty legend
 export function findOpeningTheme(
   themes: CuratedTheme[],
   defaultView: string | null | undefined
@@ -110,13 +165,7 @@ export function findOpeningTheme(
   );
 }
 
-/**
- * Assemble the legend rows for a curated tag theme: one localized, colored row
- * per top value, sorted by localized label unless the theme is presorted
- * (numeric), then the synthetic Other/Missing rows appended last. Pure — the
- * caller supplies the localizers (labels + value formatter) so it stays testable
- * and free of next-intl.
- */
+// Localizers come from the caller so this stays free of next-intl
 export function buildLegendRows(
   theme: CuratedTheme,
   opts: {
@@ -132,8 +181,6 @@ export function buildLegendRows(
     color: theme.colorMap.get(value.toLowerCase())!,
     count,
   }));
-  // Localized categorical rows read as unsorted in count order, so sort them by
-  // label. Presorted (numeric) rows are already ordered and left as-is.
   if (!theme.presorted) {
     rows.sort((a, b) => a.label.localeCompare(b.label, opts.locale));
   }
@@ -149,37 +196,47 @@ export function buildLegendRows(
     rows.push({
       id: MISSING_CATEGORY,
       label: opts.missingLabel,
-      color: PALETTES.categorical.missing,
+      color: PALETTES.categorical.missingRing,
       count: theme.missingCount,
       muted: true,
+      hollow: true,
     });
   }
   return rows;
 }
 
-/** Normalized tag accessor: lowercased string value of the field. */
+// The appended ";" gives single values a separator for index-of to find
 const tagValue = (field: string) => [
-  "downcase",
-  ["to-string", ["get", field]],
+  "let",
+  "listValue",
+  ["concat", ["to-string", ["get", field]], ";"],
+  [
+    "downcase",
+    [
+      "slice",
+      ["var", "listValue"],
+      0,
+      ["index-of", ";", ["var", "listValue"]],
+    ],
+  ],
 ];
 
-/**
- * MapLibre filter hiding the given age buckets, bucketing `_ts` at call time
- * like the paint expressions. Features without a valid `_ts` follow the
- * "very-old" bucket, mirroring ageStep's fallback. Returns undefined when
- * nothing is hidden (no filter).
- */
+/** Features without a valid `_ts` fall in very-old, as in ageStep */
 export function buildAgeVisibilityFilter(
-  hidden: ReadonlySet<string>
+  hidden: ReadonlySet<string>,
+  clockS: number | null
 ): FilterSpecification | undefined {
   if (hidden.size === 0) return undefined;
   const [recent, medium, older, veryOld] = AGE_CATEGORY_ORDER;
-  const filter = ageStep({
-    recent: !hidden.has(recent),
-    medium: !hidden.has(medium),
-    older: !hidden.has(older),
-    "very-old": !hidden.has(veryOld),
-  });
+  const filter = ageStep(
+    {
+      recent: !hidden.has(recent),
+      medium: !hidden.has(medium),
+      older: !hidden.has(older),
+      "very-old": !hidden.has(veryOld),
+    },
+    clockS
+  );
   // ageStep collapses to a bare boolean when every bucket is hidden; a filter
   // root must be an expression
   return (
@@ -228,20 +285,37 @@ export function buildTagVisibilityFilter(
  * gray. Applies to circle-color, line-color, and fill-color alike.
  */
 export function buildCuratedColorExpression(theme: CuratedTheme): unknown[] {
-  const matchParts: unknown[] = [];
-  for (const [value, color] of theme.colorMap.entries()) {
-    matchParts.push(value, color);
-  }
-
   const valueColor =
-    matchParts.length > 0
-      ? ["match", tagValue(theme.field), ...matchParts, PALETTES.categorical.other]
+    theme.colorMap.size > 0
+      ? buildCuratedValueExpression(theme, (color) => color)
       : ["to-color", PALETTES.categorical.other];
 
-  return [
-    "case",
-    ["!", ["has", theme.field]],
+  return whenTagMissing(
+    theme,
     ["to-color", PALETTES.categorical.missing],
-    valueColor,
-  ];
+    valueColor
+  );
+}
+
+/** A per-value expression for a curated theme, built from each value's palette color. */
+export function buildCuratedValueExpression(
+  theme: CuratedTheme,
+  fromColor: (color: string) => unknown
+): unknown {
+  const matchParts = [...theme.colorMap].flatMap(([value, color]) => [
+    value,
+    fromColor(color),
+  ]);
+  const other = fromColor(PALETTES.categorical.other);
+  return matchParts.length > 0
+    ? ["match", tagValue(theme.field), ...matchParts, other]
+    : other;
+}
+
+export function whenTagMissing(
+  theme: CuratedTheme,
+  missing: unknown,
+  present: unknown
+): unknown[] {
+  return ["case", ["!", ["has", theme.field]], missing, present];
 }

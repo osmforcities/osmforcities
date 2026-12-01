@@ -17,6 +17,7 @@ const PMTILES_V3 = Buffer.from("PMTiles\x03");
 // archive format. The tiler bakes Delft parks whatever the area, so the map
 // stays on Amsterdam, but the archive is read all the same.
 test.describe("Real tiler smoke", () => {
+  // eslint-disable-next-line playwright/no-skipped-test -- opt-in, needs a real tiler
   test.skip(
     process.env.PMTILER_SMOKE !== "1",
     "Opt-in: PMTILER_SMOKE=1 with an overpass-pmtiler checkout at PMTILER_DIR"

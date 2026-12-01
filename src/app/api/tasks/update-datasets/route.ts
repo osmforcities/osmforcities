@@ -14,6 +14,7 @@ import {
   UNCATALOGED_FILTER,
 } from "@/lib/dataset-catalog-filter";
 import { createLogger } from "@/lib/logger";
+import { withTilesState } from "@/schemas/dataset";
 
 const log = createLogger("update-datasets");
 const tilerLog = createLogger("tiler");
@@ -197,7 +198,8 @@ export async function POST(req: NextRequest) {
         );
 
         // Other rows keep their count and failure counter until the reconcile writes the bake's
-        const hasNoDataToKeep = dataset.tilesState === "counting";
+        const hasNoDataToKeep =
+          withTilesState(dataset).tilesState === "counting";
         if (hasNoDataToKeep) {
           await prisma.dataset.update({
             where: { id: dataset.id },

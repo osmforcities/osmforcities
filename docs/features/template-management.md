@@ -10,11 +10,11 @@ YAML is the source of truth; deploy runs the sync. No admin UI.
 ## Definitions
 
 - **Template** — an OSM selector (`highway=bus_stop`) plus category, icon, optional
-  parent, and optional `filterableTags`. Row: `[id, query, category, icon?, parent?]`.
+  parent, and optional `filterableTags`. Row: `[id, query, category, icon, parent?]`.
   Query syntax: `;` = OR, `&` = AND, `*`/empty = wildcard; `{OSM_RELATION_ID}` is
   substituted per area at fetch time.
 - **Value matching** — values compile to exact `["key"="value"]` so Overpass can use its
-  value index. Keys in `MULTI_VALUE_KEYS` (`prisma/lib/template-parser.ts`) instead get a
+  value index. Keys in `MULTI_VALUE_KEYS` (`prisma/lib/template-catalog.ts`) instead get a
   semicolon-boundary regex, for values OSM routinely combines (`vending=drinks;food`).
   A regex cannot use the index and scans every element carrying the key in the area —
   21.4s vs 1.27s for `highway=traffic_signals` in Tucson — so it is reserved for keys that
@@ -631,7 +631,7 @@ during that pass, beyond the per-domain notes above:
   `wheelchair` stays off: a mountain refuge reached only on foot/ski is the genuine
   "nothing to enter by wheelchair" case, not a coverage drop.
 - **Shared-infra fixes carried in from the food batch apply catalog-wide:** the
-  semicolon-boundary value match in `buildOverpassQuery` (`prisma/lib/template-parser.ts`)
+  semicolon-boundary value match in `buildOverpassQuery` (`prisma/lib/template-catalog.ts`)
   — since narrowed to `MULTI_VALUE_KEYS`, see Value matching under Definitions —
   and the semicolon-split token counting in `computeTagDimension`
   (`src/lib/filter-dimensions.ts`), merged with healthcare's `keepEmpty` all-Missing legend
@@ -848,20 +848,13 @@ Houten (NL, relation 419211) is built around cycleways and footpaths, and `footw
 
 ## Validation the sync enforces
 
-`prisma/lib/template-parser.ts` (tests: `prisma/lib/__tests__/template-parser.test.ts`).
+`loadCatalog` in `prisma/lib/template-catalog.ts` reads both YAML files and returns every error in one pass (rule tests: `prisma/lib/__tests__/template-catalog.test.ts`; the real files: `template-catalog-data.test.ts`). Any error fails `pnpm db:sync` before a DB write, `pnpm generate-icons` and CI.
 
-**Fails** `pnpm db:sync`/CI on:
-
-- Unknown parent id.
-- Malformed `demonstrators` — scalar/array root, unknown template id, `area` that is not
-  a positive integer, non-string `note`.
-- Malformed `defaultView` — non-map root, unknown template id, tag outside the template's
-  `filterableTags`.
-
-**Warns** (non-blocking):
-
-- Unknown template id under `filterableTags` — a typo there only leaves that one template
-  age-view-only, so it never blocks the seed/deploy.
+- **Rows:** a row that is not `[id, query, category, icon, parent?]`, an id that is not kebab-case, a malformed query, a duplicate id, an unknown parent, a parent whose query does not cover each child selector, an undeclared category.
+- **Sections:** an unknown template id under `filterableTags`, `defaultView`, `demonstrators` or `commonTemplates`; a `defaultView` tag outside the template's `filterableTags`; a `commonTemplates` id listed twice; a `replacedBy` old id still active or new id not active; a demonstrator `area` that is not a positive integer or a non-string `note`.
+- **Categories:** an unknown parent, a parent that is not a topic.
+- **Translations:** a missing name or description in any locale, a name shared by two templates in one locale, a description equal to its name or over 60 characters, an entry for an unknown template id.
+- **Icons:** a category icon that is not a `lucide-react` export, a template icon missing from Pinhead and `prisma/custom-icons`.
 
 [#81]: https://github.com/osmforcities/osmforcities/issues/81
 [#478]: https://github.com/osmforcities/osmforcities/issues/478

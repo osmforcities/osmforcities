@@ -16,6 +16,8 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Category**: A grouping of Templates under a Topic, such as Bicycle under Mobility. A Template belongs to exactly one, or directly to a Topic. _Avoid:_ tag, type.
 
+**Catalog**: The full set of Templates, Categories and Topics, defined in `prisma/templates.yml` and `prisma/templates.i18n.yml`. _Avoid:_ cataloged, for a saved or featured Dataset (say saved or featured).
+
 **Dataset**: One Template applied to one Area: its features, stats and map. The thing people open, save and share. _Avoid:_ monitor, layer, snapshot.
 
 **Feature**: One OpenStreetMap object (node, way or relation) in a Dataset: a bench, a bus stop, a building. _Avoid:_ resource, item, record.
@@ -58,8 +60,12 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Feature fill**: Storing an under-cap Dataset's features from the tiler's output so the download keeps working. _Avoid:_ backfill (taken, see above), geojson fill.
 
+**Local density**: How many points, or polygons, sit in the same cell of about 500 m as a typical one, per km2. The map uses it to pick a sparse or dense look ([ADR 0003](adr/0003-map-looks-read-local-density.md)). _Avoid:_ crowding (that is `cellOverlap`), point density.
+
 ## Waiting
 
-**Wait page**: The full page between opening a Dataset for the first time and seeing its map. Four moods: counting, baking, failed, timed out (Overpass gave up on the count probe). _Avoid:_ loading state, skeleton, processing panel.
+**Dataset screen**: What a Dataset's page shows, picked from its row by one rule: map, empty, counting, count failed, baking, failed or too large. The dashboard badge and the tiles-status route read the same rule. _Avoid:_ view, page state, status (the tiles state is the bake's, not the screen).
+
+**Wait page**: The full page between opening a Dataset for the first time and seeing its map. Four moods: counting, baking, failed, count failed (the count probe hit an error other than a timeout). _Avoid:_ loading state, skeleton, processing panel.
 
 **Ready notification**: A one-time email asked for on a dataset with no map yet, sent once when a bake with features lands, never for a failure. Asking is saving with the flag set; unsaving cancels it. _Avoid:_ alert, subscription, report (reports are the recurring saved-dataset emails).

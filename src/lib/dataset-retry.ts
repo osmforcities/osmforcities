@@ -1,3 +1,4 @@
+import type { TilesState } from "@/schemas/dataset";
 import { REFRESH_INTERVAL_HOURS } from "@/lib/dataset-health";
 import { TIMEOUT_VERDICT_TTL_MINUTES } from "@/lib/constants";
 
@@ -47,7 +48,7 @@ export function isRetryDue(
 
 export type CountProbeRow = {
   id: string;
-  tilesState: string | null;
+  tilesState: TilesState | null;
   lastAttempted: Date | null;
   consecutiveFailures: number;
 };

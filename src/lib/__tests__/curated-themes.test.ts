@@ -8,13 +8,22 @@ import {
   buildCuratedColorExpression,
   buildLegendRows,
   findOpeningTheme,
-  sortForDisplay,
+  numericValue,
+  MIN_FALLBACK_DISTANCE,
   OTHER_CATEGORY,
   MISSING_CATEGORY,
   TOP_VALUES_COUNT,
   type CuratedTheme,
 } from "../curated-themes";
-import { PALETTES } from "../map-palettes";
+import {
+  NUMERIC_RAMP,
+  colorDistance,
+  rampColor,
+  PALETTES,
+  RANK_COLORS,
+  TAG_VALUE_COLORS,
+  YES_NO_COLORS,
+} from "../map-palettes";
 import type { FilterDimension } from "../filter-dimensions";
 
 const tagDimension = (
@@ -28,63 +37,115 @@ const tagDimension = (
   missing,
 });
 
-const surfaceTheme = () =>
-  buildCuratedThemesFromDimensions([
-    tagDimension("surface", [
-      ["asphalt", 2],
-      ["gravel", 1],
-    ]),
-  ])[0];
+const themeFor = (key: string, countDescValues: [string, number][]) =>
+  buildCuratedThemesFromDimensions([tagDimension(key, countDescValues)])[0];
 
-describe("sortForDisplay", () => {
-  it("sorts numeric values ascending", () => {
-    const sorted = sortForDisplay([
-      { value: "10", count: 3 },
-      { value: "2", count: 2 },
-      { value: "5", count: 1 },
-    ]);
-    expect(sorted.map((v) => v.value)).toEqual(["2", "5", "10"]);
+const materialTheme = () =>
+  themeFor("material", [
+    ["asphalt", 2],
+    ["gravel", 1],
+  ]);
+
+describe("numericValue", () => {
+  it("reads plain numbers, decimals and negatives", () => {
+    expect(numericValue("50")).toBe(50);
+    expect(numericValue("1.5")).toBe(1.5);
+    expect(numericValue("-2")).toBe(-2);
   });
 
-  it("keeps count order for non-numeric values", () => {
-    const values = [
-      { value: "asphalt", count: 3 },
-      { value: "gravel", count: 1 },
-    ];
-    expect(sortForDisplay(values)).toEqual(values);
+  it("reads speeds with a unit in km/h", () => {
+    expect(numericValue("50 km/h")).toBe(50);
+    expect(numericValue("25 mph")).toBeCloseTo(40.2, 1);
+    expect(numericValue("10 knots")).toBeCloseTo(18.5, 1);
   });
 
-  it("keeps count order when values are mixed numeric/non-numeric", () => {
-    const values = [
-      { value: "yes", count: 3 },
-      { value: "2", count: 1 },
-    ];
-    expect(sortForDisplay(values)).toEqual(values);
-  });
-
-  it("handles decimals and negatives numerically", () => {
-    const sorted = sortForDisplay([
-      { value: "1.5", count: 1 },
-      { value: "-2", count: 1 },
-      { value: "10", count: 1 },
-    ]);
-    expect(sorted.map((v) => v.value)).toEqual(["-2", "1.5", "10"]);
+  it("returns null for words", () => {
+    expect(numericValue("walk")).toBeNull();
+    expect(numericValue("yes")).toBeNull();
   });
 });
 
-describe("buildCuratedThemesFromDimensions — numeric display order", () => {
-  it("selects top values by count but displays them ascending numerically", () => {
-    const [theme] = buildCuratedThemesFromDimensions([
-      tagDimension("capacity", [
-        ["10", 3],
-        ["2", 2],
-        ["5", 1],
-      ]),
+describe("buildCuratedThemesFromDimensions — numeric ramp", () => {
+  const colorsInOrder = (theme: CuratedTheme) =>
+    theme.topValues.map((v) => theme.colorMap.get(v.value.toLowerCase()));
+
+  it("orders numeric values ascending and colors them light to dark along the ramp", () => {
+    const theme = themeFor("capacity", [
+      ["10", 3],
+      ["2", 2],
+      ["5", 1],
     ]);
 
+    expect(theme.presorted).toBe(true);
     expect(theme.topValues.map((v) => v.value)).toEqual(["2", "5", "10"]);
-    // colors are assigned in the displayed (numeric) order
-    expect(theme.colorMap.get("2")).toBe(PALETTES.categorical.tableau10[0]);
+    expect(colorsInOrder(theme)).toEqual([rampColor(0), rampColor(3 / 8), rampColor(1)]);
+  });
+
+  it("places each value by where it sits between the smallest and largest", () => {
+    const theme = themeFor("maxspeed", [
+      ["30", 13018],
+      ["50", 1460],
+      ["20", 579],
+      ["90", 16],
+      ["10", 12],
+    ]);
+    expect(theme.colorMap.get("10")).toBe(NUMERIC_RAMP[0]);
+    expect(theme.colorMap.get("30")).toBe(rampColor(0.25));
+    expect(theme.colorMap.get("50")).toBe(rampColor(0.5));
+    expect(theme.colorMap.get("90")).toBe(NUMERIC_RAMP[NUMERIC_RAMP.length - 1]);
+  });
+
+  it("uses every ramp step at the top-values cap", () => {
+    const values = Array.from(
+      { length: TOP_VALUES_COUNT },
+      (_, i): [string, number] => [`${(i + 1) * 5} mph`, TOP_VALUES_COUNT - i]
+    );
+    expect(colorsInOrder(themeFor("maxspeed", values))).toEqual(NUMERIC_RAMP);
+  });
+
+  it("sorts mixed units by speed", () => {
+    const theme = themeFor("maxspeed", [
+      ["50", 2],
+      ["25 mph", 1],
+    ]);
+    expect(theme.topValues.map((v) => v.value)).toEqual(["25 mph", "50"]);
+  });
+
+  it("counts a rare word as Other, so no rank color sits next to the ramp", () => {
+    const theme = themeFor("maxspeed", [
+      ["30", 13018],
+      ["50", 1460],
+      ["20", 579],
+      ["walk", 9],
+    ]);
+
+    expect(theme.topValues.map((v) => v.value)).toEqual(["20", "30", "50"]);
+    expect(theme.colorMap.get("50")).toBe(NUMERIC_RAMP[7]);
+    expect(theme.colorMap.has("walk")).toBe(false);
+    expect(theme.otherCount).toBe(9);
+  });
+
+  it("gives the same speed the same step whatever its unit", () => {
+    const theme = themeFor("maxspeed", [
+      ["50", 3],
+      ["50 km/h", 2],
+      ["30", 1],
+    ]);
+    expect(theme.colorMap.get("50")).toBe(theme.colorMap.get("50 km/h"));
+    expect(theme.colorMap.get("30")).toBe(NUMERIC_RAMP[0]);
+  });
+
+  it("stays categorical with a single number", () => {
+    expect(themeFor("capacity", [["10", 3]]).presorted).toBe(false);
+  });
+
+  it("stays categorical when numbers are a minority", () => {
+    const theme = themeFor("smoking", [
+      ["yes", 3],
+      ["2", 1],
+    ]);
+    expect(theme.presorted).toBe(false);
+    expect(theme.colorMap.get("yes")).toBe(YES_NO_COLORS.yes);
   });
 });
 
@@ -129,6 +190,15 @@ describe("buildLegendRows", () => {
     expect(rows.map((r) => r.label)).toEqual(["APPLE", "ZEBRA"]);
   });
 
+  it("draws the Missing row hollow in the ring gray, like untagged points", () => {
+    const [missing] = buildLegendRows(
+      { ...baseTheme, missingCount: 2 },
+      opts
+    ).slice(-1);
+    expect(missing.hollow).toBe(true);
+    expect(missing.color).toBe(PALETTES.categorical.missingRing);
+  });
+
   it("appends Other then Missing (muted) after the value rows", () => {
     const rows = buildLegendRows(
       { ...baseTheme, otherCount: 5, missingCount: 2 },
@@ -157,18 +227,14 @@ describe("buildCuratedThemesFromDimensions", () => {
   });
 
   it("assigns palette colors to top values by count order", () => {
-    const theme = surfaceTheme();
+    const theme = materialTheme();
 
     expect(theme.topValues).toEqual([
       { value: "asphalt", count: 2 },
       { value: "gravel", count: 1 },
     ]);
-    expect(theme.colorMap.get("asphalt")).toBe(
-      PALETTES.categorical.tableau10[0]
-    );
-    expect(theme.colorMap.get("gravel")).toBe(
-      PALETTES.categorical.tableau10[1]
-    );
+    expect(theme.colorMap.get("asphalt")).toBe(RANK_COLORS[0]);
+    expect(theme.colorMap.get("gravel")).toBe(RANK_COLORS[1]);
   });
 
   it("collapses values beyond the top N into otherCount", () => {
@@ -177,9 +243,7 @@ describe("buildCuratedThemesFromDimensions", () => {
       (_, i): [string, number] => [`value-${i}`, 1]
     );
 
-    const [theme] = buildCuratedThemesFromDimensions([
-      tagDimension("surface", values),
-    ]);
+    const theme = themeFor("material", values);
 
     expect(theme.topValues).toHaveLength(TOP_VALUES_COUNT);
     expect(theme.otherCount).toBe(2);
@@ -198,14 +262,181 @@ describe("buildCuratedThemesFromDimensions", () => {
   });
 });
 
+describe("buildCuratedThemesFromDimensions — fixed tag colors", () => {
+  const water = TAG_VALUE_COLORS.water;
+
+  it("keeps a listed value's color when its rank changes", () => {
+    const pondFirst = themeFor("water", [
+      ["pond", 2],
+      ["lake", 1],
+    ]);
+    const lakeFirst = themeFor("water", [
+      ["lake", 2],
+      ["pond", 1],
+    ]);
+
+    expect(pondFirst.colorMap.get("pond")).toBe(water.pond);
+    expect(lakeFirst.colorMap.get("pond")).toBe(water.pond);
+    expect(lakeFirst.colorMap.get("lake")).toBe(water.lake);
+  });
+
+  it("matches listed values case-insensitively", () => {
+    const theme = themeFor("water", [["Pond", 1]]);
+
+    expect(theme.colorMap.get("pond")).toBe(water.pond);
+  });
+
+  it("gives unlisted values a rank color after the listed ones", () => {
+    const theme = themeFor("water", [
+      ["made_up", 2],
+      ["pond", 1],
+    ]);
+
+    expect(theme.topValues.map((v) => v.value)).toEqual(["pond", "made_up"]);
+    expect(theme.otherCount).toBe(0);
+    expect(RANK_COLORS).toContain(theme.colorMap.get("made_up"));
+  });
+
+  it("picks the legend by count, so common unlisted values beat rare listed ones", () => {
+    const theme = themeFor("surface", [
+      ["asphalt", 92],
+      ["clay", 78],
+      ["tartan", 78],
+      ["concrete", 81],
+      ["artificial_turf", 51],
+      ["compacted", 39],
+      ["grass", 32],
+      ["sand", 30],
+      ["gravel", 5],
+    ]);
+    const shown = theme.topValues.map((v) => v.value);
+
+    expect(shown).toEqual(expect.arrayContaining(["clay", "tartan", "artificial_turf"]));
+    expect(shown).not.toContain("gravel");
+    expect(theme.otherCount).toBe(5);
+  });
+
+  it("leaves rare unlisted values in Other", () => {
+    const theme = themeFor("crossing", [
+      ["uncontrolled", 13063],
+      ["traffic_signals", 9857],
+      ["marked", 2276],
+      ["unmarked", 1114],
+      ["zebra", 31],
+      ["informal", 4],
+    ]);
+
+    expect(theme.topValues.map((v) => v.value)).toEqual([
+      "traffic_signals",
+      "marked",
+      "uncontrolled",
+      "unmarked",
+    ]);
+    expect(theme.otherCount).toBe(35);
+  });
+
+  it("skips rank colors that look like a listed color in the same legend", () => {
+    const theme = themeFor("surface", [
+      ["asphalt", 5],
+      ["artificial_turf", 4],
+      ["clay", 3],
+      ["tartan", 2],
+    ]);
+    const listed = theme.colorMap.get("asphalt")!;
+    const unlisted = ["artificial_turf", "clay", "tartan"].map((v) => theme.colorMap.get(v)!);
+
+    expect(new Set(unlisted).size).toBe(3);
+    for (const color of unlisted) {
+      expect(RANK_COLORS).toContain(color);
+      expect(colorDistance(color, listed)).toBeGreaterThanOrEqual(MIN_FALLBACK_DISTANCE);
+    }
+  });
+
+  it("orders a listed tag's values by list order and marks it presorted", () => {
+    const listOrder = Object.keys(water);
+    const theme = themeFor(
+      "water",
+      [...listOrder].reverse().map((value) => [value, 1])
+    );
+
+    expect(theme.presorted).toBe(true);
+    expect(theme.topValues.map((v) => v.value)).toEqual(
+      listOrder.slice(0, TOP_VALUES_COUNT)
+    );
+  });
+
+  it("caps a listed tag at the top values by count, the rest go to Other", () => {
+    const listOrder = Object.keys(TAG_VALUE_COLORS.surface);
+    expect(listOrder.length).toBeGreaterThan(TOP_VALUES_COUNT);
+    const [leastCommon, ...rest] = listOrder;
+
+    const theme = themeFor("surface", [
+      ...rest.map((value): [string, number] => [value, 3]),
+      [leastCommon, 1],
+    ]);
+
+    expect(theme.topValues).toHaveLength(TOP_VALUES_COUNT);
+    expect(theme.topValues.map((v) => v.value)).not.toContain(leastCommon);
+    expect(theme.otherCount).toBe(1 + 3 * (rest.length - TOP_VALUES_COUNT));
+  });
+});
+
+describe("buildCuratedThemesFromDimensions — yes/no on unlisted tags", () => {
+  it("gives yes and no the shared pair whatever their rank", () => {
+    const yesFirst = themeFor("smoking", [
+      ["yes", 2],
+      ["no", 1],
+    ]);
+    const noFirst = themeFor("smoking", [
+      ["no", 2],
+      ["yes", 1],
+    ]);
+
+    for (const theme of [yesFirst, noFirst]) {
+      expect(theme.colorMap.get("yes")).toBe(YES_NO_COLORS.yes);
+      expect(theme.colorMap.get("no")).toBe(YES_NO_COLORS.no);
+    }
+  });
+
+  it("gives other values rank colors never used by yes/no or by each other", () => {
+    const theme = themeFor("smoking", [
+      ["wlan", 3],
+      ["yes", 2],
+      ["partial", 1],
+      ["no", 1],
+    ]);
+
+    const others = [theme.colorMap.get("wlan"), theme.colorMap.get("partial")];
+    expect(new Set(others).size).toBe(2);
+    for (const color of others) {
+      expect(RANK_COLORS).toContain(color);
+      expect(Object.values(YES_NO_COLORS)).not.toContain(color);
+    }
+  });
+
+  it("never runs out of colors at the top-values cap", () => {
+    const values = Array.from(
+      { length: TOP_VALUES_COUNT },
+      (_, i): [string, number] => [`v${i}`, 1]
+    );
+    const colors = [...themeFor("smoking", values).colorMap.values()];
+
+    expect(colors.every(Boolean)).toBe(true);
+    expect(new Set(colors).size).toBe(TOP_VALUES_COUNT);
+  });
+});
+
 describe("buildAgeVisibilityFilter", () => {
+  const BAKE_S = 1_700_000_000;
+
   it("returns undefined when nothing is hidden", () => {
-    expect(buildAgeVisibilityFilter(new Set())).toBeUndefined();
+    expect(buildAgeVisibilityFilter(new Set(), BAKE_S)).toBeUndefined();
   });
 
   it("maps each bucket to its visibility via a step on _ts with very-old as base", () => {
     const filter = buildAgeVisibilityFilter(
-      new Set(["recent", "very-old"])
+      new Set(["recent", "very-old"]),
+      BAKE_S
     ) as unknown[];
 
     expect(filter[0]).toBe("step");
@@ -221,15 +452,31 @@ describe("buildAgeVisibilityFilter", () => {
 
   it("stays a valid expression when every bucket is hidden", () => {
     const filter = buildAgeVisibilityFilter(
-      new Set(["recent", "medium", "older", "very-old"])
+      new Set(["recent", "medium", "older", "very-old"]),
+      BAKE_S
     );
 
     expect(filter).toEqual(["literal", false]);
   });
 });
 
+const materialFirstValue = [
+  "let",
+  "listValue",
+  ["concat", ["to-string", ["get", "material"]], ";"],
+  [
+    "downcase",
+    [
+      "slice",
+      ["var", "listValue"],
+      0,
+      ["index-of", ";", ["var", "listValue"]],
+    ],
+  ],
+];
+
 describe("buildTagVisibilityFilter", () => {
-  const theme = surfaceTheme();
+  const theme = materialTheme();
 
   it("returns undefined when nothing is hidden", () => {
     expect(buildTagVisibilityFilter(theme, new Set())).toBeUndefined();
@@ -240,11 +487,11 @@ describe("buildTagVisibilityFilter", () => {
 
     expect(filter).toEqual([
       "case",
-      ["!", ["has", "surface"]],
+      ["!", ["has", "material"]],
       true,
       [
         "match",
-        ["downcase", ["to-string", ["get", "surface"]]],
+        materialFirstValue,
         ["asphalt"],
         true,
         ["gravel"],
@@ -262,11 +509,11 @@ describe("buildTagVisibilityFilter", () => {
 
     expect(filter).toEqual([
       "case",
-      ["!", ["has", "surface"]],
+      ["!", ["has", "material"]],
       false,
       [
         "match",
-        ["downcase", ["to-string", ["get", "surface"]]],
+        materialFirstValue,
         ["asphalt", "gravel"],
         true,
         false,
@@ -277,17 +524,17 @@ describe("buildTagVisibilityFilter", () => {
 
 describe("buildCuratedColorExpression", () => {
   it("colors top values, falls back to other, and grays out missing", () => {
-    expect(buildCuratedColorExpression(surfaceTheme())).toEqual([
+    expect(buildCuratedColorExpression(materialTheme())).toEqual([
       "case",
-      ["!", ["has", "surface"]],
+      ["!", ["has", "material"]],
       ["to-color", PALETTES.categorical.missing],
       [
         "match",
-        ["downcase", ["to-string", ["get", "surface"]]],
+        materialFirstValue,
         "asphalt",
-        PALETTES.categorical.tableau10[0],
+        RANK_COLORS[0],
         "gravel",
-        PALETTES.categorical.tableau10[1],
+        RANK_COLORS[1],
         PALETTES.categorical.other,
       ],
     ]);

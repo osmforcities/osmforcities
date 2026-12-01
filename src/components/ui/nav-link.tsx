@@ -20,7 +20,7 @@ const navLinkVariants = {
 
 const navLinkSizes = {
   mobile:
-    "w-full px-4 py-4 text-left font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-olive-500 focus:ring-inset rounded",
+    "w-full px-4 py-4 text-start font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-olive-500 focus:ring-inset rounded",
   desktop:
     "px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-olive-500 focus:ring-offset-2 rounded",
 };

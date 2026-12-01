@@ -1,10 +1,8 @@
 import { describe, it, expect } from "vitest";
 import type { FeatureCollection } from "geojson";
 import {
-  awaitsFirstMap,
   datasetTilesPath,
   hasDrawnTagsOnly,
-  tilesPointCount,
 } from "../dataset-tiles";
 import { transformDataset } from "../dataset/transform";
 
@@ -28,30 +26,6 @@ describe("datasetTilesPath", () => {
     expect(datasetTilesPath(firstBake)).toBeNull();
     expect(datasetTilesPath(doneNotServed)).toBeNull();
     expect(datasetTilesPath({})).toBeNull();
-  });
-});
-
-describe("awaitsFirstMap", () => {
-  const firstBake = {
-    tilesServedJobId: null,
-    tilesState: "pending",
-  };
-
-  it("holds while a dataset that never had a map bakes or has failed", () => {
-    expect(awaitsFirstMap(firstBake)).toBe(true);
-    expect(awaitsFirstMap({ ...firstBake, tilesState: "failed" })).toBe(true);
-  });
-
-  it("holds while the count probe runs", () => {
-    expect(awaitsFirstMap({ ...firstBake, tilesState: "counting" })).toBe(true);
-  });
-
-  it("lets a rebuild keep its served archive", () => {
-    expect(awaitsFirstMap({ ...firstBake, tilesServedJobId: "ds-1-3" })).toBe(false);
-  });
-
-  it("lets a row with no bake through", () => {
-    expect(awaitsFirstMap({ ...firstBake, tilesState: null })).toBe(false);
   });
 });
 
@@ -85,7 +59,6 @@ describe("transformDataset geojson", () => {
       name: "Berlin",
       countryCode: "DE",
       bounds: null,
-      geojson: null,
     },
   };
 
@@ -100,23 +73,6 @@ describe("transformDataset geojson", () => {
   it("reports no geojson for a tiles-only row", () => {
     const dataset = transformDataset({ ...raw, hasGeojson: false }, null, "en");
     expect(dataset.hasGeojson).toBe(false);
-  });
-});
-
-describe("tilesPointCount", () => {
-  it("sizes points from the stored point count of a mixed dataset", () => {
-    const dataset = {
-      dataCount: 500,
-      stats: {
-        geometryMix: { points: 12, lines: 0, areas: 488, lineKm: 0, areaKm2: 3 },
-      },
-    };
-    expect(tilesPointCount(dataset)).toBe(12);
-  });
-
-  it("falls back to dataCount when stats lack geometryMix", () => {
-    expect(tilesPointCount({ dataCount: 500, stats: {} })).toBe(500);
-    expect(tilesPointCount({ dataCount: 500, stats: null })).toBe(500);
   });
 });
 

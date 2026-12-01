@@ -51,6 +51,15 @@ describe("submitTilesForDataset", () => {
     expect(prisma.dataset.findUnique).not.toHaveBeenCalled();
   });
 
+  it("still clears an empty count when the tiler is disabled, so it shows as empty", async () => {
+    vi.stubEnv("TILER_URL", "");
+    await submitTilesForDataset("ds-1", 0);
+    expect(prisma.dataset.update).toHaveBeenCalledWith({
+      where: { id: "ds-1" },
+      data: expect.objectContaining({ tilesState: null, dataCount: 0 }),
+    });
+  });
+
   it("submits the area-interpolated template query and records the columns", async () => {
     vi.mocked(submitTilesColumns).mockResolvedValue({
       tilesJobId: "ds-1-100",
@@ -204,7 +213,7 @@ describe("submitTilesForDataset", () => {
 describe("retryFailedBake", () => {
   const failed = {
     id: "ds-1",
-    tilesState: "failed",
+    tilesState: "failed" as const,
     lastAttempted: null,
     consecutiveFailures: 1,
     tilesError: "Tiler submit failed: 500",

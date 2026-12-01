@@ -2,23 +2,31 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useMap } from "react-map-gl/maplibre";
-import { ageStep, type AgeCategory } from "@/lib/feature-age";
+import type { AgeCategory } from "@/lib/feature-age";
+import type { GeometryProfile } from "@/lib/geometry-profile";
 import { BASEMAP_WASH_LAYER_ID } from "@/lib/map-tiles";
 import {
   DEFAULT_STYLE_KNOBS,
-  buildLineWidth,
-  buildPointRadiusForCount,
-  buildPointStrokeWidth,
-  buildPolygonStrokeWidth,
+  buildDatasetLayers,
+  buildMarkerLayers,
+  hasDensePolygonLook,
+  markerDiscColors,
+  markerStartZoom,
+  pointLook,
   type AgeCategoryColors,
   type MapStyleKnobs,
+  type PointLook,
 } from "./layers/map-style";
 import {
+  POLYGON_RING_LAYER_ID,
   POLYGON_LAYER_ID,
   POLYGON_STROKE_LAYER_ID,
   LINE_LAYER_ID,
   POINT_LAYER_ID,
+  HIGHLIGHT_LAYERS,
+  MARKER_LAYERS,
 } from "./layers/layer-ids";
+import { addMarkerImages } from "./layers/use-marker-images";
 
 const AGE_CATEGORIES: { key: AgeCategory; label: string }[] = [
   { key: "recent", label: "Recent" },
@@ -89,9 +97,13 @@ const AGE_PALETTES: Record<string, AgeCategoryColors> = {
     older: "#7bccc4",
     "very-old": "#a8ddb5",
   },
-  // Viridis picks: multi-hue, colorblind safe, no step washes out
-  // (the baked default)
-  viridis: DEFAULT_STYLE_KNOBS.colors,
+  "warm-recent": DEFAULT_STYLE_KNOBS.colors,
+  viridis: {
+    recent: "#414487",
+    medium: "#2a788e",
+    older: "#22a884",
+    "very-old": "#7ad151",
+  },
   // CARTO Sunset picks: purple recent -> amber old, warm against cool basemap
   sunset: {
     recent: "#5c53a5",
@@ -132,11 +144,42 @@ const TEXT = {
   reset: "Reset",
   copy: "Copy values",
   copied: "Copied",
+  noMarkers: "No markers at these settings",
+  markersFrom: (zoom: string) => `Markers from z${zoom}`,
 };
 
 type StyleTuningPanelProps = {
-  pointCount: number;
+  profile: GeometryProfile;
+  templateId: string;
+  ageClockS: number | null;
 };
+
+const MARKER_KNOBS: {
+  key: keyof MapStyleKnobs["marker"];
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+}[] = [
+  { key: "maxCrowdedShare", label: "Max crowded share", min: 0, max: 1, step: 0.05 },
+  { key: "earliestZoom", label: "Earliest zoom", min: 8, max: 16, step: 0.5 },
+  { key: "latestZoom", label: "Latest zoom", min: 10, max: 18, step: 0.5 },
+  { key: "largeAreaM2", label: "Large area m2", min: 0, max: 100_000, step: 1_000 },
+  { key: "radius", label: "Radius", min: 4, max: 20, step: 0.5 },
+  { key: "ringWidth", label: "Ring width", min: 0, max: 4, step: 0.25 },
+  { key: "glyphSize", label: "Icon size", min: 6, max: 24, step: 1 },
+  { key: "padding", label: "Padding", min: 0, max: 8, step: 0.5 },
+];
+
+const POINT_LOOK_KNOBS: { key: keyof PointLook; label: string; max: number; step: number }[] = [
+  { key: "radiusZ10", label: "Radius z10", max: 8, step: 0.25 },
+  { key: "radiusZ12", label: "Radius z12", max: 8, step: 0.25 },
+  { key: "radiusZ15", label: "Radius z15", max: 12, step: 0.5 },
+  { key: "radiusZ18", label: "Radius z18", max: 16, step: 0.5 },
+  { key: "strokeZ10", label: "Stroke z10", max: 2, step: 0.25 },
+  { key: "strokeZ12", label: "Stroke z12", max: 2, step: 0.25 },
+  { key: "strokeZ15", label: "Stroke z15", max: 4, step: 0.25 },
+];
 
 function Knob({
   label,
@@ -165,7 +208,7 @@ function Knob({
         onChange={(e) => onChange(Number(e.target.value))}
         className="min-w-0 flex-1"
       />
-      <span className="w-8 shrink-0 text-right tabular-nums text-gray-900">
+      <span className="w-8 shrink-0 text-end tabular-nums text-gray-900">
         {value}
       </span>
     </label>
@@ -214,7 +257,7 @@ function Group({
   );
 }
 
-function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
+function StyleTuningPanelInner({ profile, templateId, ageClockS }: StyleTuningPanelProps) {
   const { current: mapRef } = useMap();
   const [open, setOpen] = useState(false);
   const [knobs, setKnobs] = useState<MapStyleKnobs>(DEFAULT_STYLE_KNOBS);
@@ -228,6 +271,8 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
       return next;
     });
   }, []);
+
+  const startZoom = markerStartZoom(profile, knobs);
 
   // Zoom readout so stop values (z12/z15/z18) can be judged in context
   useEffect(() => {
@@ -250,7 +295,6 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
         map.setPaintProperty(layer, prop as never, value as never);
       }
     };
-    const ageColor = ageStep(knobs.colors);
 
     setPaint(
       BASEMAP_WASH_LAYER_ID,
@@ -258,35 +302,60 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
       knobs.basemapWashOpacity
     );
 
-    setPaint(
-      POINT_LAYER_ID,
-      "circle-radius",
-      buildPointRadiusForCount(pointCount, knobs)
+    const markersShown = Boolean(map.getLayer(MARKER_LAYERS[0].id));
+    const agePaint = { theme: null, ageClockS };
+    const { polygon, line, point, highlight } = buildDatasetLayers(
+      profile,
+      agePaint,
+      knobs,
+      markersShown
     );
-    setPaint(POINT_LAYER_ID, "circle-color", ageColor);
-    setPaint(POINT_LAYER_ID, "circle-opacity", ageStep(knobs.point.opacity));
-    setPaint(
-      POINT_LAYER_ID,
-      "circle-stroke-width",
-      buildPointStrokeWidth(knobs)
-    );
-    setPaint(POINT_LAYER_ID, "circle-stroke-color", knobs.point.strokeColor);
+    const layers = {
+      [POINT_LAYER_ID]: point,
+      [LINE_LAYER_ID]: line,
+      [POLYGON_RING_LAYER_ID]: polygon.ring,
+      [POLYGON_LAYER_ID]: polygon.fill,
+      [POLYGON_STROKE_LAYER_ID]: polygon.outline,
+      ...Object.fromEntries(
+        HIGHLIGHT_LAYERS.map(({ key, id }) => [id, highlight[key]])
+      ),
+    };
+    for (const [layer, { paint }] of Object.entries(layers)) {
+      for (const [prop, value] of Object.entries(paint)) {
+        setPaint(layer, prop, value);
+      }
+    }
 
-    setPaint(LINE_LAYER_ID, "line-color", ageColor);
-    setPaint(LINE_LAYER_ID, "line-width", buildLineWidth(knobs));
-
-    setPaint(POLYGON_LAYER_ID, "fill-color", ageColor);
-    setPaint(POLYGON_STROKE_LAYER_ID, "line-color", knobs.point.strokeColor);
-    setPaint(
-      POLYGON_STROKE_LAYER_ID,
-      "line-width",
-      buildPolygonStrokeWidth(knobs)
-    );
+    let cancelled = false;
+    if (markersShown) {
+      for (const { id } of MARKER_LAYERS) {
+        map.setLayoutProperty(id, "visibility", startZoom === null ? "none" : "visible");
+      }
+    }
+    if (startZoom !== null && markersShown) {
+      const markers = buildMarkerLayers(startZoom, templateId, agePaint, knobs);
+      addMarkerImages(map, templateId, markerDiscColors(null, knobs), knobs, () => cancelled)
+        .then(() => {
+          if (cancelled) return;
+          for (const { key, id } of MARKER_LAYERS) {
+            if (!map.getLayer(id)) continue;
+            map.setLayerZoomRange(id, markers[key].minzoom ?? 0, 24);
+            map.setLayoutProperty(id, "icon-image", markers[key].layout["icon-image"] as never);
+            for (const [prop, value] of Object.entries(markers[key].paint)) {
+              setPaint(id, prop, value);
+            }
+          }
+        })
+        .catch(() => undefined);
+    }
 
     setPaint("aoi-boundary", "line-color", knobs.boundary.color);
     setPaint("aoi-boundary", "line-width", knobs.boundary.width);
     setPaint("aoi-boundary", "line-opacity", knobs.boundary.opacity);
-  }, [mapRef, knobs, pointCount]);
+    return () => {
+      cancelled = true;
+    };
+  }, [mapRef, knobs, profile, templateId, startZoom, ageClockS]);
 
   const copyValues = () => {
     const payload = JSON.stringify(knobs, null, 2);
@@ -299,6 +368,7 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
     return (
       <button
         onClick={() => setOpen(true)}
+        // physical-direction: the map is not mirrored, so overlays keep its corners
         className="absolute bottom-8 left-2 z-10 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs shadow-sm hover:bg-gray-50"
       >
         {TEXT.tune}
@@ -307,6 +377,7 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
   }
 
   return (
+    // physical-direction: the map is not mirrored, so overlays keep its corners
     <div className="absolute bottom-8 left-2 z-10 max-h-[70%] w-72 space-y-2 overflow-y-auto rounded-md border border-gray-300 bg-white p-3 shadow-md">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-gray-900">
@@ -334,44 +405,12 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
 
       <Group title="Points" defaultOpen>
         <Knob
-          label="Radius z12"
-          value={knobs.point.radiusZ12}
-          min={0.5}
-          max={8}
-          step={0.5}
-          onChange={(v) => update((k) => (k.point.radiusZ12 = v))}
-        />
-        <Knob
-          label="Radius z15"
-          value={knobs.point.radiusZ15}
-          min={1}
-          max={12}
-          step={0.5}
-          onChange={(v) => update((k) => (k.point.radiusZ15 = v))}
-        />
-        <Knob
-          label="Radius z18"
-          value={knobs.point.radiusZ18}
-          min={1}
-          max={16}
-          step={0.5}
-          onChange={(v) => update((k) => (k.point.radiusZ18 = v))}
-        />
-        <Knob
-          label="Stroke z12"
-          value={knobs.point.strokeZ12}
-          min={0}
-          max={2}
-          step={0.25}
-          onChange={(v) => update((k) => (k.point.strokeZ12 = v))}
-        />
-        <Knob
-          label="Stroke z15"
-          value={knobs.point.strokeZ15}
-          min={0}
-          max={4}
-          step={0.5}
-          onChange={(v) => update((k) => (k.point.strokeZ15 = v))}
+          label="Dense from /km2"
+          value={knobs.point.denseFrom}
+          min={5}
+          max={500}
+          step={5}
+          onChange={(v) => update((k) => (k.point.denseFrom = v))}
         />
         <ColorKnob
           label="Stroke color"
@@ -379,6 +418,26 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
           onChange={(v) => update((k) => (k.point.strokeColor = v))}
         />
       </Group>
+
+      {(["sparse", "dense"] as const).map((name) => (
+        <Group
+          key={name}
+          title={`${name} points${pointLook(profile.pointsPerKm2, knobs) === knobs.point[name] ? " (this dataset)" : ""}`}
+          defaultOpen
+        >
+          {POINT_LOOK_KNOBS.map(({ key, label, max, step }) => (
+            <Knob
+              key={key}
+              label={label}
+              value={knobs.point[name][key]}
+              min={0}
+              max={max}
+              step={step}
+              onChange={(v) => update((k) => (k.point[name][key] = v))}
+            />
+          ))}
+        </Group>
+      ))}
 
       <Group title="Radius boost by age" defaultOpen>
         {AGE_CATEGORIES.map(({ key, label }) => (
@@ -506,31 +565,138 @@ function StyleTuningPanelInner({ pointCount }: StyleTuningPanelProps) {
         />
       </Group>
 
-      <Group title="Polygon stroke">
+      <Group title="Polygons" defaultOpen>
         <Knob
-          label="Width z8"
-          value={knobs.polygonStroke.widthZ8}
-          min={0.5}
-          max={8}
-          step={0.5}
-          onChange={(v) => update((k) => (k.polygonStroke.widthZ8 = v))}
+          label="Dense from /km2"
+          value={knobs.polygon.denseFrom}
+          min={5}
+          max={500}
+          step={5}
+          onChange={(v) => update((k) => (k.polygon.denseFrom = v))}
         />
         <Knob
-          label="Width z13"
-          value={knobs.polygonStroke.widthZ13}
-          min={0.5}
-          max={8}
-          step={0.5}
-          onChange={(v) => update((k) => (k.polygonStroke.widthZ13 = v))}
+          label="Sparse max mean km2"
+          value={knobs.polygon.sparseMaxMeanKm2}
+          min={0.001}
+          max={1}
+          step={0.001}
+          onChange={(v) => update((k) => (k.polygon.sparseMaxMeanKm2 = v))}
+        />
+        <ColorKnob
+          label="Separator color"
+          value={knobs.polygon.separatorColor}
+          onChange={(v) => update((k) => (k.polygon.separatorColor = v))}
         />
         <Knob
-          label="Width z18"
-          value={knobs.polygonStroke.widthZ18}
-          min={0.5}
-          max={8}
-          step={0.5}
-          onChange={(v) => update((k) => (k.polygonStroke.widthZ18 = v))}
+          label="Separator width"
+          value={knobs.polygon.separatorWidth}
+          min={0}
+          max={3}
+          step={0.25}
+          onChange={(v) => update((k) => (k.polygon.separatorWidth = v))}
         />
+        <Knob
+          label="Separator opacity"
+          value={knobs.polygon.separatorOpacity}
+          min={0}
+          max={1}
+          step={0.05}
+          onChange={(v) => update((k) => (k.polygon.separatorOpacity = v))}
+        />
+      </Group>
+
+      {(["sparse", "dense"] as const).map((name) => {
+        const thisDataset = hasDensePolygonLook(profile, knobs) === (name === "dense");
+        return (
+          <Group
+            key={name}
+            title={`${name} polygons${thisDataset ? " (this dataset)" : ""}`}
+            defaultOpen={thisDataset}
+          >
+            {name === "sparse" ? (
+              <Knob
+                label="Point diameter share"
+                value={knobs.polygon.sparse.pointDiameterShare}
+                min={0}
+                max={2}
+                step={0.05}
+                onChange={(v) => update((k) => (k.polygon.sparse.pointDiameterShare = v))}
+              />
+            ) : (
+              ([["widthZ10", "Width z10"], ["widthZ12", "Width z12"]] as const).map(([key, label]) => (
+                <Knob
+                  key={key}
+                  label={label}
+                  value={knobs.polygon.dense[key]}
+                  min={0}
+                  max={6}
+                  step={0.25}
+                  onChange={(v) => update((k) => (k.polygon.dense[key] = v))}
+                />
+              ))
+            )}
+            {(["separatorFromZoom", "separatorToZoom"] as const).map((key) => (
+              <Knob
+                key={key}
+                label={key === "separatorFromZoom" ? "Separator from z" : "Separator to z"}
+                value={knobs.polygon[name][key]}
+                min={12.5}
+                max={18}
+                step={0.5}
+                onChange={(v) => update((k) => (k.polygon[name][key] = v))}
+              />
+            ))}
+          </Group>
+        );
+      })}
+
+      <Group title="Highlight">
+        <ColorKnob
+          label="Ring color"
+          value={knobs.highlight.color}
+          onChange={(v) => update((k) => (k.highlight.color = v))}
+        />
+        <ColorKnob
+          label="Halo color"
+          value={knobs.highlight.haloColor}
+          onChange={(v) => update((k) => (k.highlight.haloColor = v))}
+        />
+        {(
+          [
+            ["hoverWidth", "Hover ring width"],
+            ["selectedWidth", "Selected ring width"],
+            ["haloWidth", "Halo width"],
+          ] as const
+        ).map(([key, label]) => (
+          <Knob
+            key={key}
+            label={label}
+            value={knobs.highlight[key]}
+            min={0}
+            max={6}
+            step={0.25}
+            onChange={(v) => update((k) => (k.highlight[key] = v))}
+          />
+        ))}
+      </Group>
+
+      <Group title="Icon markers">
+        <p className="text-xs text-gray-600">
+          {startZoom === null
+            ? TEXT.noMarkers
+            : TEXT.markersFrom(startZoom.toFixed(1))}
+        </p>
+        {MARKER_KNOBS.map(({ key, label, min, max, step }) => (
+          <Knob
+            key={key}
+            label={label}
+            value={knobs.marker[key]}
+            min={min}
+            max={max}
+            step={step}
+            onChange={(v) => update((k) => (k.marker[key] = v))}
+          />
+        ))}
       </Group>
 
       <Group title="Interpolation">

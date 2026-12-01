@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { getDatasetWithDetails } from "@/lib/dataset-operations";
 import { transformDataset } from "@/lib/dataset/transform";
-import { datasetTilesPath, tilesPointCount } from "@/lib/dataset-tiles";
+import { datasetTilesPath } from "@/lib/dataset-tiles";
+import { geometryProfile } from "@/lib/geometry-profile";
 import { GALLERY_CASES, galleryCenter } from "@/lib/map-gallery";
 import { BboxSchema } from "@/types/geojson";
 import { MapGallery, type GalleryRow } from "./map-gallery";
@@ -36,7 +37,7 @@ export default async function MapGalleryPage({
           detail: dataset,
           center: galleryCenter(dataset.area, bbox.success ? bbox.data : null),
           tilesPath,
-          pointCount: tilesPointCount(dataset),
+          profile: geometryProfile(dataset),
         },
       };
     })

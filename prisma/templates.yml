@@ -579,7 +579,7 @@ replacedBy:
 
 # Curated demonstrator cities per template (OSM relation ids).
 # Cities whose real data best shows the template in the dashboard. Curation-only:
-# validated by sync (template-parser.ts) but never written to the DB. Selection
+# validated by template-catalog.ts but never written to the DB. Selection
 # process: docs/features/template-management.md.
 demonstrators:
   bus-stops:

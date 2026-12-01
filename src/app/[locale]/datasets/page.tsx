@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import type { TilesState } from "@/schemas/dataset";
 import { auth } from "@/auth";
 import { redirect } from "@/i18n/navigation";
 import { prisma } from "@/lib/db";
@@ -67,7 +68,7 @@ async function getUpdateStatus() {
     }),
   ]);
 
-  const tilesCount = (state: string) =>
+  const tilesCount = (state: TilesState) =>
     tilesByState.find((row) => row.tilesState === state)?._count ?? 0;
 
   const newestCheck = freshness._max.lastChecked;
@@ -122,7 +123,7 @@ export default async function DatasetsPage() {
   const status = await getUpdateStatus();
 
   const fmt = (d: Date | null) =>
-    d ? new Date(d).toLocaleString() : t("never");
+    d ? new Date(d).toLocaleString(locale) : t("never");
 
   return (
     <div className="min-h-screen bg-white dark:bg-black">

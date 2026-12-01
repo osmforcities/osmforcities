@@ -123,7 +123,7 @@ describe("runCountProbe", () => {
 describe("resumeCountProbeIfDue", () => {
   const counting = (agoMs: number, consecutiveFailures = 0) => ({
     id: "ds-1",
-    tilesState: "counting",
+    tilesState: "counting" as const,
     lastAttempted: new Date(Date.now() - agoMs),
     consecutiveFailures,
   });

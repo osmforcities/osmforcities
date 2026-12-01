@@ -117,7 +117,7 @@ export default async function TemplateHierarchyPage() {
                   {parent.children.map((child) => (
                     <li
                       key={child.id}
-                      className="p-4 pl-8 hover:bg-gray-50 dark:hover:bg-gray-900/50"
+                      className="p-4 ps-8 hover:bg-gray-50 dark:hover:bg-gray-900/50"
                     >
                       <div className="flex items-center justify-between">
                         <div>
@@ -130,7 +130,7 @@ export default async function TemplateHierarchyPage() {
                               {child.name}
                             </Link>
                           </div>
-                          <p className="text-xs text-gray-500 mt-0.5 pl-5">
+                          <p className="text-xs text-gray-500 mt-0.5 ps-5">
                             <code>{child.id}</code> · {child.category}
                           </p>
                         </div>

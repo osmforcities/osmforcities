@@ -7,13 +7,14 @@ import { getTemplateIcon } from "@/lib/category-icons";
 import { resolveDatasetAreaName } from "@/lib/area-name";
 import { QuotaIndicator } from "@/components/dashboard/quota-indicator";
 import { useCategoryLabel } from "@/lib/category-label";
+import type { TilesBadge } from "@/lib/dataset-screen";
 
 type Dataset = {
   id: string;
   cityName: string;
   isActive: boolean;
   dataCount: number;
-  tilesState?: string | null;
+  tilesBadge: TilesBadge;
   template: {
     id: string;
     name: string;
@@ -111,7 +112,6 @@ export function DashboardGrid({ datasets, saveLimit }: DashboardGridProps) {
           <GridListItem key={dataset.id} className="group h-full">
             <Card
               href={`/area/${dataset.area.id}/dataset/${dataset.template.id}`}
-              description={`${dataset.template.category.slug} dataset for ${areaName}`}
             >
               <CardHeader>
                 <div className="flex items-center gap-3">
@@ -150,13 +150,12 @@ export function DashboardGrid({ datasets, saveLimit }: DashboardGridProps) {
                       {t("saveCount", { count: dataset._count.savedBy })}
                     </span>
                   )}
-                  {/* Quiet when tiles are ready — badge only for in-flight or failed bakes. */}
-                  {dataset.tilesState === "pending" && (
+                  {dataset.tilesBadge === "waiting" && (
                     <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-yellow-100 text-yellow-700">
                       {t("tilesProcessing")}
                     </span>
                   )}
-                  {dataset.tilesState === "failed" && (
+                  {dataset.tilesBadge === "failed" && (
                     <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-orange-100 text-orange-700">
                       {t("tilesFailed")}
                     </span>

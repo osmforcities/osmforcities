@@ -2,66 +2,27 @@ import { useMemo } from "react";
 import { Source, Layer } from "react-map-gl/maplibre";
 import type { FilterSpecification } from "maplibre-gl";
 import {
-  POLYGON_STYLE,
-  LINE_STYLE,
-  POINT_STYLE,
-  AGE_SORT_KEY,
-  buildPointRadiusForCount,
-  buildPolygonStrokeWidth,
-  buildLineWidth,
-  DEFAULT_STYLE_KNOBS,
+  buildDatasetLayers,
+  buildMarkerLayers,
+  markerDiscColors,
+  markerStartZoom,
 } from "./map-style";
+import { useMarkerImages } from "./use-marker-images";
 import {
+  POLYGON_RING_LAYER_ID,
   POLYGON_LAYER_ID,
   POLYGON_STROKE_LAYER_ID,
   LINE_LAYER_ID,
   POINT_LAYER_ID,
+  HIGHLIGHT_LAYERS,
+  MARKER_LAYERS,
 } from "./layer-ids";
-import type { CuratedTheme } from "@/lib/curated-themes";
+import type { MapPaint } from "@/lib/map-legend";
+import type { GeometryProfile } from "@/lib/geometry-profile";
 import { BASEMAP_LABELS_ANCHOR } from "@/lib/map-tiles";
 import { TILES_SOURCE_LAYER } from "@/lib/dataset-tiles";
-import { buildCuratedColorExpression } from "@/lib/curated-themes";
-import { PALETTES } from "@/lib/map-palettes";
 
 const TILES_SOURCE_ID = "dataset-tiles";
-
-function buildThemePointPaint(themeColor: unknown[] | null, count: number) {
-  return {
-    ...POINT_STYLE,
-    "circle-radius": themeColor ? 4 : buildPointRadiusForCount(count),
-    "circle-color": themeColor ?? POINT_STYLE["circle-color"],
-    "circle-stroke-color": themeColor
-      ? PALETTES.categorical.stroke
-      : POINT_STYLE["circle-stroke-color"],
-    "circle-stroke-width": themeColor ? 1 : POINT_STYLE["circle-stroke-width"],
-  };
-}
-
-function buildThemePolygonFillPaint(themeColor: unknown[] | null) {
-  return themeColor
-    ? { "fill-color": themeColor, "fill-opacity": 0.7 }
-    : POLYGON_STYLE.fill;
-}
-
-function buildThemePolygonStrokePaint(themeColor: unknown[] | null) {
-  return themeColor
-    ? {
-        "line-color": themeColor,
-        "line-width": buildPolygonStrokeWidth(DEFAULT_STYLE_KNOBS),
-        "line-opacity": 0.9,
-      }
-    : POLYGON_STYLE.stroke;
-}
-
-function buildThemeLinePaint(themeColor: unknown[] | null) {
-  return themeColor
-    ? {
-        "line-color": themeColor,
-        "line-width": buildLineWidth(DEFAULT_STYLE_KNOBS),
-        "line-opacity": 0.9,
-      }
-    : LINE_STYLE;
-}
 
 // ["geometry-type"] folds Multi* into the base type, so three filters cover
 // every feature.
@@ -78,49 +39,78 @@ function geometryFilter(
 type TilesLayerGroupProps = {
   /** pmtiles:// URL of the archive. */
   tilesUrl: string;
-  /** Sizes the default point radius. */
-  pointCount: number;
-  curatedTheme: CuratedTheme | null;
-  visibilityFilter?: FilterSpecification;
+  profile: GeometryProfile;
+  paint: MapPaint;
+  /** Template whose icon the markers carry. Without it, no icon markers. */
+  templateId?: string;
 };
 
 export function TilesLayerGroup({
   tilesUrl,
-  pointCount,
-  curatedTheme,
-  visibilityFilter,
+  profile,
+  paint,
+  templateId,
 }: TilesLayerGroupProps) {
-  const themeColor = useMemo(
-    () => (curatedTheme ? buildCuratedColorExpression(curatedTheme) : null),
-    [curatedTheme]
+  const { theme, ageClockS, visibilityFilter } = paint;
+  const startZoom = useMemo(() => markerStartZoom(profile), [profile]);
+  const markerColors = useMemo(() => markerDiscColors(theme), [theme]);
+  const markerImagesReady = useMarkerImages(
+    startZoom === null ? undefined : templateId,
+    markerColors
+  );
+  const markers = useMemo(
+    () =>
+      markerImagesReady && templateId && startZoom !== null
+        ? buildMarkerLayers(startZoom, templateId, { theme, ageClockS })
+        : null,
+    [markerImagesReady, templateId, startZoom, theme, ageClockS]
+  );
+  const markersShown = markers !== null;
+  const { polygon, line, point, highlight } = useMemo(
+    () => buildDatasetLayers(profile, { theme, ageClockS }, undefined, markersShown),
+    [profile, theme, ageClockS, markersShown]
   );
 
-  // Loose paint typing: the builders emit expression arrays that MapLibre's
-  // strict literal types reject at compile time.
-  const fillPaint: Record<string, unknown> = buildThemePolygonFillPaint(themeColor);
-  const strokePaint: Record<string, unknown> =
-    buildThemePolygonStrokePaint(themeColor);
-  const linePaint: Record<string, unknown> = buildThemeLinePaint(themeColor);
-  const pointPaint: Record<string, unknown> = buildThemePointPaint(
-    themeColor,
-    pointCount
-  );
-  const lineLayout: Record<string, unknown> | undefined = themeColor
-    ? undefined
-    : { "line-sort-key": AGE_SORT_KEY };
-  const pointLayout: Record<string, unknown> | undefined = themeColor
-    ? undefined
-    : { "circle-sort-key": AGE_SORT_KEY };
+  const highlightLayers = (polygons: boolean) =>
+    HIGHLIGHT_LAYERS.filter(
+      ({ geometry }) => (geometry === "Polygon") === polygons
+    ).map(({ key, id, type, geometry }) => (
+      <Layer
+        key={id}
+        id={id}
+        source-layer={TILES_SOURCE_LAYER}
+        beforeId={BASEMAP_LABELS_ANCHOR}
+        type={type}
+        filter={geometryFilter(geometry, visibilityFilter)}
+        paint={highlight[key].paint}
+        layout={highlight[key].layout}
+      />
+    ));
 
   return (
-    <Source id={TILES_SOURCE_ID} type="vector" url={tilesUrl}>
+    <Source
+      id={TILES_SOURCE_ID}
+      type="vector"
+      url={tilesUrl}
+      promoteId="@id"
+    >
+      <Layer
+        id={POLYGON_RING_LAYER_ID}
+        source-layer={TILES_SOURCE_LAYER}
+        beforeId={BASEMAP_LABELS_ANCHOR}
+        type="line"
+        filter={geometryFilter("Polygon", visibilityFilter)}
+        paint={polygon.ring.paint}
+        layout={polygon.ring.layout}
+      />
       <Layer
         id={POLYGON_LAYER_ID}
         source-layer={TILES_SOURCE_LAYER}
         beforeId={BASEMAP_LABELS_ANCHOR}
         type="fill"
         filter={geometryFilter("Polygon", visibilityFilter)}
-        paint={fillPaint}
+        paint={polygon.fill.paint}
+        layout={polygon.fill.layout}
       />
       <Layer
         id={POLYGON_STROKE_LAYER_ID}
@@ -128,16 +118,18 @@ export function TilesLayerGroup({
         beforeId={BASEMAP_LABELS_ANCHOR}
         type="line"
         filter={geometryFilter("Polygon", visibilityFilter)}
-        paint={strokePaint}
+        paint={polygon.outline.paint}
+        layout={polygon.outline.layout}
       />
+      {highlightLayers(true)}
       <Layer
         id={LINE_LAYER_ID}
         source-layer={TILES_SOURCE_LAYER}
         beforeId={BASEMAP_LABELS_ANCHOR}
         type="line"
         filter={geometryFilter("LineString", visibilityFilter)}
-        paint={linePaint}
-        {...(lineLayout && { layout: lineLayout })}
+        paint={line.paint}
+        layout={line.layout}
       />
       <Layer
         id={POINT_LAYER_ID}
@@ -145,9 +137,24 @@ export function TilesLayerGroup({
         beforeId={BASEMAP_LABELS_ANCHOR}
         type="circle"
         filter={geometryFilter("Point", visibilityFilter)}
-        paint={pointPaint}
-        {...(pointLayout && { layout: pointLayout })}
+        paint={point.paint}
+        layout={point.layout}
       />
+      {highlightLayers(false)}
+      {markers &&
+        MARKER_LAYERS.map(({ key, id, geometry }) => (
+          <Layer
+            key={id}
+            id={id}
+            source-layer={TILES_SOURCE_LAYER}
+            beforeId={BASEMAP_LABELS_ANCHOR}
+            type="symbol"
+            minzoom={markers[key].minzoom}
+            filter={geometryFilter(geometry, visibilityFilter)}
+            paint={markers[key].paint}
+            layout={markers[key].layout}
+          />
+        ))}
     </Source>
   );
 }

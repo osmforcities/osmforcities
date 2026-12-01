@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, spyOn, waitFor } from "storybook/test";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { useTranslations } from "next-intl";
 import { DatasetWaitPage } from "./dataset-wait-page";
@@ -7,6 +7,8 @@ import { NotifyWhenReadyButton } from "./notify-when-ready-button";
 import { TemplateSummary } from "./template-summary";
 import { DatasetTimestamps } from "./dataset-timestamps";
 import type { Dataset } from "@/schemas/dataset";
+import type { TilesStatus } from "@/types/api";
+import { COUNT_REQUEST_TIMEOUT_MS } from "@/lib/constants";
 import { DatasetTooLargeState } from "@/components/ui/dataset-error-states";
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
 import { withAppFrame } from "../../../.storybook/with-app-frame";
@@ -21,7 +23,7 @@ import tokyo from "./__fixtures__/boundary-1543125.json";
  * Each baking story answers that poll with a fixed stage, so the screen holds
  * still and the copy is what gets reviewed.
  */
-function serveTilesStatus(status: Record<string, unknown>) {
+function serveTilesStatus(status: TilesStatus) {
   return serveRoute("/tiles-status", () => status);
 }
 
@@ -156,7 +158,15 @@ export const CountingCold: Story = {
     ...CountingWarm.args,
     areaName: "São Paulo",
     areaId: 298285,
-    coldAfterMs: 0,
+  },
+  beforeEach: () => {
+    const realSetTimeout = window.setTimeout;
+    spyOn(window, "setTimeout").mockImplementation(((
+      handler: TimerHandler,
+      ms?: number,
+      ...args: unknown[]
+    ) =>
+      realSetTimeout(handler, ms === COUNT_REQUEST_TIMEOUT_MS ? 0 : ms, ...args)) as typeof setTimeout);
   },
   play: async ({ canvas }) => {
     await expect(
@@ -244,7 +254,7 @@ export const BakingFetching: Story = {
   beforeEach: serveTilesStatus({
     state: "pending",
     stage: "fetching",
-    progress: { bytes: 88_080_384 },
+    progress: { stage: "fetching", bytes: 88_080_384 },
   }),
   play: async ({ canvas }) => {
     // The stage arrives with the first poll, so it needs the retrying query.
@@ -266,11 +276,27 @@ export const BakingFetchingFirstMegabyte: Story = {
   beforeEach: serveTilesStatus({
     state: "pending",
     stage: "fetching",
-    progress: { bytes: 0 },
+    progress: { stage: "fetching", bytes: 0 },
   }),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Downloading OpenStreetMap data")).toBeInTheDocument();
     await expect(canvas.queryByText(/MB/)).not.toBeInTheDocument();
+  },
+};
+
+/** The wait counts from submit, so every stage shows it, not only baking. */
+export const FetchingWaited: Story = {
+  args: { ...BakingFetching.args },
+  beforeEach: serveRoute("/tiles-status", () => ({
+    state: "pending",
+    stage: "fetching",
+    progress: { bytes: 0 },
+    startedAt: new Date(Date.now() - 3.5 * 60_000).toISOString(),
+  })),
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(/^Waiting 3 minutes so far\. The total is only known/)
+    ).toBeInTheDocument();
   },
 };
 
@@ -287,7 +313,7 @@ export const BakingConverting: Story = {
   beforeEach: serveTilesStatus({
     state: "pending",
     stage: "converting",
-    progress: { pct: 37, features: 792_000, bytes: 1_200_000_000, total: 3_200_000_000 },
+    progress: { stage: "converting", pct: 37, features: 792_000, bytes: 1_200_000_000, total: 3_200_000_000 },
   }),
   play: async ({ canvas }) => {
     await expect(
@@ -303,46 +329,52 @@ export const BakingConverting: Story = {
   },
 };
 
-/** Last stage. The in-scope worst case for size. */
+/**
+ * Last stage. The in-scope worst case for size. Baking runs several passes
+ * that each restart from 0%, so the bar sweeps and the time since submit
+ * stands in for the percentage.
+ */
 export const BakingTiles: Story = {
   args: {
     ...BakingConverting.args,
   },
-  beforeEach: serveTilesStatus({
+  // Built per poll, so the job is always 12.5 min old however slow the run
+  beforeEach: serveRoute("/tiles-status", () => ({
     state: "pending",
     stage: "baking",
     progress: { pct: 62 },
-  }),
+    startedAt: new Date(Date.now() - 12.5 * 60_000).toISOString(),
+  })),
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText("Building the map")
     ).toBeInTheDocument();
-    await expect(canvas.getByText("62%")).toBeInTheDocument();
+    await expect(
+      await canvas.findByText(/^Waiting 12 minutes so far\. The map opens/)
+    ).toBeInTheDocument();
+    await expect(canvas.queryByText("62%")).not.toBeInTheDocument();
     // No step count: an interrupted bake starts over, so "N of 5" would go backwards
     await expect(canvas.queryByText(/Step \d of/)).not.toBeInTheDocument();
-    // The bar starts indeterminate and gains its value on the first poll, so
-    // the assertion has to retry rather than the query.
-    await waitFor(() =>
-      expect(canvas.getByRole("progressbar")).toHaveAttribute(
-        "aria-valuenow",
-        "62"
-      )
+    await expect(canvas.getByRole("progressbar")).not.toHaveAttribute(
+      "aria-valuenow"
     );
   },
 };
 
-/** Baking before its first percentage: the bar fills from zero, it does not sweep. */
-export const BakingBeforeFirstPercentage: Story = {
+/** The first minute shows no time: "0 minutes" reads as stuck. */
+export const BakingFirstMinute: Story = {
   args: { ...BakingConverting.args },
-  beforeEach: serveTilesStatus({ state: "pending", stage: "baking" }),
+  beforeEach: serveRoute("/tiles-status", () => ({
+    state: "pending",
+    stage: "baking",
+    startedAt: new Date().toISOString(),
+  })),
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText("Building the map")
     ).toBeInTheDocument();
-    await expect(canvas.getByText("0%")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0")
-    );
+    await expect(canvas.queryByText(/minute/)).not.toBeInTheDocument();
+    await expect(canvas.queryByText(/%/)).not.toBeInTheDocument();
   },
 };
 
@@ -430,21 +462,22 @@ export const FailedNotReady: Story = {
   },
 };
 
-/** Overpass gave up on the count probe, usually under load. Signed out, so no offer. */
-export const FailedTimedOut: Story = {
+/** The count probe hit an Overpass 5xx, never a timeout. Signed out, so no offer. */
+export const CountFailedOverpassError: Story = {
   args: {
     templateName: "Buildings",
     areaName: "São Paulo",
     areaId: 298285,
-    mood: "timedOut",
+    mood: "countFailed",
   },
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("heading", { name: "Buildings in São Paulo" })
     ).toBeInTheDocument();
     await expect(
-      canvas.getByText("The data took too long to load.")
+      canvas.getByText("Counting the features failed.")
     ).toBeInTheDocument();
+    await expect(canvas.queryByText(/very large/)).not.toBeInTheDocument();
     await expect(
       canvas.getByText(/Try again in at most 30 minutes/)
     ).toBeInTheDocument();
@@ -456,19 +489,19 @@ export const FailedTimedOut: Story = {
   },
 };
 
-/** The row outlives a timed-out probe, so saving keeps it on the retry schedule. */
-export const FailedTimedOutWithRow: Story = {
+/** The row outlives a failed probe, so saving keeps it on the retry schedule. */
+export const CountFailedWithRow: Story = {
   args: {
     datasetId: "ds-sao-paulo-buildings",
     templateName: "Buildings",
     areaName: "São Paulo",
     areaId: 298285,
-    mood: "timedOut",
+    mood: "countFailed",
     notify,
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByText("The data took too long to load.")
+      canvas.getByText("Counting the features failed.")
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole("button", { name: /Save it and get an email when it's ready/ })
@@ -495,6 +528,7 @@ export const FailedTooLarge: Story = {
       areaName={args.areaName}
       categoryHref={args.categoryHref}
       areaId={args.areaId}
+      summary={<TemplateSummary {...rotterdamSummary} timestamps={null} />}
       notify={<NotifyWhenReadyButton offer="available" />}
     />
   ),
@@ -503,6 +537,7 @@ export const FailedTooLarge: Story = {
       canvas.getByRole("heading", { name: "Buildings in Tokyo" })
     ).toBeInTheDocument();
     await expect(canvas.getByText("Too large to bake.")).toBeInTheDocument();
+    await expect(canvas.queryByText(/not available yet/)).not.toBeInTheDocument();
     await expect(
       canvas.getByText(/exceeds the current server capacity/)
     ).toBeInTheDocument();

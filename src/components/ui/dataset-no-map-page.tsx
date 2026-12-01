@@ -7,7 +7,7 @@ import { AreaBasemap } from "@/components/dataset/area-basemap";
 
 const LEAD_TONE = {
   neutral: "text-gray-900",
-  warning: "text-orange-600",
+  warning: "text-orange-700",
   error: "text-red-600",
 } as const;
 
@@ -52,13 +52,13 @@ export function DatasetNoMapPage({
   const t = useTranslations("DatasetPage");
   return (
     <div className="flex flex-col bg-gray-50 lg:h-[calc(100dvh_-_var(--nav-height))] lg:flex-row lg:overflow-hidden">
-      <aside className="flex flex-col border-b border-gray-200 bg-white px-6 py-4 lg:h-full lg:w-96 lg:flex-shrink-0 lg:border-b-0 lg:border-r">
+      <aside className="flex flex-col border-b border-gray-200 bg-white px-6 py-4 lg:h-full lg:w-96 lg:flex-shrink-0 lg:border-b-0 lg:border-e">
         <div className="shrink-0">
           <Link
             href={categoryHref}
             className="mb-2 flex w-fit items-center gap-1 text-sm text-gray-600 hover:text-gray-900 hover:underline transition-colors"
           >
-            <ArrowLeft className="size-3.5 flex-shrink-0" aria-hidden />
+            <ArrowLeft className="size-3.5 flex-shrink-0 rtl:-scale-x-100" aria-hidden />
             {t("back")}
           </Link>
           <h1 className="text-2xl font-semibold leading-tight">{title}</h1>

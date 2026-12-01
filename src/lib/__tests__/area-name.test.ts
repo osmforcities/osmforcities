@@ -47,6 +47,14 @@ describe("localeToNameKeys", () => {
     expect(localeToNameKeys("en")).toEqual(["en"]);
     expect(localeToNameKeys("es")).toEqual(["es"]);
   });
+
+  it("returns [locale] for a locale outside the registry", () => {
+    expect(localeToNameKeys("ja")).toEqual(["ja"]);
+  });
+
+  it("returns [locale] for an Object prototype key", () => {
+    expect(localeToNameKeys("constructor")).toEqual(["constructor"]);
+  });
 });
 
 describe("mergeAreaNames", () => {

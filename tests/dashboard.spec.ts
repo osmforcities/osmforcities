@@ -1,10 +1,23 @@
 import { test, expect } from "@playwright/test";
-import { signInAsNewTestUser } from "./utils/auth";
+import { PrismaClient } from "@prisma/client";
+import {
+  cleanupTestUser,
+  cleanupTestAreas,
+  signInAsNewTestUser,
+  type TestUser,
+} from "./utils/auth";
 import { getLocalizedPath } from "./config";
 
 test.describe("User Dashboard", () => {
+  let testUser: TestUser;
+
   test.beforeEach(async ({ page }) => {
-    await signInAsNewTestUser(page);
+    testUser = await signInAsNewTestUser(page);
+  });
+
+  test.afterEach(async () => {
+    if (testUser) await cleanupTestUser(testUser.id);
+    await cleanupTestAreas();
   });
 
   test("should display welcome message and user name", async ({ page }) => {
@@ -58,29 +71,42 @@ test.describe("User Dashboard", () => {
   test("should show correct status badges for active/inactive datasets", async ({
     page,
   }) => {
+    const prisma = new PrismaClient();
+    const templates = await prisma.template.findMany({ take: 2 });
+    expect(templates).toHaveLength(2);
+    const [activeTemplate, inactiveTemplate] = templates;
+    const area = await prisma.area.create({
+      data: {
+        id: Math.floor(Math.random() * 10000) + 1000,
+        name: "Test City",
+        countryCode: "US",
+        bounds: "40.4774,-74.2591,40.9176,-73.7004",
+        geojson: { type: "FeatureCollection", features: [] },
+      },
+    });
+    const savedDataset = {
+      cityName: "Test City",
+      dataCount: 10,
+      areaId: area.id,
+      geojson: { type: "FeatureCollection", features: [] },
+      savedBy: { create: { userId: testUser.id } },
+    };
+    await prisma.dataset.create({
+      data: { ...savedDataset, isActive: true, templateId: activeTemplate.id },
+    });
+    await prisma.dataset.create({
+      data: { ...savedDataset, isActive: false, templateId: inactiveTemplate.id },
+    });
+    await prisma.$disconnect();
+
     await page.goto(getLocalizedPath("/dashboard"));
 
-    // Check for status badges
-    const statusBadges = page.getByText(/Active|Inactive/);
-    const badgeCount = await statusBadges.count();
-
-    if (badgeCount > 0) {
-      // Check that active datasets have green styling
-      const activeBadges = page.getByText("Active");
-      const activeCount = await activeBadges.count();
-
-      if (activeCount > 0) {
-        await expect(activeBadges.first()).toHaveClass(/bg-green-100/);
-      }
-
-      // Check that inactive datasets have gray styling
-      const inactiveBadges = page.getByText("Inactive");
-      const inactiveCount = await inactiveBadges.count();
-
-      if (inactiveCount > 0) {
-        await expect(inactiveBadges.first()).toHaveClass(/bg-gray-100/);
-      }
-    }
+    await expect(page.getByText("Active", { exact: true })).toHaveClass(
+      /bg-green-100/
+    );
+    await expect(page.getByText("Inactive", { exact: true })).toHaveClass(
+      /bg-gray-100/
+    );
   });
 
   // Dataset-count pluralization requires a seeded dataset and is covered by

@@ -3,7 +3,11 @@ import { getAreaDetailsById } from "@/lib/nominatim";
 import { resolveTemplate } from "@/lib/template-resolver";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
 import { fetchOsmRelationData } from "@/lib/area-boundary";
-import { refreshAreaInfoIfStale, resolveAreaCenter } from "@/lib/area-refresh";
+import {
+  REFRESHABLE_AREA_SELECT,
+  refreshAreaInfoIfStale,
+  resolveAreaCenter,
+} from "@/lib/area-refresh";
 import { mergeAreaNames, toStoredNames } from "@/lib/area-name";
 import { Prisma } from "@prisma/client";
 import { tilerEnabled } from "@/lib/tiler/client";
@@ -79,6 +83,7 @@ const DATASET_DETAIL_SELECT = {
   tilesState: true,
   tilesJobId: true,
   tilesServedJobId: true,
+  tilesUpdatedAt: true,
   // Picks the failed screen on the server; DatasetSchema drops it before the
   // client sees the dataset
   tilesError: true,
@@ -119,7 +124,6 @@ const DATASET_DETAIL_SELECT = {
       centerLat: true,
       centerLon: true,
       refreshedAt: true,
-      geojson: true,
     },
   },
   user: {
@@ -177,6 +181,7 @@ async function createDatasetWithArea(
 ) {
   let area = await prisma.area.findUnique({
     where: { id: areaId },
+    select: REFRESHABLE_AREA_SELECT,
   });
 
   if (area) {
@@ -226,6 +231,7 @@ async function createDatasetWithArea(
         where: { id: areaId },
         update: data,
         create: { id: areaId, ...data },
+        select: REFRESHABLE_AREA_SELECT,
       });
     } catch (error) {
       logger.error("Failed to fetch area data", { areaId, error });

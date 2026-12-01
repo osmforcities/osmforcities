@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { AGE_TS_KEY, ageStep } from "../feature-age";
+import type { Feature } from "geojson";
+import { AGE_TS_KEY, ageStep, featureTs, bakeClockS } from "../feature-age";
 
 const DAY_S = 86_400;
-const NOW_MS = 1_700_000_000_000; // fixed reference, ms
-const NOW_S = NOW_MS / 1000;
+const NOW_S = 1_700_000_000;
 
 const tsDaysAgo = (days: number) => NOW_S - days * DAY_S;
 
@@ -16,7 +16,7 @@ describe("ageStep", () => {
   };
 
   it("builds a step expression on _ts with ascending cutoffs at 90/30/7 days", () => {
-    expect(ageStep(values, NOW_MS)).toEqual([
+    expect(ageStep(values, NOW_S)).toEqual([
       "step",
       ["number", ["get", AGE_TS_KEY], 0],
       "v",
@@ -31,7 +31,7 @@ describe("ageStep", () => {
 
   it("buckets each boundary inclusively (<=7, <=30, <=90 days)", () => {
     // Evaluate the step expression by hand: last stop whose input <= ts wins
-    const expr = ageStep(values, NOW_MS) as unknown[];
+    const expr = ageStep(values, NOW_S) as unknown[];
     const evaluate = (ts: number | undefined) => {
       const input = typeof ts === "number" ? ts : 0;
       let result = expr[2];
@@ -49,9 +49,52 @@ describe("ageStep", () => {
     expect(evaluate(undefined)).toBe("v");
   });
 
+  it("paints everything very old before the first Bake lands", () => {
+    expect(ageStep(values, null)).toBe("v");
+  });
+
   it("collapses to the bare value when all buckets match", () => {
     expect(
-      ageStep({ recent: 1, medium: 1, older: 1, "very-old": 1 }, NOW_MS)
+      ageStep({ recent: 1, medium: 1, older: 1, "very-old": 1 }, NOW_S)
     ).toBe(1);
+  });
+});
+
+describe("bakeClockS", () => {
+  it("reads the Bake time in epoch seconds, as a Date or a cached ISO string", () => {
+    const iso = "2026-11-29T12:00:00.000Z";
+    expect(bakeClockS(new Date(iso))).toBe(Date.parse(iso) / 1000);
+    expect(bakeClockS(iso)).toBe(Date.parse(iso) / 1000);
+  });
+
+  it("is null before the first Bake lands", () => {
+    expect(bakeClockS(null)).toBeNull();
+    expect(bakeClockS("not a date")).toBeNull();
+  });
+});
+
+describe("featureTs", () => {
+  const EDITED_ISO = "2024-06-15T10:30:00Z";
+  const EDITED_S = Date.parse(EDITED_ISO) / 1000;
+  const withProps = (properties: Record<string, unknown>): Feature => ({
+    type: "Feature",
+    geometry: { type: "Point", coordinates: [0, 0] },
+    properties,
+  });
+
+  it("reads the stamped _ts first", () => {
+    expect(
+      featureTs(
+        withProps({ [AGE_TS_KEY]: EDITED_S, "@timestamp": "2020-01-01T00:00:00Z" })
+      )
+    ).toBe(EDITED_S);
+  });
+
+  it("falls back to the tile hit's @timestamp", () => {
+    expect(featureTs(withProps({ "@timestamp": EDITED_ISO }))).toBe(EDITED_S);
+  });
+
+  it("treats a bare timestamp as an OSM tag, not an edit time", () => {
+    expect(featureTs(withProps({ timestamp: EDITED_ISO }))).toBeUndefined();
   });
 });
