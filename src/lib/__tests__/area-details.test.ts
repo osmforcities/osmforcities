@@ -4,7 +4,12 @@ vi.mock("@/lib/db", () => ({
   prisma: { area: { findUnique: vi.fn(), upsert: vi.fn() } },
 }));
 vi.mock("@/lib/nominatim", () => ({ getAreaDetailsById: vi.fn() }));
+vi.mock("@/lib/area-boundary", () => ({
+  fetchOsmRelationData: vi.fn(),
+  getAreaBoundary: vi.fn(),
+}));
 
+import { fetchOsmRelationData, getAreaBoundary } from "@/lib/area-boundary";
 import { getAreaDetails } from "@/lib/area-details";
 import { AREA_INFO_TTL_DAYS } from "@/lib/constants";
 import { prisma } from "@/lib/db";
@@ -49,7 +54,6 @@ const germanNames = {
 const mockFindUnique = vi.mocked(prisma.area.findUnique);
 const mockUpsert = vi.mocked(prisma.area.upsert);
 const mockLookup = vi.mocked(getAreaDetailsById);
-const outsideRequest = vi.fn<typeof fetch>();
 
 function daysAgo(days: number) {
   return new Date(NOW.getTime() - days * DAY_MS).toISOString();
@@ -62,13 +66,11 @@ function areaRowWith(details: unknown) {
 describe("getAreaDetails", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    vi.stubGlobal("fetch", outsideRequest);
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
   });
 
   it("serves fresh stored details without a lookup", async () => {
@@ -95,7 +97,7 @@ describe("getAreaDetails", () => {
     expect(mockLookup).not.toHaveBeenCalled();
   });
 
-  it("looks up an Area that is not stored and creates its row, with no dataset and no outside request", async () => {
+  it("looks up an Area that is not stored and creates its row, with no dataset and no Overpass request", async () => {
     mockFindUnique.mockResolvedValue(null);
     mockLookup.mockResolvedValue(lisbonInGerman);
 
@@ -118,7 +120,8 @@ describe("getAreaDetails", () => {
       centerLon: -9.1366,
       details,
     });
-    expect(outsideRequest).not.toHaveBeenCalled();
+    expect(fetchOsmRelationData).not.toHaveBeenCalled();
+    expect(getAreaBoundary).not.toHaveBeenCalled();
   });
 
   it("looks up again once the stored details are older than the Area refresh period", async () => {
