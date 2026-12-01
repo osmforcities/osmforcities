@@ -13,7 +13,7 @@ import { nominatimApiUrl } from "@/lib/nominatim";
 import { getUserAgent } from "@/lib/overpass/transport";
 
 const MIN_SEARCH_CHARS = 3;
-const DEFAULT_SEARCH_INTERVAL_MS = 1000;
+const SEARCH_INTERVAL_MS = Number(process.env.NOMINATIM_SEARCH_INTERVAL_MS) || 1000;
 const MAX_QUEUE_WAIT_MS = 5000;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 1000;
@@ -27,25 +27,19 @@ export class SearchBusyError extends Error {
   }
 }
 
-function searchIntervalMs(): number {
-  const configured = Number(process.env.NOMINATIM_SEARCH_INTERVAL_MS);
-  return configured > 0 ? configured : DEFAULT_SEARCH_INTERVAL_MS;
-}
-
 // An aborted wait hands its slot back when nothing has queued behind it.
 function waitForSearchSlot(signal?: AbortSignal): Promise<void> {
   signal?.throwIfAborted();
   const now = Date.now();
   const slot = Math.max(now, nextSearchAt);
   if (slot - now > MAX_QUEUE_WAIT_MS) throw new SearchBusyError(slot - now);
-  const interval = searchIntervalMs();
-  nextSearchAt = slot + interval;
+  nextSearchAt = slot + SEARCH_INTERVAL_MS;
   if (slot <= now) return Promise.resolve();
 
   return new Promise((resolve, reject) => {
     const onAbort = () => {
       clearTimeout(timer);
-      if (nextSearchAt === slot + interval) nextSearchAt = slot;
+      if (nextSearchAt === slot + SEARCH_INTERVAL_MS) nextSearchAt = slot;
       reject(signal?.reason);
     };
     const timer = setTimeout(() => {
@@ -107,7 +101,7 @@ async function searchAreasWithNominatim(
     )}`,
     {
       signal,
-      cache: "no-store",
+      next: { revalidate: CACHE_TTL_MS / 1000 },
       headers: {
         "Accept-Language": language,
         "User-Agent": getUserAgent(),

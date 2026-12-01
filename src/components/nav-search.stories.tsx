@@ -68,6 +68,7 @@ function stubAreaSearch({ cached, busyOnce = false }: AreaSearchStub) {
   return () => {
     const realFetch = globalThis.fetch;
     let busy = busyOnce;
+    let stored = cached;
     requests = [];
     globalThis.fetch = async (input) => {
       const url = new URL(String(input), window.location.href);
@@ -76,8 +77,11 @@ function stubAreaSearch({ cached, busyOnce = false }: AreaSearchStub) {
         busy = false;
         return new Response(null, { status: 429, headers: { "Retry-After": "1" } });
       }
-      const results = url.searchParams.get("cached") === "1" ? cached : parisResults;
-      return new Response(JSON.stringify({ results }));
+      if (url.searchParams.get("cached") === "1") {
+        return new Response(JSON.stringify({ results: stored }));
+      }
+      stored = parisResults;
+      return new Response(JSON.stringify({ results: parisResults }));
     };
     return () => {
       globalThis.fetch = realFetch;
@@ -139,19 +143,22 @@ export const ClickSearchRow: Story = {
   },
 };
 
-/** Typing again after a search goes back to the cache, even for the same term. */
+/** Typing again after a search reads the cache, which now holds the term. */
 export const RetypingAfterSearchReadsCache: Story = {
   beforeEach: stubAreaSearch({ cached: null }),
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
-    await userEvent.keyboard("paris{Enter}");
+    await userEvent.keyboard("paris");
     const body = within(canvasElement.ownerDocument.body);
+    await body.findByRole("option", { name: 'Search for "paris"' }, { timeout: 8000 });
+    await userEvent.keyboard("{Enter}");
     await body.findByRole("option", { name: /Paris/ }, { timeout: 8000 });
 
     await userEvent.keyboard("{Backspace}s");
     await expect(
-      await body.findByRole("option", { name: 'Search for "paris"' }, { timeout: 8000 })
+      await body.findByRole("option", { name: /Paris/ }, { timeout: 8000 })
     ).toBeVisible();
+    await expect(body.queryByRole("option", { name: 'Search for "paris"' })).toBeNull();
     await expect(requests.filter((url) => !isCacheOnly(url))).toHaveLength(1);
   },
 };

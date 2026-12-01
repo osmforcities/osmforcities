@@ -155,6 +155,8 @@ describe("searchAreas", () => {
 
     it("takes the interval from NOMINATIM_SEARCH_INTERVAL_MS", async () => {
       vi.stubEnv("NOMINATIM_SEARCH_INTERVAL_MS", "500");
+      vi.resetModules();
+      ({ searchAreas } = await import("@/lib/nominatim-search"));
       vi.useFakeTimers();
       const fetchMock = stubFetch([]);
 
