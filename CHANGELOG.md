@@ -30,7 +30,7 @@
 - Tag views color a semicolon list value (`isced:level=0;1`) by its first value, so it matches a legend row and that row's toggle hides it [#893]
 - The map building bar no longer jumps back to zero between passes [#840]
 - A failed feature count says "Counting the features failed." instead of "took too long" [#855]
-- The too-large screen no longer shows loading placeholders that never resolve, and its notify button label wraps centred on phones [#843]
+- The too-large screen no longer shows loading placeholders that never resolve, and its notify button label wraps centered on phones [#843]
 - The search hint is a full sentence in every language (Spanish read "carácteres") [#871]
 - Dashboard cards no longer show an English-only tooltip [#878]
 - Accessibility: the dashboard bar is a navigation of links with the current page marked, the warning text and "Last edited" line meet AA contrast, and legend focus rings are easier to see [#874], [#879], [#902]
