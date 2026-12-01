@@ -134,6 +134,45 @@ export const AllHidden: Story = {
   },
 };
 
+const expectOffsetRing = (element: Element) =>
+  expect(getComputedStyle(element).boxShadow).toMatch(
+    /rgb\(255, 255, 255\) 0px 0px 0px 2px, rgb\(\d+, \d+, \d+\) 0px 0px 0px 4px/
+  );
+
+/** Tab focus draws the ring with a white gap, so it reads apart from the card. */
+export const KeyboardFocus: Story = {
+  args: {
+    views: [ageView, surfaceView],
+    activeViewId: "age",
+    categories: ageCategories,
+    hiddenIds: new Set<string>(),
+    onViewChange: fn(),
+    onToggle: fn(),
+  },
+  play: async ({ canvas }) => {
+    await userEvent.tab();
+    const viewSelect = canvas.getByRole("combobox", { name: "Color by" });
+    await expect(viewSelect).toHaveFocus();
+    await expectOffsetRing(viewSelect);
+
+    await userEvent.tab();
+    const collapse = canvas.getByRole("button", { name: "Hide legend" });
+    await expect(collapse).toHaveFocus();
+    await expectOffsetRing(collapse);
+
+    await userEvent.tab();
+    const firstRow = canvas.getByRole("checkbox", { name: /7 days ago/ });
+    await expect(firstRow).toHaveFocus();
+    await expectOffsetRing(canvas.getByText("≤ 7 days ago").closest("label")!);
+
+    await userEvent.click(collapse);
+    await userEvent.tab();
+    const expand = canvas.getByRole("button", { name: "Show legend" });
+    await expect(expand).toHaveFocus();
+    await expectOffsetRing(expand);
+  },
+};
+
 export const Interactive: Story = {
   args: {
     views: [ageView, surfaceView],
