@@ -20,7 +20,7 @@ import {
 import { getOrCreateDataset } from "@/lib/dataset-operations";
 import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
-import { getAreaDetailsById } from "@/lib/nominatim";
+import { getAreaDetails } from "@/lib/area-details";
 import { resolveAreaName } from "@/lib/area-name";
 import {
   isValidTemplateIdentifier,
@@ -80,7 +80,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
   const [session, template, areaInfo] = await Promise.all([
     auth(),
     resolveTemplateOnce(templateId),
-    getAreaDetailsById(osmRelationId, locale),
+    getAreaDetails(osmRelationId, locale),
   ]);
 
   if (!template) {
@@ -398,7 +398,7 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
   const [template, areaInfo, t] = await Promise.all([
     // The layout defaults stand in for a page that can't be named
     resolveTemplateOnce(templateId).catch(() => null),
-    getAreaDetailsById(osmRelationId, locale),
+    getAreaDetails(osmRelationId, locale),
     getTranslations("DatasetPage"),
   ]);
   if (!template?.isActive || template.deprecatesAt || !areaInfo) return {};
