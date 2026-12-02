@@ -68,6 +68,8 @@ type AreaSearchStub = {
 
 let requests: URL[] = [];
 
+const isCacheOnly = (url: URL) => url.searchParams.get("cached") === "1";
+
 function stubAreaSearch({ cached, busyOnce = false, failSearchOnce = false }: AreaSearchStub) {
   return () => {
     const realFetch = globalThis.fetch;
@@ -82,7 +84,7 @@ function stubAreaSearch({ cached, busyOnce = false, failSearchOnce = false }: Ar
         busy = false;
         return new Response(null, { status: 429, headers: { "Retry-After": "1" } });
       }
-      if (url.searchParams.get("cached") === "1") {
+      if (isCacheOnly(url)) {
         return new Response(JSON.stringify({ results: stored }));
       }
       if (failSearch) {
@@ -97,8 +99,6 @@ function stubAreaSearch({ cached, busyOnce = false, failSearchOnce = false }: Ar
     };
   };
 }
-
-const isCacheOnly = (url: URL) => url.searchParams.get("cached") === "1";
 
 /** A term searched before shows its results while typing, with no full search. */
 export const TypingServedFromCache: Story = {

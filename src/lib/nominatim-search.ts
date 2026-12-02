@@ -13,7 +13,11 @@ import { nominatimApiUrl } from "@/lib/nominatim";
 import { getUserAgent } from "@/lib/overpass/transport";
 
 const MIN_SEARCH_CHARS = 3;
-const SEARCH_INTERVAL_MS = Number(process.env.NOMINATIM_SEARCH_INTERVAL_MS) || 1000;
+const PUBLIC_NOMINATIM_MIN_INTERVAL_MS = 1000;
+const SEARCH_INTERVAL_MS = Math.max(
+  Number(process.env.NOMINATIM_SEARCH_INTERVAL_MS) || PUBLIC_NOMINATIM_MIN_INTERVAL_MS,
+  process.env.NOMINATIM_API_URL ? 0 : PUBLIC_NOMINATIM_MIN_INTERVAL_MS
+);
 const MAX_QUEUE_WAIT_MS = 5000;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 1000;
@@ -48,14 +52,6 @@ function waitForSearchSlot(signal?: AbortSignal): Promise<void> {
     }, slot - now);
     signal?.addEventListener("abort", onAbort, { once: true });
   });
-}
-
-function normalizeSearchTerm(searchTerm: string): string {
-  return searchTerm.trim().replace(/\s+/g, " ");
-}
-
-function cacheKey(term: string, language: string): string {
-  return `${language}:${term.toLowerCase()}`;
 }
 
 function readCache(key: string): AreaSearchResult[] | null {
@@ -128,10 +124,10 @@ export async function searchAreas(
   language: string,
   { cacheOnly = false, signal }: { cacheOnly?: boolean; signal?: AbortSignal } = {}
 ): Promise<AreaSearchResult[] | null> {
-  const term = normalizeSearchTerm(searchTerm);
+  const term = searchTerm.trim().replace(/\s+/g, " ");
   if (term.length < MIN_SEARCH_CHARS) return [];
 
-  const key = cacheKey(term, language);
+  const key = `${language}:${term.toLowerCase()}`;
   const cached = readCache(key);
   if (cached || cacheOnly) return cached;
 

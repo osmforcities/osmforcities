@@ -153,7 +153,8 @@ describe("searchAreas", () => {
       await Promise.all(searches);
     });
 
-    it("takes the interval from NOMINATIM_SEARCH_INTERVAL_MS", async () => {
+    it("takes the interval from NOMINATIM_SEARCH_INTERVAL_MS for a custom instance", async () => {
+      vi.stubEnv("NOMINATIM_API_URL", "https://nominatim.example.org");
       vi.stubEnv("NOMINATIM_SEARCH_INTERVAL_MS", "500");
       vi.resetModules();
       ({ searchAreas } = await import("@/lib/nominatim-search"));
@@ -162,6 +163,22 @@ describe("searchAreas", () => {
 
       const searches = [searchAreas("Par", "en"), searchAreas("Pari", "en")];
       await vi.advanceTimersByTimeAsync(500);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      await Promise.all(searches);
+    });
+
+    it("keeps one second between requests to the public instance", async () => {
+      vi.stubEnv("NOMINATIM_API_URL", "");
+      vi.stubEnv("NOMINATIM_SEARCH_INTERVAL_MS", "200");
+      vi.resetModules();
+      ({ searchAreas } = await import("@/lib/nominatim-search"));
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
+
+      const searches = [searchAreas("Par", "en"), searchAreas("Pari", "en")];
+      await vi.advanceTimersByTimeAsync(999);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
       expect(fetchMock).toHaveBeenCalledTimes(2);
       await Promise.all(searches);
     });
