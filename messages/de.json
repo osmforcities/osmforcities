@@ -676,7 +676,7 @@
   "PrivacyPage": {
     "title": "Datenschutzerklärung",
     "lastUpdated": "Zuletzt aktualisiert am {date}.",
-    "intro": "Diese Erklärung beschreibt, welche personenbezogenen Daten OSM for Cities erhebt, warum, wie lange sie gespeichert werden und welche Rechte du hast. Diese Rechte gelten unabhängig davon, wo du lebst.",
+    "intro": "Diese Erklärung beschreibt, welche personenbezogenen Daten OSM for Cities erhebt, warum, wie lange sie gespeichert werden und welche Rechte du hast. Diese Rechte gelten unabhängig davon, wo du lebst. Sie gilt nur für osmforcities.org. OSM for Cities ist Open-Source-Software, und von anderen betriebene Kopien fallen nicht unter diese Erklärung.",
     "controllerTitle": "Wer verantwortlich ist",
     "controller": "OSM for Cities wird von <maintainer>Vitor George</maintainer> betrieben, dem Maintainer, der für deine Daten verantwortlich ist.",
     "collectedTitle": "Was erhoben wird und warum",
@@ -697,7 +697,7 @@
       "usage": "Anonyme Umami-Ereignisse werden unbegrenzt gespeichert."
     },
     "recipientsTitle": "Wer außerdem Daten erhält",
-    "recipientsIntro": "Diese Dienste verarbeiten Daten für OSM for Cities. Einige sitzen in anderen Ländern, deine Daten können also in ein anderes Land übermittelt werden.",
+    "recipientsIntro": "Diese Dienste verarbeiten Daten für OSM for Cities. Einige sitzen in den USA. Wenn OSM for Cities ihnen Daten sendet, stützt sich die Übermittlung auf eine Garantie des EU-Rechts: den EU-US-Datenschutzrahmen oder Standardvertragsklauseln.",
     "recipients": {
       "hetzner": "<link>Hetzner</link> stellt das Hosting bereit.",
       "cloudflare": "<link>Cloudflare</link> ist der Website vorgeschaltet und sieht die IP-Adresse jeder Anfrage.",
@@ -716,7 +716,7 @@
       "portability": "Sie in einem übertragbaren Format verlangen.",
       "withdraw": "Deine Einwilligung jederzeit widerrufen."
     },
-    "complaint": "Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde beschweren.",
+    "complaint": "Du kannst dich außerdem bei der Datenschutzaufsichtsbehörde des Landes beschweren, in dem du lebst.",
     "requestsTitle": "So stellst du eine Anfrage",
     "requests": "Nutze das <contact>Kontaktformular</contact>, wähle das Thema „Privacy / data request“ und gib die E-Mail-Adresse deines Kontos an. Die Antwort geht an diese Adresse, und nichts wird geändert, bevor du von ihr aus bestätigst. Anfragen, auch zur Kontolöschung, werden innerhalb eines Monats beantwortet.",
     "changesTitle": "Änderungen dieser Erklärung",

@@ -676,7 +676,7 @@
   "PrivacyPage": {
     "title": "Politique de confidentialité",
     "lastUpdated": "Dernière mise à jour le {date}.",
-    "intro": "Cette politique explique quelles données personnelles OSM for Cities collecte, pourquoi, combien de temps elles sont conservées et quels sont vos droits. Ces droits s’appliquent où que vous viviez.",
+    "intro": "Cette politique explique quelles données personnelles OSM for Cities collecte, pourquoi, combien de temps elles sont conservées et quels sont vos droits. Ces droits s’appliquent où que vous viviez. Elle ne couvre que osmforcities.org. OSM for Cities est un logiciel open source, et les copies gérées par d’autres personnes ne sont pas couvertes par cette politique.",
     "controllerTitle": "Qui est responsable",
     "controller": "OSM for Cities est géré par <maintainer>Vitor George</maintainer>, son mainteneur, qui est responsable de vos données.",
     "collectedTitle": "Ce qui est collecté et pourquoi",
@@ -697,7 +697,7 @@
       "usage": "Les événements anonymes d’Umami sont conservés sans limite de durée."
     },
     "recipientsTitle": "Qui d’autre reçoit des données",
-    "recipientsIntro": "Ces services traitent des données pour OSM for Cities. Certains sont situés dans d’autres pays, vos données peuvent donc être transférées hors du vôtre.",
+    "recipientsIntro": "Ces services traitent des données pour OSM for Cities. Certains sont situés aux États-Unis. Lorsque OSM for Cities leur envoie des données, le transfert repose sur une garantie prévue par le droit de l’Union européenne : le cadre de protection des données UE-États-Unis ou des clauses contractuelles types.",
     "recipients": {
       "hetzner": "<link>Hetzner</link> fournit l’hébergement.",
       "cloudflare": "<link>Cloudflare</link> se trouve devant le site et voit l’adresse IP de chaque requête.",
@@ -716,7 +716,7 @@
       "portability": "Demander à les recevoir dans un format portable.",
       "withdraw": "Retirer votre consentement à tout moment."
     },
-    "complaint": "Vous pouvez aussi déposer une plainte auprès d’une autorité de protection des données.",
+    "complaint": "Vous pouvez aussi déposer une plainte auprès de l’autorité de protection des données du pays où vous vivez.",
     "requestsTitle": "Comment faire une demande",
     "requests": "Utilisez le <contact>formulaire de contact</contact>, choisissez le sujet « Privacy / data request » et indiquez l’adresse e-mail de votre compte. La réponse est envoyée à cette adresse, et rien n’est modifié avant votre confirmation depuis celle-ci. Les demandes, y compris la suppression du compte, reçoivent une réponse sous un mois.",
     "changesTitle": "Modifications de cette politique",

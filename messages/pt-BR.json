@@ -685,7 +685,7 @@
   "PrivacyPage": {
     "title": "Política de privacidade",
     "lastUpdated": "Última atualização em {date}.",
-    "intro": "Esta política explica quais dados pessoais o OSM for Cities coleta, por quê, por quanto tempo são guardados e quais são os seus direitos. Esses direitos valem onde quer que você more.",
+    "intro": "Esta política explica quais dados pessoais o OSM for Cities coleta, por quê, por quanto tempo são guardados e quais são os seus direitos. Esses direitos valem onde quer que você more. Ela vale apenas para o osmforcities.org. O OSM for Cities é um software de código aberto, e cópias mantidas por outras pessoas não são cobertas por esta política.",
     "controllerTitle": "Quem é o responsável",
     "controller": "O OSM for Cities é mantido por <maintainer>Vitor George</maintainer>, responsável pelos seus dados.",
     "collectedTitle": "O que é coletado e por quê",
@@ -706,7 +706,7 @@
       "usage": "Os eventos anônimos do Umami são guardados por tempo indeterminado."
     },
     "recipientsTitle": "Quem mais recebe dados",
-    "recipientsIntro": "Estes serviços processam dados para o OSM for Cities. Alguns ficam em outros países, então seus dados podem ser transferidos para fora do seu.",
+    "recipientsIntro": "Estes serviços processam dados para o OSM for Cities. Alguns ficam nos Estados Unidos. Quando o OSM for Cities envia dados a eles, a transferência se apoia em uma garantia prevista na legislação da União Europeia: o Data Privacy Framework UE-EUA ou cláusulas contratuais padrão.",
     "recipients": {
       "hetzner": "A <link>Hetzner</link> fornece a hospedagem.",
       "cloudflare": "A <link>Cloudflare</link> fica na frente do site e vê o endereço IP de cada requisição.",
@@ -725,7 +725,7 @@
       "portability": "Pedir para recebê-los em um formato portável.",
       "withdraw": "Retirar seu consentimento a qualquer momento."
     },
-    "complaint": "Você também pode registrar uma reclamação junto a uma autoridade de proteção de dados.",
+    "complaint": "Você também pode registrar uma reclamação junto à autoridade de proteção de dados do país onde você mora.",
     "requestsTitle": "Como fazer um pedido",
     "requests": "Use o <contact>formulário de contato</contact>, escolha o tema “Privacy / data request” e informe o endereço de email da sua conta. A resposta vai para esse endereço, e nada é alterado até você confirmar a partir dele. Os pedidos, incluindo a exclusão da conta, são respondidos em até um mês.",
     "changesTitle": "Mudanças nesta política",

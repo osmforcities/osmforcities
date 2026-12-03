@@ -676,7 +676,7 @@
   "PrivacyPage": {
     "title": "Privacy policy",
     "lastUpdated": "Last updated {date}.",
-    "intro": "This policy explains what personal data OSM for Cities collects, why, how long it is kept, and what your rights are. These rights apply wherever you live.",
+    "intro": "This policy explains what personal data OSM for Cities collects, why, how long it is kept, and what your rights are. These rights apply wherever you live. It covers osmforcities.org only. OSM for Cities is open-source software, and copies run by other people are not covered by this policy.",
     "controllerTitle": "Who is responsible",
     "controller": "OSM for Cities is run by <maintainer>Vitor George</maintainer>, its maintainer, who is responsible for your data.",
     "collectedTitle": "What is collected and why",
@@ -697,7 +697,7 @@
       "usage": "Anonymous Umami events are kept indefinitely."
     },
     "recipientsTitle": "Who else receives data",
-    "recipientsIntro": "These services process data for OSM for Cities. Some of them are in other countries, so your data may be transferred outside your own.",
+    "recipientsIntro": "These services process data for OSM for Cities. Some of them are in the United States. Where OSM for Cities sends them data, the transfer relies on a safeguard EU law provides: the EU-US Data Privacy Framework or standard contractual clauses.",
     "recipients": {
       "hetzner": "<link>Hetzner</link> provides hosting.",
       "cloudflare": "<link>Cloudflare</link> sits in front of the site and sees the IP address of every request.",
@@ -716,7 +716,7 @@
       "portability": "Ask to receive it in a portable format.",
       "withdraw": "Withdraw your consent at any time."
     },
-    "complaint": "You can also complain to a data protection authority.",
+    "complaint": "You can also complain to the data protection authority of the country where you live.",
     "requestsTitle": "How to make a request",
     "requests": "Use the <contact>contact form</contact>, choose the “Privacy / data request” topic and give the email address of your account. The reply goes to that address, and nothing is changed until you confirm from it. Requests, account deletion included, are answered within one month.",
     "changesTitle": "Changes to this policy",
