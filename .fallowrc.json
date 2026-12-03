@@ -4,8 +4,6 @@
   ],
   "ignorePatterns": ["global.ts"],
   "ignoreDependencies": [
-    "@typescript-eslint/eslint-plugin",
-    "@typescript-eslint/parser",
     "@waysidemapping/pinhead",
     "eslint-config-next"
   ]
