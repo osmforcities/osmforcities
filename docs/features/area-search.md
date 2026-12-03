@@ -16,6 +16,7 @@ The implementation is split into a library file for API communication and a Reac
   - Spaces searches at least 1 s apart per browser (Nominatim usage policy). A search aborted via `signal` (React Query cancels it when the term changes) rejects immediately and frees its slot.
 - `src/lib/area-search.ts`: dedupe and ranking helpers, plus `toAreaSearchResult`, which adds row context for the dropdown — parent chain (state, country, skipping the component that is the result itself) and population when tagged. A same-named boundary Nominatim demoted to "suburb" is labelled "city".
 - `src/lib/nominatim.ts` (server): `getAreaDetailsById(osmRelationId, language)` fetches a relation via `/lookup` and converts it with `fromNominatim` from `@/lib/area-conversion`. It shares `NominatimResultSchema` with search; malformed ranking hints (`importance`, `place_rank`, `extratags`) are dropped rather than failing the lookup.
+- `src/lib/area-details.ts` (server): `getAreaDetails(areaId, locale)` is what pages call. It reads the lookup result stored on the Area row (`areas.details`: the newest lookup, plus the name, display name, country and state of each locale seen) and calls `getAreaDetailsById` only when the locale is not stored or its entry is older than `AREA_INFO_TTL_DAYS`. A failed lookup serves the stored entry, or the newest lookup when the locale is not stored. A page view can create the Area row, with no dataset.
 
 ### 2. React Hook (`osmforcities/src/hooks/useNominatimSearch.ts`)
 

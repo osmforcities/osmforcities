@@ -32,7 +32,7 @@ async function getSavedDatasets(userId: string) {
           template: {
             include: { category: true },
           },
-          area: true,
+          area: { omit: { details: true } },
           _count: {
             select: { savedBy: true },
           },

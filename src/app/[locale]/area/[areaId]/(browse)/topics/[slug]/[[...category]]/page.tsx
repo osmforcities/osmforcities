@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DatasetCards } from "@/components/area/dataset-cards";
+import { getAreaDetails } from "@/lib/area-details";
 import { resolveAreaName } from "@/lib/area-name";
 import { parseAreaIdOrNotFound } from "@/lib/area-route";
 import { getActiveTemplates } from "@/lib/area-templates";
 import { categoryLabel } from "@/lib/category-label";
-import { getAreaDetailsById } from "@/lib/nominatim";
 import type { MessageResolver } from "@/lib/tag-i18n";
 
 export const revalidate = 3600;
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
   const { areaId, slug, category } = await params;
   const locale = await getLocale();
   const [areaInfo, t, labelT] = await Promise.all([
-    getAreaDetailsById(parseAreaIdOrNotFound(areaId), locale),
+    getAreaDetails(parseAreaIdOrNotFound(areaId), locale),
     getTranslations("AreaPage"),
     getTranslations("CategoryLabel"),
   ]);
