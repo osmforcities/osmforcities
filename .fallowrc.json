@@ -2,5 +2,9 @@
   "ignoreExports": [
     { "file": "src/i18n/navigation.ts", "exports": ["useRouter"] }
   ],
-  "ignorePatterns": ["global.ts", "**/*.stories.*", ".storybook/**"]
+  "ignorePatterns": ["global.ts"],
+  "ignoreDependencies": [
+    "@waysidemapping/pinhead",
+    "eslint-config-next"
+  ]
 }
