@@ -197,6 +197,22 @@ describe("searchAreas", () => {
       await Promise.all(searches);
     });
 
+    it("keeps one second when the public instance is set explicitly", async () => {
+      vi.stubEnv("NOMINATIM_API_URL", "https://nominatim.openstreetmap.org/");
+      vi.stubEnv("NOMINATIM_SEARCH_INTERVAL_MS", "0");
+      vi.resetModules();
+      ({ searchAreas } = await import("@/lib/nominatim-search"));
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
+
+      const searches = [searchAreas("Par", "en"), searchAreas("Pari", "en")];
+      await vi.advanceTimersByTimeAsync(999);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      await Promise.all(searches);
+    });
+
     it("falls back to one second when the interval is not a number", async () => {
       vi.stubEnv("NOMINATIM_API_URL", "https://nominatim.example.org");
       vi.stubEnv("NOMINATIM_SEARCH_INTERVAL_MS", "1s");

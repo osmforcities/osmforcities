@@ -12,7 +12,7 @@ The implementation is split into a server library, an API route and a React hook
 
 - `src/lib/nominatim-search.ts` (server, nav search): `searchAreas(searchTerm, language, { cacheOnly?, signal? })` queries `/search` and resolves to dropdown rows.
   - In-memory cache keyed by normalized term and language, 24 h TTL, at most 1000 entries. With `cacheOnly` it never calls Nominatim and returns null for a term not cached.
-  - One request schedule for the whole app, `NOMINATIM_SEARCH_INTERVAL_MS` apart (default 1 s, never under 1 s when `NOMINATIM_API_URL` is unset, i.e. the public instance). A search that would queue more than 5 s throws `SearchBusyError`. A search aborted via `signal` rejects immediately and hands its slot back.
+  - One request schedule for the whole app, `NOMINATIM_SEARCH_INTERVAL_MS` apart (default 1 s, never under 1 s against the public instance, whether `NOMINATIM_API_URL` is unset or points at it). A search that would queue more than 5 s throws `SearchBusyError`. A search aborted via `signal` rejects immediately and hands its slot back.
   - Sends the server User-Agent. The fetch is `no-store`: the in-memory cache is the only cache.
   - Requests `extratags=1` and collapses results that are the same place (transitively): same `wikidata`, or same name and bounding box (Paris commune + département; a Brazilian municipality + its seat district, which has no wikidata). Keeps the higher `importance`, then the most local `admin_level` on a tie.
   - Orders results by scale using Nominatim `place_rank`: cities and below, then states/regions, then countries, keeping Nominatim's order within each scale (a strict local-first sort would rank City of London above Greater London).
