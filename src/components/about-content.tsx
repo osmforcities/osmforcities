@@ -1,8 +1,9 @@
 import { useTranslations } from "next-intl";
 import MdxLayout from "@/components/mdx-layout";
+import { VITOR_GITHUB_URL } from "@/lib/constants";
+import { Link } from "@/i18n/navigation";
 
 const DEV_SEED_URL = "https://developmentseed.org";
-const VITOR_GITHUB_URL = "https://github.com/vgeorge";
 const RUBEN_GITHUB_URL = "https://github.com/Rub21";
 const JUNIOR_GITHUB_URL = "https://github.com/yunica";
 const MARC_GITHUB_URL = "https://github.com/kamicut";
@@ -50,6 +51,12 @@ export default function AboutContent() {
           </a>
         </li>
       </ul>
+      <h2>{t("privacyTitle")}</h2>
+      <p>
+        {t.rich("privacyDescription", {
+          link: (chunks) => <Link href="/privacy">{chunks}</Link>,
+        })}
+      </p>
     </MdxLayout>
   );
 }

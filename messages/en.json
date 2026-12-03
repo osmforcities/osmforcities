@@ -226,7 +226,7 @@
     "tooManyRequests": "Too many sign-in requests for this email. Try again later.",
     "invalidEmail": "Enter a valid email address.",
     "genericError": "Something went wrong. Try again.",
-    "rememberEmail": "Remember my email on this device (uses a cookie)",
+    "rememberEmail": "Remember my email on this device (<link>uses a cookie</link>)",
     "emailPlaceholder": "Email",
     "sending": "Sending...",
     "continue": "Continue",
@@ -669,7 +669,59 @@
     "projectDescription2": ". It's an open experiment in surfacing OSM data in useful, accessible ways: designed for cities, but flexible enough to serve as a generic OSM tracker.",
     "getInvolvedTitle": "Get Involved",
     "getInvolvedDescription": "Your feedback helps shape this project. Whether you have ideas for new features, found something that doesn't work quite right, or just want to share how you're using it, we'd love to hear from you.",
-    "acknowledgmentsTitle": "Acknowledgments"
+    "acknowledgmentsTitle": "Acknowledgments",
+    "privacyTitle": "Privacy",
+    "privacyDescription": "The <link>privacy policy</link> explains what data is collected and how to have it removed."
+  },
+  "PrivacyPage": {
+    "title": "Privacy policy",
+    "lastUpdated": "Last updated {date}.",
+    "intro": "This policy explains what personal data OSM for Cities collects, why, how long it is kept, and what your rights are. These rights apply wherever you live.",
+    "controllerTitle": "Who is responsible",
+    "controller": "OSM for Cities is run by <maintainer>Vitor George</maintainer>, its maintainer, who is responsible for your data.",
+    "collectedTitle": "What is collected and why",
+    "collected": {
+      "account": "Account data: your email address, name, language, report preferences, saved datasets and the datasets you create. Needed to provide the service (GDPR Article 6(1)(b)).",
+      "reports": "Report emails: the daily or weekly summaries you opt into. Needed to provide the service (Article 6(1)(b)).",
+      "session": "Session cookie: keeps you signed in for 30 days. Needed to provide the service (Article 6(1)(b)).",
+      "language": "Language cookies: remember the language you picked. One lasts until you close the browser, the other one year. Needed to provide the service (Article 6(1)(b)).",
+      "lastEmail": "Remembered email cookie: set only when you tick “Remember my email on this device” when signing in. It lasts 90 days from your last sign-in request with the box ticked. A sign-in request with the box unticked removes it. Based on your consent (Article 6(1)(a)).",
+      "logs": "Connection data: your IP address and browser appear in server logs. Used for security and to find bugs, a legitimate interest (Article 6(1)(f)).",
+      "usage": "Usage statistics: <umami>Umami</umami> records anonymous page views and events, with an approximate location (country, region, city) worked out from your IP address. It sets no cookies and does not store the IP address. Used to understand how the site is used, a legitimate interest (Article 6(1)(f))."
+    },
+    "retentionTitle": "How long it is kept",
+    "retention": {
+      "account": "Account data is kept until you ask for it to be deleted.",
+      "token": "Sign-in links expire after 24 hours.",
+      "logs": "Server logs, including IP addresses and email recipients, are kept for 7 to 14 days.",
+      "backups": "Backups are kept for 7 days, so deleted data can remain in a backup for up to 7 days.",
+      "usage": "Anonymous Umami events are kept indefinitely."
+    },
+    "recipientsTitle": "Who else receives data",
+    "recipientsIntro": "These services process data for OSM for Cities. Some of them are in other countries, so your data may be transferred outside your own.",
+    "recipients": {
+      "hetzner": "<link>Hetzner</link> hosts the servers and the database.",
+      "cloudflare": "<link>Cloudflare</link> sits in front of the site and sees the IP address of every request.",
+      "postmark": "<link>Postmark</link> delivers sign-in links and report emails, so it receives your email address.",
+      "google": "<link>Google Forms</link> receives what you send through the contact form.",
+      "openfreemap": "<link>OpenFreeMap</link> serves the background map. Your browser loads it directly, so OpenFreeMap sees your IP address.",
+      "nominatim": "<link>Nominatim</link>, run by the OpenStreetMap Foundation, answers the place search. Your browser queries it directly, so it sees your IP address and what you type.",
+      "wikimedia": "<link>Wikimedia Commons</link> serves the flags on area pages. Your browser loads them directly, so Wikimedia sees your IP address."
+    },
+    "rightsTitle": "Your rights",
+    "rights": {
+      "access": "Ask for a copy of the data held about you.",
+      "rectification": "Ask for it to be corrected.",
+      "erasure": "Ask for it to be deleted.",
+      "restriction": "Ask for its processing to be restricted, or object to it.",
+      "portability": "Ask to receive it in a portable format.",
+      "withdraw": "Withdraw your consent at any time."
+    },
+    "complaint": "You can also complain to a data protection authority.",
+    "requestsTitle": "How to make a request",
+    "requests": "Use the <contact>contact form</contact>, choose the “Privacy / data request” topic and give the email address of your account. The reply goes to that address, and nothing is changed until you confirm from it. Requests, account deletion included, are answered within one month.",
+    "changesTitle": "Changes to this policy",
+    "changes": "Every change is recorded in the <repo>public code repository</repo>, and the date at the top shows the latest one. No emails are sent about changes. This policy is translated, but the English version prevails."
   },
   "DatasetErrors": {
     "templateNotFoundTitle": "Dataset Template Not Found",
@@ -729,6 +781,10 @@
     "about": {
       "title": "About - OSM for Cities",
       "description": "OSM for Cities makes OpenStreetMap data accessible. Browse 200+ categories and download city data."
+    },
+    "privacy": {
+      "title": "Privacy policy - OSM for Cities",
+      "description": "What personal data OSM for Cities collects, why, how long it is kept, and how to have it removed."
     },
     "dataset": {
       "title": "{template} in {area} - OSM for Cities",

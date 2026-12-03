@@ -53,6 +53,16 @@ export const PrefillsLastEmail: Story = {
   },
 };
 
+export const LinksCookieNoteToPrivacy: Story = {
+  beforeEach: () => clearCookie(),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'uses a cookie' })).toHaveAttribute(
+      'href',
+      '/en/privacy',
+    );
+  },
+};
+
 export const EmptyWithoutCookie: Story = {
   beforeEach: () => {
     clearCookie();

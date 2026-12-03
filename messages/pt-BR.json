@@ -226,7 +226,7 @@
     "tooManyRequests": "Muitas solicitações de login para este email. Tente novamente mais tarde.",
     "invalidEmail": "Informe um endereço de email válido.",
     "genericError": "Algo deu errado. Tente novamente.",
-    "rememberEmail": "Lembrar meu email neste dispositivo (usa um cookie)",
+    "rememberEmail": "Lembrar meu email neste dispositivo (<link>usa um cookie</link>)",
     "emailPlaceholder": "Email",
     "sending": "Enviando...",
     "continue": "Continuar",
@@ -678,7 +678,59 @@
     "projectDescription2": ". É um experimento aberto em apresentar dados do OSM de maneiras úteis e acessíveis: projetado para cidades, mas flexível o suficiente para funcionar como um rastreador genérico do OSM.",
     "getInvolvedTitle": "Participe",
     "getInvolvedDescription": "Seu feedback ajuda a moldar este projeto. Seja uma ideia para novos recursos, algo que não funciona bem ou apenas compartilhar como você está usando, adoraríamos ouvir de você.",
-    "acknowledgmentsTitle": "Agradecimentos"
+    "acknowledgmentsTitle": "Agradecimentos",
+    "privacyTitle": "Privacidade",
+    "privacyDescription": "A <link>política de privacidade</link> explica quais dados são coletados e como pedir a remoção deles."
+  },
+  "PrivacyPage": {
+    "title": "Política de privacidade",
+    "lastUpdated": "Última atualização em {date}.",
+    "intro": "Esta política explica quais dados pessoais o OSM for Cities coleta, por quê, por quanto tempo são guardados e quais são os seus direitos. Esses direitos valem onde quer que você more.",
+    "controllerTitle": "Quem é o responsável",
+    "controller": "O OSM for Cities é mantido por <maintainer>Vitor George</maintainer>, responsável pelos seus dados.",
+    "collectedTitle": "O que é coletado e por quê",
+    "collected": {
+      "account": "Dados da conta: seu endereço de email, nome, idioma, preferências de relatório, conjuntos de dados salvos e os conjuntos de dados que você cria. Necessários para prestar o serviço (Artigo 6(1)(b) do RGPD).",
+      "reports": "Emails de relatório: os resumos diários ou semanais que você escolhe receber. Necessários para prestar o serviço (Artigo 6(1)(b)).",
+      "session": "Cookie de sessão: mantém você conectado por 30 dias. Necessário para prestar o serviço (Artigo 6(1)(b)).",
+      "language": "Cookies de idioma: lembram o idioma que você escolheu. Um dura até você fechar o navegador, o outro um ano. Necessários para prestar o serviço (Artigo 6(1)(b)).",
+      "lastEmail": "Cookie do email lembrado: criado só quando você marca “Lembrar meu email neste dispositivo” ao entrar. Dura 90 dias a partir do seu último pedido de acesso com a opção marcada. Um pedido de acesso com a opção desmarcada o remove. Baseado no seu consentimento (Artigo 6(1)(a)).",
+      "logs": "Dados de conexão: seu endereço IP e navegador aparecem nos logs do servidor. Usados para segurança e para encontrar erros, um interesse legítimo (Artigo 6(1)(f)).",
+      "usage": "Estatísticas de uso: o <umami>Umami</umami> registra visualizações de página e eventos anônimos, com uma localização aproximada (país, região, cidade) obtida a partir do seu endereço IP. Ele não usa cookies e não guarda o endereço IP. Usado para entender como o site é usado, um interesse legítimo (Artigo 6(1)(f))."
+    },
+    "retentionTitle": "Por quanto tempo é guardado",
+    "retention": {
+      "account": "Os dados da conta são guardados até você pedir a exclusão.",
+      "token": "Os links de acesso expiram após 24 horas.",
+      "logs": "Os logs do servidor, incluindo endereços IP e destinatários de email, são guardados por 7 a 14 dias.",
+      "backups": "Os backups são guardados por 7 dias, então dados excluídos podem permanecer em um backup por até 7 dias.",
+      "usage": "Os eventos anônimos do Umami são guardados por tempo indeterminado."
+    },
+    "recipientsTitle": "Quem mais recebe dados",
+    "recipientsIntro": "Estes serviços processam dados para o OSM for Cities. Alguns ficam em outros países, então seus dados podem ser transferidos para fora do seu.",
+    "recipients": {
+      "hetzner": "A <link>Hetzner</link> hospeda os servidores e o banco de dados.",
+      "cloudflare": "A <link>Cloudflare</link> fica na frente do site e vê o endereço IP de cada requisição.",
+      "postmark": "O <link>Postmark</link> entrega os links de acesso e os emails de relatório, então recebe seu endereço de email.",
+      "google": "O <link>Google Forms</link> recebe o que você envia pelo formulário de contato.",
+      "openfreemap": "O <link>OpenFreeMap</link> fornece o mapa de fundo. Seu navegador o carrega diretamente, então o OpenFreeMap vê seu endereço IP.",
+      "nominatim": "O <link>Nominatim</link>, mantido pela OpenStreetMap Foundation, responde à busca de lugares. Seu navegador o consulta diretamente, então ele vê seu endereço IP e o que você digita.",
+      "wikimedia": "O <link>Wikimedia Commons</link> fornece as bandeiras nas páginas de área. Seu navegador as carrega diretamente, então a Wikimedia vê seu endereço IP."
+    },
+    "rightsTitle": "Seus direitos",
+    "rights": {
+      "access": "Pedir uma cópia dos dados guardados sobre você.",
+      "rectification": "Pedir que sejam corrigidos.",
+      "erasure": "Pedir que sejam excluídos.",
+      "restriction": "Pedir que o processamento seja limitado, ou se opor a ele.",
+      "portability": "Pedir para recebê-los em um formato portável.",
+      "withdraw": "Retirar seu consentimento a qualquer momento."
+    },
+    "complaint": "Você também pode registrar uma reclamação junto a uma autoridade de proteção de dados.",
+    "requestsTitle": "Como fazer um pedido",
+    "requests": "Use o <contact>formulário de contato</contact>, escolha o tema “Privacy / data request” e informe o endereço de email da sua conta. A resposta vai para esse endereço, e nada é alterado até você confirmar a partir dele. Os pedidos, incluindo a exclusão da conta, são respondidos em até um mês.",
+    "changesTitle": "Mudanças nesta política",
+    "changes": "Cada mudança fica registrada no <repo>repositório público do código</repo>, e a data no topo mostra a mais recente. Nenhum email é enviado sobre mudanças. Esta política é traduzida, mas a versão em inglês prevalece."
   },
   "DatasetErrors": {
     "templateNotFoundTitle": "Modelo de Conjunto de Dados Não Encontrado",
@@ -746,6 +798,10 @@
     "area": {
       "title": "{area} - Conjuntos de Dados - OSM for Cities",
       "description": "Explore conjuntos de dados do OpenStreetMap para {area}"
+    },
+    "privacy": {
+      "title": "Política de privacidade - OSM for Cities",
+      "description": "Quais dados pessoais o OSM for Cities coleta, por quê, por quanto tempo são guardados e como pedir a remoção deles."
     }
   },
   "CategoryLabel": {

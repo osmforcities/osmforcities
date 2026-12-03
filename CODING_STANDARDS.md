@@ -50,6 +50,10 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 - Existing Radix components stay until they are significantly modified; do not migrate them as a side effect.
 - Interactive elements have an accessible name (visible label or `aria-label`) and stay keyboard operable. See the accessibility requirements: WCAG 2.2 AA, full RTL, keyboard navigation.
 
+## Privacy
+
+- The privacy policy (`/privacy`, `PrivacyPage` messages) lists every piece of personal data the app handles. A PR that adds a cookie or `localStorage` item, a stored personal field, a third party the browser contacts, a new processor, or personal data in logs updates that page in every locale and its `LAST_UPDATED` date in the same PR.
+
 ## Vocabulary
 
 - Name things with the terms in [docs/glossary.md](docs/glossary.md). Respect its _Avoid_ lists in code, tests, commits and UI copy.
