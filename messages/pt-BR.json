@@ -226,7 +226,7 @@
     "tooManyRequests": "Muitas solicitações de login para este email. Tente novamente mais tarde.",
     "invalidEmail": "Informe um endereço de email válido.",
     "genericError": "Algo deu errado. Tente novamente.",
-    "rememberEmail": "Lembrar meu email neste dispositivo (<link>usa um cookie</link>)",
+    "rememberEmail": "Lembrar meu email neste dispositivo, o que <link>usa um cookie</link>",
     "emailPlaceholder": "Email",
     "sending": "Enviando...",
     "continue": "Continuar",
@@ -695,7 +695,7 @@
       "session": "Cookie de sessão: mantém você conectado por 30 dias. Necessário para prestar o serviço (Artigo 6(1)(b)).",
       "language": "Cookies de idioma: lembram o idioma que você escolheu. Um dura até você fechar o navegador, o outro um ano. Necessários para prestar o serviço (Artigo 6(1)(b)).",
       "lastEmail": "Cookie do email lembrado: criado só quando você marca “Lembrar meu email neste dispositivo” ao entrar. Dura 90 dias a partir do seu último pedido de acesso com a opção marcada. Um pedido de acesso com a opção desmarcada o remove. Baseado no seu consentimento (Artigo 6(1)(a)).",
-      "logs": "Dados de conexão: seu endereço IP e navegador aparecem nos logs do servidor. Usados para segurança e para encontrar erros, um interesse legítimo (Artigo 6(1)(f)).",
+      "logs": "Dados de conexão: seu endereço IP e navegador aparecem nos logs do servidor, assim como os endereços para os quais o site envia emails. Usados para segurança e para encontrar erros, um interesse legítimo (Artigo 6(1)(f)).",
       "usage": "Estatísticas de uso: o <umami>Umami</umami> registra visualizações de página e eventos anônimos, com uma localização aproximada (país, região, cidade) obtida a partir do seu endereço IP. Ele não usa cookies e não guarda o endereço IP. Usado para entender como o site é usado, um interesse legítimo (Artigo 6(1)(f))."
     },
     "retentionTitle": "Por quanto tempo é guardado",

@@ -226,7 +226,7 @@
     "tooManyRequests": "Zu viele Anmeldeanfragen für diese E-Mail-Adresse. Bitte versuche es später erneut.",
     "invalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
     "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-    "rememberEmail": "E-Mail-Adresse auf diesem Gerät merken (<link>verwendet ein Cookie</link>)",
+    "rememberEmail": "E-Mail-Adresse auf diesem Gerät merken, dafür wird <link>ein Cookie verwendet</link>",
     "emailPlaceholder": "E-Mail",
     "sending": "Wird gesendet...",
     "continue": "Weiter",
@@ -686,7 +686,7 @@
       "session": "Sitzungs-Cookie: hält dich 30 Tage lang angemeldet. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b).",
       "language": "Sprach-Cookies: merken sich die gewählte Sprache. Eines gilt, bis du den Browser schließt, das andere ein Jahr. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b).",
       "lastEmail": "Cookie für die gemerkte E-Mail-Adresse: wird nur gesetzt, wenn du bei der Anmeldung „E-Mail-Adresse auf diesem Gerät merken“ ankreuzt. Es gilt 90 Tage ab deiner letzten Anmeldeanfrage mit angekreuztem Feld. Eine Anmeldeanfrage ohne Häkchen entfernt es. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a).",
-      "logs": "Verbindungsdaten: deine IP-Adresse und dein Browser erscheinen in den Serverprotokollen. Genutzt für die Sicherheit und zur Fehlersuche, ein berechtigtes Interesse (Art. 6 Abs. 1 lit. f).",
+      "logs": "Verbindungsdaten: deine IP-Adresse und dein Browser erscheinen in den Serverprotokollen, ebenso die Adressen, an die die Website E-Mails sendet. Genutzt für die Sicherheit und zur Fehlersuche, ein berechtigtes Interesse (Art. 6 Abs. 1 lit. f).",
       "usage": "Nutzungsstatistik: <umami>Umami</umami> erfasst anonyme Seitenaufrufe und Ereignisse mit einem ungefähren Standort (Land, Region, Stadt), der aus deiner IP-Adresse ermittelt wird. Es setzt keine Cookies und speichert die IP-Adresse nicht. Genutzt, um zu verstehen, wie die Website verwendet wird, ein berechtigtes Interesse (Art. 6 Abs. 1 lit. f)."
     },
     "retentionTitle": "Wie lange gespeichert wird",

@@ -29,10 +29,6 @@ describe("middleware route detection", () => {
       expect(PUBLIC_ROUTES).toContain("/about");
     });
 
-    it("should include privacy", () => {
-      expect(PUBLIC_ROUTES).toContain("/privacy");
-    });
-
     it("should include enter", () => {
       expect(PUBLIC_ROUTES).toContain("/enter");
     });

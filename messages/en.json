@@ -226,7 +226,7 @@
     "tooManyRequests": "Too many sign-in requests for this email. Try again later.",
     "invalidEmail": "Enter a valid email address.",
     "genericError": "Something went wrong. Try again.",
-    "rememberEmail": "Remember my email on this device (<link>uses a cookie</link>)",
+    "rememberEmail": "Remember my email on this device, which <link>uses a cookie</link>",
     "emailPlaceholder": "Email",
     "sending": "Sending...",
     "continue": "Continue",
@@ -686,7 +686,7 @@
       "session": "Session cookie: keeps you signed in for 30 days. Needed to provide the service (Article 6(1)(b)).",
       "language": "Language cookies: remember the language you picked. One lasts until you close the browser, the other one year. Needed to provide the service (Article 6(1)(b)).",
       "lastEmail": "Remembered email cookie: set only when you tick “Remember my email on this device” when signing in. It lasts 90 days from your last sign-in request with the box ticked. A sign-in request with the box unticked removes it. Based on your consent (Article 6(1)(a)).",
-      "logs": "Connection data: your IP address and browser appear in server logs. Used for security and to find bugs, a legitimate interest (Article 6(1)(f)).",
+      "logs": "Connection data: your IP address and browser appear in server logs, and so do the addresses the site sends emails to. Used for security and to find bugs, a legitimate interest (Article 6(1)(f)).",
       "usage": "Usage statistics: <umami>Umami</umami> records anonymous page views and events, with an approximate location (country, region, city) worked out from your IP address. It sets no cookies and does not store the IP address. Used to understand how the site is used, a legitimate interest (Article 6(1)(f))."
     },
     "retentionTitle": "How long it is kept",

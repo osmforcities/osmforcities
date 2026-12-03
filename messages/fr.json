@@ -226,7 +226,7 @@
     "tooManyRequests": "Trop de demandes de connexion pour cette adresse. Réessayez plus tard.",
     "invalidEmail": "Saisissez une adresse e-mail valide.",
     "genericError": "Une erreur s'est produite. Réessayez.",
-    "rememberEmail": "Se souvenir de mon adresse sur cet appareil (<link>utilise un cookie</link>)",
+    "rememberEmail": "Se souvenir de mon adresse sur cet appareil, ce qui <link>utilise un cookie</link>",
     "emailPlaceholder": "E-mail",
     "sending": "Envoi...",
     "continue": "Continuer",
@@ -686,7 +686,7 @@
       "session": "Cookie de session : vous garde connecté pendant 30 jours. Nécessaire pour fournir le service (article 6(1)(b)).",
       "language": "Cookies de langue : mémorisent la langue choisie. L’un dure jusqu’à la fermeture du navigateur, l’autre un an. Nécessaires pour fournir le service (article 6(1)(b)).",
       "lastEmail": "Cookie de l’adresse mémorisée : créé uniquement si vous cochez « Se souvenir de mon adresse sur cet appareil » à la connexion. Il dure 90 jours à partir de votre dernière demande de connexion avec la case cochée. Une demande de connexion avec la case décochée le supprime. Fondé sur votre consentement (article 6(1)(a)).",
-      "logs": "Données de connexion : votre adresse IP et votre navigateur apparaissent dans les journaux du serveur. Utilisées pour la sécurité et pour trouver des bugs, un intérêt légitime (article 6(1)(f)).",
+      "logs": "Données de connexion : votre adresse IP et votre navigateur apparaissent dans les journaux du serveur, tout comme les adresses auxquelles le site envoie des e-mails. Utilisées pour la sécurité et pour trouver des bugs, un intérêt légitime (article 6(1)(f)).",
       "usage": "Statistiques d’utilisation : <umami>Umami</umami> enregistre des pages vues et des événements anonymes, avec une localisation approximative (pays, région, ville) déduite de votre adresse IP. Il ne dépose aucun cookie et ne conserve pas l’adresse IP. Utilisé pour comprendre comment le site est utilisé, un intérêt légitime (article 6(1)(f))."
     },
     "retentionTitle": "Durée de conservation",

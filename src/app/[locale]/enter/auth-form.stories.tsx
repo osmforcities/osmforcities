@@ -3,7 +3,7 @@ import { expect, fn, type Mock } from 'storybook/test';
 import AuthForm from './auth-form';
 import { LAST_EMAIL_COOKIE } from '@/lib/last-email-cookie';
 
-const REMEMBER_LABEL = 'Remember my email on this device (uses a cookie)';
+const REMEMBER_LABEL = 'Remember my email on this device, which uses a cookie';
 
 const setCookie = (value: string) => {
   document.cookie = `${LAST_EMAIL_COOKIE}=${encodeURIComponent(value)}; path=/`;
