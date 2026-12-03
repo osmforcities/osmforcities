@@ -167,6 +167,20 @@ describe("searchAreas", () => {
       await Promise.all(searches);
     });
 
+    it("allows no interval for a custom instance set to 0", async () => {
+      vi.stubEnv("NOMINATIM_API_URL", "https://nominatim.example.org");
+      vi.stubEnv("NOMINATIM_SEARCH_INTERVAL_MS", "0");
+      vi.resetModules();
+      ({ searchAreas } = await import("@/lib/nominatim-search"));
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
+
+      const searches = [searchAreas("Par", "en"), searchAreas("Pari", "en")];
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      await Promise.all(searches);
+    });
+
     it("keeps one second between requests to the public instance", async () => {
       vi.stubEnv("NOMINATIM_API_URL", "");
       vi.stubEnv("NOMINATIM_SEARCH_INTERVAL_MS", "200");
