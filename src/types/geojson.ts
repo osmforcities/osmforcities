@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { FeatureCollection, Feature } from "geojson";
+import type { FeatureCollection } from "geojson";
 
 const GeometrySchema = z.object({
   type: z.enum([
@@ -38,12 +38,5 @@ export const BboxSchema = z
     }
   );
 
-export type GeoJSONFeatureCollection = FeatureCollection;
 export type Bbox = z.infer<typeof BboxSchema>;
-
-export type TooltipInfo = {
-  latitude: number;
-  longitude: number;
-  feature: Feature;
-};
 

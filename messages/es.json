@@ -695,12 +695,8 @@
     "creationErrorDescription": "Encontramos un error al crear el conjunto de datos",
     "creationErrorDescriptionWithDetails": "Encontramos un error al crear el conjunto de datos \"{templateName}\" para {areaName}.",
     "creationErrorFor": "\"{templateName}\" para {areaName}",
-    "tryAgain": "Intentar Nuevamente",
     "retryCreation": "Reintentar Creación",
-    "chooseDifferentTemplate": "Elegir Plantilla Diferente",
-    "somethingWentWrongTitle": "Algo salió mal",
-    "unexpectedErrorDescription": "Encontramos un error inesperado al cargar el conjunto de datos. Por favor intenta nuevamente.",
-    "errorDetails": "Detalles del Error"
+    "chooseDifferentTemplate": "Elegir Plantilla Diferente"
   },
   "DatasetUpsell": {
     "accountRequired": "Inicia sesión para ver",

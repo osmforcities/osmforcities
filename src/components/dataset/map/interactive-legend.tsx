@@ -52,6 +52,11 @@ export function InteractiveLegend({
   // SSR markup must match the first client render, so the small-screen
   // default (collapsed) is applied after mount instead of at init
   const [collapsed, setCollapsed] = useState(false);
+  const [toggledByUser, setToggledByUser] = useState(false);
+  const toggleCollapsed = (next: boolean) => {
+    setCollapsed(next);
+    setToggledByUser(true);
+  };
   useEffect(() => {
     if (window.matchMedia(BELOW_SM_BREAKPOINT).matches) setCollapsed(true);
   }, []);
@@ -59,7 +64,8 @@ export function InteractiveLegend({
   if (collapsed) {
     return (
       <Button
-        onPress={() => setCollapsed(false)}
+        onPress={() => toggleCollapsed(false)}
+        autoFocus={toggledByUser}
         aria-label={t("expandLegend")}
         className={({ isFocusVisible }) =>
           `flex items-center gap-2 bg-white border rounded-lg px-3 py-2 shadow-sm text-sm font-medium text-gray-900 ${
@@ -95,7 +101,8 @@ export function InteractiveLegend({
           </h4>
         )}
         <Button
-          onPress={() => setCollapsed(true)}
+          onPress={() => toggleCollapsed(true)}
+          autoFocus={toggledByUser}
           aria-label={t("collapseLegend")}
           className={({ isFocusVisible }) =>
             `p-1 rounded-md text-gray-500 shrink-0 ${

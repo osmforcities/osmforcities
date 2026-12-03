@@ -139,7 +139,7 @@ const expectOffsetRing = (element: Element) =>
     /rgb\(255, 255, 255\) 0px 0px 0px 2px, rgb\(\d+, \d+, \d+\) 0px 0px 0px 4px/
   );
 
-/** Tab focus draws the ring with a white gap, so it reads apart from the card. */
+/** Tab focus draws the ring with a white gap, and Hide/Show legend hand focus to each other. */
 export const KeyboardFocus: Story = {
   args: {
     views: [ageView, surfaceView],
@@ -149,7 +149,9 @@ export const KeyboardFocus: Story = {
     onViewChange: fn(),
     onToggle: fn(),
   },
-  play: async ({ canvas }) => {
+  play: async ({ canvasElement, canvas }) => {
+    await expect(canvasElement.contains(document.activeElement)).toBe(false);
+
     await userEvent.tab();
     const viewSelect = canvas.getByRole("combobox", { name: "Color by" });
     await expect(viewSelect).toHaveFocus();
@@ -165,11 +167,38 @@ export const KeyboardFocus: Story = {
     await expect(firstRow).toHaveFocus();
     await expectOffsetRing(canvas.getByText("≤ 7 days ago").closest("label")!);
 
-    await userEvent.click(collapse);
-    await userEvent.tab();
+    await userEvent.tab({ shift: true });
+    await userEvent.keyboard("{Enter}");
     const expand = canvas.getByRole("button", { name: "Show legend" });
     await expect(expand).toHaveFocus();
     await expectOffsetRing(expand);
+
+    await userEvent.keyboard("{Enter}");
+    const collapseAgain = canvas.getByRole("button", { name: "Hide legend" });
+    await expect(collapseAgain).toHaveFocus();
+    await expectOffsetRing(collapseAgain);
+  },
+};
+
+export const SmallScreenCollapseTakesNoFocus: Story = {
+  args: {
+    views: [ageView],
+    activeViewId: "age",
+    categories: ageCategories,
+    hiddenIds: new Set<string>(),
+    onViewChange: fn(),
+    onToggle: fn(),
+  },
+  beforeEach: () => {
+    const original = window.matchMedia;
+    window.matchMedia = () => ({ matches: true }) as MediaQueryList;
+    return () => {
+      window.matchMedia = original;
+    };
+  },
+  play: async ({ canvasElement, canvas }) => {
+    await canvas.findByRole("button", { name: "Show legend" });
+    await expect(canvasElement.contains(document.activeElement)).toBe(false);
   },
 };
 

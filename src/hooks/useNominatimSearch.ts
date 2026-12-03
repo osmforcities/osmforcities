@@ -9,7 +9,7 @@ type UseNominatimSearchOptions = {
   enabled?: boolean;
 };
 
-export function useNominatimSearch({
+function useNominatimSearch({
   searchTerm,
   language = "en",
   enabled = true,

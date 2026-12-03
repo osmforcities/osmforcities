@@ -168,7 +168,7 @@ export async function findTokenUser(token: string) {
   return { user, token: verificationToken };
 }
 
-export async function verifyToken(token: string) {
+async function verifyToken(token: string) {
   const result = await findTokenUser(token);
 
   if (!result) {
