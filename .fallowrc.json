@@ -2,7 +2,7 @@
   "ignoreExports": [
     { "file": "src/i18n/navigation.ts", "exports": ["useRouter"] }
   ],
-  "ignorePatterns": ["global.ts", "**/*.stories.*"],
+  "ignorePatterns": ["global.ts"],
   "ignoreDependencies": [
     "@typescript-eslint/eslint-plugin",
     "@typescript-eslint/parser",
