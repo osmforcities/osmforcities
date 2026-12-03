@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // OSM Element Schemas
-export const OSMNodeSchema = z.object({
+const OSMNodeSchema = z.object({
   type: z.literal("node"),
   id: z.number(),
   lat: z.number(),
@@ -14,7 +14,7 @@ export const OSMNodeSchema = z.object({
   uid: z.number().optional(),
 });
 
-export const OSMWaySchema = z.object({
+const OSMWaySchema = z.object({
   type: z.literal("way"),
   id: z.number(),
   nodes: z.array(z.number()),
@@ -34,7 +34,7 @@ export const OSMWaySchema = z.object({
   uid: z.number().optional(),
 });
 
-export const OSMRelationSchema = z.object({
+const OSMRelationSchema = z.object({
   type: z.literal("relation"),
   id: z.number(),
   members: z

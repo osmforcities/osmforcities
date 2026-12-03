@@ -94,7 +94,7 @@ export function newTileJobId(datasetId: string): string {
   return `${datasetId}-${Math.floor(Date.now() / 1000)}`;
 }
 
-export async function submitTileJob(input: {
+async function submitTileJob(input: {
   id: string;
   query: string;
   filterableTags?: string[];

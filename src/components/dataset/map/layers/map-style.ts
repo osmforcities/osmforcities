@@ -802,7 +802,7 @@ export function buildMarkerLayers(
   };
 }
 
-export function buildBoundaryStyle(knobs: MapStyleKnobs) {
+function buildBoundaryStyle(knobs: MapStyleKnobs) {
   return {
     "line-color": knobs.boundary.color,
     "line-width": knobs.boundary.width,

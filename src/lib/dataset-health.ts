@@ -12,7 +12,7 @@ export const REFRESH_INTERVAL_HOURS = 24;
 // idle gap between bursts plus cron/Overpass jitter. Peak healthy age of the
 // newest successful check is ~the idle gap (< interval); this margin keeps a
 // healthy idle stretch from tripping a false alarm.
-export const GRACE_HOURS = 6;
+const GRACE_HOURS = 6;
 export const STALE_THRESHOLD_MS =
   (REFRESH_INTERVAL_HOURS + GRACE_HOURS) * 60 * 60 * 1000;
 
