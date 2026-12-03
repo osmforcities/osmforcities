@@ -293,7 +293,7 @@
     "searchHint": "Choisissez d’abord une zone, puis cherchez ses jeux de données.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitant} other {{count, number, ::compact-short .#} habitants}}",
     "clearSearch": "Effacer la recherche",
-    "searchFor": "Rechercher « {term} »"
+    "searchFor": "Rechercher <strong>{term}</strong>"
   },
   "AddressTypes": {
     "city": "Grande ville",

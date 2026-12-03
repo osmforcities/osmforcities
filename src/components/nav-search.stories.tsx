@@ -122,7 +122,7 @@ export const TypingNotCachedThenEnter: Story = {
     await userEvent.keyboard("paris");
     const body = within(canvasElement.ownerDocument.body);
     await expect(
-      await body.findByRole("option", { name: 'Search for "paris"' }, { timeout: 8000 })
+      await body.findByRole("option", { name: 'Search for paris' }, { timeout: 8000 })
     ).toBeVisible();
     await expect(requests.every(isCacheOnly)).toBe(true);
 
@@ -143,7 +143,7 @@ export const ClickSearchRow: Story = {
     await userEvent.keyboard("paris");
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await body.findByRole("option", { name: 'Search for "paris"' }, { timeout: 8000 })
+      await body.findByRole("option", { name: 'Search for paris' }, { timeout: 8000 })
     );
     await expect(
       await body.findByRole("option", { name: /Paris/ }, { timeout: 8000 })
@@ -159,7 +159,7 @@ export const RetypingAfterSearchReadsCache: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
     await userEvent.keyboard("paris");
     const body = within(canvasElement.ownerDocument.body);
-    await body.findByRole("option", { name: 'Search for "paris"' }, { timeout: 8000 });
+    await body.findByRole("option", { name: 'Search for paris' }, { timeout: 8000 });
     await userEvent.keyboard("{Enter}");
     await body.findByRole("option", { name: /Paris/ }, { timeout: 8000 });
 
@@ -167,7 +167,7 @@ export const RetypingAfterSearchReadsCache: Story = {
     await expect(
       await body.findByRole("option", { name: /Paris/ }, { timeout: 8000 })
     ).toBeVisible();
-    await expect(body.queryByRole("option", { name: 'Search for "paris"' })).toBeNull();
+    await expect(body.queryByRole("option", { name: 'Search for paris' })).toBeNull();
     await expect(requests.filter((url) => !isCacheOnly(url))).toHaveLength(1);
   },
 };
@@ -180,7 +180,7 @@ export const BusyRetriesOnce: Story = {
     await userEvent.keyboard("paris");
     const body = within(canvasElement.ownerDocument.body);
     await expect(
-      await body.findByRole("option", { name: 'Search for "paris"' }, { timeout: 8000 })
+      await body.findByRole("option", { name: 'Search for paris' }, { timeout: 8000 })
     ).toBeVisible();
     await expect(requests).toHaveLength(2);
   },
@@ -193,7 +193,7 @@ export const EnterRetriesFailedSearch: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
     await userEvent.keyboard("paris");
     const body = within(canvasElement.ownerDocument.body);
-    await body.findByRole("option", { name: 'Search for "paris"' }, { timeout: 8000 });
+    await body.findByRole("option", { name: 'Search for paris' }, { timeout: 8000 });
     await userEvent.keyboard("{Enter}");
     await body.findByText("Search failed, please try again.", { selector: "p" }, { timeout: 8000 });
 

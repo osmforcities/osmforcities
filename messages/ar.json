@@ -293,7 +293,7 @@
     "searchHint": "اختر منطقة أولًا، ثم ابحث في مجموعات بياناتها.",
     "population": "{count, plural, zero {{count, number, ::compact-short .#} نسمة} one {{count, number, ::compact-short .#} نسمة} two {{count, number, ::compact-short .#} نسمة} few {{count, number, ::compact-short .#} نسمة} many {{count, number, ::compact-short .#} نسمة} other {{count, number, ::compact-short .#} نسمة}}",
     "clearSearch": "مسح البحث",
-    "searchFor": "البحث عن «{term}»"
+    "searchFor": "البحث عن <strong>{term}</strong>"
   },
   "AddressTypes": {
     "city": "مدينة",

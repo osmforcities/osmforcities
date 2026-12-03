@@ -293,7 +293,7 @@
     "searchHint": "Pick an area first, then search its datasets.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} person} other {{count, number, ::compact-short .#} people}}",
     "clearSearch": "Clear search",
-    "searchFor": "Search for \"{term}\""
+    "searchFor": "Search for <strong>{term}</strong>"
   },
   "AddressTypes": {
     "city": "City",

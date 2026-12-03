@@ -98,7 +98,7 @@ function NavSearch() {
   const areas = data ?? NO_AREAS;
   const notSearchedYet =
     data === null && term.length >= MIN_SEARCH_CHARS && !isLoading;
-  const searchPrompt = t("searchFor", { term });
+  const searchPrompt = t.markup("searchFor", { term, strong: (chunks) => chunks });
 
   const submitSearch = () => {
     if (term.length < MIN_SEARCH_CHARS) return;
@@ -311,7 +311,12 @@ function NavSearch() {
                       className="flex cursor-pointer items-center px-4 py-2.5 text-sm text-gray-900 data-[focused]:bg-olive-100 data-[hovered]:bg-olive-100"
                     >
                       <Search className="me-2 h-4 w-4 text-gray-500" aria-hidden />
-                      {item.name}
+                      <span>
+                        {t.rich("searchFor", {
+                          term,
+                          strong: (chunks) => <strong className="font-semibold">{chunks}</strong>,
+                        })}
+                      </span>
                     </ListBoxItem>
                   );
                 }
