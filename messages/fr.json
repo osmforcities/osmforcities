@@ -686,12 +686,8 @@
     "creationErrorDescription": "Une erreur s'est produite lors de la création du jeu de données",
     "creationErrorDescriptionWithDetails": "Une erreur s'est produite lors de la création du jeu de données \"{templateName}\" pour {areaName}.",
     "creationErrorFor": "\"{templateName}\" pour {areaName}",
-    "tryAgain": "Réessayer",
     "retryCreation": "Relancer la création",
-    "chooseDifferentTemplate": "Choisir un autre modèle",
-    "somethingWentWrongTitle": "Une erreur s'est produite",
-    "unexpectedErrorDescription": "Une erreur inattendue s'est produite lors du chargement du jeu de données. Veuillez réessayer.",
-    "errorDetails": "Détails de l'erreur"
+    "chooseDifferentTemplate": "Choisir un autre modèle"
   },
   "DatasetUpsell": {
     "accountRequired": "Connectez-vous pour voir",

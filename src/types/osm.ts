@@ -80,6 +80,4 @@ export const OSMElementSchema = z.union([
 
 // TypeScript types derived from Zod schemas
 export type OSMNode = z.infer<typeof OSMNodeSchema>;
-export type OSMWay = z.infer<typeof OSMWaySchema>;
 export type OSMRelation = z.infer<typeof OSMRelationSchema>;
-export type OSMElement = z.infer<typeof OSMElementSchema>;

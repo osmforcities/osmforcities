@@ -686,12 +686,8 @@
     "creationErrorDescription": "We encountered an error while creating the dataset",
     "creationErrorDescriptionWithDetails": "We encountered an error while creating the dataset \"{templateName}\" for {areaName}.",
     "creationErrorFor": "\"{templateName}\" for {areaName}",
-    "tryAgain": "Try Again",
     "retryCreation": "Retry Creation",
-    "chooseDifferentTemplate": "Choose Different Template",
-    "somethingWentWrongTitle": "Something went wrong",
-    "unexpectedErrorDescription": "We encountered an unexpected error while loading the dataset. Please try again.",
-    "errorDetails": "Error Details"
+    "chooseDifferentTemplate": "Choose Different Template"
   },
   "DatasetUpsell": {
     "accountRequired": "Sign in to view",
