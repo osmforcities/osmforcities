@@ -1,7 +1,8 @@
 {
   "entry": ["scripts/backfill-area-names.ts"],
   "ignoreExports": [
-    { "file": "src/i18n/navigation.ts", "exports": ["useRouter"] }
+    { "file": "src/i18n/navigation.ts", "exports": ["useRouter"] },
+    { "file": "src/middleware.ts", "exports": ["runtime"] }
   ],
   "ignorePatterns": ["global.ts"],
   "ignoreDependencies": [
