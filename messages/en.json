@@ -682,7 +682,7 @@
     "collectedTitle": "What is collected and why",
     "collected": {
       "account": "Account data: your email address, name, language, report preferences, saved datasets and the datasets you create. Needed to provide the service (GDPR Article 6(1)(b)).",
-      "reports": "Report emails: the daily or weekly summaries you opt into. Needed to provide the service (Article 6(1)(b)).",
+      "reports": "Emails you ask for: the daily or weekly reports you opt into, and a one-time email when a dataset's map is ready. Needed to provide the service (Article 6(1)(b)).",
       "session": "Session cookie: keeps you signed in for 30 days. Needed to provide the service (Article 6(1)(b)).",
       "language": "Language cookies: remember the language you picked. One lasts until you close the browser, the other one year. Needed to provide the service (Article 6(1)(b)).",
       "lastEmail": "Remembered email cookie: set only when you tick “Remember my email on this device” when signing in. It lasts 90 days from your last sign-in request with the box ticked. A sign-in request with the box unticked removes it. Based on your consent (Article 6(1)(a)).",
@@ -702,7 +702,7 @@
     "recipients": {
       "hetzner": "<link>Hetzner</link> hosts the servers and the database.",
       "cloudflare": "<link>Cloudflare</link> sits in front of the site and sees the IP address of every request.",
-      "postmark": "<link>Postmark</link> delivers sign-in links and report emails, so it receives your email address.",
+      "postmark": "<link>Postmark</link> delivers sign-in links, reports and ready notification emails, so it receives your email address.",
       "google": "<link>Google Forms</link> receives what you send through the contact form.",
       "openfreemap": "<link>OpenFreeMap</link> serves the background map. Your browser loads it directly, so OpenFreeMap sees your IP address.",
       "nominatim": "<link>Nominatim</link>, run by the OpenStreetMap Foundation, answers the place search. Your browser queries it directly, so it sees your IP address and what you type.",

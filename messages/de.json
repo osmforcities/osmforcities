@@ -682,7 +682,7 @@
     "collectedTitle": "Was erhoben wird und warum",
     "collected": {
       "account": "Kontodaten: deine E-Mail-Adresse, dein Name, deine Sprache, deine Berichtseinstellungen, gespeicherte Datensätze und die Datensätze, die du erstellst. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b DSGVO).",
-      "reports": "Bericht-E-Mails: die täglichen oder wöchentlichen Zusammenfassungen, die du abonnierst. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b).",
+      "reports": "E-Mails, die du anforderst: die täglichen oder wöchentlichen Berichte, die du abonnierst, und eine einmalige E-Mail, wenn die Karte eines Datensatzes fertig ist. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b).",
       "session": "Sitzungs-Cookie: hält dich 30 Tage lang angemeldet. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b).",
       "language": "Sprach-Cookies: merken sich die gewählte Sprache. Eines gilt, bis du den Browser schließt, das andere ein Jahr. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b).",
       "lastEmail": "Cookie für die gemerkte E-Mail-Adresse: wird nur gesetzt, wenn du bei der Anmeldung „E-Mail-Adresse auf diesem Gerät merken“ ankreuzt. Es gilt 90 Tage ab deiner letzten Anmeldeanfrage mit angekreuztem Feld. Eine Anmeldeanfrage ohne Häkchen entfernt es. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a).",
@@ -702,7 +702,7 @@
     "recipients": {
       "hetzner": "<link>Hetzner</link> hostet die Server und die Datenbank.",
       "cloudflare": "<link>Cloudflare</link> ist der Website vorgeschaltet und sieht die IP-Adresse jeder Anfrage.",
-      "postmark": "<link>Postmark</link> versendet Anmeldelinks und Bericht-E-Mails und erhält daher deine E-Mail-Adresse.",
+      "postmark": "<link>Postmark</link> versendet Anmeldelinks, Berichte und Benachrichtigungen über fertige Karten und erhält daher deine E-Mail-Adresse.",
       "google": "<link>Google Forms</link> erhält, was du über das Kontaktformular sendest.",
       "openfreemap": "<link>OpenFreeMap</link> liefert die Hintergrundkarte. Dein Browser lädt sie direkt, daher sieht OpenFreeMap deine IP-Adresse.",
       "nominatim": "<link>Nominatim</link>, betrieben von der OpenStreetMap Foundation, beantwortet die Ortssuche. Dein Browser fragt es direkt ab, daher sieht es deine IP-Adresse und was du eingibst.",

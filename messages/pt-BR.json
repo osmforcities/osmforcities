@@ -691,7 +691,7 @@
     "collectedTitle": "O que é coletado e por quê",
     "collected": {
       "account": "Dados da conta: seu endereço de email, nome, idioma, preferências de relatório, conjuntos de dados salvos e os conjuntos de dados que você cria. Necessários para prestar o serviço (Artigo 6(1)(b) do RGPD).",
-      "reports": "Emails de relatório: os resumos diários ou semanais que você escolhe receber. Necessários para prestar o serviço (Artigo 6(1)(b)).",
+      "reports": "Emails que você pede: os relatórios diários ou semanais que você escolhe receber, e um email único quando o mapa de um conjunto de dados fica pronto. Necessários para prestar o serviço (Artigo 6(1)(b)).",
       "session": "Cookie de sessão: mantém você conectado por 30 dias. Necessário para prestar o serviço (Artigo 6(1)(b)).",
       "language": "Cookies de idioma: lembram o idioma que você escolheu. Um dura até você fechar o navegador, o outro um ano. Necessários para prestar o serviço (Artigo 6(1)(b)).",
       "lastEmail": "Cookie do email lembrado: criado só quando você marca “Lembrar meu email neste dispositivo” ao entrar. Dura 90 dias a partir do seu último pedido de acesso com a opção marcada. Um pedido de acesso com a opção desmarcada o remove. Baseado no seu consentimento (Artigo 6(1)(a)).",
@@ -711,7 +711,7 @@
     "recipients": {
       "hetzner": "A <link>Hetzner</link> hospeda os servidores e o banco de dados.",
       "cloudflare": "A <link>Cloudflare</link> fica na frente do site e vê o endereço IP de cada requisição.",
-      "postmark": "O <link>Postmark</link> entrega os links de acesso e os emails de relatório, então recebe seu endereço de email.",
+      "postmark": "O <link>Postmark</link> entrega os links de acesso, os relatórios e os emails de aviso de mapa pronto, então recebe seu endereço de email.",
       "google": "O <link>Google Forms</link> recebe o que você envia pelo formulário de contato.",
       "openfreemap": "O <link>OpenFreeMap</link> fornece o mapa de fundo. Seu navegador o carrega diretamente, então o OpenFreeMap vê seu endereço IP.",
       "nominatim": "O <link>Nominatim</link>, mantido pela OpenStreetMap Foundation, responde à busca de lugares. Seu navegador o consulta diretamente, então ele vê seu endereço IP e o que você digita.",

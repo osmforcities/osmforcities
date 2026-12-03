@@ -682,7 +682,7 @@
     "collectedTitle": "Ce qui est collecté et pourquoi",
     "collected": {
       "account": "Données du compte : votre adresse e-mail, votre nom, votre langue, vos préférences de rapport, vos jeux de données enregistrés et les jeux de données que vous créez. Nécessaires pour fournir le service (article 6(1)(b) du RGPD).",
-      "reports": "E-mails de rapport : les résumés quotidiens ou hebdomadaires que vous choisissez de recevoir. Nécessaires pour fournir le service (article 6(1)(b)).",
+      "reports": "E-mails que vous demandez : les rapports quotidiens ou hebdomadaires que vous choisissez de recevoir, et un e-mail unique quand la carte d’un jeu de données est prête. Nécessaires pour fournir le service (article 6(1)(b)).",
       "session": "Cookie de session : vous garde connecté pendant 30 jours. Nécessaire pour fournir le service (article 6(1)(b)).",
       "language": "Cookies de langue : mémorisent la langue choisie. L’un dure jusqu’à la fermeture du navigateur, l’autre un an. Nécessaires pour fournir le service (article 6(1)(b)).",
       "lastEmail": "Cookie de l’adresse mémorisée : créé uniquement si vous cochez « Se souvenir de mon adresse sur cet appareil » à la connexion. Il dure 90 jours à partir de votre dernière demande de connexion avec la case cochée. Une demande de connexion avec la case décochée le supprime. Fondé sur votre consentement (article 6(1)(a)).",
@@ -702,7 +702,7 @@
     "recipients": {
       "hetzner": "<link>Hetzner</link> héberge les serveurs et la base de données.",
       "cloudflare": "<link>Cloudflare</link> se trouve devant le site et voit l’adresse IP de chaque requête.",
-      "postmark": "<link>Postmark</link> envoie les liens de connexion et les e-mails de rapport, et reçoit donc votre adresse e-mail.",
+      "postmark": "<link>Postmark</link> envoie les liens de connexion, les rapports et les e-mails signalant qu’une carte est prête, et reçoit donc votre adresse e-mail.",
       "google": "<link>Google Forms</link> reçoit ce que vous envoyez via le formulaire de contact.",
       "openfreemap": "<link>OpenFreeMap</link> fournit le fond de carte. Votre navigateur le charge directement, donc OpenFreeMap voit votre adresse IP.",
       "nominatim": "<link>Nominatim</link>, géré par l’OpenStreetMap Foundation, répond à la recherche de lieux. Votre navigateur l’interroge directement, il voit donc votre adresse IP et ce que vous tapez.",
