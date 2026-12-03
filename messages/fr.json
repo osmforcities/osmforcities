@@ -693,14 +693,13 @@
     "retention": {
       "account": "Les données du compte sont conservées jusqu’à ce que vous demandiez leur suppression.",
       "token": "Les liens de connexion expirent après 24 heures.",
-      "logs": "Les journaux du serveur, y compris les adresses IP et les destinataires des e-mails, sont conservés de 7 à 14 jours.",
-      "backups": "Les sauvegardes sont conservées 7 jours : des données supprimées peuvent donc rester dans une sauvegarde jusqu’à 7 jours.",
+      "logs": "Les journaux du serveur, y compris les adresses IP et les destinataires des e-mails, sont conservés pendant une courte période, 14 jours au maximum.",
       "usage": "Les événements anonymes d’Umami sont conservés sans limite de durée."
     },
     "recipientsTitle": "Qui d’autre reçoit des données",
     "recipientsIntro": "Ces services traitent des données pour OSM for Cities. Certains sont situés dans d’autres pays, vos données peuvent donc être transférées hors du vôtre.",
     "recipients": {
-      "hetzner": "<link>Hetzner</link> héberge les serveurs et la base de données.",
+      "hetzner": "<link>Hetzner</link> fournit l’hébergement.",
       "cloudflare": "<link>Cloudflare</link> se trouve devant le site et voit l’adresse IP de chaque requête.",
       "postmark": "<link>Postmark</link> envoie les liens de connexion, les rapports et les e-mails signalant qu’une carte est prête, et reçoit donc votre adresse e-mail.",
       "google": "<link>Google Forms</link> reçoit ce que vous envoyez via le formulaire de contact.",

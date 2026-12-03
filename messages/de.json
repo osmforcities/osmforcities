@@ -693,14 +693,13 @@
     "retention": {
       "account": "Kontodaten werden gespeichert, bis du ihre Löschung verlangst.",
       "token": "Anmeldelinks laufen nach 24 Stunden ab.",
-      "logs": "Serverprotokolle, einschließlich IP-Adressen und E-Mail-Empfängern, werden 7 bis 14 Tage gespeichert.",
-      "backups": "Backups werden 7 Tage aufbewahrt, gelöschte Daten können also bis zu 7 Tage in einem Backup verbleiben.",
+      "logs": "Serverprotokolle, einschließlich IP-Adressen und E-Mail-Empfängern, werden kurz gespeichert, höchstens 14 Tage.",
       "usage": "Anonyme Umami-Ereignisse werden unbegrenzt gespeichert."
     },
     "recipientsTitle": "Wer außerdem Daten erhält",
     "recipientsIntro": "Diese Dienste verarbeiten Daten für OSM for Cities. Einige sitzen in anderen Ländern, deine Daten können also in ein anderes Land übermittelt werden.",
     "recipients": {
-      "hetzner": "<link>Hetzner</link> hostet die Server und die Datenbank.",
+      "hetzner": "<link>Hetzner</link> stellt das Hosting bereit.",
       "cloudflare": "<link>Cloudflare</link> ist der Website vorgeschaltet und sieht die IP-Adresse jeder Anfrage.",
       "postmark": "<link>Postmark</link> versendet Anmeldelinks, Berichte und Benachrichtigungen über fertige Karten und erhält daher deine E-Mail-Adresse.",
       "google": "<link>Google Forms</link> erhält, was du über das Kontaktformular sendest.",

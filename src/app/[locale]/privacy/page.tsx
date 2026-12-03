@@ -44,7 +44,7 @@ const COLLECTED = [
   "usage",
 ] as const;
 
-const RETENTION = ["account", "token", "logs", "backups", "usage"] as const;
+const RETENTION = ["account", "token", "logs", "usage"] as const;
 
 const RIGHTS = [
   "access",

@@ -693,14 +693,13 @@
     "retention": {
       "account": "Account data is kept until you ask for it to be deleted.",
       "token": "Sign-in links expire after 24 hours.",
-      "logs": "Server logs, including IP addresses and email recipients, are kept for 7 to 14 days.",
-      "backups": "Backups are kept for 7 days, so deleted data can remain in a backup for up to 7 days.",
+      "logs": "Server logs, including IP addresses and email recipients, are kept for a short period, at most 14 days.",
       "usage": "Anonymous Umami events are kept indefinitely."
     },
     "recipientsTitle": "Who else receives data",
     "recipientsIntro": "These services process data for OSM for Cities. Some of them are in other countries, so your data may be transferred outside your own.",
     "recipients": {
-      "hetzner": "<link>Hetzner</link> hosts the servers and the database.",
+      "hetzner": "<link>Hetzner</link> provides hosting.",
       "cloudflare": "<link>Cloudflare</link> sits in front of the site and sees the IP address of every request.",
       "postmark": "<link>Postmark</link> delivers sign-in links, reports and ready notification emails, so it receives your email address.",
       "google": "<link>Google Forms</link> receives what you send through the contact form.",

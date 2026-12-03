@@ -702,14 +702,13 @@
     "retention": {
       "account": "Los datos de la cuenta se guardan hasta que pidas eliminarlos.",
       "token": "Los enlaces de acceso caducan a las 24 horas.",
-      "logs": "Los registros del servidor, incluidas las direcciones IP y los destinatarios de email, se guardan de 7 a 14 días.",
-      "backups": "Las copias de seguridad se guardan 7 días, así que los datos eliminados pueden permanecer en una copia hasta 7 días.",
+      "logs": "Los registros del servidor, incluidas las direcciones IP y los destinatarios de email, se guardan por un periodo corto, de 14 días como máximo.",
       "usage": "Los eventos anónimos de Umami se guardan de forma indefinida."
     },
     "recipientsTitle": "Quién más recibe datos",
     "recipientsIntro": "Estos servicios procesan datos para OSM for Cities. Algunos están en otros países, así que tus datos pueden transferirse fuera del tuyo.",
     "recipients": {
-      "hetzner": "<link>Hetzner</link> aloja los servidores y la base de datos.",
+      "hetzner": "<link>Hetzner</link> proporciona el alojamiento.",
       "cloudflare": "<link>Cloudflare</link> está delante del sitio y ve la dirección IP de cada solicitud.",
       "postmark": "<link>Postmark</link> entrega los enlaces de acceso, los informes y los emails de aviso de mapa listo, así que recibe tu dirección de email.",
       "google": "<link>Google Forms</link> recibe lo que envías por el formulario de contacto.",
