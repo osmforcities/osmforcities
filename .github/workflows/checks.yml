@@ -43,6 +43,9 @@ jobs:
       - name: Type check
         run: pnpm type-check
 
+      - name: Dead code
+        run: pnpm fallow
+
       - name: Unit tests
         run: pnpm vitest run --project=unit
 
