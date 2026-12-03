@@ -686,12 +686,8 @@
     "creationErrorDescription": "واجهنا خطأ أثناء إنشاء مجموعة البيانات",
     "creationErrorDescriptionWithDetails": "واجهنا خطأ أثناء إنشاء مجموعة البيانات «{templateName}» لـ {areaName}.",
     "creationErrorFor": "«{templateName}» لـ {areaName}",
-    "tryAgain": "حاول مرة أخرى",
     "retryCreation": "إعادة محاولة الإنشاء",
-    "chooseDifferentTemplate": "اختر قالبًا آخر",
-    "somethingWentWrongTitle": "حدث خطأ ما",
-    "unexpectedErrorDescription": "واجهنا خطأ غير متوقع أثناء تحميل مجموعة البيانات. يُرجى المحاولة مرة أخرى.",
-    "errorDetails": "تفاصيل الخطأ"
+    "chooseDifferentTemplate": "اختر قالبًا آخر"
   },
   "DatasetUpsell": {
     "accountRequired": "سجّل الدخول للعرض",

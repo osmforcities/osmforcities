@@ -169,5 +169,3 @@ export const DatasetSchema = z.object({
 });
 
 export type Dataset = z.infer<typeof DatasetSchema>;
-export type SaveDatasetInput = z.infer<typeof SaveDatasetSchema>;
-export type UnsaveDatasetInput = z.infer<typeof UnsaveDatasetSchema>;

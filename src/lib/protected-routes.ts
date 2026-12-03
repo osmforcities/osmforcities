@@ -11,6 +11,3 @@ export const PUBLIC_ROUTES = [
   "/about",
   "/enter",
 ] as const;
-
-export type ProtectedRoute = typeof PROTECTED_ROUTES[number];
-export type PublicRoute = typeof PUBLIC_ROUTES[number];
