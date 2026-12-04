@@ -44,6 +44,3 @@ export const NominatimSearchResponseSchema = z.array(NominatimResultSchema);
 
 // Type exports
 export type NominatimResult = z.infer<typeof NominatimResultSchema>;
-export type NominatimSearchResponse = z.infer<
-  typeof NominatimSearchResponseSchema
->;

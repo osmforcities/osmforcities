@@ -6,10 +6,10 @@ import { AreaBrowse, AreaBrowseSkeleton } from "@/components/area/area-browse";
 import { AreaFacts, AreaFlag } from "@/components/area/area-facts";
 import { TrackView } from "@/components/analytics/track-view";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
+import { getAreaDetails } from "@/lib/area-details";
 import { resolveAreaName } from "@/lib/area-name";
 import { parseAreaIdOrNotFound } from "@/lib/area-route";
 import { getActiveTemplates } from "@/lib/area-templates";
-import { getAreaDetailsById } from "@/lib/nominatim";
 
 export const revalidate = 3600;
 
@@ -33,7 +33,7 @@ async function AreaBrowseShell({ children, params }: AreaBrowseLayoutProps) {
   const navT = await getTranslations("Navigation");
 
   const [areaInfo, templates, session] = await Promise.all([
-    getAreaDetailsById(osmRelationId, locale),
+    getAreaDetails(osmRelationId, locale),
     getActiveTemplates(locale),
     auth(),
   ]);

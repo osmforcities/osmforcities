@@ -226,7 +226,7 @@
     "tooManyRequests": "Zu viele Anmeldeanfragen für diese E-Mail-Adresse. Bitte versuche es später erneut.",
     "invalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
     "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-    "rememberEmail": "E-Mail-Adresse auf diesem Gerät merken (verwendet ein Cookie)",
+    "rememberEmail": "E-Mail-Adresse auf diesem Gerät merken, dafür wird <link>ein Cookie verwendet</link>",
     "emailPlaceholder": "E-Mail",
     "sending": "Wird gesendet...",
     "continue": "Weiter",
@@ -292,7 +292,8 @@
     "typeMoreChars": "{count, plural, one {Gib noch ein Zeichen ein, um zu suchen.} other {Gib noch # Zeichen ein, um zu suchen.}}",
     "searchHint": "Wähle zuerst ein Gebiet und durchsuche dann seine Datensätze.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} Einwohner} other {{count, number, ::compact-short .#} Einwohner}}",
-    "clearSearch": "Suche löschen"
+    "clearSearch": "Suche löschen",
+    "searchFor": "Nach <strong>{term}</strong> suchen"
   },
   "AddressTypes": {
     "city": "Großstadt",
@@ -669,7 +670,58 @@
     "projectDescription2": ". Es ist ein offenes Experiment, OSM-Daten auf nützliche, zugängliche Weise aufzubereiten: für Städte konzipiert, aber flexibel genug, um als generischer OSM-Tracker zu dienen.",
     "getInvolvedTitle": "Mach mit",
     "getInvolvedDescription": "Dein Feedback hilft, dieses Projekt zu gestalten. Ob du Ideen für neue Funktionen hast, etwas gefunden hast, das nicht richtig funktioniert, oder einfach erzählen möchtest, wie du die Plattform nutzt, wir freuen uns, von dir zu hören.",
-    "acknowledgmentsTitle": "Danksagung"
+    "acknowledgmentsTitle": "Danksagung",
+    "privacyTitle": "Datenschutz",
+    "privacyDescription": "Die <link>Datenschutzerklärung</link> erklärt, welche Daten erhoben werden und wie du sie löschen lassen kannst."
+  },
+  "PrivacyPage": {
+    "title": "Datenschutzerklärung",
+    "lastUpdated": "Zuletzt aktualisiert am {date}.",
+    "intro": "Diese Erklärung beschreibt, welche personenbezogenen Daten OSM for Cities erhebt, warum, wie lange sie gespeichert werden und welche Rechte du hast. Diese Rechte gelten unabhängig davon, wo du lebst. Sie gilt nur für osmforcities.org. OSM for Cities ist Open-Source-Software, und von anderen betriebene Kopien fallen nicht unter diese Erklärung.",
+    "controllerTitle": "Wer verantwortlich ist",
+    "controller": "OSM for Cities wird von <maintainer>Vitor George</maintainer> betrieben, dem Maintainer, der für deine Daten verantwortlich ist.",
+    "collectedTitle": "Was erhoben wird und warum",
+    "collected": {
+      "account": "Kontodaten: deine E-Mail-Adresse, dein Name, deine Sprache, deine Berichtseinstellungen, gespeicherte Datensätze und die Datensätze, die du erstellst. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b DSGVO).",
+      "reports": "E-Mails, die du anforderst: die täglichen oder wöchentlichen Berichte, die du abonnierst, und eine einmalige E-Mail, wenn die Karte eines Datensatzes fertig ist. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b).",
+      "session": "Sitzungs-Cookie: hält dich 30 Tage lang angemeldet. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b).",
+      "language": "Sprach-Cookies: merken sich die gewählte Sprache. Eines gilt, bis du den Browser schließt, das andere ein Jahr. Erforderlich, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b).",
+      "lastEmail": "Cookie für die gemerkte E-Mail-Adresse: wird nur gesetzt, wenn du bei der Anmeldung „E-Mail-Adresse auf diesem Gerät merken“ ankreuzt. Es gilt 90 Tage ab deiner letzten Anmeldeanfrage mit angekreuztem Feld. Eine Anmeldeanfrage ohne Häkchen entfernt es. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a).",
+      "logs": "Verbindungsdaten: deine IP-Adresse und dein Browser erscheinen in den Serverprotokollen, ebenso die Adressen, an die die Website E-Mails sendet. Genutzt für die Sicherheit und zur Fehlersuche, ein berechtigtes Interesse (Art. 6 Abs. 1 lit. f).",
+      "usage": "Nutzungsstatistik: <umami>Umami</umami> erfasst anonyme Seitenaufrufe und Ereignisse mit einem ungefähren Standort (Land, Region, Stadt), der aus deiner IP-Adresse ermittelt wird. Es setzt keine Cookies und speichert die IP-Adresse nicht. Genutzt, um zu verstehen, wie die Website verwendet wird, ein berechtigtes Interesse (Art. 6 Abs. 1 lit. f)."
+    },
+    "retentionTitle": "Wie lange gespeichert wird",
+    "retention": {
+      "account": "Kontodaten werden gespeichert, bis du ihre Löschung verlangst.",
+      "token": "Anmeldelinks laufen nach 24 Stunden ab.",
+      "logs": "Serverprotokolle, einschließlich IP-Adressen und E-Mail-Empfängern, werden kurz gespeichert, höchstens 14 Tage.",
+      "usage": "Anonyme Umami-Ereignisse werden unbegrenzt gespeichert."
+    },
+    "recipientsTitle": "Wer außerdem Daten erhält",
+    "recipientsIntro": "Diese Dienste verarbeiten Daten für OSM for Cities. Einige sitzen in den USA. Wenn OSM for Cities ihnen Daten sendet, stützt sich die Übermittlung auf eine Garantie des EU-Rechts: den EU-US-Datenschutzrahmen oder Standardvertragsklauseln.",
+    "recipients": {
+      "hetzner": "<link>Hetzner</link> stellt das Hosting bereit.",
+      "cloudflare": "<link>Cloudflare</link> ist der Website vorgeschaltet und sieht die IP-Adresse jeder Anfrage.",
+      "postmark": "<link>Postmark</link> versendet Anmeldelinks, Berichte und Benachrichtigungen über fertige Karten und erhält daher deine E-Mail-Adresse.",
+      "google": "<link>Google Forms</link> erhält, was du über das Kontaktformular sendest.",
+      "openfreemap": "<link>OpenFreeMap</link> liefert die Hintergrundkarte. Dein Browser lädt sie direkt, daher sieht OpenFreeMap deine IP-Adresse.",
+      "nominatim": "<link>Nominatim</link>, betrieben von der OpenStreetMap Foundation, beantwortet die Ortssuche. OSM for Cities schickt ihm von seinem eigenen Server, was du eingibst, ohne deine IP-Adresse.",
+      "wikimedia": "<link>Wikimedia Commons</link> liefert die Flaggen auf den Gebietsseiten. Dein Browser lädt sie direkt, daher sieht Wikimedia deine IP-Adresse."
+    },
+    "rightsTitle": "Deine Rechte",
+    "rights": {
+      "access": "Eine Kopie der über dich gespeicherten Daten verlangen.",
+      "rectification": "Ihre Berichtigung verlangen.",
+      "erasure": "Ihre Löschung verlangen.",
+      "restriction": "Die Einschränkung ihrer Verarbeitung verlangen oder ihr widersprechen.",
+      "portability": "Sie in einem übertragbaren Format verlangen.",
+      "withdraw": "Deine Einwilligung jederzeit widerrufen."
+    },
+    "complaint": "Du kannst dich außerdem bei der Datenschutzaufsichtsbehörde des Landes beschweren, in dem du lebst.",
+    "requestsTitle": "So stellst du eine Anfrage",
+    "requests": "Nutze das <contact>Kontaktformular</contact>, wähle das Thema „Privacy / data request“ und gib die E-Mail-Adresse deines Kontos an. Die Antwort geht an diese Adresse, und nichts wird geändert, bevor du von ihr aus bestätigst. Anfragen, auch zur Kontolöschung, werden innerhalb eines Monats beantwortet.",
+    "changesTitle": "Änderungen dieser Erklärung",
+    "changes": "Jede Änderung wird im <repo>öffentlichen Code-Repository</repo> festgehalten, und das Datum oben zeigt die neueste. Über Änderungen werden keine E-Mails verschickt. Diese Erklärung ist übersetzt, maßgeblich ist aber die englische Fassung."
   },
   "DatasetErrors": {
     "templateNotFoundTitle": "Datensatzvorlage nicht gefunden",
@@ -686,12 +738,8 @@
     "creationErrorDescription": "Beim Erstellen des Datensatzes ist ein Fehler aufgetreten",
     "creationErrorDescriptionWithDetails": "Beim Erstellen des Datensatzes „{templateName}“ für {areaName} ist ein Fehler aufgetreten.",
     "creationErrorFor": "„{templateName}“ für {areaName}",
-    "tryAgain": "Erneut versuchen",
     "retryCreation": "Erstellung wiederholen",
-    "chooseDifferentTemplate": "Andere Vorlage wählen",
-    "somethingWentWrongTitle": "Etwas ist schiefgelaufen",
-    "unexpectedErrorDescription": "Beim Laden des Datensatzes ist ein unerwarteter Fehler aufgetreten. Bitte versuche es erneut.",
-    "errorDetails": "Fehlerdetails"
+    "chooseDifferentTemplate": "Andere Vorlage wählen"
   },
   "DatasetUpsell": {
     "accountRequired": "Zum Ansehen anmelden",
@@ -737,6 +785,10 @@
     "area": {
       "title": "{area} - Datensätze - OSM for Cities",
       "description": "Entdecke OpenStreetMap-Datensätze für {area}"
+    },
+    "privacy": {
+      "title": "Datenschutzerklärung - OSM for Cities",
+      "description": "Welche personenbezogenen Daten OSM for Cities erhebt, warum, wie lange sie gespeichert werden und wie du sie löschen lassen kannst."
     }
   },
   "CategoryLabel": {

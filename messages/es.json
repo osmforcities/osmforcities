@@ -226,7 +226,7 @@
     "tooManyRequests": "Demasiadas solicitudes de inicio de sesión para este email. Inténtalo de nuevo más tarde.",
     "invalidEmail": "Introduce una dirección de email válida.",
     "genericError": "Algo salió mal. Inténtalo de nuevo.",
-    "rememberEmail": "Recordar mi email en este dispositivo (usa una cookie)",
+    "rememberEmail": "Recordar mi email en este dispositivo, lo que <link>usa una cookie</link>",
     "emailPlaceholder": "Email",
     "sending": "Enviando...",
     "continue": "Continuar",
@@ -292,7 +292,8 @@
     "typeMoreChars": "{count, plural, one {Escribe un carácter más para buscar.} other {Escribe # caracteres más para buscar.}}",
     "searchHint": "Elige primero un área y luego busca sus conjuntos de datos.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitante} other {{count, number, ::compact-short .#} habitantes}}",
-    "clearSearch": "Limpiar búsqueda"
+    "clearSearch": "Limpiar búsqueda",
+    "searchFor": "Buscar <strong>{term}</strong>"
   },
   "AddressTypes": {
     "city": "Ciudad",
@@ -678,7 +679,58 @@
     "projectDescription2": ". Es un experimento abierto para presentar datos de OSM de maneras útiles y accesibles: diseñado para ciudades, pero lo bastante flexible como para funcionar como un rastreador genérico de OSM.",
     "getInvolvedTitle": "Involúcrate",
     "getInvolvedDescription": "Tu retroalimentación ayuda a dar forma a este proyecto. Ya sea una idea para nuevas funcionalidades, algo que no funciona bien o simplemente compartir cómo lo estás usando, nos encantaría saber de ti.",
-    "acknowledgmentsTitle": "Agradecimientos"
+    "acknowledgmentsTitle": "Agradecimientos",
+    "privacyTitle": "Privacidad",
+    "privacyDescription": "La <link>política de privacidad</link> explica qué datos se recopilan y cómo pedir que se eliminen."
+  },
+  "PrivacyPage": {
+    "title": "Política de privacidad",
+    "lastUpdated": "Última actualización: {date}.",
+    "intro": "Esta política explica qué datos personales recopila OSM for Cities, por qué, cuánto tiempo se guardan y cuáles son tus derechos. Estos derechos se aplican sin importar dónde vivas. Solo cubre osmforcities.org. OSM for Cities es software de código abierto, y las copias gestionadas por otras personas no están cubiertas por esta política.",
+    "controllerTitle": "Quién es el responsable",
+    "controller": "OSM for Cities está a cargo de <maintainer>Vitor George</maintainer>, su mantenedor, que es el responsable de tus datos.",
+    "collectedTitle": "Qué se recopila y por qué",
+    "collected": {
+      "account": "Datos de la cuenta: tu dirección de email, nombre, idioma, preferencias de informes, conjuntos de datos guardados y los conjuntos de datos que creas. Necesarios para prestar el servicio (artículo 6(1)(b) del RGPD).",
+      "reports": "Emails que pides: los informes diarios o semanales que eliges recibir, y un email único cuando el mapa de un conjunto de datos está listo. Necesarios para prestar el servicio (artículo 6(1)(b)).",
+      "session": "Cookie de sesión: mantiene tu sesión iniciada durante 30 días. Necesaria para prestar el servicio (artículo 6(1)(b)).",
+      "language": "Cookies de idioma: recuerdan el idioma que elegiste. Una dura hasta que cierras el navegador y la otra un año. Necesarias para prestar el servicio (artículo 6(1)(b)).",
+      "lastEmail": "Cookie del email recordado: solo se crea cuando marcas “Recordar mi email en este dispositivo” al iniciar sesión. Dura 90 días desde tu última solicitud de acceso con la casilla marcada. Una solicitud de acceso con la casilla desmarcada la elimina. Basada en tu consentimiento (artículo 6(1)(a)).",
+      "logs": "Datos de conexión: tu dirección IP y tu navegador aparecen en los registros del servidor, al igual que las direcciones a las que el sitio envía emails. Se usan por seguridad y para encontrar errores, un interés legítimo (artículo 6(1)(f)).",
+      "usage": "Estadísticas de uso: <umami>Umami</umami> registra visitas a páginas y eventos anónimos, con una ubicación aproximada (país, región, ciudad) obtenida a partir de tu dirección IP. No usa cookies y no guarda la dirección IP. Se usa para entender cómo se usa el sitio, un interés legítimo (artículo 6(1)(f))."
+    },
+    "retentionTitle": "Cuánto tiempo se guarda",
+    "retention": {
+      "account": "Los datos de la cuenta se guardan hasta que pidas eliminarlos.",
+      "token": "Los enlaces de acceso caducan a las 24 horas.",
+      "logs": "Los registros del servidor, incluidas las direcciones IP y los destinatarios de email, se guardan por un periodo corto, de 14 días como máximo.",
+      "usage": "Los eventos anónimos de Umami se guardan de forma indefinida."
+    },
+    "recipientsTitle": "Quién más recibe datos",
+    "recipientsIntro": "Estos servicios procesan datos para OSM for Cities. Algunos están en Estados Unidos. Cuando OSM for Cities les envía datos, la transferencia se basa en una garantía prevista en la legislación de la Unión Europea: el Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo.",
+    "recipients": {
+      "hetzner": "<link>Hetzner</link> proporciona el alojamiento.",
+      "cloudflare": "<link>Cloudflare</link> está delante del sitio y ve la dirección IP de cada solicitud.",
+      "postmark": "<link>Postmark</link> entrega los enlaces de acceso, los informes y los emails de aviso de mapa listo, así que recibe tu dirección de email.",
+      "google": "<link>Google Forms</link> recibe lo que envías por el formulario de contacto.",
+      "openfreemap": "<link>OpenFreeMap</link> sirve el mapa de fondo. Tu navegador lo carga directamente, así que OpenFreeMap ve tu dirección IP.",
+      "nominatim": "<link>Nominatim</link>, a cargo de la OpenStreetMap Foundation, responde a la búsqueda de lugares. OSM for Cities le envía lo que escribes desde su propio servidor, sin tu dirección IP.",
+      "wikimedia": "<link>Wikimedia Commons</link> sirve las banderas de las páginas de área. Tu navegador las carga directamente, así que Wikimedia ve tu dirección IP."
+    },
+    "rightsTitle": "Tus derechos",
+    "rights": {
+      "access": "Pedir una copia de los datos que se guardan sobre ti.",
+      "rectification": "Pedir que se corrijan.",
+      "erasure": "Pedir que se eliminen.",
+      "restriction": "Pedir que se limite su tratamiento, u oponerte a él.",
+      "portability": "Pedir recibirlos en un formato portable.",
+      "withdraw": "Retirar tu consentimiento en cualquier momento."
+    },
+    "complaint": "También puedes presentar una reclamación ante la autoridad de protección de datos del país donde vives.",
+    "requestsTitle": "Cómo hacer una solicitud",
+    "requests": "Usa el <contact>formulario de contacto</contact>, elige el tema “Privacy / data request” e indica la dirección de email de tu cuenta. La respuesta llega a esa dirección, y no se cambia nada hasta que confirmes desde ella. Las solicitudes, incluida la eliminación de la cuenta, se responden en un plazo de un mes.",
+    "changesTitle": "Cambios en esta política",
+    "changes": "Cada cambio queda registrado en el <repo>repositorio público del código</repo>, y la fecha al inicio muestra el más reciente. No se envían emails sobre los cambios. Esta política está traducida, pero prevalece la versión en inglés."
   },
   "DatasetErrors": {
     "templateNotFoundTitle": "Plantilla de Conjunto de Datos No Encontrada",
@@ -695,12 +747,8 @@
     "creationErrorDescription": "Encontramos un error al crear el conjunto de datos",
     "creationErrorDescriptionWithDetails": "Encontramos un error al crear el conjunto de datos \"{templateName}\" para {areaName}.",
     "creationErrorFor": "\"{templateName}\" para {areaName}",
-    "tryAgain": "Intentar Nuevamente",
     "retryCreation": "Reintentar Creación",
-    "chooseDifferentTemplate": "Elegir Plantilla Diferente",
-    "somethingWentWrongTitle": "Algo salió mal",
-    "unexpectedErrorDescription": "Encontramos un error inesperado al cargar el conjunto de datos. Por favor intenta nuevamente.",
-    "errorDetails": "Detalles del Error"
+    "chooseDifferentTemplate": "Elegir Plantilla Diferente"
   },
   "DatasetUpsell": {
     "accountRequired": "Inicia sesión para ver",
@@ -746,6 +794,10 @@
     "area": {
       "title": "{area} - Conjuntos de Datos - OSM for Cities",
       "description": "Explora conjuntos de datos de OpenStreetMap para {area}"
+    },
+    "privacy": {
+      "title": "Política de privacidad - OSM for Cities",
+      "description": "Qué datos personales recopila OSM for Cities, por qué, cuánto tiempo se guardan y cómo pedir que se eliminen."
     }
   },
   "CategoryLabel": {

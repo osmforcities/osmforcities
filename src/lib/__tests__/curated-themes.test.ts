@@ -335,6 +335,44 @@ describe("buildCuratedThemesFromDimensions — fixed tag colors", () => {
     expect(theme.otherCount).toBe(35);
   });
 
+  it("gives a slot to a listed value ranked past the top values when rare unlisted values above it go to Other", () => {
+    const theme = themeFor("crossing", [
+      ["traffic_signals", 5000],
+      ["marked", 3000],
+      ["unmarked", 1000],
+      ["zebra", 30],
+      ["informal", 20],
+      ["dropped_kerb", 15],
+      ["island", 12],
+      ["no", 11],
+      ["uncontrolled", 10],
+    ]);
+
+    expect(theme.topValues.map((v) => v.value)).toEqual([
+      "traffic_signals",
+      "marked",
+      "uncontrolled",
+      "unmarked",
+    ]);
+    expect(theme.colorMap.get("uncontrolled")).toBe(TAG_VALUE_COLORS.crossing.uncontrolled);
+    expect(theme.otherCount).toBe(30 + 20 + 15 + 12 + 11);
+  });
+
+  it("hands slots beyond the fallback colors to listed values further down", () => {
+    const unlistedValues = ["a", "b", "c", "d", "e", "f", "g"];
+    const theme = themeFor("wetland", [
+      ["bog", 100],
+      ...unlistedValues.map((value): [string, number] => [value, 50]),
+      ["marsh", 10],
+    ]);
+    const shown = theme.topValues.map((v) => v.value);
+    const colors = shown.map((value) => theme.colorMap.get(value));
+
+    expect(shown).toContain("marsh");
+    expect(colors.every(Boolean)).toBe(true);
+    expect(new Set(colors).size).toBe(shown.length);
+  });
+
   it("skips rank colors that look like a listed color in the same legend", () => {
     const theme = themeFor("surface", [
       ["asphalt", 5],

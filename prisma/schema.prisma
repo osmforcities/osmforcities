@@ -112,6 +112,7 @@ model Area {
   centerLon   Float?
   refreshedAt DateTime?
   geojson     Json?
+  details     Json?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   datasets    Dataset[]

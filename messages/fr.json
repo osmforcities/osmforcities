@@ -226,7 +226,7 @@
     "tooManyRequests": "Trop de demandes de connexion pour cette adresse. Réessayez plus tard.",
     "invalidEmail": "Saisissez une adresse e-mail valide.",
     "genericError": "Une erreur s'est produite. Réessayez.",
-    "rememberEmail": "Se souvenir de mon adresse sur cet appareil (utilise un cookie)",
+    "rememberEmail": "Se souvenir de mon adresse sur cet appareil, ce qui <link>utilise un cookie</link>",
     "emailPlaceholder": "E-mail",
     "sending": "Envoi...",
     "continue": "Continuer",
@@ -292,7 +292,8 @@
     "typeMoreChars": "{count, plural, one {Saisissez un caractère de plus pour rechercher.} other {Saisissez # caractères de plus pour rechercher.}}",
     "searchHint": "Choisissez d’abord une zone, puis cherchez ses jeux de données.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitant} other {{count, number, ::compact-short .#} habitants}}",
-    "clearSearch": "Effacer la recherche"
+    "clearSearch": "Effacer la recherche",
+    "searchFor": "Rechercher <strong>{term}</strong>"
   },
   "AddressTypes": {
     "city": "Grande ville",
@@ -669,7 +670,58 @@
     "projectDescription2": ". C'est une expérimentation ouverte pour rendre les données OSM utiles et accessibles, conçue pour les villes, mais suffisamment flexible pour servir de suivi OSM générique.",
     "getInvolvedTitle": "Participer",
     "getInvolvedDescription": "Vos retours contribuent à façonner ce projet. Que vous ayez des idées de nouvelles fonctionnalités, trouvé quelque chose qui ne fonctionne pas tout à fait, ou simplement envie de partager la façon dont vous l'utilisez, nous serions ravis de vous lire.",
-    "acknowledgmentsTitle": "Remerciements"
+    "acknowledgmentsTitle": "Remerciements",
+    "privacyTitle": "Confidentialité",
+    "privacyDescription": "La <link>politique de confidentialité</link> explique quelles données sont collectées et comment les faire supprimer."
+  },
+  "PrivacyPage": {
+    "title": "Politique de confidentialité",
+    "lastUpdated": "Dernière mise à jour le {date}.",
+    "intro": "Cette politique explique quelles données personnelles OSM for Cities collecte, pourquoi, combien de temps elles sont conservées et quels sont vos droits. Ces droits s’appliquent où que vous viviez. Elle ne couvre que osmforcities.org. OSM for Cities est un logiciel open source, et les copies gérées par d’autres personnes ne sont pas couvertes par cette politique.",
+    "controllerTitle": "Qui est responsable",
+    "controller": "OSM for Cities est géré par <maintainer>Vitor George</maintainer>, son mainteneur, qui est responsable de vos données.",
+    "collectedTitle": "Ce qui est collecté et pourquoi",
+    "collected": {
+      "account": "Données du compte : votre adresse e-mail, votre nom, votre langue, vos préférences de rapport, vos jeux de données enregistrés et les jeux de données que vous créez. Nécessaires pour fournir le service (article 6(1)(b) du RGPD).",
+      "reports": "E-mails que vous demandez : les rapports quotidiens ou hebdomadaires que vous choisissez de recevoir, et un e-mail unique quand la carte d’un jeu de données est prête. Nécessaires pour fournir le service (article 6(1)(b)).",
+      "session": "Cookie de session : vous garde connecté pendant 30 jours. Nécessaire pour fournir le service (article 6(1)(b)).",
+      "language": "Cookies de langue : mémorisent la langue choisie. L’un dure jusqu’à la fermeture du navigateur, l’autre un an. Nécessaires pour fournir le service (article 6(1)(b)).",
+      "lastEmail": "Cookie de l’adresse mémorisée : créé uniquement si vous cochez « Se souvenir de mon adresse sur cet appareil » à la connexion. Il dure 90 jours à partir de votre dernière demande de connexion avec la case cochée. Une demande de connexion avec la case décochée le supprime. Fondé sur votre consentement (article 6(1)(a)).",
+      "logs": "Données de connexion : votre adresse IP et votre navigateur apparaissent dans les journaux du serveur, tout comme les adresses auxquelles le site envoie des e-mails. Utilisées pour la sécurité et pour trouver des bugs, un intérêt légitime (article 6(1)(f)).",
+      "usage": "Statistiques d’utilisation : <umami>Umami</umami> enregistre des pages vues et des événements anonymes, avec une localisation approximative (pays, région, ville) déduite de votre adresse IP. Il ne dépose aucun cookie et ne conserve pas l’adresse IP. Utilisé pour comprendre comment le site est utilisé, un intérêt légitime (article 6(1)(f))."
+    },
+    "retentionTitle": "Durée de conservation",
+    "retention": {
+      "account": "Les données du compte sont conservées jusqu’à ce que vous demandiez leur suppression.",
+      "token": "Les liens de connexion expirent après 24 heures.",
+      "logs": "Les journaux du serveur, y compris les adresses IP et les destinataires des e-mails, sont conservés pendant une courte période, 14 jours au maximum.",
+      "usage": "Les événements anonymes d’Umami sont conservés sans limite de durée."
+    },
+    "recipientsTitle": "Qui d’autre reçoit des données",
+    "recipientsIntro": "Ces services traitent des données pour OSM for Cities. Certains sont situés aux États-Unis. Lorsque OSM for Cities leur envoie des données, le transfert repose sur une garantie prévue par le droit de l’Union européenne : le cadre de protection des données UE-États-Unis ou des clauses contractuelles types.",
+    "recipients": {
+      "hetzner": "<link>Hetzner</link> fournit l’hébergement.",
+      "cloudflare": "<link>Cloudflare</link> se trouve devant le site et voit l’adresse IP de chaque requête.",
+      "postmark": "<link>Postmark</link> envoie les liens de connexion, les rapports et les e-mails signalant qu’une carte est prête, et reçoit donc votre adresse e-mail.",
+      "google": "<link>Google Forms</link> reçoit ce que vous envoyez via le formulaire de contact.",
+      "openfreemap": "<link>OpenFreeMap</link> fournit le fond de carte. Votre navigateur le charge directement, donc OpenFreeMap voit votre adresse IP.",
+      "nominatim": "<link>Nominatim</link>, géré par l’OpenStreetMap Foundation, répond à la recherche de lieux. OSM for Cities lui envoie ce que vous tapez depuis son propre serveur, sans votre adresse IP.",
+      "wikimedia": "<link>Wikimedia Commons</link> fournit les drapeaux des pages de zone. Votre navigateur les charge directement, donc Wikimedia voit votre adresse IP."
+    },
+    "rightsTitle": "Vos droits",
+    "rights": {
+      "access": "Demander une copie des données conservées à votre sujet.",
+      "rectification": "Demander leur correction.",
+      "erasure": "Demander leur suppression.",
+      "restriction": "Demander la limitation de leur traitement, ou vous y opposer.",
+      "portability": "Demander à les recevoir dans un format portable.",
+      "withdraw": "Retirer votre consentement à tout moment."
+    },
+    "complaint": "Vous pouvez aussi déposer une plainte auprès de l’autorité de protection des données du pays où vous vivez.",
+    "requestsTitle": "Comment faire une demande",
+    "requests": "Utilisez le <contact>formulaire de contact</contact>, choisissez le sujet « Privacy / data request » et indiquez l’adresse e-mail de votre compte. La réponse est envoyée à cette adresse, et rien n’est modifié avant votre confirmation depuis celle-ci. Les demandes, y compris la suppression du compte, reçoivent une réponse sous un mois.",
+    "changesTitle": "Modifications de cette politique",
+    "changes": "Chaque modification est enregistrée dans le <repo>dépôt de code public</repo>, et la date en haut indique la plus récente. Aucun e-mail n’est envoyé à ce sujet. Cette politique est traduite, mais la version anglaise fait foi."
   },
   "DatasetErrors": {
     "templateNotFoundTitle": "Modèle de jeu de données introuvable",
@@ -686,12 +738,8 @@
     "creationErrorDescription": "Une erreur s'est produite lors de la création du jeu de données",
     "creationErrorDescriptionWithDetails": "Une erreur s'est produite lors de la création du jeu de données \"{templateName}\" pour {areaName}.",
     "creationErrorFor": "\"{templateName}\" pour {areaName}",
-    "tryAgain": "Réessayer",
     "retryCreation": "Relancer la création",
-    "chooseDifferentTemplate": "Choisir un autre modèle",
-    "somethingWentWrongTitle": "Une erreur s'est produite",
-    "unexpectedErrorDescription": "Une erreur inattendue s'est produite lors du chargement du jeu de données. Veuillez réessayer.",
-    "errorDetails": "Détails de l'erreur"
+    "chooseDifferentTemplate": "Choisir un autre modèle"
   },
   "DatasetUpsell": {
     "accountRequired": "Connectez-vous pour voir",
@@ -737,6 +785,10 @@
     "area": {
       "title": "{area} - Jeux de données - OSM for Cities",
       "description": "Explorez les jeux de données OpenStreetMap pour {area}"
+    },
+    "privacy": {
+      "title": "Politique de confidentialité - OSM for Cities",
+      "description": "Quelles données personnelles OSM for Cities collecte, pourquoi, combien de temps elles sont conservées et comment les faire supprimer."
     }
   },
   "CategoryLabel": {

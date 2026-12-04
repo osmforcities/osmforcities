@@ -38,7 +38,7 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 ## Caching
 
 - Every page and data-fetching server component states its cache strategy explicitly: `export const revalidate = N`, `next: { revalidate: N }` on `fetch()`, or an intentional `export const dynamic = 'force-dynamic'`. Never rely on the silent default.
-- `cache: 'no-store'` only for data that is genuinely real-time.
+- `cache: 'no-store'` only for data that is genuinely real-time, or when the code keeps its own cache in front of the fetch (Next's background revalidation would bypass it).
 
 ## Overpass
 
@@ -49,6 +49,10 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 - New components use React Aria and the design system tokens (colors, spacing). No raw hex colors or one-off spacing when a token exists.
 - Existing Radix components stay until they are significantly modified; do not migrate them as a side effect.
 - Interactive elements have an accessible name (visible label or `aria-label`) and stay keyboard operable. See the accessibility requirements: WCAG 2.2 AA, full RTL, keyboard navigation.
+
+## Privacy
+
+- The privacy policy (`/privacy`, `PrivacyPage` messages) lists every piece of personal data the app handles. A PR that adds a cookie or `localStorage` item, a stored personal field, a third party the browser contacts, a new processor, or personal data in logs updates that page in every locale and its `LAST_UPDATED` date in the same PR.
 
 ## Vocabulary
 

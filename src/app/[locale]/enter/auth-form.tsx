@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { LAST_EMAIL_COOKIE } from "@/lib/last-email-cookie";
 
 function readLastEmail(): string {
@@ -122,7 +123,15 @@ export default function AuthForm() {
           checked={remember}
           onChange={(e) => setRemember(e.target.checked)}
         />
-        {t("rememberEmail")}
+        <span>
+          {t.rich("rememberEmail", {
+            link: (chunks) => (
+              <Link href="/privacy" className="underline">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </span>
       </label>
 
       <Button

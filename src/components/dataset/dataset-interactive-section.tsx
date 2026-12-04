@@ -20,9 +20,7 @@ import type { TagSet } from "@/lib/tiles-full-tags";
 type DatasetInteractiveSectionProps = {
   dataset: Dataset;
   boundary: FeatureCollection | null;
-  // Resolved server-side (prefers fresh Nominatim areaInfo) so the back link
-  // stays consistent with the rest of the page even when the stored
-  // dataset.area.names map lacks the current locale.
+  // Resolved on the server from the Area details: dataset.area.names can lack the current locale
   areaName: string;
   categoryHref: string;
   query: string;

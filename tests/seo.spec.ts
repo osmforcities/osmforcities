@@ -139,6 +139,8 @@ test.describe("SEO Implementation", () => {
       expect(text).toContain("<loc>https://osmforcities.org/pt-BR/about</loc>");
       expect(text).toContain("<loc>https://osmforcities.org/es/about</loc>");
       expect(text).toContain("<loc>https://osmforcities.org/fr/about</loc>");
+
+      expect(text).toContain("<loc>https://osmforcities.org/en/privacy</loc>");
     });
   });
 

@@ -7,8 +7,7 @@ import {
 } from "./utils/auth";
 
 // Test timeouts
-const SEARCH_DEBOUNCE_WAIT = 600; // Match component's 500ms debounce + buffer
-const LISTBOX_TIMEOUT = 30000; // Debounce + API call + render
+const LISTBOX_TIMEOUT = 30000;
 
 /**
  * Navbar Tests
@@ -79,19 +78,18 @@ test.describe("Navbar", () => {
       page,
     }) => {
       const searchInput = page.getByTestId("nav-search-input");
+      const nominatimRequests: string[] = [];
+      page.on("request", (request) => {
+        if (request.url().includes("nominatim")) nominatimRequests.push(request.url());
+      });
 
       await page.getByTestId("nav-search-open").click();
       await searchInput.fill("são");
-
-      // Wait for debounced search to complete and API call to finish
-      await expect(page.getByRole("listbox")).toBeVisible({
-        timeout: LISTBOX_TIMEOUT,
-      });
-      await expect(page.getByRole("option").first()).toBeVisible();
-
-      // Wait a bit more to ensure debounced search has completed
-      // eslint-disable-next-line playwright/no-wait-for-timeout
-      await page.waitForTimeout(SEARCH_DEBOUNCE_WAIT);
+      await searchInput.press("Enter");
+      await expect(
+        page.getByRole("option", { name: /São Paulo/ }).first()
+      ).toBeVisible({ timeout: LISTBOX_TIMEOUT });
+      expect(nominatimRequests).toEqual([]);
 
       // Focus first item with arrow key
       await searchInput.press("ArrowDown");
@@ -116,16 +114,10 @@ test.describe("Navbar", () => {
 
       await page.getByTestId("nav-search-open").click();
       await searchInput.fill("são");
-
-      // Wait for debounced search to complete and API call to finish
-      await expect(page.getByRole("listbox")).toBeVisible({
-        timeout: LISTBOX_TIMEOUT,
-      });
-      await expect(page.getByRole("option").first()).toBeVisible();
-
-      // Wait a bit more to ensure debounced search has completed
-      // eslint-disable-next-line playwright/no-wait-for-timeout
-      await page.waitForTimeout(SEARCH_DEBOUNCE_WAIT);
+      await searchInput.press("Enter");
+      await expect(
+        page.getByRole("option", { name: /São Paulo/ }).first()
+      ).toBeVisible({ timeout: LISTBOX_TIMEOUT });
 
       // Use keyboard navigation to select the item
       await searchInput.press("ArrowDown");
@@ -144,6 +136,7 @@ test.describe("Navbar", () => {
 
       await page.getByTestId("nav-search-open").click();
       await searchInput.fill("Paris");
+      await searchInput.press("Enter");
 
       const options = page.getByRole("option");
       await expect(options.first()).toContainText("Ile-de-France, France", {

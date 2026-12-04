@@ -19,7 +19,6 @@ import {
   Trees,
   Hotel
 } from "lucide-react";
-import { LucideIcon } from "lucide-react";
 
 export const FEATURE_ICONS = {
   curate: FolderOpen,
@@ -50,12 +49,3 @@ export const DATASET_ICONS = {
   culture: Building,
   social: Users
 } as const;
-
-export type IconKey = keyof typeof FEATURE_ICONS | keyof typeof USE_CASE_ICONS | keyof typeof DATASET_ICONS;
-
-export function getIcon(key: IconKey): LucideIcon {
-  if (key in FEATURE_ICONS) return FEATURE_ICONS[key as keyof typeof FEATURE_ICONS];
-  if (key in USE_CASE_ICONS) return USE_CASE_ICONS[key as keyof typeof USE_CASE_ICONS];
-  if (key in DATASET_ICONS) return DATASET_ICONS[key as keyof typeof DATASET_ICONS];
-  return Map; // fallback
-}

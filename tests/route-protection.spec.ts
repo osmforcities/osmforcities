@@ -12,6 +12,10 @@ test.describe("Route Protection", () => {
     await expect(page).toHaveURL("/en/about");
     await expect(page.locator("h1")).toContainText("About");
 
+    await page.goto("/en/privacy");
+    await expect(page).toHaveURL("/en/privacy");
+    await expect(page.locator("h1")).toContainText("Privacy policy");
+
     await page.goto("/en/enter");
     await expect(page).toHaveURL("/en/enter");
 

@@ -2,97 +2,128 @@ import {
   NominatimSearchResponseSchema,
   type NominatimResult,
 } from "@/schemas/nominatim";
-import { dedupeAreas, rankByScale } from "@/lib/area-search";
-import { nominatimApiUrl } from "@/lib/nominatim";
+import {
+  dedupeAreas,
+  rankByScale,
+  toAreaSearchResult,
+  type AreaSearchResult,
+} from "@/lib/area-search";
+import { InvalidAreaError } from "@/lib/area-conversion";
+import { nominatimApiUrl, usesPublicNominatim } from "@/lib/nominatim";
 import { getUserAgent } from "@/lib/overpass/transport";
 
-// Nominatim usage policy: an absolute maximum of 1 request per second. Search
-// runs in the browser (nav search), so this module-level slot is per browser;
-// server code only uses the lookup in @/lib/nominatim.
-const MIN_SEARCH_INTERVAL_MS = 1000;
-let nextSearchAt = 0;
+const MIN_SEARCH_CHARS = 3;
+const PUBLIC_NOMINATIM_MIN_INTERVAL_MS = 1000;
+const configuredInterval = Number(
+  process.env.NOMINATIM_SEARCH_INTERVAL_MS || PUBLIC_NOMINATIM_MIN_INTERVAL_MS
+);
+const SEARCH_INTERVAL_MS = Math.max(
+  Number.isFinite(configuredInterval) ? configuredInterval : PUBLIC_NOMINATIM_MIN_INTERVAL_MS,
+  usesPublicNominatim() ? PUBLIC_NOMINATIM_MIN_INTERVAL_MS : 0
+);
+const MAX_QUEUE_WAIT_MS = 5000;
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const CACHE_MAX_ENTRIES = 1000;
 
-/**
- * Wait for the next free search slot, reserving it. If the search is aborted
- * while waiting, reject right away and hand the slot back when nothing has
- * queued behind it, so the search that replaced it does not wait twice.
- */
-function waitForSearchSlot(signal?: AbortSignal): Promise<void> {
+let nextSearchAt = 0;
+const cache = new Map<string, { results: AreaSearchResult[]; expiresAt: number }>();
+
+export class SearchBusyError extends Error {
+  constructor(readonly retryAfterMs: number) {
+    super("Area search is busy");
+  }
+}
+
+async function waitForSearchSlot(signal?: AbortSignal): Promise<void> {
   signal?.throwIfAborted();
   const now = Date.now();
   const slot = Math.max(now, nextSearchAt);
-  nextSearchAt = slot + MIN_SEARCH_INTERVAL_MS;
-  if (slot <= now) return Promise.resolve();
+  if (slot - now > MAX_QUEUE_WAIT_MS) throw new SearchBusyError(slot - now);
+  nextSearchAt = slot + SEARCH_INTERVAL_MS;
+  if (slot > now) await new Promise((resolve) => setTimeout(resolve, slot - now));
+  signal?.throwIfAborted();
+}
 
-  return new Promise((resolve, reject) => {
-    const onAbort = () => {
-      clearTimeout(timer);
-      if (nextSearchAt === slot + MIN_SEARCH_INTERVAL_MS) nextSearchAt = slot;
-      reject(signal?.reason);
-    };
-    const timer = setTimeout(() => {
-      signal?.removeEventListener("abort", onAbort);
-      resolve();
-    }, slot - now);
-    signal?.addEventListener("abort", onAbort, { once: true });
+function readCache(key: string): AreaSearchResult[] | null {
+  const entry = cache.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt > Date.now()) return entry.results;
+  cache.delete(key);
+  return null;
+}
+
+function writeCache(key: string, results: AreaSearchResult[]): void {
+  cache.delete(key);
+  if (cache.size >= CACHE_MAX_ENTRIES) {
+    cache.delete(cache.keys().next().value!);
+  }
+  cache.set(key, { results, expiresAt: Date.now() + CACHE_TTL_MS });
+}
+
+function toAreaSearchResults(results: NominatimResult[]): AreaSearchResult[] {
+  return results.flatMap((result) => {
+    try {
+      return [toAreaSearchResult(result)];
+    } catch (error) {
+      if (error instanceof InvalidAreaError) return [];
+      throw error;
+    }
   });
 }
 
-/**
- * Search for areas using Nominatim API
- * @param searchTerm - The search term to query
- * @param language - The language code for the response (e.g., 'en', 'pt-BR', 'es')
- * @param signal - Aborts a search superseded by newer input
- * @returns Promise<NominatimResult[]> - Relations, deduped and ranked by scale
- */
-export async function searchAreasWithNominatim(
+async function searchAreasWithNominatim(
   searchTerm: string,
-  language: string = "en",
+  language: string,
   signal?: AbortSignal
 ): Promise<NominatimResult[]> {
-  if (searchTerm.length < 3) {
-    return [];
-  }
-
   const baseUrl = nominatimApiUrl();
   await waitForSearchSlot(signal);
 
-  try {
-    const response = await fetch(
-      `${baseUrl}/search?q=${encodeURIComponent(
-        searchTerm
-      )}&format=json&addressdetails=1&extratags=1&limit=10&accept-language=${encodeURIComponent(
-        language
-      )}`,
-      {
-        signal,
-        headers: {
-          "Accept-Language": language,
-          "User-Agent": getUserAgent(),
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(
-        `Nominatim API error: ${response.status} ${response.statusText}`
-      );
+  const response = await fetch(
+    `${baseUrl}/search?q=${encodeURIComponent(
+      searchTerm
+    )}&format=json&addressdetails=1&extratags=1&limit=10&accept-language=${encodeURIComponent(
+      language
+    )}`,
+    {
+      signal,
+      // A second cache would let a cached=1 answer disagree with a full search.
+      cache: "no-store",
+      headers: {
+        "Accept-Language": language,
+        "User-Agent": getUserAgent(),
+      },
     }
+  );
 
-    const rawData = await response.json();
-
-    // Validate the response with Zod
-    const validatedData = NominatimSearchResponseSchema.parse(rawData);
-
-    // Filter to only include relations (areas like cities, regions, etc.)
-    const filteredResults = validatedData.filter(
-      (result) => result.osm_type === "relation"
+  if (!response.ok) {
+    throw new Error(
+      `Nominatim API error: ${response.status} ${response.statusText}`
     );
-
-    return rankByScale(dedupeAreas(filteredResults));
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    console.error("Error searching areas with Nominatim:", error);
-    throw new Error("Failed to search for areas. Please try again.");
   }
+
+  const results = NominatimSearchResponseSchema.parse(await response.json());
+  return rankByScale(
+    dedupeAreas(results.filter((result) => result.osm_type === "relation"))
+  );
+}
+
+/** With `cacheOnly`, null means the term is not cached and Nominatim was not asked. */
+export async function searchAreas(
+  searchTerm: string,
+  language: string,
+  { cacheOnly = false, signal }: { cacheOnly?: boolean; signal?: AbortSignal } = {}
+): Promise<AreaSearchResult[] | null> {
+  const term = searchTerm.trim().replace(/\s+/g, " ");
+  if (term.length < MIN_SEARCH_CHARS) return [];
+
+  const key = `${language}:${term.toLowerCase()}`;
+  const cached = readCache(key);
+  if (cached || cacheOnly) return cached;
+
+  const results = toAreaSearchResults(
+    await searchAreasWithNominatim(term, language, signal)
+  );
+  writeCache(key, results);
+  return results;
 }

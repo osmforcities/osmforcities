@@ -25,7 +25,6 @@ export const OverpassErrorSchema = z.object({
 });
 
 export type OverpassResponse = z.infer<typeof OverpassResponseSchema>;
-export type OverpassError = z.infer<typeof OverpassErrorSchema>;
 
 export interface OverpassData {
   elements: z.infer<typeof OSMElementSchema>[];

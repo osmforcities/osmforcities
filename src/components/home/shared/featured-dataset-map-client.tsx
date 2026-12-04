@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import Map from "react-map-gl/maplibre";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import Map, { useControl } from "react-map-gl/maplibre";
 import type { MapRef } from "react-map-gl/maplibre";
+import type { IControl } from "maplibre-gl";
 import "@/lib/maplibre-client";
 import { Link } from "react-aria-components";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { mapStyle } from "@/lib/map-tiles";
-import { MapZoomControl } from "@/components/ui/map-zoom-control";
 import { getTemplateIcon } from "@/lib/category-icons";
 import { computeInitialViewState } from "@/lib/utils";
 import type { InitialViewState } from "@/lib/utils";
@@ -38,6 +39,25 @@ function applyViewState(map: MapRef | null, viewState: InitialViewState) {
       zoom: viewState.zoom,
     });
   }
+}
+
+class PortalControl implements IControl {
+  readonly container = document.createElement("div");
+  onAdd() {
+    this.container.className = "maplibregl-ctrl";
+    return this.container;
+  }
+  onRemove() {
+    this.container.remove();
+  }
+}
+
+// MapLibre stacks controls in a corner, so the card sits above the attribution at any height
+function BottomRightControl({ children }: { children: ReactNode }) {
+  const control = useControl(() => new PortalControl(), {
+    position: "bottom-right",
+  });
+  return createPortal(children, control.container);
 }
 
 type FeaturedArea = {
@@ -122,17 +142,12 @@ export function FeaturedDatasetMapClient({
   ];
 
   return (
-    <div className="relative h-full min-h-[320px] bg-gray-100 dark:bg-gray-900">
+    <div className="relative h-full min-h-[320px] bg-gray-100 dark:bg-gray-900 [&_.maplibregl-map]:[font-family:inherit]!">
       <Map
         ref={mapRef}
         mapStyle={mapStyle}
         initialViewState={computeInitialViewState(area, null)}
-        dragPan
-        scrollZoom={false}
-        dragRotate={false}
-        doubleClickZoom
-        touchZoomRotate
-        keyboard
+        interactive={false}
         reuseMaps
         style={{ width: "100%", height: "100%" }}
       >
@@ -145,8 +160,40 @@ export function FeaturedDatasetMapClient({
             templateId={templateId}
           />
         )}
-        <MapZoomControl />
+        <BottomRightControl>
+          <Link
+            href={href}
+            aria-label={`${title} — ${t("viewDataset")}`}
+            className="group block max-w-xs bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.1)] p-4 transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center shrink-0 w-8 h-8 text-olive-600 opacity-60">
+                {getTemplateIcon(templateId, category)}
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                  {title}
+                </h3>
+                <DatasetStatsRow stats={statItems} className="mt-1.5" />
+              </div>
+              <ArrowRight
+                aria-hidden
+                strokeWidth={2.5}
+                className="shrink-0 w-5 h-5 text-neutral-500 transition-all rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-olive-600"
+              />
+            </div>
+          </Link>
+        </BottomRightControl>
       </Map>
+
+      {/* The info card is the accessible link, this one only widens the click target */}
+      <a
+        href={href}
+        aria-hidden
+        tabIndex={-1}
+        draggable={false}
+        className="absolute inset-0 cursor-pointer"
+      />
 
       {tiles && (
         // physical-direction: the map is not mirrored, so overlays keep its corners
@@ -155,29 +202,6 @@ export function FeaturedDatasetMapClient({
         </div>
       )}
 
-      <Link
-        href={href}
-        aria-label={`${title} — ${t("viewDataset")}`}
-        // physical-direction: the map is not mirrored, so overlays keep its corners
-        className="group absolute bottom-12 right-4 block max-w-xs bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.1)] p-4 transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
-      >
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center shrink-0 w-8 h-8 text-olive-600 opacity-60">
-            {getTemplateIcon(templateId, category)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-              {title}
-            </h3>
-            <DatasetStatsRow stats={statItems} className="mt-1.5" />
-          </div>
-          <ArrowRight
-            aria-hidden
-            strokeWidth={2.5}
-            className="shrink-0 w-5 h-5 text-neutral-500 transition-all rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-olive-600"
-          />
-        </div>
-      </Link>
     </div>
   );
 }

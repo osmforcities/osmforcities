@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { resolveTemplate } from "@/lib/template-resolver";
-import { getAreaDetailsById } from "@/lib/nominatim";
+import { getAreaDetails } from "@/lib/area-details";
 import { DEFAULT_SEO } from "@/lib/metadata";
 import type { Area } from "@/types/area";
 import { generateMetadata } from "../page";
@@ -12,7 +12,7 @@ vi.mock("@/lib/template-resolver", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/template-resolver")>()),
   resolveTemplate: vi.fn(),
 }));
-vi.mock("@/lib/nominatim", () => ({ getAreaDetailsById: vi.fn() }));
+vi.mock("@/lib/area-details", () => ({ getAreaDetails: vi.fn() }));
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "pt-BR",
   getTranslations: async () => (_key: string, v: { dataset: string; area: string }) =>
@@ -34,7 +34,7 @@ function metadataFor(templateId = "pharmacies", areaId = "5400890") {
 describe("dataset page metadata", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getAreaDetailsById).mockResolvedValue(lisbon);
+    vi.mocked(getAreaDetails).mockResolvedValue(lisbon);
     vi.mocked(resolveTemplate).mockResolvedValue(pharmacies as never);
   });
 
@@ -54,7 +54,7 @@ describe("dataset page metadata", () => {
 
   it("leaves the layout defaults for an unknown template or area", async () => {
     expect(await metadataFor("pharmacies", "-1")).toEqual({});
-    expect(getAreaDetailsById).not.toHaveBeenCalled();
+    expect(getAreaDetails).not.toHaveBeenCalled();
 
     vi.mocked(resolveTemplate).mockResolvedValue({ ...pharmacies, isActive: false } as never);
     expect(await metadataFor()).toEqual({});
@@ -69,7 +69,7 @@ describe("dataset page metadata", () => {
     expect(await metadataFor()).toEqual({});
 
     vi.mocked(resolveTemplate).mockResolvedValue(pharmacies as never);
-    vi.mocked(getAreaDetailsById).mockResolvedValue(null);
+    vi.mocked(getAreaDetails).mockResolvedValue(null);
     expect(await metadataFor()).toEqual({});
   });
 });

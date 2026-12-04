@@ -1,5 +1,31 @@
 # osmforcities
 
+## 2.2.0
+
+### Added
+
+- A privacy policy page: what personal data the site collects and why, how long it is kept, which services receive it, and how to request a copy or deletion. Linked from the About page and the sign-in page [#924], [#942]
+
+### Changed
+
+- Place search goes through the app's own server, which caches results and keeps one request rate for all visitors. While typing, only places searched before show up. Press Enter or pick "Search for" to run a new search [#918]
+- Area, topic and dataset pages read area details stored in the database and ask Nominatim only for a new area, a new language or details older than 30 days. A stored area keeps loading while Nominatim is down [#919]
+- The home page map is a preview: scrolling over it scrolls the page, and a click anywhere on it opens the featured dataset. The info card stays above the map attribution at any width [#917], [#941]
+
+### Fixed
+
+- In legends with fixed tag colors, a listed value no longer falls into Other while the legend has free rows [#915]
+- Accessibility: hiding or showing the map legend with the keyboard keeps focus on the legend button [#916]
+
+[#915]: https://github.com/osmforcities/osmforcities/pull/915
+[#916]: https://github.com/osmforcities/osmforcities/pull/916
+[#917]: https://github.com/osmforcities/osmforcities/pull/917
+[#918]: https://github.com/osmforcities/osmforcities/pull/918
+[#919]: https://github.com/osmforcities/osmforcities/pull/919
+[#924]: https://github.com/osmforcities/osmforcities/pull/924
+[#941]: https://github.com/osmforcities/osmforcities/pull/941
+[#942]: https://github.com/osmforcities/osmforcities/pull/942
+
 ## 2.1.0
 
 ### Added
@@ -30,7 +56,7 @@
 - Tag views color a semicolon list value (`isced:level=0;1`) by its first value, so it matches a legend row and that row's toggle hides it [#893]
 - The map building bar no longer jumps back to zero between passes [#840]
 - A failed feature count says "Counting the features failed." instead of "took too long" [#855]
-- The too-large screen no longer shows loading placeholders that never resolve, and its notify button label wraps centred on phones [#843]
+- The too-large screen no longer shows loading placeholders that never resolve, and its notify button label wraps centered on phones [#843]
 - The search hint is a full sentence in every language (Spanish read "carácteres") [#871]
 - Dashboard cards no longer show an English-only tooltip [#878]
 - Accessibility: the dashboard bar is a navigation of links with the current page marked, the warning text and "Last edited" line meet AA contrast, and legend focus rings are easier to see [#874], [#879], [#902]
