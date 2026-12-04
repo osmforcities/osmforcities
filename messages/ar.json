@@ -705,7 +705,7 @@
       "postmark": "يرسل <link>Postmark</link> روابط تسجيل الدخول والتقارير ورسائل جاهزية الخرائط، لذا يتلقى عنوان بريدك الإلكتروني.",
       "google": "تتلقى <link>Google Forms</link> ما ترسله عبر نموذج التواصل.",
       "openfreemap": "يوفّر <link>OpenFreeMap</link> الخريطة الأساسية. يحمّلها متصفحك مباشرة، لذا يرى OpenFreeMap عنوان IP الخاص بك.",
-      "nominatim": "تجيب خدمة <link>Nominatim</link>، التي تديرها مؤسسة OpenStreetMap، على البحث عن الأماكن. يستعلمها متصفحك مباشرة، لذا ترى عنوان IP الخاص بك وما تكتبه.",
+      "nominatim": "تجيب خدمة <link>Nominatim</link>، التي تديرها مؤسسة OpenStreetMap، على البحث عن الأماكن. يرسل OSM for Cities إليها ما تكتبه من خادمه الخاص، دون عنوان IP الخاص بك.",
       "wikimedia": "يوفّر <link>Wikimedia Commons</link> الأعلام في صفحات المناطق. يحمّلها متصفحك مباشرة، لذا ترى Wikimedia عنوان IP الخاص بك."
     },
     "rightsTitle": "حقوقك",
