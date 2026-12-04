@@ -192,12 +192,8 @@ export function FeaturedDatasetMapClient({
         aria-hidden
         tabIndex={-1}
         draggable={false}
-        className="group/map absolute inset-0 flex cursor-pointer items-center justify-center"
-      >
-        <span className="rounded-full bg-white/90 px-3 py-1.5 text-sm font-medium text-neutral-900 opacity-0 shadow transition-opacity group-hover/map:opacity-100 dark:bg-neutral-900/90 dark:text-neutral-100">
-          {t("viewDataset")}
-        </span>
-      </a>
+        className="absolute inset-0 cursor-pointer"
+      />
 
       {tiles && (
         // physical-direction: the map is not mirrored, so overlays keep its corners

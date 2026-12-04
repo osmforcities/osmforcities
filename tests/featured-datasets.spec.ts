@@ -63,6 +63,9 @@ test.describe.serial("Featured datasets", () => {
     );
     await page.goto("/en");
     expect((await archive).ok()).toBe(true);
+    await expect(
+      page.locator(`a[aria-hidden="true"][href$="${FEATURED_PATH}"]`)
+    ).toHaveAttribute("draggable", "false");
     await page.getByRole("link", { name: /— View dataset$/ }).click();
 
     await expect(page).toHaveURL(new RegExp(`${FEATURED_PATH}$`));
