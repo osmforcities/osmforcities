@@ -1,15 +1,6 @@
 import { useState } from "react";
 import { ApiError, apiClient } from "@/lib/api-client";
-import {
-  SaveResponse,
-  ApiResponse,
-  RefreshResponse,
-  SaveResponseSchema,
-  RefreshResponseSchema,
-  ApiResponseSchema,
-  SaveDatasetSchema,
-  UnsaveDatasetSchema,
-} from "@/types/api";
+import type { ApiResponse, RefreshResponse } from "@/types/api";
 
 export function useDatasetActions() {
   const [isLoading, setIsLoading] = useState(false);
@@ -20,14 +11,9 @@ export function useDatasetActions() {
   ): Promise<{ success: boolean; error?: string; status?: number }> => {
     setIsLoading(true);
     try {
-      const validatedData = SaveDatasetSchema.parse({
-        datasetId,
-        notifyWhenReady,
-      });
-      const result: SaveResponse = await apiClient.post(
+      const result = await apiClient.post<ApiResponse>(
         `/api/datasets/${datasetId}/save`,
-        SaveResponseSchema,
-        validatedData
+        { datasetId, notifyWhenReady }
       );
       return { success: result.success };
     } catch (error) {
@@ -47,11 +33,9 @@ export function useDatasetActions() {
   ): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true);
     try {
-      const validatedData = UnsaveDatasetSchema.parse({ datasetId });
-      const result: ApiResponse = await apiClient.delete(
+      const result = await apiClient.delete<ApiResponse>(
         `/api/datasets/${datasetId}/save`,
-        ApiResponseSchema,
-        validatedData
+        { datasetId }
       );
       return { success: result.success };
     } catch (error) {
@@ -65,14 +49,11 @@ export function useDatasetActions() {
     }
   };
 
-  const refreshDataset = async (
-    datasetId: string
-  ): Promise<RefreshResponse & { error?: string }> => {
+  const refreshDataset = async (datasetId: string): Promise<RefreshResponse> => {
     setIsLoading(true);
     try {
-      return await apiClient.post(
-        `/api/datasets/${datasetId}/refresh`,
-        RefreshResponseSchema
+      return await apiClient.post<RefreshResponse>(
+        `/api/datasets/${datasetId}/refresh`
       );
     } catch (error) {
       console.error("Error refreshing dataset:", error);
