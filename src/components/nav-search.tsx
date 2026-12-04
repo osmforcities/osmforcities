@@ -98,7 +98,6 @@ function NavSearch() {
   const areas = data ?? NO_AREAS;
   const notSearchedYet =
     data === null && term.length >= MIN_SEARCH_CHARS && !isLoading;
-  const searchPrompt = t.markup("searchFor", { term, strong: (chunks) => chunks });
 
   const submitSearch = () => {
     if (term.length < MIN_SEARCH_CHARS) return;
@@ -143,7 +142,7 @@ function NavSearch() {
 
     if (notSearchedYet) {
       return [
-        createSpecialSearchItem("search", searchPrompt),
+        createSpecialSearchItem("search", term),
       ];
     }
 
@@ -153,7 +152,7 @@ function NavSearch() {
     }
 
     return areas;
-  }, [term, debouncedSearchTerm, areas, isLoading, error, notSearchedYet, searchPrompt, t]);
+  }, [term, debouncedSearchTerm, areas, isLoading, error, notSearchedYet, t]);
 
   const handleInputChange = (value: string) => {
     if (value.trim() !== submittedTerm) setSubmittedTerm("");
@@ -229,7 +228,8 @@ function NavSearch() {
         {isLoading && t("searching")}
         {error && t("searchFailed")}
         {areas.length > 0 && t("areasFound", { count: areas.length })}
-        {notSearchedYet && searchPrompt}
+        {notSearchedYet &&
+          t.markup("searchFor", { term, strong: (chunks) => chunks })}
         {!notSearchedYet &&
           areas.length === 0 &&
           term.length >= MIN_SEARCH_CHARS &&

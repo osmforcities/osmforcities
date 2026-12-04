@@ -34,27 +34,14 @@ export class SearchBusyError extends Error {
   }
 }
 
-// An aborted wait hands its slot back when nothing has queued behind it.
-function waitForSearchSlot(signal?: AbortSignal): Promise<void> {
+async function waitForSearchSlot(signal?: AbortSignal): Promise<void> {
   signal?.throwIfAborted();
   const now = Date.now();
   const slot = Math.max(now, nextSearchAt);
   if (slot - now > MAX_QUEUE_WAIT_MS) throw new SearchBusyError(slot - now);
   nextSearchAt = slot + SEARCH_INTERVAL_MS;
-  if (slot <= now) return Promise.resolve();
-
-  return new Promise((resolve, reject) => {
-    const onAbort = () => {
-      clearTimeout(timer);
-      if (nextSearchAt === slot + SEARCH_INTERVAL_MS) nextSearchAt = slot;
-      reject(signal?.reason);
-    };
-    const timer = setTimeout(() => {
-      signal?.removeEventListener("abort", onAbort);
-      resolve();
-    }, slot - now);
-    signal?.addEventListener("abort", onAbort, { once: true });
-  });
+  if (slot > now) await new Promise((resolve) => setTimeout(resolve, slot - now));
+  signal?.throwIfAborted();
 }
 
 function readCache(key: string): AreaSearchResult[] | null {

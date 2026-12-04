@@ -261,28 +261,5 @@ describe("searchAreas", () => {
       expect(await stale).toHaveProperty("name", "AbortError");
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
-
-    it("releases an aborted search's slot for the next search", async () => {
-      vi.useFakeTimers();
-      const fetchMock = stubFetch([]);
-      const controller = new AbortController();
-
-      const first = searchAreas("Par", "en");
-      const stale = searchAreas("Pari", "en", {
-        signal: controller.signal,
-      }).catch((error: unknown) => error);
-
-      await vi.advanceTimersByTimeAsync(100);
-      controller.abort();
-      await stale;
-
-      const latest = searchAreas("Paris", "en");
-      await vi.advanceTimersByTimeAsync(899);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      await vi.advanceTimersByTimeAsync(1);
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-
-      await Promise.all([first, latest]);
-    });
   });
 });
