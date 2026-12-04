@@ -292,7 +292,8 @@
     "typeMoreChars": "{count, plural, one {Saisissez un caractère de plus pour rechercher.} other {Saisissez # caractères de plus pour rechercher.}}",
     "searchHint": "Choisissez d’abord une zone, puis cherchez ses jeux de données.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitant} other {{count, number, ::compact-short .#} habitants}}",
-    "clearSearch": "Effacer la recherche"
+    "clearSearch": "Effacer la recherche",
+    "searchFor": "Rechercher <strong>{term}</strong>"
   },
   "AddressTypes": {
     "city": "Grande ville",

@@ -3,9 +3,15 @@ import { fromNominatim } from "@/lib/area-conversion";
 import { assertLocalInTests, getUserAgent } from "@/lib/overpass/transport";
 import type { Area } from "@/types/area";
 
-const PUBLIC_NOMINATIM_API_URL = "https://nominatim.openstreetmap.org";
+const PUBLIC_NOMINATIM_HOST = "nominatim.openstreetmap.org";
+const PUBLIC_NOMINATIM_API_URL = `https://${PUBLIC_NOMINATIM_HOST}`;
 
-/** Read per call: the browser bundle has no NOMINATIM_API_URL and keeps the public host */
+export function usesPublicNominatim(): boolean {
+  return (process.env.NOMINATIM_API_URL || PUBLIC_NOMINATIM_API_URL).includes(
+    PUBLIC_NOMINATIM_HOST
+  );
+}
+
 export function nominatimApiUrl(): string {
   const url = process.env.NOMINATIM_API_URL || PUBLIC_NOMINATIM_API_URL;
   assertLocalInTests(url);

@@ -26,7 +26,7 @@ export function AreaSearchResult({ area }: { area: AreaSearchResultData }) {
           </p>
         )}
         {area.population !== undefined && (
-          <p className="text-xs text-gray-500 mt-1" data-testid="area-population">
+          <p className="text-xs text-gray-600 mt-1" data-testid="area-population">
             {t("population", { count: area.population })}
           </p>
         )}

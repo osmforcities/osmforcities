@@ -38,7 +38,7 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 ## Caching
 
 - Every page and data-fetching server component states its cache strategy explicitly: `export const revalidate = N`, `next: { revalidate: N }` on `fetch()`, or an intentional `export const dynamic = 'force-dynamic'`. Never rely on the silent default.
-- `cache: 'no-store'` only for data that is genuinely real-time.
+- `cache: 'no-store'` only for data that is genuinely real-time, or when the code keeps its own cache in front of the fetch (Next's background revalidation would bypass it).
 
 ## Overpass
 
