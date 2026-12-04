@@ -408,7 +408,7 @@ describe("loadCatalog", () => {
 
   it("reports a missing templates section", () => {
     const catalog = loadCatalog({ logic: yaml.dump(without(baseLogic, "templates")), i18n: yaml.dump(baseI18n) });
-    expect(catalog.errors[0]).toEqual({ file: "templates.yml", path: "templates", message: "Required" });
+    expect(catalog.errors[0]).toEqual({ file: "templates.yml", path: "templates", message: "Invalid input: expected array, received undefined" });
     expect(catalog.templates).toEqual([]);
   });
 });

@@ -61,17 +61,20 @@ const TemplateId = z.string().regex(KEBAB_PATTERN, "must be kebab-case");
 const ROW_SHAPE = "row must be [id, query, category, icon, parent?]";
 
 const TemplateRow = z
-  .tuple(
-    [
+  .array(z.unknown(), { error: ROW_SHAPE })
+  .min(4, ROW_SHAPE)
+  .max(5, ROW_SHAPE)
+  .pipe(
+    z.tuple(
+      [
+        TemplateId,
+        z.string().regex(SELECTOR_PATTERN, "must be key=value, joined by ; or &"),
+        z.string().min(1),
+        z.string().min(1),
+      ],
       TemplateId,
-      z.string().regex(SELECTOR_PATTERN, "must be key=value, joined by ; or &"),
-      z.string().min(1),
-      z.string().min(1),
-    ],
-    { errorMap: () => ({ message: ROW_SHAPE }) },
+    ),
   )
-  .rest(TemplateId)
-  .refine((row) => row.length <= 5, ROW_SHAPE)
   .transform(([id, selector, category, icon, parent]) => ({
     id,
     selector,
@@ -84,14 +87,16 @@ const TemplateRow = z
 const LogicFile = z.object({
   templates: z.array(TemplateRow),
   categories: z.record(
+    z.string(),
     z.object({ icon: z.string().min(1), parent: z.string().min(1).optional() }).strict(),
   ),
-  filterableTags: z.record(z.array(z.string().trim().min(1))).default({}),
-  defaultView: z.record(z.string()).default({}),
+  filterableTags: z.record(z.string(), z.array(z.string().trim().min(1))).default({}),
+  defaultView: z.record(z.string(), z.string()).default({}),
   commonTemplates: z.array(z.string()).default([]),
-  replacedBy: z.record(z.string()).default({}),
+  replacedBy: z.record(z.string(), z.string()).default({}),
   demonstrators: z
     .record(
+      z.string(),
       z.array(
         z.object({
           area: z.number().int().positive("must be a positive integer OSM relation id"),
@@ -104,9 +109,10 @@ const LogicFile = z.object({
 
 const I18nFile = z.object({
   templates: z.record(
+    z.string(),
     z.object({
-      name: z.record(z.string()).default({}),
-      desc: z.record(z.string()).default({}),
+      name: z.record(z.string(), z.string()).default({}),
+      desc: z.record(z.string(), z.string()).default({}),
     }).strict(),
   ),
 }).strict();
@@ -128,9 +134,9 @@ function readCatalogFiles(): CatalogSources {
   };
 }
 
-function formatPath(path: (string | number)[]): string {
+function formatPath(path: PropertyKey[]): string {
   return path
-    .map((segment, i) => (typeof segment === "number" ? `[${segment}]` : i === 0 ? segment : `.${segment}`))
+    .map((segment, i) => (typeof segment === "number" ? `[${segment}]` : i === 0 ? String(segment) : `.${String(segment)}`))
     .join("");
 }
 
@@ -156,7 +162,8 @@ function parseFile<T extends z.ZodTypeAny>(
   const entries = new Map<string, Set<string | number>>();
   for (const issue of first.error.issues) {
     errors.push({ file, path: formatPath(issue.path), message: issue.message });
-    const [section, entry] = issue.path;
+    // YAML keys are never symbols.
+    const [section, entry] = issue.path as (string | number)[];
     if (section === undefined) {
       if (issue.code !== "unrecognized_keys") return undefined;
       for (const key of issue.keys) delete pruned[key];

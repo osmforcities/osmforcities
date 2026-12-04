@@ -51,9 +51,9 @@ class ApiClient {
       if (error instanceof z.ZodError) {
         console.error("Response validation failed for endpoint:", endpoint);
         console.error("Response data:", data);
-        console.error("Validation errors:", error.errors);
+        console.error("Validation errors:", error.issues);
         throw new Error(
-          `Invalid response format from server: ${error.errors
+          `Invalid response format from server: ${error.issues
             .map((e) => e.message)
             .join(", ")}`
         );

@@ -17,7 +17,7 @@ const GeometrySchema = z.object({
 const FeatureSchema = z.object({
   type: z.literal("Feature"),
   geometry: GeometrySchema,
-  properties: z.record(z.unknown()).nullable(),
+  properties: z.record(z.string(), z.unknown()).nullable(),
   id: z.any().optional(),
 });
 
