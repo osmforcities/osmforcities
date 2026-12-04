@@ -3,7 +3,7 @@ import { expect, fn, type Mock } from 'storybook/test';
 import AuthForm from './auth-form';
 import { LAST_EMAIL_COOKIE } from '@/lib/last-email-cookie';
 
-const REMEMBER_LABEL = 'Remember my email on this device (uses a cookie)';
+const REMEMBER_LABEL = 'Remember my email on this device, which uses a cookie';
 
 const setCookie = (value: string) => {
   document.cookie = `${LAST_EMAIL_COOKIE}=${encodeURIComponent(value)}; path=/`;
@@ -50,6 +50,16 @@ export const PrefillsLastEmail: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByDisplayValue('returning+user@example.com')).toBeInTheDocument();
     await expect(canvas.getByLabelText(REMEMBER_LABEL)).toBeChecked();
+  },
+};
+
+export const LinksCookieNoteToPrivacy: Story = {
+  beforeEach: () => clearCookie(),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'uses a cookie' })).toHaveAttribute(
+      'href',
+      '/en/privacy',
+    );
   },
 };
 

@@ -1,4 +1,5 @@
 export const GITHUB_REPO_URL = "https://github.com/osmforcities/osmforcities";
+export const VITOR_GITHUB_URL = "https://github.com/vgeorge";
 
 /** Maximum number of datasets a user can save */
 export const MAX_SAVES_PER_USER = 10;

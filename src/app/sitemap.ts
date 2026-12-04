@@ -6,7 +6,7 @@ import { DEFAULT_SEO } from "@/lib/metadata";
 const siteUrl = DEFAULT_SEO.siteUrl;
 const BUILD_TIME = process.env.BUILD_TIME || new Date().toISOString();
 
-const PUBLIC_ROUTES = ["/", "/about"];
+const PUBLIC_ROUTES = ["/", "/about", "/privacy"];
 
 /**
  * Generate sitemap for static pages

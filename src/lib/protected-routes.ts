@@ -9,5 +9,6 @@ export const PROTECTED_ROUTES = [
 export const PUBLIC_ROUTES = [
   "/",
   "/about",
+  "/privacy",
   "/enter",
 ] as const;
