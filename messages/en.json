@@ -705,7 +705,7 @@
       "postmark": "<link>Postmark</link> delivers sign-in links, reports and ready notification emails, so it receives your email address.",
       "google": "<link>Google Forms</link> receives what you send through the contact form.",
       "openfreemap": "<link>OpenFreeMap</link> serves the background map. Your browser loads it directly, so OpenFreeMap sees your IP address.",
-      "nominatim": "<link>Nominatim</link>, run by the OpenStreetMap Foundation, answers the place search. Your browser queries it directly, so it sees your IP address and what you type.",
+      "nominatim": "<link>Nominatim</link>, run by the OpenStreetMap Foundation, answers the place search. OSM for Cities sends it what you type from its own server, without your IP address.",
       "wikimedia": "<link>Wikimedia Commons</link> serves the flags on area pages. Your browser loads them directly, so Wikimedia sees your IP address."
     },
     "rightsTitle": "Your rights",
