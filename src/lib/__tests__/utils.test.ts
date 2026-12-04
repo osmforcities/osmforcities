@@ -3,6 +3,7 @@ import {
   isSmallAreaBounds,
   computeInitialViewState,
   getAreaCharacteristics,
+  parseBbox,
 } from "@/lib/utils";
 import type { Bbox } from "@/types/geojson";
 import type { MessageResolver } from "@/lib/tag-i18n";
@@ -15,6 +16,27 @@ const tokyoBbox: Bbox = [135.0, 20.2, 154.2, 35.9]; // includes Ogasawara island
 // DB bounds string order: "minLat,minLon,maxLat,maxLon"
 const smallTownBounds = "38.69,-9.2,38.79,-9.1";
 const tokyoBounds = "20.2,135.0,35.9,154.2";
+
+describe("parseBbox", () => {
+  it("accepts four finite numbers in min/max order", () => {
+    expect(parseBbox([-9.2, 38.69, -9.1, 38.79])).toEqual([-9.2, 38.69, -9.1, 38.79]);
+    expect(parseBbox([1, 2, 1, 2])).toEqual([1, 2, 1, 2]);
+  });
+
+  it.each([
+    ["null", null],
+    ["a string", "1,2,3,4"],
+    ["three numbers", [1, 2, 3]],
+    ["five numbers", [1, 2, 3, 4, 5]],
+    ["a non-number", [1, 2, "3", 4]],
+    ["NaN", [1, NaN, 3, 4]],
+    ["Infinity", [Infinity, Infinity, -Infinity, -Infinity]],
+    ["min lng over max lng", [3, 0, 1, 1]],
+    ["min lat over max lat", [0, 3, 1, 1]],
+  ])("rejects %s", (_, value) => {
+    expect(parseBbox(value)).toBeNull();
+  });
+});
 
 describe("isSmallAreaBounds", () => {
   it("accepts a small town bbox", () => {

@@ -4,7 +4,7 @@ import { transformDataset } from "@/lib/dataset/transform";
 import { datasetTilesPath } from "@/lib/dataset-tiles";
 import { geometryProfile } from "@/lib/geometry-profile";
 import { GALLERY_CASES, galleryCenter } from "@/lib/map-gallery";
-import { BboxSchema } from "@/types/geojson";
+import { parseBbox } from "@/lib/utils";
 import { MapGallery, type GalleryRow } from "./map-gallery";
 
 export const dynamic = "force-dynamic";
@@ -29,13 +29,13 @@ export default async function MapGalleryPage({
       const dataset = transformDataset(raw, null, locale, {
         skipTemplateResolution: true,
       });
-      const bbox = BboxSchema.safeParse(dataset.bbox);
+      const bbox = parseBbox(dataset.bbox);
       const tilesPath = datasetTilesPath(dataset);
       return {
         galleryCase,
         dataset: {
           detail: dataset,
-          center: galleryCenter(dataset.area, bbox.success ? bbox.data : null),
+          center: galleryCenter(dataset.area, bbox),
           tilesPath,
           profile: geometryProfile(dataset),
         },
