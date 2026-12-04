@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { RECENCY_BANDS } from "@/lib/dataset-recency";
 // The column is a plain string in Prisma, so rows are narrowed here when read
-export const TilesStateSchema = z.enum(["counting", "pending", "done", "failed"]);
+const TilesStateSchema = z.enum(["counting", "pending", "done", "failed"]);
 export type TilesState = z.infer<typeof TilesStateSchema>;
 
 export function withTilesState<T extends { tilesState: string | null }>(
