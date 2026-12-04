@@ -62,8 +62,7 @@ const ROW_SHAPE = "row must be [id, query, category, icon, parent?]";
 
 const TemplateRow = z
   .array(z.unknown(), { error: ROW_SHAPE })
-  .min(4, ROW_SHAPE)
-  .max(5, ROW_SHAPE)
+  .refine((row) => row.length >= 4 && row.length <= 5, ROW_SHAPE)
   .pipe(
     z.tuple(
       [
@@ -71,8 +70,8 @@ const TemplateRow = z
         z.string().regex(SELECTOR_PATTERN, "must be key=value, joined by ; or &"),
         z.string().min(1),
         z.string().min(1),
+        TemplateId.optional(),
       ],
-      TemplateId,
     ),
   )
   .transform(([id, selector, category, icon, parent]) => ({
