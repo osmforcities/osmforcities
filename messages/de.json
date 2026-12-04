@@ -687,12 +687,8 @@
     "creationErrorDescription": "Beim Erstellen des Datensatzes ist ein Fehler aufgetreten",
     "creationErrorDescriptionWithDetails": "Beim Erstellen des Datensatzes „{templateName}“ für {areaName} ist ein Fehler aufgetreten.",
     "creationErrorFor": "„{templateName}“ für {areaName}",
-    "tryAgain": "Erneut versuchen",
     "retryCreation": "Erstellung wiederholen",
-    "chooseDifferentTemplate": "Andere Vorlage wählen",
-    "somethingWentWrongTitle": "Etwas ist schiefgelaufen",
-    "unexpectedErrorDescription": "Beim Laden des Datensatzes ist ein unerwarteter Fehler aufgetreten. Bitte versuche es erneut.",
-    "errorDetails": "Fehlerdetails"
+    "chooseDifferentTemplate": "Andere Vorlage wählen"
   },
   "DatasetUpsell": {
     "accountRequired": "Zum Ansehen anmelden",

@@ -10,7 +10,7 @@ export function withTilesState<T extends { tilesState: string | null }>(
   return { ...row, tilesState: TilesStateSchema.nullable().parse(row.tilesState) };
 }
 
-export const RecencyBandsSchema = z
+const RecencyBandsSchema = z
   .array(z.number().int().nonnegative())
   .length(RECENCY_BANDS.length);
 
@@ -27,13 +27,13 @@ export const GeometryMixSchema = z.object({
 export type GeometryMix = z.infer<typeof GeometryMixSchema>;
 
 // Presence per tag key, whatever the template: the panel applies the template's keys, so a retuned template keeps its stored counts
-export const TagCountSchema = z.object({
+const TagCountSchema = z.object({
   key: z.string(),
   count: z.number().int().nonnegative(),
 });
 export type TagCount = z.infer<typeof TagCountSchema>;
 
-export const FilterDimensionSchema = z.object({
+const FilterDimensionSchema = z.object({
   key: z.string(),
   kind: z.enum(["tag", "age"]),
   values: z.array(
@@ -169,5 +169,3 @@ export const DatasetSchema = z.object({
 });
 
 export type Dataset = z.infer<typeof DatasetSchema>;
-export type SaveDatasetInput = z.infer<typeof SaveDatasetSchema>;
-export type UnsaveDatasetInput = z.infer<typeof UnsaveDatasetSchema>;

@@ -22,9 +22,3 @@ export interface DatasetCategory extends BaseItem {
   category: string;
 }
 
-export interface GridConfig {
-  columns?: 1 | 2 | 3 | 4;
-  maxWidth?: "sm" | "md" | "lg" | "xl" | "full";
-  gap?: "sm" | "md" | "lg";
-}
-

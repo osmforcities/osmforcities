@@ -10,7 +10,7 @@ if (!dbUrl.pathname.slice(1).includes("-test")) {
   );
 }
 
-export const locale = routing.defaultLocale;
+const locale = routing.defaultLocale;
 
 export const getLocalizedPath = (path: string, localeParam?: string) => {
   if (path.startsWith("/api")) {

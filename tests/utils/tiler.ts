@@ -19,9 +19,6 @@ const overpassCalls = async (
 ): Promise<{ countProbes: number; featureFetches: number }> =>
   (await page.request.get("/api/mock-tiler/control")).json();
 
-export const countProbes = async (page: Page) =>
-  (await overpassCalls(page)).countProbes;
-
 export const featureFetches = async (page: Page) =>
   (await overpassCalls(page)).featureFetches;
 
