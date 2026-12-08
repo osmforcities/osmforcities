@@ -92,10 +92,6 @@ export const SaveDatasetSchema = z.object({
   notifyWhenReady: z.boolean().default(false),
 });
 
-export const UnsaveDatasetSchema = z.object({
-  datasetId: z.string(),
-});
-
 export const DatasetSchema = z.object({
   id: z.string(),
   cityName: z.string(),

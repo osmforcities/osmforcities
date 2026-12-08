@@ -26,6 +26,5 @@ export const GeoJSONFeatureCollectionSchema = z.object({
   features: z.array(FeatureSchema),
 }) as z.ZodType<FeatureCollection>;
 
-/** [minLng, minLat, maxLng, maxLat] */
-export type Bbox = [number, number, number, number];
+export type Bbox = [minLng: number, minLat: number, maxLng: number, maxLat: number];
 
