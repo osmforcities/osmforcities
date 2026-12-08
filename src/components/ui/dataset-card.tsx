@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link } from "react-aria-components";
 import { getTemplateIcon } from "@/lib/category-icons";
 import { DatasetStatsRow, type DatasetStat } from "@/components/ui/dataset-stats-row";
@@ -57,13 +58,14 @@ export function DatasetCard({
   href,
   stats,
 }: DatasetCardProps) {
+  const t = useTranslations("ExplorePage");
   const flag = getCountryFlag(country);
   const categoryIcon = getTemplateIcon(templateId ?? "", category);
 
   return (
     <Link
       href={href}
-      aria-label={`${name} dataset in ${city}`}
+      aria-label={t("datasetCardLabel", { name, city })}
       className="flex items-center gap-5 p-5 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl hover:border-green-600 hover:shadow-[0_4px_12px_rgba(0,0,0,0.1)] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500"
     >
       {/* Icon */}

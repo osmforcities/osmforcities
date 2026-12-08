@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect } from "storybook/test";
 import { DatasetCard } from "./dataset-card";
 
 const meta: Meta<typeof DatasetCard> = {
@@ -21,6 +22,28 @@ export const Default: Story = {
     category: "transport",
     href: "/area/paris/dataset/bicycle-paris",
     stats: [{ type: "features", label: "Features", value: 1204 }],
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Bicycle Parking dataset in Paris" })
+    ).toBeInTheDocument();
+  },
+};
+
+export const PortugueseLabel: Story = {
+  args: {
+    name: "Pontos de ônibus",
+    city: "Tóquio",
+    country: "japan",
+    category: "transport",
+    href: "/area/tokyo/dataset/bus-stops-tokyo",
+    stats: [{ type: "features", label: "Elementos", value: 4210 }],
+  },
+  globals: { locale: "pt-BR" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Conjunto de dados Pontos de ônibus em Tóquio" })
+    ).toBeInTheDocument();
   },
 };
 

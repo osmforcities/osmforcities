@@ -755,6 +755,7 @@
     "noDatasetsFound": "لم يُعثر على مجموعات بيانات",
     "seeAll": "عرض الكل",
     "backToExplore": "العودة إلى الاستكشاف",
+    "datasetCardLabel": "مجموعة بيانات {name} في {city}",
     "stats": {
       "features": "العناصر",
       "contributors": "المساهمون",
