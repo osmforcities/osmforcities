@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { readStats } from "@/lib/dataset-stats";
 import { resolveDatasetAreaName } from "@/lib/area-name";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
-import { getDatasetUrl } from "@/lib/urls";
+import { getDatasetUrl, withEmailUtm } from "@/lib/urls";
 import { escapeHtml, getEmailBaseUrl, getEmailT, type Locale } from "@/lib/email-i18n";
 import {
   emailButton,
@@ -46,6 +46,8 @@ async function generateEmailContent(
 ): Promise<EmailContent> {
   const t = await getEmailT(locale);
   const baseUrl = getEmailBaseUrl();
+  const datasetUrl = (areaId: number, templateId: string) =>
+    withEmailUtm(getDatasetUrl(baseUrl, { locale, areaId, templateId }), "report");
 
   const retiring = datasets.filter((ds) => ds.retiresAt !== undefined);
   const changed = datasets
@@ -71,7 +73,7 @@ async function generateEmailContent(
       ? t("reportReplacedBody", {
           template,
           replacement: createEmailLink(
-            getDatasetUrl(baseUrl, { locale, areaId: ds.areaId, templateId: ds.replacedBy.templateId }),
+            datasetUrl(ds.areaId, ds.replacedBy.templateId),
             escapeHtml(ds.replacedBy.name)
           ),
           date,
@@ -99,7 +101,7 @@ async function generateEmailContent(
         link: ds.retiresAt
           ? undefined
           : {
-              url: getDatasetUrl(baseUrl, { locale, areaId: ds.areaId, templateId: ds.templateId }),
+              url: datasetUrl(ds.areaId, ds.templateId),
               action: t("reportOpen"),
             },
         iconUrl: emailIconUrl(ds.retiresAt ? EMAIL_REMOVED_TEMPLATE_ICON : ds.templateId),
@@ -114,7 +116,7 @@ async function generateEmailContent(
   const body = [
     emailList(rows),
     hidden > 0 ? emailParagraph(t("reportMore", { count: hidden }), { muted: true }) : "",
-    emailButton(`${baseUrl}/${locale}/dashboard`, t("reportGoToDashboard")),
+    emailButton(withEmailUtm(`${baseUrl}/${locale}/dashboard`, "report"), t("reportGoToDashboard")),
   ].join("");
 
   const timestamp = new Intl.DateTimeFormat(locale, {
@@ -127,7 +129,7 @@ async function generateEmailContent(
     locale,
     heading: subject,
     body,
-    footer: [t("generatedAt", { timestamp }), emailPreferencesLine(t, locale)],
+    footer: [t("generatedAt", { timestamp }), emailPreferencesLine(t, locale, "report")],
   });
 
   return { subject, html, text };

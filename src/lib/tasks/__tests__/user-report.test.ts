@@ -88,7 +88,7 @@ describe("user-report email generation", () => {
     expect(result).not.toBeNull();
     expect(result?.userLanguage).toBe("en");
     expect(result?.emailContent.subject).toBe("1 dataset changed in the last week");
-    expect(result?.emailContent.text).toContain(`Schools [${datasetUrl("en")}]`);
+    expect(result?.emailContent.text.replace(/\s+/g, " ")).toContain(`Schools [${datasetUrl("en")}?utm_source=email`);
     expect(result?.emailContent.text).toContain("Sao Paulo");
     expect(result?.emailContent.text).toContain(
       "Last edit Oct 16\n1,284 features\n7 mappers"
@@ -101,8 +101,38 @@ describe("user-report email generation", () => {
 
     const result = await generateNextUserReport();
 
-    expect(result?.emailContent.text).toContain(
-      "Go to your dashboard [https://osmforcities.com/en/dashboard]"
+    expect(result?.emailContent.text.replace(/\s+/g, " ")).toContain(
+      "Go to your dashboard [https://osmforcities.com/en/dashboard?utm_source=email&utm_medium=email&utm_campaign=report]"
+    );
+  });
+
+  it("tags every link with the report campaign", async () => {
+    mockPrisma.user.findFirst.mockResolvedValue(mockUser);
+    mockPrisma.dataset.findMany.mockResolvedValue([
+      mockDataset,
+      {
+        ...mockDataset,
+        id: "ds-retired",
+        templateId: "retired",
+        template: {
+          ...mockDataset.template,
+          deprecatesAt: new Date("2026-10-21T12:00:00Z"),
+          replacedBy: { id: "streets", name: "Streets" },
+        },
+      },
+    ]);
+
+    const { html } = (await generateNextUserReport())!.emailContent;
+
+    const utm = "?utm_source=email&utm_medium=email&utm_campaign=report";
+    const hrefs = new Set([...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => href));
+    expect(hrefs).toEqual(
+      new Set([
+        `https://osmforcities.com/en/area/${mockDataset.areaId}/dataset/streets${utm}`,
+        `${datasetUrl("en")}${utm}`,
+        `https://osmforcities.com/en/dashboard${utm}`,
+        `https://osmforcities.com/en/preferences${utm}`,
+      ])
     );
   });
 
@@ -177,7 +207,7 @@ describe("user-report email generation", () => {
 
     expect(result?.userLanguage).toBe("pt-BR");
     expect(result?.emailContent.subject).toBe("1 conjunto de dados mudou na última semana");
-    expect(result?.emailContent.text).toContain(`Escolas [${datasetUrl("pt-BR")}]`);
+    expect(result?.emailContent.text.replace(/\s+/g, " ")).toContain(`Escolas [${datasetUrl("pt-BR")}?utm_source=email`);
     expect(result?.emailContent.text).toContain("Última edição em 16 de out.");
     expect(result?.emailContent.text).toContain("1.284 elementos\n7 mapeadores");
   });
@@ -244,10 +274,10 @@ describe("user-report email generation", () => {
     const url = `https://osmforcities.com/en/area/${mockDataset.areaId}/dataset/streets`;
 
     expect(html).toMatch(
-      new RegExp(`Highways is no longer in the catalog\\. Use <a href="${url}"[^>]*>Streets &amp; roads</a> instead\\. This dataset will be deleted after October 21, 2026\\.`)
+      new RegExp(`Highways is no longer in the catalog\\. Use <a href="${url}[^"]*"[^>]*>Streets &amp; roads</a> instead\\. This dataset will be deleted after October 21, 2026\\.`)
     );
     expect(html).not.toContain("page is unavailable");
-    expect(text.replace(/\s+/g, " ")).toContain(`Use Streets & roads [${url}] instead.`);
+    expect(text.replace(/\s+/g, " ")).toContain(`Use Streets & roads [${url}?utm_source=email&utm_medium=email&utm_campaign=report] instead.`);
   });
 
   it("drops the link and Open button from a retired dataset", async () => {
@@ -359,7 +389,7 @@ describe("user-report email generation", () => {
     ]);
 
     const result = await generateNextUserReport();
-    const { text } = result!.emailContent;
+    const text = result!.emailContent.text.replace(/\s+/g, " ");
 
     const schools = text.indexOf("Schools");
     const notice = text.indexOf("Removed from the catalog");

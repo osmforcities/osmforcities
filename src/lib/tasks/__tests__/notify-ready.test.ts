@@ -68,7 +68,7 @@ describe("notifyDatasetReady", () => {
     expect(en.to).toBe("a@x.test");
     expect(en.subject).toBe("The map of Schools in Amsterdam is ready");
     expect(en.html).toContain(
-      'href="https://osmforcities.test/en/area/271110/dataset/schools"'
+      'href="https://osmforcities.test/en/area/271110/dataset/schools?'
     );
     expect(pt.subject).toBe("O mapa de Escolas em Amesterdão está pronto");
     expect(pt.html).toContain("/pt-BR/area/271110/dataset/schools");
@@ -150,9 +150,22 @@ describe("notifyDatasetReady", () => {
 
     await notifyDatasetReady("ds-1", 42);
 
-    expect(vi.mocked(sendEmail).mock.calls[0][0].text).toContain(
-      "Open the map [https://osmforcities.test/en/area/271110/dataset/schools]"
+    expect(vi.mocked(sendEmail).mock.calls[0][0].text?.replace(/\s+/g, " ")).toContain(
+      "Open the map [https://osmforcities.test/en/area/271110/dataset/schools?utm_source=email&utm_medium=email&utm_campaign=map_ready]"
     );
+  });
+
+  it("tags every link with the map_ready campaign", async () => {
+    findMany.mockResolvedValue([save("s1", "a@x.test", "en")] as never);
+
+    await notifyDatasetReady("ds-1", 42);
+
+    const { html = "" } = vi.mocked(sendEmail).mock.calls[0][0];
+    const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
+    expect(hrefs).toEqual([
+      "https://osmforcities.test/en/area/271110/dataset/schools?utm_source=email&utm_medium=email&utm_campaign=map_ready",
+      "https://osmforcities.test/en/preferences?utm_source=email&utm_medium=email&utm_campaign=map_ready",
+    ]);
   });
 
   it("escapes OSM-sourced names in the HTML body", async () => {
