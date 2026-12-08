@@ -14,7 +14,6 @@ class ApiClient {
     this.baseUrl = baseUrl;
   }
 
-  // Responses are not validated: the routes are ours, and zod in the client bundle costs every page that imports this.
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
 
@@ -48,11 +47,8 @@ class ApiClient {
     });
   }
 
-  async delete<T>(endpoint: string, data?: unknown): Promise<T> {
-    return this.request<T>(endpoint, {
-      method: "DELETE",
-      body: data ? JSON.stringify(data) : undefined,
-    });
+  async delete<T>(endpoint: string): Promise<T> {
+    return this.request<T>(endpoint, { method: "DELETE" });
   }
 }
 

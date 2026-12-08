@@ -6,6 +6,7 @@ import { recordFailedSubmit, submitTilesForDataset } from "@/lib/tiler/submit";
 import { tilerEnabled } from "@/lib/tiler/client";
 import { trackEvent, getClientInfo } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
+import type { RefreshResponse } from "@/types/api";
 
 export async function POST(
   request: NextRequest,
@@ -80,7 +81,7 @@ export async function POST(
       );
     }
     await trackEvent(ANALYTICS_EVENTS.DATASET_REFRESH, `/datasets/${datasetId}/refresh`, getClientInfo(request));
-    return NextResponse.json({ success: true, tilesState });
+    return NextResponse.json<RefreshResponse>({ success: true, tilesState });
   } catch (error) {
     console.error("Error refreshing dataset:", error);
     return NextResponse.json(

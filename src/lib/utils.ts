@@ -24,7 +24,6 @@ export function getBaseUrl(request: { url: string }): string {
   return url.origin;
 }
 
-// Plain code, not zod: almost every client component imports this module.
 export function parseBbox(value: unknown): Bbox | null {
   if (!Array.isArray(value) || value.length !== 4 || !value.every(Number.isFinite)) return null;
   const [minLng, minLat, maxLng, maxLat] = value;

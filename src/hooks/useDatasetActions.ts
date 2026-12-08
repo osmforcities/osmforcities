@@ -13,7 +13,7 @@ export function useDatasetActions() {
     try {
       const result = await apiClient.post<ApiResponse>(
         `/api/datasets/${datasetId}/save`,
-        { datasetId, notifyWhenReady }
+        { notifyWhenReady }
       );
       return { success: result.success };
     } catch (error) {
@@ -34,8 +34,7 @@ export function useDatasetActions() {
     setIsLoading(true);
     try {
       const result = await apiClient.delete<ApiResponse>(
-        `/api/datasets/${datasetId}/save`,
-        { datasetId }
+        `/api/datasets/${datasetId}/save`
       );
       return { success: result.success };
     } catch (error) {
