@@ -18,7 +18,6 @@ export function getDatasetUrl(baseUrl: string, location: DatasetLocation): strin
 
 export type EmailCampaign = "report" | "map_ready";
 
-/** Tags an app link in an email so the visit counts under its email type. Never add recipient data. */
 export function withEmailUtm(url: string, campaign: EmailCampaign): string {
   const tagged = new URL(url);
   tagged.searchParams.set("utm_source", "email");
