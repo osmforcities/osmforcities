@@ -8,10 +8,8 @@ export type ClientInfo = {
   referrer?: string;
 };
 
-type RequestHeaders = Pick<Headers, "get">;
-
 // Without the visitor's user agent Umami drops the event as a bot: https://github.com/umami-software/umami/blob/v3.5.0/src/app/api/send/route.ts
-export function getClientInfo(headers: RequestHeaders): ClientInfo {
+export function getClientInfo(headers: Headers): ClientInfo {
   return {
     ip:
       headers.get("x-forwarded-for")?.split(",")[0].trim() ||
@@ -91,7 +89,7 @@ export async function trackEvent(
 export function trackEventAfterRequest(
   eventName: string,
   url: string,
-  headers: RequestHeaders,
+  headers: Headers,
 ): void {
   after(() => trackEvent(eventName, url, getClientInfo(headers)));
 }
