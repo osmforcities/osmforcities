@@ -6,7 +6,7 @@ import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 
 export async function POST(request: NextRequest) {
   const baseUrl = getBaseUrl(request);
-  trackEventAfterRequest(ANALYTICS_EVENTS.SIGN_OUT, "/sign-out", request);
+  trackEventAfterRequest(ANALYTICS_EVENTS.SIGN_OUT, "/sign-out", request.headers);
   await signOut({ redirect: false });
   return NextResponse.redirect(new URL("/", baseUrl));
 }

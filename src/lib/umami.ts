@@ -1,4 +1,4 @@
-import { NextRequest, after } from "next/server";
+import { after } from "next/server";
 import { logger } from "@/lib/logger";
 
 export type ClientInfo = {
@@ -8,20 +8,23 @@ export type ClientInfo = {
   referrer?: string;
 };
 
-export function getClientInfo(request: NextRequest): ClientInfo {
+type RequestHeaders = Pick<Headers, "get">;
+
+// Without the visitor's user agent Umami drops the event as a bot: https://github.com/umami-software/umami/blob/v3.5.0/src/app/api/send/route.ts
+export function getClientInfo(headers: RequestHeaders): ClientInfo {
   return {
     ip:
-      request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-      request.headers.get("x-real-ip") ||
+      headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+      headers.get("x-real-ip") ||
       undefined,
-    userAgent: request.headers.get("user-agent") || undefined,
+    userAgent: headers.get("user-agent") || undefined,
     language:
-      request.headers
+      headers
         .get("accept-language")
         ?.split(",")[0]
         .split(";")[0]
         .trim() || undefined,
-    referrer: request.headers.get("referer") || undefined,
+    referrer: headers.get("referer") || undefined,
   };
 }
 
@@ -85,13 +88,10 @@ export async function trackEvent(
   }
 }
 
-// Fire-and-forget tracking for route handlers: schedules the event after the
-// response is sent using client info derived from the request. De-duplicates the
-// after(() => trackEvent(..., getClientInfo(req))) pattern across API routes.
 export function trackEventAfterRequest(
   eventName: string,
   url: string,
-  request: NextRequest,
+  headers: RequestHeaders,
 ): void {
-  after(() => trackEvent(eventName, url, getClientInfo(request)));
+  after(() => trackEvent(eventName, url, getClientInfo(headers)));
 }

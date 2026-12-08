@@ -9,27 +9,27 @@ function makeRequest(hdrs: Record<string, string>): NextRequest {
 describe("getClientInfo", () => {
   it("extracts ip from x-forwarded-for (first entry)", () => {
     const req = makeRequest({ "x-forwarded-for": "1.2.3.4, 5.6.7.8" });
-    expect(getClientInfo(req).ip).toBe("1.2.3.4");
+    expect(getClientInfo(req.headers).ip).toBe("1.2.3.4");
   });
 
   it("falls back to x-real-ip when x-forwarded-for is absent", () => {
     const req = makeRequest({ "x-real-ip": "9.9.9.9" });
-    expect(getClientInfo(req).ip).toBe("9.9.9.9");
+    expect(getClientInfo(req.headers).ip).toBe("9.9.9.9");
   });
 
   it("extracts userAgent", () => {
     const req = makeRequest({ "user-agent": "TestBrowser/1.0" });
-    expect(getClientInfo(req).userAgent).toBe("TestBrowser/1.0");
+    expect(getClientInfo(req.headers).userAgent).toBe("TestBrowser/1.0");
   });
 
   it("extracts first language tag from accept-language", () => {
     const req = makeRequest({ "accept-language": "pt-BR,pt;q=0.9,en;q=0.8" });
-    expect(getClientInfo(req).language).toBe("pt-BR");
+    expect(getClientInfo(req.headers).language).toBe("pt-BR");
   });
 
   it("returns undefined for absent headers", () => {
     const req = makeRequest({});
-    const info = getClientInfo(req);
+    const info = getClientInfo(req.headers);
     expect(info.ip).toBeUndefined();
     expect(info.userAgent).toBeUndefined();
     expect(info.language).toBeUndefined();
