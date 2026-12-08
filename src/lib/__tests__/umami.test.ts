@@ -1,35 +1,30 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { getClientInfo, trackEvent, type ClientInfo } from "../umami";
-import { NextRequest } from "next/server";
-
-function makeRequest(hdrs: Record<string, string>): NextRequest {
-  return new NextRequest("https://example.com/test", { headers: hdrs });
-}
 
 describe("getClientInfo", () => {
   it("extracts ip from x-forwarded-for (first entry)", () => {
-    const req = makeRequest({ "x-forwarded-for": "1.2.3.4, 5.6.7.8" });
-    expect(getClientInfo(req).ip).toBe("1.2.3.4");
+    const headers = new Headers({ "x-forwarded-for": "1.2.3.4, 5.6.7.8" });
+    expect(getClientInfo(headers).ip).toBe("1.2.3.4");
   });
 
   it("falls back to x-real-ip when x-forwarded-for is absent", () => {
-    const req = makeRequest({ "x-real-ip": "9.9.9.9" });
-    expect(getClientInfo(req).ip).toBe("9.9.9.9");
+    const headers = new Headers({ "x-real-ip": "9.9.9.9" });
+    expect(getClientInfo(headers).ip).toBe("9.9.9.9");
   });
 
   it("extracts userAgent", () => {
-    const req = makeRequest({ "user-agent": "TestBrowser/1.0" });
-    expect(getClientInfo(req).userAgent).toBe("TestBrowser/1.0");
+    const headers = new Headers({ "user-agent": "TestBrowser/1.0" });
+    expect(getClientInfo(headers).userAgent).toBe("TestBrowser/1.0");
   });
 
   it("extracts first language tag from accept-language", () => {
-    const req = makeRequest({ "accept-language": "pt-BR,pt;q=0.9,en;q=0.8" });
-    expect(getClientInfo(req).language).toBe("pt-BR");
+    const headers = new Headers({ "accept-language": "pt-BR,pt;q=0.9,en;q=0.8" });
+    expect(getClientInfo(headers).language).toBe("pt-BR");
   });
 
   it("returns undefined for absent headers", () => {
-    const req = makeRequest({});
-    const info = getClientInfo(req);
+    const headers = new Headers({});
+    const info = getClientInfo(headers);
     expect(info.ip).toBeUndefined();
     expect(info.userAgent).toBeUndefined();
     expect(info.language).toBeUndefined();
@@ -90,7 +85,7 @@ describe("trackEvent", () => {
   });
 
   it("omits ip/userAgent from payload when clientInfo is absent", async () => {
-    await trackEvent("dataset_refresh_job", "/datasets/refresh");
+    await trackEvent("test_event", "/test");
 
     const [, opts] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0];
     const body = JSON.parse((opts as RequestInit).body as string);

@@ -12,7 +12,8 @@ import { mergeAreaNames, toStoredNames } from "@/lib/area-name";
 import { Prisma } from "@prisma/client";
 import { tilerEnabled } from "@/lib/tiler/client";
 import { startCountProbe } from "@/lib/dataset-count-probe";
-import { trackEvent } from "@/lib/umami";
+import { headers } from "next/headers";
+import { trackEventAfterRequest } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { createLogger } from "@/lib/logger";
 
@@ -273,7 +274,11 @@ async function createCountingDataset(
   }
 
   startCountProbe(dataset.id, claimedAt);
-  await trackEvent(ANALYTICS_EVENTS.DATASET_CREATE, `/datasets/${dataset.id}/create`);
+  trackEventAfterRequest(
+    ANALYTICS_EVENTS.DATASET_CREATE,
+    `/datasets/${dataset.id}/create`,
+    await headers()
+  );
 
   return {
     ...dataset,

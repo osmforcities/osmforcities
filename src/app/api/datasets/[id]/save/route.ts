@@ -93,7 +93,7 @@ export async function POST(
       );
     }
 
-    await trackEvent(ANALYTICS_EVENTS.DATASET_SAVE, `/datasets/${datasetId}/save`, getClientInfo(request));
+    await trackEvent(ANALYTICS_EVENTS.DATASET_SAVE, `/datasets/${datasetId}/save`, getClientInfo(request.headers));
 
     return NextResponse.json({ success: true, save });
   } catch (error) {
@@ -146,7 +146,7 @@ export async function DELETE(
       },
     });
 
-    await trackEvent(ANALYTICS_EVENTS.DATASET_UNSAVE, `/datasets/${datasetId}/unsave`, getClientInfo(request));
+    await trackEvent(ANALYTICS_EVENTS.DATASET_UNSAVE, `/datasets/${datasetId}/unsave`, getClientInfo(request.headers));
 
     return NextResponse.json({ success: true });
   } catch (error) {

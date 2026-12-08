@@ -79,7 +79,7 @@ export async function POST(
         { status: 502 }
       );
     }
-    await trackEvent(ANALYTICS_EVENTS.DATASET_REFRESH, `/datasets/${datasetId}/refresh`, getClientInfo(request));
+    await trackEvent(ANALYTICS_EVENTS.DATASET_REFRESH, `/datasets/${datasetId}/refresh`, getClientInfo(request.headers));
     return NextResponse.json({ success: true, tilesState });
   } catch (error) {
     console.error("Error refreshing dataset:", error);
