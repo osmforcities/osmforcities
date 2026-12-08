@@ -1,14 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
   fromNominatim,
-  fromOverpass,
   InvalidAreaError,
   parsePopulation,
   wikipediaUrl,
   commonsImageUrl,
 } from "@/lib/area-conversion";
 import type { NominatimResult } from "@/schemas/nominatim";
-import type { OSMRelation } from "@/types/osm";
 
 // Realistic Nominatim response for a city (Lisbon-style)
 const mockNominatimCity: NominatimResult = {
@@ -326,54 +324,5 @@ describe("parsePopulation", () => {
     expect(parsePopulation("1,234")).toBeUndefined();
     expect(parsePopulation("100;200")).toBeUndefined();
     expect(parsePopulation("0")).toBeUndefined();
-  });
-});
-
-describe("fromOverpass", () => {
-  const mockOSMRelation: OSMRelation = {
-    type: "relation",
-    id: 9876543,
-    tags: {
-      name: "Paris",
-      type: "boundary",
-      boundary: "administrative",
-    },
-    bounds: {
-      minlat: 48.8155,
-      maxlat: 48.9021,
-      minlon: 2.2241,
-      maxlon: 2.4699,
-    },
-  };
-
-  it("converts valid Overpass relation to Area", () => {
-    const area = fromOverpass(mockOSMRelation, mockOSMRelation.tags, mockOSMRelation.bounds!);
-
-    expect(area.id).toBe(9876543);
-    expect(area.name).toBe("Paris");
-    expect(area.displayName).toBe("Paris"); // Falls back to name
-    expect(area.osmType).toBe("relation");
-  });
-
-  it("reorders bbox from bounds to [minLat, minLon, maxLat, maxLon]", () => {
-    const area = fromOverpass(mockOSMRelation, mockOSMRelation.tags, mockOSMRelation.bounds!);
-
-    expect(area.boundingBox).toEqual([48.8155, 2.2241, 48.9021, 2.4699]);
-  });
-
-  it("throws InvalidAreaError for invalid id", () => {
-    const invalidRelation = { ...mockOSMRelation, id: 0 };
-    expect(() => fromOverpass(invalidRelation, mockOSMRelation.tags, mockOSMRelation.bounds!)).toThrow(InvalidAreaError);
-  });
-
-  it("throws InvalidAreaError for invalid bbox", () => {
-    const invalidBounds = { minlat: -91.0, maxlat: 91.0, minlon: 2.0, maxlon: 3.0 };
-    expect(() => fromOverpass(mockOSMRelation, mockOSMRelation.tags, invalidBounds)).toThrow(InvalidAreaError);
-  });
-
-  it("handles undefined tags gracefully", () => {
-    const area = fromOverpass(mockOSMRelation, undefined, mockOSMRelation.bounds!);
-    expect(area.name).toBe("");
-    expect(area.class).toBe("");
   });
 });
