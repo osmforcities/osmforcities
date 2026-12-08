@@ -714,7 +714,7 @@
       "postmark": "<link>Postmark</link> entrega los enlaces de acceso, los informes y los emails de aviso de mapa listo, así que recibe tu dirección de email.",
       "google": "<link>Google Forms</link> recibe lo que envías por el formulario de contacto.",
       "openfreemap": "<link>OpenFreeMap</link> sirve el mapa de fondo. Tu navegador lo carga directamente, así que OpenFreeMap ve tu dirección IP.",
-      "nominatim": "<link>Nominatim</link>, a cargo de la OpenStreetMap Foundation, responde a la búsqueda de lugares. Tu navegador lo consulta directamente, así que ve tu dirección IP y lo que escribes.",
+      "nominatim": "<link>Nominatim</link>, a cargo de la OpenStreetMap Foundation, responde a la búsqueda de lugares. OSM for Cities le envía lo que escribes desde su propio servidor, sin tu dirección IP.",
       "wikimedia": "<link>Wikimedia Commons</link> sirve las banderas de las páginas de área. Tu navegador las carga directamente, así que Wikimedia ve tu dirección IP."
     },
     "rightsTitle": "Tus derechos",

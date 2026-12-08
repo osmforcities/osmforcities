@@ -52,7 +52,16 @@ vi.mock("@/lib/dataset-count-probe", () => ({
 }));
 
 vi.mock("@/lib/umami", () => ({
-  trackEvent: vi.fn(),
+  trackEventAfterRequest: vi.fn(),
+}));
+
+const visitorHeaders = new Headers({
+  "x-forwarded-for": "1.2.3.4",
+  "user-agent": "TestBrowser/1.0",
+});
+
+vi.mock("next/headers", () => ({
+  headers: vi.fn(async () => visitorHeaders),
 }));
 
 vi.mock("@/lib/template-locale", () => ({
@@ -78,6 +87,9 @@ import { startCountProbe } from "@/lib/dataset-count-probe";
 import { prisma } from "@/lib/db";
 import { fetchOsmRelationData } from "@/lib/area-boundary";
 import { getAreaDetailsById } from "@/lib/nominatim";
+import { trackEventAfterRequest } from "@/lib/umami";
+import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
+import { Prisma } from "@prisma/client";
 
 const mockDatasetFindFirst = vi.mocked(prisma.dataset.findFirst);
 const mockRefreshAreaInfoIfStale = vi.mocked(refreshAreaInfoIfStale);
@@ -199,6 +211,42 @@ describe("getOrCreateDataset — creation", () => {
     });
     const { lastAttempted } = vi.mocked(prisma.dataset.create).mock.calls[0][0].data;
     expect(startCountProbe).toHaveBeenCalledWith(dataset.id, lastAttempted);
+  });
+
+  it("sends dataset_create after the response with the visitor's headers", async () => {
+    vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
+
+    await getOrCreateDataset(1, "test-template", "en");
+
+    expect(trackEventAfterRequest).toHaveBeenCalledTimes(1);
+    expect(trackEventAfterRequest).toHaveBeenCalledWith(
+      ANALYTICS_EVENTS.DATASET_CREATE,
+      "/datasets/ds-1/create",
+      visitorHeaders
+    );
+  });
+
+  it("sends no dataset_create when the dataset already exists", async () => {
+    mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
+
+    await getOrCreateDataset(1, "test-template", "en");
+
+    expect(trackEventAfterRequest).not.toHaveBeenCalled();
+  });
+
+  it("sends no dataset_create when a concurrent visit created it first", async () => {
+    vi.mocked(prisma.dataset.create).mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+        code: "P2002",
+        clientVersion: "test",
+      })
+    );
+    mockDatasetFindFirst.mockResolvedValueOnce(null).mockResolvedValueOnce(existingDatasetRow as never);
+
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en");
+
+    expect(dataset.id).toBe("ds-1");
+    expect(trackEventAfterRequest).not.toHaveBeenCalled();
   });
 
   it("reads the Area without its geojson", async () => {
