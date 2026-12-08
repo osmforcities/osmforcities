@@ -85,7 +85,7 @@ describe("trackEvent", () => {
   });
 
   it("omits ip/userAgent from payload when clientInfo is absent", async () => {
-    await trackEvent("dataset_refresh_job", "/datasets/refresh");
+    await trackEvent("test_event", "/test");
 
     const [, opts] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0];
     const body = JSON.parse((opts as RequestInit).body as string);
