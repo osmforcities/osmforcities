@@ -11,7 +11,6 @@ export const ANALYTICS_EVENTS = {
   DATASET_SAVE: "dataset_save",
   DATASET_UNSAVE: "dataset_unsave",
   DATASET_REFRESH: "dataset_refresh",
-  DATASET_REFRESH_JOB: "dataset_refresh_job",
   DATASET_UPSELL_VIEW: "dataset_upsell_view",
   DATASET_FEATURED: "dataset_featured",
   DATASET_UNFEATURED: "dataset_unfeatured",

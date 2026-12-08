@@ -24,10 +24,6 @@ vi.mock("@/lib/logger", () => ({
     context === "tiler" ? tilerLog : { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
 
-vi.mock("@/lib/umami", () => ({
-  trackEvent: vi.fn().mockResolvedValue(undefined),
-}));
-
 // Tiler integration is additive and covered by its own tests — stub it here so
 // this suite's prisma call-order assertions stay about the refresh queue.
 vi.mock("@/lib/tiler/submit", () => ({
