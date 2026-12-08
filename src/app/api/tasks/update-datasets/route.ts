@@ -7,8 +7,6 @@ import { submitTilesForDataset } from "@/lib/tiler/submit";
 import { pollPendingTileJobs } from "@/lib/tiler/poll";
 import { pingTiler, tilerEnabled } from "@/lib/tiler/client";
 import { dueForRefreshWhere, NOT_TOO_LARGE } from "@/lib/dataset-retry";
-import { trackEvent } from "@/lib/umami";
-import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import {
   CATALOG_FILTER,
   UNCATALOGED_FILTER,
@@ -149,11 +147,6 @@ export async function POST(req: NextRequest) {
       results.errors.push({ datasetId, kind, error });
     };
 
-    // Tracking runs inline (not after(), whose callbacks were dropped) but is
-    // collected and settled after the loop so a slow Umami call never delays the
-    // next dataset. trackEvent is bounded (5s) and never rejects.
-    const analyticsEvents: Promise<void>[] = [];
-
     // Advance lastAttempted before any work so the dataset yields its queue slot no matter what
     // happens next — this is what stops one bad dataset from jamming the queue (#431). Returns
     // false (skip this dataset only, never abort the batch) if the claim write itself fails.
@@ -219,13 +212,6 @@ export async function POST(req: NextRequest) {
           continue;
         }
 
-        analyticsEvents.push(
-          trackEvent(
-            ANALYTICS_EVENTS.DATASET_REFRESH_JOB,
-            `/jobs/datasets/${dataset.id}/refresh`
-          )
-        );
-
         results.successful++;
       } catch (error) {
         const errorMessage =
@@ -238,8 +224,6 @@ export async function POST(req: NextRequest) {
         fail(dataset.id, "count_probe", errorMessage);
       }
     }
-
-    await Promise.allSettled(analyticsEvents);
 
     const tiles = await pollPendingTileJobs();
 
