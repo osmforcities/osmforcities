@@ -62,10 +62,12 @@ describe("loadCatalog", () => {
     expect(catalog.categories).toContainEqual({ slug: "roads", icon: "Route", parent: "mobility" });
   });
 
-  it("reports an incomplete row by its index", () => {
-    const catalog = load({
-      templates: [...baseLogic.templates, ["benches-2", "amenity=bench"]],
-    });
+  it.each([
+    ["too short", ["benches-2", "amenity=bench"]],
+    ["too long", ["benches-2", "amenity=bench", "amenities", "bench_with_backrest", "benches", "extra"]],
+    ["not a list", "benches-2"],
+  ])("reports a row that is %s by its index", (_, row) => {
+    const catalog = load({ templates: [...baseLogic.templates, row] });
     expect(paths(catalog)).toEqual(["templates.yml templates[3]"]);
     expect(messages(catalog)[0]).toContain("[id, query, category, icon, parent?]");
     expect(catalog.templates.map((t) => t.id)).not.toContain("benches-2");
@@ -408,7 +410,7 @@ describe("loadCatalog", () => {
 
   it("reports a missing templates section", () => {
     const catalog = loadCatalog({ logic: yaml.dump(without(baseLogic, "templates")), i18n: yaml.dump(baseI18n) });
-    expect(catalog.errors[0]).toEqual({ file: "templates.yml", path: "templates", message: "Required" });
+    expect(catalog.errors[0]).toEqual({ file: "templates.yml", path: "templates", message: "Invalid input: expected array, received undefined" });
     expect(catalog.templates).toEqual([]);
   });
 });

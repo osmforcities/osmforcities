@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import {
-  SaveDatasetSchema,
-  UnsaveDatasetSchema,
-  withTilesState,
-} from "@/schemas/dataset";
+import { SaveDatasetSchema, withTilesState } from "@/schemas/dataset";
 import { trackEvent, getClientInfo } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getSaveLimit } from "@/lib/save-limit";
@@ -119,13 +115,11 @@ export async function DELETE(
 
     const { id: datasetId } = await params;
 
-    const validatedData = UnsaveDatasetSchema.parse({ datasetId });
-
     const existingSave = await prisma.datasetSave.findUnique({
       where: {
         userId_datasetId: {
           userId: user.id,
-          datasetId: validatedData.datasetId,
+          datasetId,
         },
       },
     });
@@ -141,7 +135,7 @@ export async function DELETE(
       where: {
         userId_datasetId: {
           userId: user.id,
-          datasetId: validatedData.datasetId,
+          datasetId,
         },
       },
     });

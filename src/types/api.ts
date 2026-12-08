@@ -1,31 +1,5 @@
-import { z } from "zod";
 import type { TileJob } from "@/lib/tiler/client";
-import {
-  SaveDatasetSchema,
-  TilesStateSchema,
-  UnsaveDatasetSchema,
-} from "@/schemas/dataset";
-
-const ApiResponseSchema = z.object({
-  success: z.boolean(),
-  error: z.string().optional(),
-  details: z.string().optional(),
-});
-
-const SaveResponseSchema = z.object({
-  success: z.boolean(),
-  save: z.object({
-    id: z.string(),
-    userId: z.string(),
-    datasetId: z.string(),
-    createdAt: z.coerce.date(),
-  }),
-});
-
-const RefreshResponseSchema = z.object({
-  success: z.boolean(),
-  tilesState: TilesStateSchema.nullable().optional(),
-});
+import type { TilesState } from "@/schemas/dataset";
 
 export type TilesStatus = {
   state: "pending" | "done" | "failed" | "none";
@@ -36,14 +10,5 @@ export type TilesStatus = {
   startedAt?: string;
 };
 
-export type ApiResponse = z.infer<typeof ApiResponseSchema>;
-export type SaveResponse = z.infer<typeof SaveResponseSchema>;
-export type RefreshResponse = z.infer<typeof RefreshResponseSchema>;
-
-export {
-  ApiResponseSchema,
-  SaveResponseSchema,
-  RefreshResponseSchema,
-  SaveDatasetSchema,
-  UnsaveDatasetSchema,
-};
+export type ApiResponse = { success: boolean; error?: string };
+export type RefreshResponse = ApiResponse & { tilesState?: TilesState | null };
