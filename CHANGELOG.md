@@ -1,5 +1,22 @@
 # osmforcities
 
+## 2.3.0
+
+### Changed
+
+- Analytics count a browser visit only after the first scroll, pointer move, touch or key press, so automated browsers that load pages without using them stay out of the numbers [#949]
+- Links to the app in the report email and the "map is ready" email carry UTM parameters naming the email, so analytics can count the visits each email brings. The sign-in link carries none [#956]
+
+### Fixed
+
+- The dataset creation event reaches analytics, joined to the visitor's anonymous session, and no longer delays the page [#948]
+- Accessibility: dataset cards announce "{dataset} dataset in {area}" in the page's language [#955]
+
+[#948]: https://github.com/osmforcities/osmforcities/pull/948
+[#949]: https://github.com/osmforcities/osmforcities/pull/949
+[#955]: https://github.com/osmforcities/osmforcities/pull/955
+[#956]: https://github.com/osmforcities/osmforcities/pull/956
+
 ## 2.2.0
 
 ### Added
