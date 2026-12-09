@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   resolveTemplateForLocale,
-  mapAppLocaleToDb,
   shownDescription,
 } from "../template-locale";
 
@@ -19,14 +18,6 @@ describe("template-locale", () => {
 
     it("drops a missing description", () => {
       expect(shownDescription({ name: "Bus stops", description: null })).toBeNull();
-    });
-  });
-
-  describe("mapAppLocaleToDb", () => {
-    it("maps app locale to db locale directly", () => {
-      expect(mapAppLocaleToDb("en")).toBe("en");
-      expect(mapAppLocaleToDb("pt-BR")).toBe("pt-BR");
-      expect(mapAppLocaleToDb("es")).toBe("es");
     });
   });
 

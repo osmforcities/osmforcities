@@ -1,6 +1,5 @@
 import type { Area } from "@/types/area";
 import type { NominatimResult } from "@/schemas/nominatim";
-import type { OSMRelation } from "@/types/osm";
 import { extractOsmNames } from "@/lib/area-name";
 
 export class InvalidAreaError extends Error {
@@ -53,12 +52,6 @@ function normalizeBoundingBox(nominatimBbox: string[]): [number, number, number,
   const maxLon = parseFloat(nominatimBbox[3]);
 
   return [minLat, minLon, maxLat, maxLon];
-}
-
-function normalizeBoundsToBbox(bounds: { minlat: number; minlon: number; maxlat: number; maxlon: number }): [number, number, number, number] {
-  // Overpass bounds: { minlat, minlon, maxlat, maxlon }
-  // We want: [minLat, minLon, maxLat, maxLon]
-  return [bounds.minlat, bounds.minlon, bounds.maxlat, bounds.maxlon];
 }
 
 function parseCenter(lat: string, lon: string): { centerLat?: number; centerLon?: number } {
@@ -174,40 +167,5 @@ export function fromNominatim(result: NominatimResult): Area {
     country: result.address?.country?.trim(),
     state: result.address?.state?.trim(),
     ...parseAreaFacts(result.extratags ?? {}),
-  };
-}
-
-/**
- * Convert Overpass relation to Area
- * @param relation - OSM relation from Overpass API
- * @param tags - Relation tags (optional, for name/class/type extraction)
- * @param bounds - Geographic bounds { minlat, minlon, maxlat, maxlon }
- * @returns Area - Converted area object
- *
- * Note: Currently unused in production but preserved for:
- * - Future Overpass API integration (area queries, bbox-based searches)
- * - Consistency with Nominatim conversion path
- * - Test coverage ensures implementation stays valid
- */
-export function fromOverpass(
-  relation: OSMRelation,
-  tags: Record<string, string> | undefined,
-  bounds: { minlat: number; minlon: number; maxlat: number; maxlon: number }
-): Area {
-  validateId(relation.id);
-  const bbox = normalizeBoundsToBbox(bounds);
-  validateBBox(bbox);
-
-  const safeTags = tags || {};
-  const name = safeTags.name?.trim() || "";
-
-  return {
-    id: relation.id,
-    name: name,
-    displayName: name, // Overpass doesn't have display_name, use name
-    osmType: relation.type,
-    class: safeTags.type || "",
-    type: safeTags.boundary || "",
-    boundingBox: bbox,
   };
 }

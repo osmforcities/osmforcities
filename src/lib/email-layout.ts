@@ -1,6 +1,7 @@
 import { htmlToText } from "html-to-text";
 import { isRTL } from "@/i18n/constants";
 import { getEmailBaseUrl, type getEmailT, type Locale } from "@/lib/email-i18n";
+import { withEmailUtm, type EmailCampaign } from "@/lib/urls";
 
 type EmailTranslator = Awaited<ReturnType<typeof getEmailT>>;
 
@@ -139,8 +140,8 @@ export function emailListItem({
 </table>${warning ? emailWarning(warning) : ""}`;
 }
 
-export function emailPreferencesLine(t: EmailTranslator, locale: Locale): string {
-  const url = `${getEmailBaseUrl()}/${locale}/preferences`;
+export function emailPreferencesLine(t: EmailTranslator, locale: Locale, campaign: EmailCampaign): string {
+  const url = withEmailUtm(`${getEmailBaseUrl()}/${locale}/preferences`, campaign);
   return t("unsubscribe", { preferencesLink: createEmailLink(url, t("preferencesPage")) });
 }
 

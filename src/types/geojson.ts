@@ -17,7 +17,7 @@ const GeometrySchema = z.object({
 const FeatureSchema = z.object({
   type: z.literal("Feature"),
   geometry: GeometrySchema,
-  properties: z.record(z.unknown()).nullable(),
+  properties: z.record(z.string(), z.unknown()).nullable(),
   id: z.any().optional(),
 });
 
@@ -26,17 +26,5 @@ export const GeoJSONFeatureCollectionSchema = z.object({
   features: z.array(FeatureSchema),
 }) as z.ZodType<FeatureCollection>;
 
-export const BboxSchema = z
-  .tuple([z.number(), z.number(), z.number(), z.number()])
-  .refine(
-    ([minLng, minLat, maxLng, maxLat]) => {
-      return minLng <= maxLng && minLat <= maxLat;
-    },
-    {
-      message:
-        "Invalid bbox: minLng <= maxLng and minLat <= maxLat must be true",
-    }
-  );
-
-export type Bbox = z.infer<typeof BboxSchema>;
+export type Bbox = [minLng: number, minLat: number, maxLng: number, maxLat: number];
 

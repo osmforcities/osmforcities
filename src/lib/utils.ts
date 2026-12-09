@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { bbox } from "@turf/bbox";
 import type { FeatureCollection } from "geojson";
-import { BboxSchema, type Bbox } from "@/types/geojson";
+import type { Bbox } from "@/types/geojson";
 import type { Area } from "@/types/area";
 import { toTitleCase, type MessageResolver } from "./tag-i18n";
 import {
@@ -24,23 +24,19 @@ export function getBaseUrl(request: { url: string }): string {
   return url.origin;
 }
 
+export function parseBbox(value: unknown): Bbox | null {
+  if (!Array.isArray(value) || value.length !== 4 || !value.every(Number.isFinite)) return null;
+  const [minLng, minLat, maxLng, maxLat] = value;
+  return minLng <= maxLng && minLat <= maxLat ? [minLng, minLat, maxLng, maxLat] : null;
+}
+
 export function calculateBbox(geojson: FeatureCollection): Bbox | null {
   if (!geojson.features || geojson.features.length === 0) {
     return null;
   }
 
   try {
-    const turfBbox = bbox(geojson);
-    const bboxArray: Bbox = [
-      turfBbox[0],
-      turfBbox[1],
-      turfBbox[2],
-      turfBbox[3],
-    ];
-
-    // Validate the bbox
-    const result = BboxSchema.safeParse(bboxArray);
-    return result.success ? bboxArray : null;
+    return parseBbox(bbox(geojson).slice(0, 4));
   } catch (error) {
     console.error("Error calculating bbox:", error);
     return null;
@@ -57,23 +53,13 @@ export function calculateBbox(geojson: FeatureCollection): Bbox | null {
 function parseAreaBounds(area: Pick<Area, "bounds"> | { bounds?: string | null }): Bbox | null {
   if (!area?.bounds) return null;
 
-  try {
-    const parts = area.bounds.split(',');
-    if (parts.length !== 4) return null;
+  const parts = area.bounds.split(",");
+  if (parts.length !== 4) return null;
 
-    const values = parts.map((p) => parseFloat(p));
-    if (values.some((v) => isNaN(v))) return null;
-
-    // Database format: [minLat, minLon, maxLat, maxLon]
-    // GeoJSON bbox format: [minLon, minLat, maxLon, maxLat]
-    const [minLat, minLon, maxLat, maxLon] = values;
-    const bounds: Bbox = [minLon, minLat, maxLon, maxLat];
-
-    const result = BboxSchema.safeParse(bounds);
-    return result.success ? bounds : null;
-  } catch {
-    return null;
-  }
+  // Database format: [minLat, minLon, maxLat, maxLon]
+  // GeoJSON bbox format: [minLon, minLat, maxLon, maxLat]
+  const [minLat, minLon, maxLat, maxLon] = parts.map((p) => parseFloat(p));
+  return parseBbox([minLon, minLat, maxLon, maxLat]);
 }
 
 /**

@@ -4,7 +4,8 @@ import { geometryProfile, type GeometryProfile } from "@/lib/geometry-profile";
 import { readStats } from "@/lib/dataset-stats";
 import type { FilterDimension } from "@/lib/filter-dimensions";
 import { bakeClockS } from "@/lib/feature-age";
-import { BboxSchema, type Bbox } from "@/types/geojson";
+import type { Bbox } from "@/types/geojson";
+import { parseBbox } from "@/lib/utils";
 
 /** A featured row whose first bake is pending or failed has nothing to draw. */
 export function featuredHeroWhere(): Prisma.DatasetWhereInput {
@@ -33,7 +34,7 @@ export function heroTiles(dataset: {
   const path = datasetTilesPath(dataset);
   if (!path) return null;
   const stats = readStats(dataset);
-  const bbox = BboxSchema.safeParse(dataset.bbox).data ?? null;
+  const bbox = parseBbox(dataset.bbox);
   return {
     url: `pmtiles://${path}`,
     profile: geometryProfile({ dataCount: dataset.dataCount, bbox, stats }),

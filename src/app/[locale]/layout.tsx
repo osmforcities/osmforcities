@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import NavBar from "@/components/nav-bar";
@@ -12,6 +11,7 @@ import { StructuredData } from "@/components/structured-data";
 import { DEFAULT_SEO } from "@/lib/metadata";
 import { LOCALES } from "@/i18n/constants";
 import { AriaLocaleProvider } from "@/components/aria-locale-provider";
+import { UmamiScript } from "@/components/analytics/umami-script";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -87,14 +87,7 @@ export default async function LocaleLayout({
           }}
         />
 
-        {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID &&
-          process.env.NEXT_PUBLIC_UMAMI_URL && (
-            <Script
-              src={`${process.env.NEXT_PUBLIC_UMAMI_URL}/script.js`}
-              data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
-              strategy="afterInteractive"
-            />
-          )}
+        <UmamiScript />
         <QueryProvider>
           <NextIntlClientProvider messages={messages}>
             <AriaLocaleProvider>

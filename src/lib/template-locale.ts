@@ -1,12 +1,6 @@
 /**
  * Resolve template name/description by locale from DB translations.
- * App locales: en, pt-BR, es. DB locales: en, pt-BR, es.
  */
-
-export function mapAppLocaleToDb(appLocale: string): string {
-  // All locales use their own locale directly
-  return appLocale;
-}
 
 export type TemplateWithTranslations = {
   translations: Array<{
@@ -35,8 +29,7 @@ export function resolveTemplateForLocale<T extends TemplateWithTranslations & { 
   template: T,
   appLocale: string,
 ): Omit<T, "translations"> {
-  const dbLocale = mapAppLocaleToDb(appLocale);
-  const translation = template.translations?.find((t) => t.locale === dbLocale);
+  const translation = template.translations?.find((t) => t.locale === appLocale);
   const name = translation?.name ?? template.name;
   const description = translation?.description ?? template.description;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

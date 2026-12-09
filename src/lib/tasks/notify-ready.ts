@@ -4,7 +4,7 @@ import { escapeHtml, getEmailBaseUrl, getEmailT, type Locale } from "@/lib/email
 import { emailButton, emailPreferencesLine, renderEmail } from "@/lib/email-layout";
 import { resolveDatasetAreaName } from "@/lib/area-name";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
-import { getDatasetUrl } from "@/lib/urls";
+import { getDatasetUrl, withEmailUtm } from "@/lib/urls";
 
 /**
  * Only the reconcile that won the `done` commit calls this. A failed send
@@ -57,11 +57,14 @@ export async function notifyDatasetReady(
             area: resolveDatasetAreaName(dataset, locale),
           };
           const t = await getEmailT(locale);
-          const url = getDatasetUrl(getEmailBaseUrl(), {
-            locale,
-            areaId: dataset.areaId,
-            templateId: dataset.templateId,
-          });
+          const url = withEmailUtm(
+            getDatasetUrl(getEmailBaseUrl(), {
+              locale,
+              areaId: dataset.areaId,
+              templateId: dataset.templateId,
+            }),
+            "map_ready"
+          );
           const { html, text } = renderEmail({
             locale,
             heading: t("mapReady", {
@@ -69,7 +72,7 @@ export async function notifyDatasetReady(
               area: escapeHtml(names.area),
             }),
             body: emailButton(url, t("mapReadyAction")),
-            footer: [emailPreferencesLine(t, locale)],
+            footer: [emailPreferencesLine(t, locale, "map_ready")],
           });
 
           await sendEmail({

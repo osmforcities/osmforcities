@@ -755,6 +755,7 @@
     "noDatasetsFound": "Aucun jeu de données trouvé",
     "seeAll": "Tout voir",
     "backToExplore": "Retour à Explorer",
+    "datasetCardLabel": "Jeu de données {name} dans {city}",
     "stats": {
       "features": "Éléments",
       "contributors": "Contributeurs",

@@ -33,7 +33,7 @@ export async function GET(
     await trackEvent(
       ANALYTICS_EVENTS.DATASET_DOWNLOAD,
       `/datasets/${id}/download`,
-      getClientInfo(_request),
+      getClientInfo(_request.headers),
     );
 
     const safeName = `${dataset.template.name}-${dataset.cityName}.geojson`.replace(

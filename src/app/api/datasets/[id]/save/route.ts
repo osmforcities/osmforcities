@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
-import {
-  SaveDatasetSchema,
-  UnsaveDatasetSchema,
-  withTilesState,
-} from "@/schemas/dataset";
+import { SaveDatasetSchema, withTilesState } from "@/schemas/dataset";
 import { trackEvent, getClientInfo } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getSaveLimit } from "@/lib/save-limit";
@@ -93,7 +89,7 @@ export async function POST(
       );
     }
 
-    await trackEvent(ANALYTICS_EVENTS.DATASET_SAVE, `/datasets/${datasetId}/save`, getClientInfo(request));
+    await trackEvent(ANALYTICS_EVENTS.DATASET_SAVE, `/datasets/${datasetId}/save`, getClientInfo(request.headers));
 
     return NextResponse.json({ success: true, save });
   } catch (error) {
@@ -119,13 +115,11 @@ export async function DELETE(
 
     const { id: datasetId } = await params;
 
-    const validatedData = UnsaveDatasetSchema.parse({ datasetId });
-
     const existingSave = await prisma.datasetSave.findUnique({
       where: {
         userId_datasetId: {
           userId: user.id,
-          datasetId: validatedData.datasetId,
+          datasetId,
         },
       },
     });
@@ -141,12 +135,12 @@ export async function DELETE(
       where: {
         userId_datasetId: {
           userId: user.id,
-          datasetId: validatedData.datasetId,
+          datasetId,
         },
       },
     });
 
-    await trackEvent(ANALYTICS_EVENTS.DATASET_UNSAVE, `/datasets/${datasetId}/unsave`, getClientInfo(request));
+    await trackEvent(ANALYTICS_EVENTS.DATASET_UNSAVE, `/datasets/${datasetId}/unsave`, getClientInfo(request.headers));
 
     return NextResponse.json({ success: true });
   } catch (error) {

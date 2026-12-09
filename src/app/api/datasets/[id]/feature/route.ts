@@ -52,7 +52,7 @@ export async function PUT(
         ? ANALYTICS_EVENTS.DATASET_FEATURED
         : ANALYTICS_EVENTS.DATASET_UNFEATURED,
       `/datasets/${result.id}/feature`,
-      getClientInfo(request),
+      getClientInfo(request.headers),
     );
     return NextResponse.json({ id: result.id, isFeatured: result.isFeatured });
   } catch (error) {
