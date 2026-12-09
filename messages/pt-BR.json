@@ -764,6 +764,7 @@
     "noDatasetsFound": "Nenhum conjunto de dados encontrado",
     "seeAll": "Ver todos",
     "backToExplore": "Voltar para Explorar",
+    "datasetCardLabel": "Conjunto de dados {name} em {city}",
     "stats": {
       "features": "Elementos",
       "contributors": "Contribuidores",

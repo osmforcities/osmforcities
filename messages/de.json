@@ -755,6 +755,7 @@
     "noDatasetsFound": "Keine Datensätze gefunden",
     "seeAll": "Alle anzeigen",
     "backToExplore": "Zurück zum Entdecken",
+    "datasetCardLabel": "Datensatz {name} in {city}",
     "stats": {
       "features": "Objekte",
       "contributors": "Beitragende",
