@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
-import { mapAppLocaleToDb, resolveTemplateForLocale } from "@/lib/template-locale";
+import { resolveTemplateForLocale } from "@/lib/template-locale";
 
 export type AreaTemplate = {
   id: string;
@@ -16,7 +16,6 @@ export type AreaTemplate = {
 };
 
 async function fetchActiveTemplates(locale: string): Promise<AreaTemplate[]> {
-  const dbLocale = mapAppLocaleToDb(locale);
   const rows = await prisma.template.findMany({
     // Hide soft-deprecated templates: isActive stays true during the 30-day
     // window so existing dataset pages keep rendering, but a template that can
@@ -34,7 +33,7 @@ async function fetchActiveTemplates(locale: string): Promise<AreaTemplate[]> {
       // Only fetch the translation for the requested locale — resolveTemplateForLocale
       // picks the matching row (now the only one) and falls back to the base fields.
       translations: {
-        where: { locale: dbLocale },
+        where: { locale },
         select: {
           locale: true,
           name: true,
