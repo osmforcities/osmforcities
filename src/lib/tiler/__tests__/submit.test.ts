@@ -73,7 +73,7 @@ describe("submitTilesForDataset", () => {
       "ds-1",
       "[out:json];rel(47798);out geom meta;",
       ["surface"],
-      undefined // under-cap: default tiler budgets
+      { formats: ["geojson"] } // under-cap: default budgets, a download
     );
     expect(prisma.dataset.update).toHaveBeenCalledWith({
       where: { id: "ds-1" },

@@ -4,20 +4,14 @@ import { prisma } from "@/lib/db";
 import {
   ackTileJob,
   downloadTileOutputs,
-  fetchTileNdjson,
   getTileJob,
   pruneTileArchives,
   tilerEnabled,
   type TileJob,
 } from "./client";
 import { readPulledStats, tilerStatsToDatasetColumns } from "./stats";
-import { ndjsonToFeatureCollection } from "./features";
 import { isTooLarge } from "@/lib/dataset-retry";
 import { notifyDatasetReady } from "@/lib/tasks/notify-ready";
-import {
-  DATASET_CAP_BYTES,
-  OVERPASS_BYTES_PER_ELEMENT_ESTIMATE,
-} from "@/lib/constants";
 import { createLogger } from "@/lib/logger";
 
 const log = createLogger("tiler");
@@ -83,30 +77,6 @@ async function failBake(
   return won ? { outcome: "failed", error } : { outcome: "pending" };
 }
 
-// A failed pull writes nothing, so the stored geojson stays until the next bake
-async function featureFill(
-  jobId: string,
-  features: number
-): Promise<Pick<Prisma.DatasetUpdateManyMutationInput, "geojson">> {
-  if (features * OVERPASS_BYTES_PER_ELEMENT_ESTIMATE > DATASET_CAP_BYTES) {
-    return { geojson: Prisma.JsonNull };
-  }
-  try {
-    // The estimate is per element; the bytes are the real cap
-    const ndjson = await fetchTileNdjson(jobId, DATASET_CAP_BYTES);
-    if (ndjson === null) return { geojson: Prisma.JsonNull };
-    return {
-      // Parsed JSON, so already JSON-safe (no Dates to serialize)
-      geojson: ndjsonToFeatureCollection(
-        ndjson
-      ) as unknown as Prisma.InputJsonValue,
-    };
-  } catch (error) {
-    log.error("Feature fill failed", { jobId, error });
-    return {};
-  }
-}
-
 /**
  * Apply one tiler job's current state to its dataset row: pull + ack + prune
  * on done, record failures, leave running jobs pending. Callers fetch the job
@@ -150,7 +120,6 @@ export async function reconcileDataset(
         if (mapped) {
           statsColumns = {
             ...mapped,
-            ...(await featureFill(dataset.tilesJobId, mapped.dataCount)),
             lastChecked: new Date(),
             lastError: null,
           };

@@ -96,11 +96,16 @@ test.describe("Tiles-only dataset creation", () => {
     expect((await archive).ok()).toBe(true);
     await expect(waitPage).toBeHidden();
 
-    // The feature fill stores the bake's features for export
+    // The download is the bake's GeoJSON copy, not the column
     const baked = await prisma.dataset.findUniqueOrThrow({
       where: { id: created.id },
       select: { geojson: true },
     });
-    expect(baked.geojson).toMatchObject({ type: "FeatureCollection" });
+    expect(baked.geojson).toBeNull();
+    const download = await page.request.get(
+      `/api/datasets/${created.id}/export`
+    );
+    expect(download.ok()).toBe(true);
+    expect((await download.json()).features).toHaveLength(1);
   });
 });
