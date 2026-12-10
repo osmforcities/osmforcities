@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { CompactLegend } from "./compact-legend";
 import { AGE_COLORS } from "./layers/map-style";
 import { PALETTES } from "@/lib/map-palettes";
@@ -56,5 +56,19 @@ export const TagViewWithOtherAndMissing: Story = {
       canvas.getByText(label).previousElementSibling as HTMLElement;
     await expect(swatch("Not specified").style.backgroundColor).toBe("rgb(255, 255, 255)");
     await expect(swatch("apartments").style.backgroundColor).not.toBe("rgb(255, 255, 255)");
+  },
+};
+
+export const HighlightsRowOnHover: Story = {
+  args: {
+    ...TagViewWithOtherAndMissing.args,
+    onHighlight: fn(),
+  },
+  play: async ({ args, canvas }) => {
+    const row = canvas.getByText("house").parentElement!;
+    await userEvent.hover(row);
+    await expect(args.onHighlight).toHaveBeenLastCalledWith("house");
+    await userEvent.unhover(row);
+    await expect(args.onHighlight).toHaveBeenLastCalledWith(null);
   },
 };

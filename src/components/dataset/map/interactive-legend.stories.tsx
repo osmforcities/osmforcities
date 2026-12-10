@@ -263,5 +263,10 @@ export const HighlightsRowOnHoverAndFocus: Story = {
     await expect(args.onHighlight).toHaveBeenLastCalledWith("recent");
     await userEvent.unhover(row(/7 days ago/));
     await expect(args.onHighlight).toHaveBeenLastCalledWith("older");
+
+    await userEvent.click(row(/8-30 days ago/));
+    await userEvent.click(row(/8-30 days ago/));
+    await userEvent.unhover(row(/8-30 days ago/));
+    await expect(args.onHighlight).toHaveBeenLastCalledWith(null);
   },
 };
