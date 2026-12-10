@@ -177,7 +177,10 @@ async function downloadToFile(
   const response = await fetch(url, {
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
   });
-  if (optional && response.status === 404) return false;
+  if (optional && response.status === 404) {
+    await response.body?.cancel();
+    return false;
+  }
   if (!response.ok || !response.body) {
     throw new Error(`Tiler download failed: ${response.status} for ${url}`);
   }
