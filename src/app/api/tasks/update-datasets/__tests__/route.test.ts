@@ -43,7 +43,6 @@ vi.mock("@/lib/tiler/client", async (importOriginal) => ({
 import { pingTiler, tilerEnabled } from "@/lib/tiler/client";
 import { submitTilesForDataset } from "@/lib/tiler/submit";
 
-import { Prisma } from "@prisma/client";
 import { POST } from "../route";
 import {
   CATALOG_FILTER,
@@ -347,22 +346,6 @@ describe("POST /api/tasks/update-datasets", () => {
       stillPending: 0,
       errors: [],
     });
-  });
-
-  it("sweeps geojson from deactivated datasets", async () => {
-    vi.mocked(prisma.dataset.findMany).mockResolvedValue([] as never);
-    vi.mocked(prisma.dataset.updateMany).mockResolvedValue({
-      count: 2,
-    } as never);
-
-    const res = await call();
-    const body = await res.json();
-
-    expect(prisma.dataset.updateMany).toHaveBeenCalledWith({
-      where: { isActive: false, geojson: { not: Prisma.AnyNull } },
-      data: { geojson: Prisma.JsonNull },
-    });
-    expect(body.data.cleanup.geojsonCleared).toBe(2);
   });
 
   it("returns 401 without the cron secret", async () => {

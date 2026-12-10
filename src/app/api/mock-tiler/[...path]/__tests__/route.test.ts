@@ -5,7 +5,6 @@ import { GET as overpassGet, POST as overpass } from "@/app/api/mock-overpass/ro
 import { resetMockTiler } from "@/lib/mocks/tiler";
 import { tilerStatsToDatasetColumns } from "@/lib/tiler/stats";
 import fixtureStats from "@/lib/mocks/tiler/stats.json";
-import { ndjsonToFeatureCollection } from "@/lib/tiler/features";
 
 const req = (path: string[], body?: unknown) => [
   new NextRequest(`http://localhost/api/mock-tiler/${path.join("/")}`, {
@@ -68,8 +67,8 @@ describe("/api/mock-tiler", () => {
     const stats = await GET(...req(["jobs", "j1", "stats.json"]));
     // Fixture stays valid for the reconcile that reads it
     expect(tilerStatsToDatasetColumns(await stats.json())).not.toBeNull();
-    const ndjson = await GET(...req(["jobs", "j1", "data.ndjson"]));
-    expect(ndjsonToFeatureCollection(await ndjson.text()).features).toHaveLength(1);
+    const geojson = await GET(...req(["jobs", "j1", "data.geojson"]));
+    expect((await geojson.json()).features).toHaveLength(1);
 
     expect((await DELETE(...req(["jobs", "j1"]))).status).toBe(204);
     expect((await GET(...req(["jobs", "j1"]))).status).toBe(404);

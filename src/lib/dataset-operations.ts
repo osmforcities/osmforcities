@@ -10,7 +10,7 @@ import {
 } from "@/lib/area-refresh";
 import { mergeAreaNames, toStoredNames } from "@/lib/area-name";
 import { Prisma } from "@prisma/client";
-import { tilerEnabled } from "@/lib/tiler/client";
+import { pulledGeojsonPath, tilerEnabled } from "@/lib/tiler/client";
 import { startCountProbe } from "@/lib/dataset-count-probe";
 import { headers } from "next/headers";
 import { trackEventAfterRequest } from "@/lib/umami";
@@ -162,7 +162,9 @@ export async function getDatasetWithDetails(areaId: number, templateId: string, 
 
   return {
     ...dataset,
-    hasGeojson: await hasStoredGeojson(dataset.id),
+    hasGeojson:
+      (await pulledGeojsonPath(dataset.tilesServedJobId)) !== null ||
+      (await hasStoredGeojson(dataset.id)),
     template: resolvedTemplate,
   };
 }

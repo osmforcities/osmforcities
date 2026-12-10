@@ -45,6 +45,7 @@ vi.mock("@/lib/area-boundary", () => ({
 
 vi.mock("@/lib/tiler/client", () => ({
   tilerEnabled: vi.fn(() => true),
+  pulledGeojsonPath: vi.fn().mockResolvedValue(null),
 }));
 
 vi.mock("@/lib/dataset-count-probe", () => ({
@@ -82,7 +83,7 @@ vi.mock("@/lib/area-refresh", async (importOriginal) => {
 
 import { getOrCreateDataset } from "@/lib/dataset-operations";
 import { refreshAreaInfoIfStale } from "@/lib/area-refresh";
-import { tilerEnabled } from "@/lib/tiler/client";
+import { pulledGeojsonPath, tilerEnabled } from "@/lib/tiler/client";
 import { startCountProbe } from "@/lib/dataset-count-probe";
 import { prisma } from "@/lib/db";
 import { fetchOsmRelationData } from "@/lib/area-boundary";
@@ -154,6 +155,27 @@ describe("getOrCreateDataset — stored geojson", () => {
       "geojson"
     );
     expect(dataset.hasGeojson).toBe(true);
+  });
+
+  it("reports the served bake's GeoJSON file", async () => {
+    mockDatasetFindFirst.mockResolvedValueOnce({
+      ...existingDatasetRow,
+      tilesServedJobId: "ds-1-100",
+    } as never);
+    vi.mocked(pulledGeojsonPath).mockResolvedValueOnce("tiles/ds-1-100.geojson");
+
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en");
+
+    expect(pulledGeojsonPath).toHaveBeenCalledWith("ds-1-100");
+    expect(dataset.hasGeojson).toBe(true);
+  });
+
+  it("reports no GeoJSON with neither a file nor the column", async () => {
+    mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
+
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en");
+
+    expect(dataset.hasGeojson).toBe(false);
   });
 
   it("never reads the Area geojson", async () => {

@@ -1,12 +1,14 @@
 import { createWriteStream } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { mkdir, readdir, rename, unlink } from "node:fs/promises";
+import { once } from "node:events";
+import { access, mkdir, readdir, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { Dataset } from "@prisma/client";
 import type { TilesState } from "@/schemas/dataset";
 import { AGE_BUCKET_DAYS } from "@/lib/feature-age";
+import { DATASET_CAP_BYTES } from "@/lib/constants";
 import { createLogger } from "@/lib/logger";
 
 const log = createLogger("tiler");
@@ -56,7 +58,11 @@ const DOWNLOAD_TIMEOUT_MS = 10 * 60_000;
 export const LARGE_JOB_MAXSIZE_BYTES = 1024 * 1024 * 1024; // 1 GiB
 export const LARGE_JOB_TIMEOUT_SECONDS = 1800; // 30 minutes
 
-export type TileJobBudgets = { maxsize: number; timeout: number };
+export type TileJobOptions = {
+  maxsize?: number;
+  timeout?: number;
+  formats?: "geojson"[];
+};
 
 function tilerUrl(): string | null {
   return process.env.TILER_URL || null;
@@ -94,13 +100,9 @@ export function newTileJobId(datasetId: string): string {
   return `${datasetId}-${Math.floor(Date.now() / 1000)}`;
 }
 
-async function submitTileJob(input: {
-  id: string;
-  query: string;
-  filterableTags?: string[];
-  maxsize?: number;
-  timeout?: number;
-}): Promise<void> {
+async function submitTileJob(
+  input: { id: string; query: string; filterableTags?: string[] } & TileJobOptions
+): Promise<void> {
   const response = await fetch(`${requireTilerUrl()}/jobs`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -108,7 +110,7 @@ async function submitTileJob(input: {
       ...input,
       // Stats then carry the legend's age counts (over-cap rows hold no features)
       ageBandsDays: AGE_BUCKET_DAYS,
-      // data.ndjson then carries user/timestamp for the feature fill to store
+      // The download's features then carry user and timestamp
       keepMeta: true,
     }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -163,13 +165,22 @@ export function tilerDownForMs(now: number = Date.now()): number {
   return since == null ? 0 : now - since;
 }
 
-async function downloadToFile(url: string, destination: string): Promise<void> {
+/** false when nothing was copied: an optional output is missing, or the body passed maxBytes. */
+async function downloadToFile(
+  url: string,
+  destination: string,
+  { maxBytes = Infinity, optional = false } = {}
+): Promise<boolean> {
   // Generous ceiling (archives are tens of MB): a slow pull finishes, a
   // stalled one aborts — the signal also rejects the body stream mid-pipe,
   // so a wedged connection can never hang the poll tick forever.
   const response = await fetch(url, {
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
   });
+  if (optional && response.status === 404) {
+    await response.body?.cancel();
+    return false;
+  }
   if (!response.ok || !response.body) {
     throw new Error(`Tiler download failed: ${response.status} for ${url}`);
   }
@@ -182,21 +193,38 @@ async function downloadToFile(url: string, destination: string): Promise<void> {
     path.dirname(destination),
     `.tmp-${randomUUID()}-${path.basename(destination)}`
   );
+  // Opened up front: a body failing before an async open completes would
+  // otherwise create the temp file after the cleanup below has run
+  const out = createWriteStream(temp);
+  await once(out, "ready");
+  let overCap = false;
   try {
     await pipeline(
       Readable.fromWeb(response.body as import("stream/web").ReadableStream),
-      createWriteStream(temp)
+      async function* (source: AsyncIterable<Buffer>) {
+        let bytes = 0;
+        for await (const chunk of source) {
+          bytes += chunk.byteLength;
+          overCap = bytes > maxBytes;
+          if (overCap) throw new Error(`Over ${maxBytes} bytes: ${url}`);
+          yield chunk;
+        }
+      },
+      out
     );
   } catch (error) {
     await unlink(temp).catch(() => {}); // don't let a partial temp linger
+    if (overCap) return false;
     throw error;
   }
   await rename(temp, destination);
+  return true;
 }
 
 /**
- * Pull output.pmtiles and stats.json for a done job into TILES_DIR as
- * `{jobId}.pmtiles` / `{jobId}.stats.json`.
+ * Pull output.pmtiles, stats.json and, when the bake has one under the
+ * download cap, data.geojson for a done job into TILES_DIR as
+ * `{jobId}.pmtiles` / `{jobId}.stats.json` / `{jobId}.geojson`.
  */
 export async function downloadTileOutputs(id: string): Promise<void> {
   requireValidJobId(id); // the id becomes a filename in TILES_DIR
@@ -210,40 +238,25 @@ export async function downloadTileOutputs(id: string): Promise<void> {
     `${requireTilerUrl()}/jobs/${id}/stats.json`,
     path.join(dir, `${id}.stats.json`)
   );
+  // Over-cap bakes do not request it, and tilers without formats have no such route
+  await downloadToFile(
+    `${requireTilerUrl()}/jobs/${id}/data.geojson`,
+    path.join(dir, `${id}.geojson`),
+    { maxBytes: DATASET_CAP_BYTES, optional: true }
+  );
 }
 
-/**
- * The nd-geojson a done bake was baked from. Held in memory, not written to
- * TILES_DIR: callers only fetch it under the storage cap and store it as
- * geojson, so no file would ever be served or pruned.
- */
-export async function fetchTileNdjson(
-  id: string,
-  maxBytes: number
+export async function pulledGeojsonPath(
+  jobId: string | null
 ): Promise<string | null> {
-  const response = await fetch(
-    `${requireTilerUrl()}/jobs/${requireValidJobId(id)}/data.ndjson`,
-    { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) }
-  );
-  if (!response.ok || !response.body) {
-    throw new Error(`Tiler ndjson download failed: ${response.status}`);
+  if (!jobId) return null;
+  const file = path.join(tilesDir(), `${requireValidJobId(jobId)}.geojson`);
+  try {
+    await access(file);
+    return file;
+  } catch {
+    return null;
   }
-  // Streamed with a hard stop: the caller's cap check is a per-feature
-  // estimate, and geometry-heavy bakes can pass it at hundreds of MB.
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let bytes = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    bytes += value.byteLength;
-    if (bytes > maxBytes) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks).toString("utf8");
 }
 
 /** Ack a pulled job so the tiler frees its spool. 404 (already swept) is fine. */
@@ -282,7 +295,7 @@ export async function pruneTileArchives(datasetId: string): Promise<void> {
     .filter((e) => /^\d+$/.test(e))
     .sort((a, b) => Number(b) - Number(a));
   for (const epoch of epochs.slice(2)) {
-    for (const suffix of [".pmtiles", ".stats.json"]) {
+    for (const suffix of [".pmtiles", ".stats.json", ".geojson"]) {
       await unlink(path.join(tilesDir(), `${datasetId}-${epoch}${suffix}`)).catch(
         () => {}
       );
@@ -295,12 +308,12 @@ export async function submitTilesColumns(
   datasetId: string,
   query: string,
   filterableTags: string[],
-  budgets?: TileJobBudgets
+  options?: TileJobOptions
 ): Promise<TilesColumns> {
   if (!tilerEnabled()) return {};
   const id = newTileJobId(datasetId);
   try {
-    await submitTileJob({ id, query, filterableTags, ...budgets });
+    await submitTileJob({ id, query, filterableTags, ...options });
     return { tilesJobId: id, tilesState: "pending", tilesError: null };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
