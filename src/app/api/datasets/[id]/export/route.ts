@@ -1,7 +1,24 @@
+import { createReadStream } from "node:fs";
+import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { pulledGeojsonPath } from "@/lib/tiler/client";
 import { trackEvent, getClientInfo } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
+
+async function geojsonBody(dataset: {
+  id: string;
+  tilesServedJobId: string | null;
+}): Promise<BodyInit | null> {
+  const file = await pulledGeojsonPath(dataset.tilesServedJobId);
+  if (file) return Readable.toWeb(createReadStream(file)) as ReadableStream;
+  // Rows baked before the bake wrote a GeoJSON file
+  const row = await prisma.dataset.findUnique({
+    where: { id: dataset.id },
+    select: { geojson: true },
+  });
+  return row?.geojson ? JSON.stringify(row.geojson) : null;
+}
 
 export async function GET(
   _request: NextRequest,
@@ -14,13 +31,14 @@ export async function GET(
       where: { id },
       select: {
         id: true,
-        geojson: true,
+        tilesServedJobId: true,
         cityName: true,
         template: { select: { name: true } },
       },
     });
 
-    if (!dataset?.geojson) {
+    const body = dataset ? await geojsonBody(dataset) : null;
+    if (!dataset || !body) {
       return NextResponse.json(
         { error: "Dataset or GeoJSON not found" },
         { status: 404 }
@@ -41,7 +59,7 @@ export async function GET(
       "_"
     );
 
-    return new NextResponse(JSON.stringify(dataset.geojson), {
+    return new NextResponse(body, {
       status: 200,
       headers: {
         "Content-Type": "application/geo+json",

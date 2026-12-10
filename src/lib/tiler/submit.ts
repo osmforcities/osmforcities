@@ -93,7 +93,7 @@ export async function submitTilesForDataset(
             maxsize: LARGE_JOB_MAXSIZE_BYTES,
             timeout: LARGE_JOB_TIMEOUT_SECONDS,
           }
-        : undefined
+        : { formats: ["geojson"] }
     );
     // Creation has no cron claim, so a started bake records the attempt and
     // its outcome waits out the retry ladder. A refused submit counts no

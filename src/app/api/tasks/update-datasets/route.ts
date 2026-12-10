@@ -31,17 +31,6 @@ const NO_MAP_WHERE: Prisma.DatasetWhereInput = {
 
 type FailureKind = "claim" | "count_probe" | "submit";
 
-// Deactivated rows never serve their geojson again — drop the payload. A sweep
-// (rather than nulling at deactivation time) also heals rows deactivated
-// before this existed.
-async function clearGeojsonOfDeactivatedDatasets(): Promise<number> {
-  const swept = await prisma.dataset.updateMany({
-    where: { isActive: false, geojson: { not: Prisma.AnyNull } },
-    data: { geojson: Prisma.JsonNull },
-  });
-  return swept.count;
-}
-
 async function deleteUnattendedDatasets(
   tilerConfigured: boolean
 ): Promise<number> {
@@ -228,7 +217,6 @@ export async function POST(req: NextRequest) {
 
     const tiles = await pollPendingTileJobs();
 
-    const geojsonCleared = await clearGeojsonOfDeactivatedDatasets();
     const deleted = await deleteUnattendedDatasets(tilerConfigured);
 
     return NextResponse.json({
@@ -241,7 +229,7 @@ export async function POST(req: NextRequest) {
         tilerUnreachable,
         ...results,
         tiles,
-        cleanup: { deleted, geojsonCleared },
+        cleanup: { deleted },
       },
     });
   } catch (error) {
