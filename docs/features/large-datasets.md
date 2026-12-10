@@ -17,7 +17,7 @@ What a signed-in person sees from first opening a dataset to using its map. One 
 4. **Ready.** The normal sidebar-and-map page, served from the archive.
 5. **Rebuild.** A refresh bakes in the background; visitors keep the old archive and "fetched" time, and nothing on the page says so. Admin Sync is disabled while a bake is pending. Bakes show on the admin datasets page and as dashboard badges.
 
-Baking, failed and too large all carry one button: save the dataset and email me when the map is ready. Saving is the notification: only saved datasets are retried, and the one mail goes out when a bake with features lands, never on a failure. Unsaving cancels it, and turning email off in Preferences covers it too.
+Baking, failed and too large all carry one button: save the dataset and email me when the map is ready. Saving is the notification: the scheduled refresh retries only saved datasets (a visit also retries a failed bake on its wait), and the one mail goes out when a bake with features lands, never on a failure. Unsaving cancels it, and turning email off in Preferences covers it too.
 
 Every first load waits for a bake, small datasets included. Cards on the area, explore and home pages do not yet show a baking dataset.
 
