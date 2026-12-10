@@ -226,6 +226,8 @@
     "tooManyRequests": "Zu viele Anmeldeanfragen für diese E-Mail-Adresse. Bitte versuche es später erneut.",
     "invalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
     "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "linkInvalid": "Dieser Anmeldelink ist ungültig oder abgelaufen. Gib deine E-Mail-Adresse ein, um einen neuen zu erhalten.",
+    "linkFailed": "Die Anmeldung mit diesem Link ist fehlgeschlagen. Gib deine E-Mail-Adresse ein, um einen neuen zu erhalten.",
     "rememberEmail": "E-Mail-Adresse auf diesem Gerät merken, dafür wird <link>ein Cookie verwendet</link>",
     "emailPlaceholder": "E-Mail",
     "sending": "Wird gesendet...",
