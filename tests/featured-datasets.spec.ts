@@ -73,6 +73,50 @@ test.describe.serial("Featured datasets", () => {
     await expect(page.getByRole("heading", UPSELL_HEADING)).toBeHidden();
   });
 
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("featured dataset page is readable and describes the dataset", async ({ page }) => {
+      const callsBefore = await (await page.request.get("/api/mock-tiler/control")).json();
+      await page.goto(FEATURED_PATH);
+
+      const view = page.locator(DATASET_VIEW);
+      await expect(view.getByRole("heading", { name: /^Bicycle parking in / })).toBeVisible();
+      await expect(view.getByTestId("dataset-template-description")).toBeVisible();
+      await expect(view.locator("data[value]")).toHaveAttribute("value", /^[1-9]\d*$/);
+      await expect(view.locator("time[datetime]")).toHaveCount(2);
+      await expect(view.getByText("Most used tags")).toBeVisible();
+
+      const blocks = await page
+        .locator('script[type="application/ld+json"]')
+        .allTextContents();
+      const datasets = blocks
+        .map((text) => JSON.parse(text))
+        .filter((block) => block["@type"] === "Dataset");
+      expect(datasets).toHaveLength(1);
+      const count = Number(await view.locator("data[value]").getAttribute("value"));
+      expect(datasets[0]).toMatchObject({
+        name: expect.stringMatching(/^Bicycle parking in /),
+        description: expect.any(String),
+        url: expect.stringMatching(new RegExp(`${FEATURED_PATH}$`)),
+        inLanguage: "en",
+        license: "https://opendatacommons.org/licenses/odbl/1-0/",
+        isBasedOn: { name: "OpenStreetMap" },
+        spatialCoverage: {
+          "@type": "Place",
+          name: expect.any(String),
+          geo: { box: expect.stringMatching(/^(-?[\d.]+ ){3}-?[\d.]+$/) },
+        },
+        dateModified: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+        size: { value: count },
+      });
+
+      expect(await (await page.request.get("/api/mock-tiler/control")).json()).toEqual(
+        callsBefore
+      );
+    });
+  });
+
   test("non-featured dataset shows the upsell (logged out)", async ({ page }) => {
     await page.goto(NON_FEATURED_PATH);
 
@@ -108,6 +152,9 @@ test.describe.serial("Featured datasets", () => {
       await expect(
         countingWaitPage(page).or(page.getByTestId("dataset-baking-page"))
       ).toBeVisible();
+      await expect(
+        page.locator('script[type="application/ld+json"]', { hasText: '"@type":"Dataset"' })
+      ).toHaveCount(0);
     } finally {
       await prisma.$disconnect();
       await cleanupTestUser(user.id);

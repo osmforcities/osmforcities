@@ -51,6 +51,8 @@ import { getAreaBoundary } from "@/lib/area-boundary";
 import { MAX_SAVES_PER_USER } from "@/lib/constants";
 import { getSaveLimit } from "@/lib/save-limit";
 import { getDatasetPath } from "@/lib/urls";
+import { StructuredData } from "@/components/structured-data";
+import { datasetStructuredData } from "@/lib/dataset-structured-data";
 
 export const revalidate = 3600;
 
@@ -143,8 +145,9 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
 
     // Featured datasets are public: render the full view without a session.
     // Anonymous visits must not create datasets.
+    // No Suspense: a streamed view stays hidden from readers without JavaScript
     if (existing?.isFeatured) {
-      return <Suspense fallback={fallbackPage}>{view}</Suspense>;
+      return view;
     }
 
     return (
@@ -344,11 +347,24 @@ async function AreaTemplateDatasetView({
       );
     }
 
-    const boundary = await getAreaBoundary(areaId);
+    const [boundary, t] = await Promise.all([
+      getAreaBoundary(areaId),
+      getTranslations("DatasetPage"),
+    ]);
 
     return (
       <div className="bg-gray-50 lg:h-[calc(100dvh_-_var(--nav-height))] lg:flex lg:overflow-hidden">
         {trackDetailView}
+        <StructuredData
+          schema={datasetStructuredData({
+            dataset,
+            name: t("datasetInArea", { dataset: dataset.template.name, area: areaName }),
+            description: summaryProps.description,
+            url: `${DEFAULT_SEO.siteUrl}${getDatasetPath({ locale, areaId, templateId })}`,
+            locale,
+            areaName,
+          })}
+        />
         <DatasetInteractiveSection dataset={dataset} boundary={boundary} areaName={areaName} categoryHref={categoryHref} query={summaryProps.query} savedCount={savedCount} saveLimit={saveLimit} />
       </div>
     );
