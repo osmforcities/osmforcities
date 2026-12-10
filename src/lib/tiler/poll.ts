@@ -135,6 +135,8 @@ export async function reconcileDataset(
         tilesState: "done",
         // Blue/green swap: the previous archive served through the whole bake
         tilesServedJobId: dataset.tilesJobId,
+        // The bake's own file, or none, is the download from now on
+        geojson: Prisma.JsonNull,
         tilesUpdatedAt: new Date(),
         tilesError: null,
         // A finished bake, not the snapshot before it, resets the retry ladder.

@@ -70,12 +70,7 @@ describe("downloadTileOutputs", () => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       const file = url.split("/").pop();
       if (file === "data.geojson") {
-        if (init?.method === "HEAD") {
-          return (
-            geojson?.head ??
-            new Response(null, { headers: { "Content-Length": String(GEOJSON.length) } })
-          );
-        }
+        if (init?.method === "HEAD") return geojson?.head ?? new Response(null);
         return geojson?.get ?? new Response(GEOJSON);
       }
       return new Response(file);
@@ -105,21 +100,21 @@ describe("downloadTileOutputs", () => {
     expect((await readdir(dir)).sort()).toEqual(["d1-1.pmtiles", "d1-1.stats.json"]);
   });
 
-  it("copies no GeoJSON over the download cap", async () => {
-    const fetchMock = stubTiler({
-      head: new Response(null, {
-        headers: { "Content-Length": String(DATASET_CAP_BYTES + 1) },
-      }),
+  it("copies no GeoJSON over the download cap, whatever its headers say", async () => {
+    // No Content-Length, as a chunked response sends: the bytes are the check
+    let pulled = 0;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled++;
+        controller.enqueue(new Uint8Array(1024 * 1024));
+      },
     });
+    stubTiler({ get: new Response(endless) });
 
     await downloadTileOutputs("d1-1");
 
-    expect(await readdir(dir)).not.toContain("d1-1.geojson");
-    expect(
-      fetchMock.mock.calls.filter(
-        ([url, init]) => url.endsWith("data.geojson") && init?.method !== "HEAD"
-      )
-    ).toHaveLength(0);
+    expect((await readdir(dir)).sort()).toEqual(["d1-1.pmtiles", "d1-1.stats.json"]);
+    expect(pulled * 1024 * 1024).toBeLessThan(DATASET_CAP_BYTES + 4 * 1024 * 1024);
   });
 
   it("throws on a failed GeoJSON copy and leaves no file behind", async () => {

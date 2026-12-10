@@ -1,5 +1,6 @@
 import { createWriteStream } from "node:fs";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 import { access, mkdir, readdir, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
@@ -164,7 +165,13 @@ export function tilerDownForMs(now: number = Date.now()): number {
   return since == null ? 0 : now - since;
 }
 
-async function downloadToFile(url: string, destination: string): Promise<void> {
+class DownloadOverCapError extends Error {}
+
+async function downloadToFile(
+  url: string,
+  destination: string,
+  maxBytes = Infinity
+): Promise<void> {
   // Generous ceiling (archives are tens of MB): a slow pull finishes, a
   // stalled one aborts — the signal also rejects the body stream mid-pipe,
   // so a wedged connection can never hang the poll tick forever.
@@ -183,10 +190,22 @@ async function downloadToFile(url: string, destination: string): Promise<void> {
     path.dirname(destination),
     `.tmp-${randomUUID()}-${path.basename(destination)}`
   );
+  // Opened up front: a body failing before an async open completes would
+  // otherwise create the temp file after the cleanup below has run
+  const out = createWriteStream(temp);
+  await once(out, "ready");
   try {
     await pipeline(
       Readable.fromWeb(response.body as import("stream/web").ReadableStream),
-      createWriteStream(temp)
+      async function* (source: AsyncIterable<Buffer>) {
+        let bytes = 0;
+        for await (const chunk of source) {
+          bytes += chunk.byteLength;
+          if (bytes > maxBytes) throw new DownloadOverCapError(url);
+          yield chunk;
+        }
+      },
+      out
     );
   } catch (error) {
     await unlink(temp).catch(() => {}); // don't let a partial temp linger
@@ -222,12 +241,14 @@ export async function downloadTileOutputs(id: string): Promise<void> {
   if (!head.ok) {
     throw new Error(`Tiler GeoJSON lookup failed: ${head.status}`);
   }
-  // The submit's cap check is a per-element estimate; this is the real size
-  if (Number(head.headers.get("content-length")) > DATASET_CAP_BYTES) return;
-  await downloadToFile(geojsonUrl, path.join(dir, `${id}.geojson`));
+  try {
+    // The submit's cap check is a per-element estimate; the bytes are the real cap
+    await downloadToFile(geojsonUrl, path.join(dir, `${id}.geojson`), DATASET_CAP_BYTES);
+  } catch (error) {
+    if (!(error instanceof DownloadOverCapError)) throw error;
+  }
 }
 
-/** The pulled GeoJSON of a bake, or null when that bake has none. */
 export async function pulledGeojsonPath(
   jobId: string | null
 ): Promise<string | null> {

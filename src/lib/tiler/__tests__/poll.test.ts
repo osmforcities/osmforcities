@@ -1,10 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   getTileJob,
   downloadTileOutputs,
   ackTileJob,
   pruneTileArchives,
+  pulledGeojsonPath,
 } from "@/lib/tiler/client";
 import { readPulledStats } from "@/lib/tiler/stats";
 import { pollPendingTileJobs, reconcileDataset } from "@/lib/tiler/poll";
@@ -503,7 +508,6 @@ describe("reconcile writes the bake's data", () => {
     expect(data.tilesServedJobId).toBe("ds-1-100");
     expect(data).not.toHaveProperty("stats");
     expect(data).not.toHaveProperty("dataCount");
-    expect(data).not.toHaveProperty("geojson");
     // Not a completed refresh
     expect(data).not.toHaveProperty("lastChecked");
     expect(notifyDatasetReady).toHaveBeenCalledWith("ds-1", 7);
@@ -519,13 +523,41 @@ describe("reconcile writes the bake's data", () => {
     expect(updateData(0)).not.toHaveProperty("lastChecked");
   });
 
-  it("copies the outputs before the ack and never writes the geojson column", async () => {
+  it("copies the outputs before the ack", async () => {
     await reconcileDataset(pendingRow, done);
 
     // The ack deletes the job's spool, outputs included
     expect(
       vi.mocked(downloadTileOutputs).mock.invocationCallOrder[0]
     ).toBeLessThan(vi.mocked(ackTileJob).mock.invocationCallOrder[0]);
-    expect(updateData(0)).not.toHaveProperty("geojson");
+  });
+
+  describe("with a stored column", () => {
+    let dir: string;
+
+    beforeEach(async () => {
+      dir = await mkdtemp(path.join(tmpdir(), "tiles-test-"));
+      vi.stubEnv("TILES_DIR", dir);
+    });
+
+    afterEach(async () => {
+      await rm(dir, { recursive: true, force: true });
+    });
+
+    it("an over-cap bake leaves no download behind", async () => {
+      // The row had a download, then grew past the cap: the bake writes no file
+      await writeFile(path.join(dir, "ds-1-50.geojson"), "{}");
+      vi.mocked(readPulledStats).mockResolvedValue({
+        ...tilerStats,
+        features: 200_000,
+      });
+
+      await reconcileDataset(pendingRow, done);
+
+      const data = updateData(0);
+      expect(data.tilesServedJobId).toBe("ds-1-100");
+      expect(data.geojson).toBe(Prisma.JsonNull);
+      expect(await pulledGeojsonPath(data.tilesServedJobId as string)).toBeNull();
+    });
   });
 });
