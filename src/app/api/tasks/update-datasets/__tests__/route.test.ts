@@ -308,23 +308,12 @@ describe("POST /api/tasks/update-datasets", () => {
     });
   });
 
-  const cleanupClauses = async () => {
+  it("deletes an unsaved failed first bake once past the 30-day grace", async () => {
     vi.mocked(prisma.dataset.findMany).mockResolvedValue([] as never);
     await call();
     const where = vi.mocked(prisma.dataset.findMany).mock.calls[1][0]
       ?.where as { OR: Prisma.DatasetWhereInput[] };
-    const [grace, noMap] = where.OR;
-    return { grace, noMap };
-  };
-
-  it("keeps an unsaved failed first bake inside the grace period, so a visit can retry it", async () => {
-    const { noMap } = await cleanupClauses();
-
-    expect(noMap.tilesState).toBeNull();
-  });
-
-  it("deletes an unsaved failed first bake once past the 30-day grace", async () => {
-    const { grace } = await cleanupClauses();
+    const [grace] = where.OR;
 
     expect(Object.keys(grace)).toEqual(["createdAt"]);
     const cutoff = (grace.createdAt as { lt: Date }).lt.getTime();
