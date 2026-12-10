@@ -27,6 +27,7 @@ type InteractiveLegendProps = {
   hiddenIds: ReadonlySet<string>;
   onViewChange: (viewId: string) => void;
   onToggle: (categoryId: string) => void;
+  onHighlight?: (categoryId: string | null) => void;
 };
 
 /**
@@ -44,6 +45,7 @@ export function InteractiveLegend({
   hiddenIds,
   onViewChange,
   onToggle,
+  onHighlight,
 }: InteractiveLegendProps) {
   const t = useTranslations("DatasetMap");
   const locale = useLocale();
@@ -60,6 +62,13 @@ export function InteractiveLegend({
   useEffect(() => {
     if (window.matchMedia(BELOW_SM_BREAKPOINT).matches) setCollapsed(true);
   }, []);
+
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const highlightedId = hoveredId ?? focusedId;
+  useEffect(() => {
+    onHighlight?.(highlightedId);
+  }, [highlightedId, onHighlight]);
 
   if (collapsed) {
     return (
@@ -122,6 +131,8 @@ export function InteractiveLegend({
               key={category.id}
               isSelected={!hidden}
               onChange={() => onToggle(category.id)}
+              onHoverChange={(isHovering) => setHoveredId(isHovering ? category.id : null)}
+              onFocusChange={(isFocused) => setFocusedId(isFocused ? category.id : null)}
               className={({ isFocusVisible }) =>
                 `flex items-center gap-2 w-full text-xs rounded-sm px-1 py-1.5 lg:py-1 cursor-pointer ${
                   isFocusVisible ? FOCUS_RING : "hover:bg-gray-50"

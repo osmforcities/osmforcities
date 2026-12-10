@@ -658,6 +658,36 @@ function buildHighlightLayers(
   };
 }
 
+const OUTSIDE_HIGHLIGHT_OPACITY = 0.15;
+
+// ["zoom"] may only drive a top-level curve, so the fade goes inside its stops
+function fadedOutside(opacity: unknown, highlight: unknown): unknown {
+  if (Array.isArray(opacity) && opacity[0] === "interpolate") {
+    const [operator, interpolation, input, ...stops] = opacity;
+    return [
+      operator,
+      interpolation,
+      input,
+      ...stops.map((stop, i) => (i % 2 === 0 ? stop : fadedOutside(stop, highlight))),
+    ];
+  }
+  return ["*", opacity, ["case", highlight, 1, OUTSIDE_HIGHLIGHT_OPACITY]];
+}
+
+export function fadeOutsideHighlight(
+  paint: Record<string, unknown>,
+  opacityKeys: string[],
+  highlight: unknown
+): Record<string, unknown> {
+  if (!highlight) return paint;
+  return {
+    ...paint,
+    ...Object.fromEntries(
+      opacityKeys.map((key) => [key, fadedOutside(paint[key] ?? 1, highlight)])
+    ),
+  };
+}
+
 export function buildDatasetLayers(
   profile: GeometryProfile,
   paint: PaintSource,

@@ -198,7 +198,11 @@ export function FeaturedDatasetMapClient({
       {tiles && (
         // physical-direction: the map is not mirrored, so overlays keep its corners
         <div className="absolute right-3 top-3 sm:right-4 sm:top-4">
-          <CompactLegend title={legend.title} rows={legend.rows} />
+          <CompactLegend
+            title={legend.title}
+            rows={legend.rows}
+            onHighlight={legend.highlightRow}
+          />
         </div>
       )}
 

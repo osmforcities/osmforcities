@@ -96,6 +96,7 @@ export const DatasetFullMap = forwardRef<
               hiddenIds={legend.hiddenIds}
               onViewChange={legend.selectView}
               onToggle={legend.toggleRow}
+              onHighlight={legend.highlightRow}
             />
           </div>
         )}
