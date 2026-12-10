@@ -65,22 +65,18 @@ describe("downloadTileOutputs", () => {
 
   const GEOJSON = '{"type":"FeatureCollection","features":[]}';
 
-  // A tiler serving every output; `geojson` overrides the data.geojson answers
-  const stubTiler = (geojson?: { head?: Response; get?: Response }) => {
-    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-      const file = url.split("/").pop();
-      if (file === "data.geojson") {
-        if (init?.method === "HEAD") return geojson?.head ?? new Response(null);
-        return geojson?.get ?? new Response(GEOJSON);
-      }
-      return new Response(file);
+  // A tiler serving every output; the overrides answer for one file
+  const stubTiler = (overrides: Record<string, Response> = {}) => {
+    const fetchMock = vi.fn(async (url: string) => {
+      const file = url.split("/").pop() as string;
+      return overrides[file] ?? new Response(file === "data.geojson" ? GEOJSON : file);
     });
     vi.stubGlobal("fetch", fetchMock);
     return fetchMock;
   };
 
-  it("copies the archive, the stats and the GeoJSON", async () => {
-    stubTiler();
+  it("copies the archive, the stats and the GeoJSON, one GET each", async () => {
+    const fetchMock = stubTiler();
 
     await downloadTileOutputs("d1-1");
 
@@ -90,14 +86,27 @@ describe("downloadTileOutputs", () => {
       "d1-1.stats.json",
     ]);
     expect(await readFile(path.join(dir, "d1-1.geojson"), "utf8")).toBe(GEOJSON);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("copies no GeoJSON when the job has none", async () => {
-    stubTiler({ head: new Response(null, { status: 404 }) });
+    stubTiler({ "data.geojson": new Response(null, { status: 404 }) });
 
     await downloadTileOutputs("d1-1");
 
     expect((await readdir(dir)).sort()).toEqual(["d1-1.pmtiles", "d1-1.stats.json"]);
+  });
+
+  it("throws on a missing archive", async () => {
+    stubTiler({ "output.pmtiles": new Response(null, { status: 404 }) });
+
+    await expect(downloadTileOutputs("d1-1")).rejects.toThrow("404");
+  });
+
+  it("throws on a GeoJSON error other than missing", async () => {
+    stubTiler({ "data.geojson": new Response(null, { status: 500 }) });
+
+    await expect(downloadTileOutputs("d1-1")).rejects.toThrow("500");
   });
 
   it("copies no GeoJSON over the download cap, whatever its headers say", async () => {
@@ -109,7 +118,7 @@ describe("downloadTileOutputs", () => {
         controller.enqueue(new Uint8Array(1024 * 1024));
       },
     });
-    stubTiler({ get: new Response(endless) });
+    stubTiler({ "data.geojson": new Response(endless) });
 
     await downloadTileOutputs("d1-1");
 
@@ -124,7 +133,7 @@ describe("downloadTileOutputs", () => {
         controller.error(new Error("connection reset"));
       },
     });
-    stubTiler({ get: new Response(broken) });
+    stubTiler({ "data.geojson": new Response(broken) });
 
     await expect(downloadTileOutputs("d1-1")).rejects.toThrow("connection reset");
 

@@ -165,19 +165,19 @@ export function tilerDownForMs(now: number = Date.now()): number {
   return since == null ? 0 : now - since;
 }
 
-class DownloadOverCapError extends Error {}
-
+/** false when nothing was copied: an optional output is missing, or the body passed maxBytes. */
 async function downloadToFile(
   url: string,
   destination: string,
-  maxBytes = Infinity
-): Promise<void> {
+  { maxBytes = Infinity, optional = false } = {}
+): Promise<boolean> {
   // Generous ceiling (archives are tens of MB): a slow pull finishes, a
   // stalled one aborts — the signal also rejects the body stream mid-pipe,
   // so a wedged connection can never hang the poll tick forever.
   const response = await fetch(url, {
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
   });
+  if (optional && response.status === 404) return false;
   if (!response.ok || !response.body) {
     throw new Error(`Tiler download failed: ${response.status} for ${url}`);
   }
@@ -194,6 +194,7 @@ async function downloadToFile(
   // otherwise create the temp file after the cleanup below has run
   const out = createWriteStream(temp);
   await once(out, "ready");
+  let overCap = false;
   try {
     await pipeline(
       Readable.fromWeb(response.body as import("stream/web").ReadableStream),
@@ -201,7 +202,8 @@ async function downloadToFile(
         let bytes = 0;
         for await (const chunk of source) {
           bytes += chunk.byteLength;
-          if (bytes > maxBytes) throw new DownloadOverCapError(url);
+          overCap = bytes > maxBytes;
+          if (overCap) throw new Error(`Over ${maxBytes} bytes: ${url}`);
           yield chunk;
         }
       },
@@ -209,9 +211,11 @@ async function downloadToFile(
     );
   } catch (error) {
     await unlink(temp).catch(() => {}); // don't let a partial temp linger
+    if (overCap) return false;
     throw error;
   }
   await rename(temp, destination);
+  return true;
 }
 
 /**
@@ -231,22 +235,12 @@ export async function downloadTileOutputs(id: string): Promise<void> {
     `${requireTilerUrl()}/jobs/${id}/stats.json`,
     path.join(dir, `${id}.stats.json`)
   );
-  const geojsonUrl = `${requireTilerUrl()}/jobs/${id}/data.geojson`;
-  const head = await fetch(geojsonUrl, {
-    method: "HEAD",
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
   // Over-cap bakes do not request it, and tilers without formats have no such route
-  if (head.status === 404) return;
-  if (!head.ok) {
-    throw new Error(`Tiler GeoJSON lookup failed: ${head.status}`);
-  }
-  try {
-    // The submit's cap check is a per-element estimate; the bytes are the real cap
-    await downloadToFile(geojsonUrl, path.join(dir, `${id}.geojson`), DATASET_CAP_BYTES);
-  } catch (error) {
-    if (!(error instanceof DownloadOverCapError)) throw error;
-  }
+  await downloadToFile(
+    `${requireTilerUrl()}/jobs/${id}/data.geojson`,
+    path.join(dir, `${id}.geojson`),
+    { maxBytes: DATASET_CAP_BYTES, optional: true }
+  );
 }
 
 export async function pulledGeojsonPath(

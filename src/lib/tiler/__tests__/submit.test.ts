@@ -114,7 +114,7 @@ describe("submitTilesForDataset", () => {
     );
   });
 
-  it("passes raised budgets when the count probe gave no count, even over a stored zero", async () => {
+  it("passes raised budgets and asks for the download when the count probe gave no count, even over a stored zero", async () => {
     vi.mocked(prisma.dataset.findUnique).mockResolvedValue({
       ...row,
       dataCount: 0,
@@ -123,11 +123,16 @@ describe("submitTilesForDataset", () => {
 
     await submitTilesForDataset("ds-1", "unknown");
 
+    // The bake may turn out small; reconcile caps the copy by its real size
     expect(submitTilesColumns).toHaveBeenCalledWith(
       "ds-1",
       "[out:json];rel(47798);out geom meta;",
       ["surface"],
-      { maxsize: LARGE_JOB_MAXSIZE_BYTES, timeout: LARGE_JOB_TIMEOUT_SECONDS }
+      {
+        maxsize: LARGE_JOB_MAXSIZE_BYTES,
+        timeout: LARGE_JOB_TIMEOUT_SECONDS,
+        formats: ["geojson"],
+      }
     );
   });
 
@@ -224,7 +229,7 @@ describe("retryFailedBake", () => {
     vi.mocked(prisma.dataset.updateMany).mockResolvedValue({ count: 1 });
   });
 
-  it("resubmits on over-cap budgets when the count probe never stored a count", async () => {
+  it("resubmits on raised budgets with the download when the count probe never stored a count", async () => {
     vi.mocked(prisma.dataset.findUnique).mockResolvedValue({
       ...row,
       dataCount: 0,
@@ -241,7 +246,11 @@ describe("retryFailedBake", () => {
       "ds-1",
       "[out:json];rel(47798);out geom meta;",
       ["surface"],
-      { maxsize: LARGE_JOB_MAXSIZE_BYTES, timeout: LARGE_JOB_TIMEOUT_SECONDS }
+      {
+        maxsize: LARGE_JOB_MAXSIZE_BYTES,
+        timeout: LARGE_JOB_TIMEOUT_SECONDS,
+        formats: ["geojson"],
+      }
     );
   });
 
