@@ -109,6 +109,50 @@ test.describe("User Dashboard", () => {
     );
   });
 
+  test("does not send dataset geojson or stats to the browser", async ({
+    page,
+  }) => {
+    const marker = "geojson-stats-marker";
+    const prisma = new PrismaClient();
+    const template = await prisma.template.findFirstOrThrow();
+    const area = await prisma.area.create({
+      data: {
+        id: Math.floor(Math.random() * 10000) + 1000,
+        name: "Test City",
+        countryCode: "US",
+        bounds: "40.4774,-74.2591,40.9176,-73.7004",
+        geojson: { type: "FeatureCollection", features: [] },
+      },
+    });
+    await prisma.dataset.create({
+      data: {
+        cityName: "Test City",
+        dataCount: 1,
+        areaId: area.id,
+        templateId: template.id,
+        geojson: {
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: { name: marker },
+              geometry: { type: "Point", coordinates: [-74, 40.7] },
+            },
+          ],
+        },
+        stats: { note: marker },
+        savedBy: { create: { userId: testUser.id } },
+      },
+    });
+    await prisma.$disconnect();
+
+    const response = await page.request.get(getLocalizedPath("/dashboard"));
+    const html = await response.text();
+
+    expect(html).toContain(`/dataset/${template.id}`);
+    expect(html).not.toContain(marker);
+  });
+
   // Dataset-count pluralization requires a seeded dataset and is covered by
   // dashboard-workflows.spec.ts. Removed the duplicate empty-state test that
   // was left here under the pluralization name.
