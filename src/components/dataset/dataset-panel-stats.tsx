@@ -219,7 +219,11 @@ export function DatasetPanelStats({ dataset }: DatasetPanelStatsProps) {
       <Section>
         <SectionHeader
           title={t("titleFeatures")}
-          value={formatCompactNumber(dataset.dataCount, locale)}
+          value={
+            <data value={dataset.dataCount} title={nf.format(dataset.dataCount)}>
+              {formatCompactNumber(dataset.dataCount, locale)}
+            </data>
+          }
           icon={MapPin}
         />
         {geomSegments && geomItems && (
@@ -511,7 +515,7 @@ function SectionHeader({
   icon: Icon,
 }: {
   title: string;
-  value?: string;
+  value?: ReactNode;
   icon: LucideIcon;
 }) {
   // Icon leads as the section marker (left, beside the title); the stat stands
