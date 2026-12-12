@@ -71,9 +71,10 @@ export function useMapLegend({
     });
   }, [theme, ageValues, t, tTagValue, locale]);
 
+  const [highlightedId, highlightRow] = useState<string | null>(null);
   const paint = useMemo(
-    () => mapPaint(theme, ageClockS, state.hiddenIds),
-    [theme, ageClockS, state.hiddenIds]
+    () => mapPaint(theme, ageClockS, state.hiddenIds, highlightedId),
+    [theme, ageClockS, state.hiddenIds, highlightedId]
   );
 
   const selectView = useCallback(
@@ -93,6 +94,7 @@ export function useMapLegend({
     hiddenIds: state.hiddenIds,
     selectView,
     toggleRow,
+    highlightRow,
     paint,
   };
 }

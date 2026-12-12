@@ -4,6 +4,7 @@ import type { FilterSpecification } from "maplibre-gl";
 import {
   buildDatasetLayers,
   buildMarkerLayers,
+  fadeOutsideHighlight,
   markerDiscColors,
   markerStartZoom,
 } from "./map-style";
@@ -51,7 +52,7 @@ export function TilesLayerGroup({
   paint,
   templateId,
 }: TilesLayerGroupProps) {
-  const { theme, ageClockS, visibilityFilter } = paint;
+  const { theme, ageClockS, visibilityFilter, highlightFilter } = paint;
   const startZoom = useMemo(() => markerStartZoom(profile), [profile]);
   const markerColors = useMemo(() => markerDiscColors(theme), [theme]);
   const markerImagesReady = useMarkerImages(
@@ -100,7 +101,7 @@ export function TilesLayerGroup({
         beforeId={BASEMAP_LABELS_ANCHOR}
         type="line"
         filter={geometryFilter("Polygon", visibilityFilter)}
-        paint={polygon.ring.paint}
+        paint={fadeOutsideHighlight(polygon.ring.paint, ["line-opacity"], highlightFilter)}
         layout={polygon.ring.layout}
       />
       <Layer
@@ -109,7 +110,7 @@ export function TilesLayerGroup({
         beforeId={BASEMAP_LABELS_ANCHOR}
         type="fill"
         filter={geometryFilter("Polygon", visibilityFilter)}
-        paint={polygon.fill.paint}
+        paint={fadeOutsideHighlight(polygon.fill.paint, ["fill-opacity"], highlightFilter)}
         layout={polygon.fill.layout}
       />
       <Layer
@@ -118,7 +119,7 @@ export function TilesLayerGroup({
         beforeId={BASEMAP_LABELS_ANCHOR}
         type="line"
         filter={geometryFilter("Polygon", visibilityFilter)}
-        paint={polygon.outline.paint}
+        paint={fadeOutsideHighlight(polygon.outline.paint, ["line-opacity"], highlightFilter)}
         layout={polygon.outline.layout}
       />
       {highlightLayers(true)}
@@ -128,7 +129,7 @@ export function TilesLayerGroup({
         beforeId={BASEMAP_LABELS_ANCHOR}
         type="line"
         filter={geometryFilter("LineString", visibilityFilter)}
-        paint={line.paint}
+        paint={fadeOutsideHighlight(line.paint, ["line-opacity"], highlightFilter)}
         layout={line.layout}
       />
       <Layer
@@ -137,7 +138,11 @@ export function TilesLayerGroup({
         beforeId={BASEMAP_LABELS_ANCHOR}
         type="circle"
         filter={geometryFilter("Point", visibilityFilter)}
-        paint={point.paint}
+        paint={fadeOutsideHighlight(
+          point.paint,
+          ["circle-opacity", "circle-stroke-opacity"],
+          highlightFilter
+        )}
         layout={point.layout}
       />
       {highlightLayers(false)}
@@ -151,7 +156,11 @@ export function TilesLayerGroup({
             type="symbol"
             minzoom={markers[key].minzoom}
             filter={geometryFilter(geometry, visibilityFilter)}
-            paint={markers[key].paint}
+            paint={
+              key === "marker"
+                ? fadeOutsideHighlight(markers[key].paint, ["icon-opacity"], highlightFilter)
+                : markers[key].paint
+            }
             layout={markers[key].layout}
           />
         ))}

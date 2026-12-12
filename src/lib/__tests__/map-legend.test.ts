@@ -10,6 +10,8 @@ import {
   AGE_COLORS,
   DEFAULT_STYLE_KNOBS,
   buildPointLayer,
+  buildPolygonLayers,
+  fadeOutsideHighlight,
 } from "@/components/dataset/map/layers/map-style";
 import { PALETTES } from "../map-palettes";
 import { buildLegendRows, type LegendCategory } from "../curated-themes";
@@ -77,6 +79,31 @@ function paintedColor(paint: MapPaint, feature: Feature): string {
   return String(expression.value.evaluate({ zoom: 12 }, feature));
 }
 
+const OPACITY_SPEC = {
+  type: "number",
+  "property-type": "data-driven",
+  expression: { interpolated: true, parameters: ["zoom", "feature"] },
+} as StylePropertySpecification;
+
+function evaluatedOpacity(opacity: unknown, feature: Feature): number {
+  const expression = createExpression(opacity, "line-opacity", OPACITY_SPEC);
+  if (expression.result !== "success") throw new Error(JSON.stringify(expression.value));
+  return Number(expression.value.evaluate({ zoom: 12 }, feature));
+}
+
+// The polygon outline's opacity is a zoom curve, the hardest shape to fade
+function fadeRatio(paint: MapPaint, feature: Feature): number {
+  const outline = buildPolygonLayers(
+    { separatorFromZoom: 10, separatorToZoom: 14, widthZ10: 2, widthZ12: 3, ringZ10: 0, ringZ12: 0 },
+    paint
+  ).outline.paint;
+  const faded = fadeOutsideHighlight(outline, ["line-opacity"], paint.highlightFilter);
+  return (
+    evaluatedOpacity(faded["line-opacity"], feature) /
+    evaluatedOpacity(outline["line-opacity"], feature)
+  );
+}
+
 function isVisible(paint: MapPaint, feature: Feature): boolean {
   if (!paint.visibilityFilter) return true;
   return featureFilter(paint.visibilityFilter, "filter").filter({ zoom: 12 }, feature);
@@ -88,7 +115,7 @@ const rowColor = (row: LegendCategory) =>
 
 function expectRowsMatchPaint(
   rows: LegendCategory[],
-  paintFor: (hidden: ReadonlySet<string>) => MapPaint,
+  paintFor: (hidden: ReadonlySet<string>, highlightedId?: string) => MapPaint,
   samples: Feature[]
 ) {
   const shown = paintFor(new Set());
@@ -103,6 +130,14 @@ function expectRowsMatchPaint(
     for (const feature of samples) {
       expect(isVisible(hidingRow, feature), `${row.id} ${JSON.stringify(feature.properties)}`).toBe(
         rowOf(feature) !== row.id
+      );
+    }
+  }
+  for (const row of rows) {
+    const highlighting = paintFor(new Set(), row.id);
+    for (const feature of samples) {
+      expect(fadeRatio(highlighting, feature), `${row.id} ${JSON.stringify(feature.properties)}`).toBeCloseTo(
+        rowOf(feature) === row.id ? 1 : 0.15
       );
     }
   }
@@ -129,8 +164,12 @@ describe("age view", () => {
     count,
   }));
 
-  it("paints every Feature in a legend row and hiding a row hides exactly its Features", () => {
-    expectRowsMatchPaint(rows, (hidden) => mapPaint(null, BAKE_S, hidden), AGE_SAMPLES);
+  it("paints every Feature in a legend row, hiding or highlighting a row acts on exactly its Features", () => {
+    expectRowsMatchPaint(
+      rows,
+      (hidden, highlightedId) => mapPaint(null, BAKE_S, hidden, highlightedId),
+      AGE_SAMPLES
+    );
   });
 
   it("paints each bucket with as many Features as the tiler counted at Bake time", () => {
@@ -168,8 +207,12 @@ describe("tag view", () => {
     missingLabel: "Missing",
   });
 
-  it("paints every Feature in a legend row and hiding a row hides exactly its Features", () => {
-    expectRowsMatchPaint(rows, (hidden) => mapPaint(theme, BAKE_S, hidden), SURFACE_SAMPLES);
+  it("paints every Feature in a legend row, hiding or highlighting a row acts on exactly its Features", () => {
+    expectRowsMatchPaint(
+      rows,
+      (hidden, highlightedId) => mapPaint(theme, BAKE_S, hidden, highlightedId),
+      SURFACE_SAMPLES
+    );
   });
 });
 
