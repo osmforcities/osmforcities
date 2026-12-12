@@ -51,10 +51,7 @@ const createSpecialSearchItem = (
   country: undefined,
 });
 
-/**
- * The combobox opens its menu only on input changes, so rows that arrive
- * later (a finished search) would stay hidden without this.
- */
+// React Aria's ComboBox opens its menu only on input changes, so rows that arrive later stay hidden.
 function OpenMenuOnNewRows({ rows }: { rows: SearchResultItem[] }) {
   const state = useContext(ComboBoxStateContext);
   const openedFor = useRef<SearchResultItem[] | null>(null);
@@ -238,11 +235,7 @@ function NavSearch() {
               if (inputValue === "" && !stillInside) collapse();
             }}
             className={`w-full px-3 py-1.5 text-sm border-0 rounded-s focus:outline-none bg-white transition-all duration-150 ${
-              term.length > 0 && !canSearch
-                ? "text-gray-500"
-                : canSearch
-                ? "text-gray-900"
-                : ""
+              canSearch ? "text-gray-900" : "text-gray-500"
             }`}
           />
           {canSearch && (
