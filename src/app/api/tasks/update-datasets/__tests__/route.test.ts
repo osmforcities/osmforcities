@@ -49,7 +49,6 @@ import {
   CATALOG_FILTER,
   UNCATALOGED_FILTER,
 } from "@/lib/dataset-catalog-filter";
-import { NOT_TOO_LARGE } from "@/lib/dataset-retry";
 
 const dataset = {
   id: "ds-1",
@@ -301,19 +300,25 @@ describe("POST /api/tasks/update-datasets", () => {
       ...UNCATALOGED_FILTER,
       OR: [
         { createdAt: { lt: expect.any(Date) } },
-        {
-          tilesServedJobId: null,
-          AND: [NOT_TOO_LARGE],
-          OR: [
-            { tilesState: "failed" },
-            { tilesState: null, dataCount: { gt: 0 } },
-          ],
-        },
+        { tilesServedJobId: null, tilesState: null, dataCount: { gt: 0 } },
       ],
     });
     expect(prisma.dataset.deleteMany).toHaveBeenCalledWith({
       where: { id: { in: ["no-map-1"] }, ...cleanupWhere },
     });
+  });
+
+  it("deletes an unsaved failed first bake once past the 30-day grace", async () => {
+    vi.mocked(prisma.dataset.findMany).mockResolvedValue([] as never);
+    await call();
+    const where = vi.mocked(prisma.dataset.findMany).mock.calls[1][0]
+      ?.where as { OR: Prisma.DatasetWhereInput[] };
+    const [grace] = where.OR;
+
+    expect(Object.keys(grace)).toEqual(["createdAt"]);
+    const cutoff = (grace.createdAt as { lt: Date }).lt.getTime();
+    expect(Date.now() - cutoff).toBeGreaterThanOrEqual(30 * 24 * 60 * 60 * 1000);
+    expect(Date.now() - cutoff).toBeLessThan(30 * 24 * 60 * 60 * 1000 + 60_000);
   });
 
   it("skips the delete when nothing is stale", async () => {
