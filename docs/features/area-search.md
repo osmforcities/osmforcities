@@ -30,7 +30,7 @@ The implementation is split into a server library, an API route and a React hook
 
 ## Usage
 
-The nav search (`src/components/nav-search.tsx`) reads the cache only while the user types. Enter, or the "Search for" row, runs the full search. On selection, the result `id` (the OSM relation ID) leads to `/area/{id}`.
+The nav search (`src/components/nav-search.tsx`) reads the cache only while the user types. A cached term opens its results. Otherwise no dropdown opens: Enter, or the Search button in the field, runs the full search, and the dropdown then shows the loading row, the results, no results or the error. On selection, the result `id` (the OSM relation ID) leads to `/area/{id}`.
 
 ## Area Page Integration
 
