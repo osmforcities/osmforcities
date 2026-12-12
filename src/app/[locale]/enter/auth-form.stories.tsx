@@ -129,3 +129,44 @@ export const SendsReturnPath: Story = {
     });
   },
 };
+
+const withErrorParam = (code: string) => () => {
+  setCookie('returning+user@example.com');
+  const original = window.location.href;
+  const url = new URL(original);
+  url.searchParams.set('error', code);
+  window.history.replaceState(null, '', url);
+  return () => {
+    clearCookie();
+    window.history.replaceState(null, '', original);
+  };
+};
+
+export const ExplainsExpiredLink: Story = {
+  beforeEach: withErrorParam('invalid-or-expired-token'),
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(
+        'This sign-in link is invalid or has expired. Enter your email to get a new one.',
+      ),
+    ).toBeInTheDocument();
+    await expect(canvas.getByDisplayValue('returning+user@example.com')).toBeInTheDocument();
+  },
+};
+
+export const ExplainsFailedLink: Story = {
+  beforeEach: withErrorParam('verification-failed'),
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText('Sign-in with this link failed. Enter your email to get a new one.'),
+    ).toBeInTheDocument();
+  },
+};
+
+export const IgnoresUnknownError: Story = {
+  beforeEach: withErrorParam('something-else'),
+  play: async ({ canvas }) => {
+    await canvas.findByDisplayValue('returning+user@example.com');
+    await expect(canvas.queryByText(/sign-in link|this link failed/)).not.toBeInTheDocument();
+  },
+};

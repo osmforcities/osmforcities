@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     const token = searchParams.get("token");
 
     if (!token) {
-      return NextResponse.redirect(new URL("/?error=invalid-token", baseUrl));
+      return NextResponse.redirect(new URL("/enter?error=invalid-token", baseUrl));
     }
 
     // Not consumed here: signIn consumes it in the provider
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
 
     if (!verificationResult || !verificationResult.user) {
       return NextResponse.redirect(
-        new URL("/?error=invalid-or-expired-token", baseUrl)
+        new URL("/enter?error=invalid-or-expired-token", baseUrl)
       );
     }
 
@@ -41,9 +41,8 @@ export async function GET(request: NextRequest) {
     const returnTo = safeReturnPath(searchParams.get("returnTo"));
     return NextResponse.redirect(new URL(returnTo, baseUrl));
   } catch {
-    // Use baseUrl for error redirect as well
     return NextResponse.redirect(
-      new URL("/?error=verification-failed", baseUrl)
+      new URL("/enter?error=verification-failed", baseUrl)
     );
   }
 }

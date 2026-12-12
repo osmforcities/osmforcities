@@ -226,6 +226,8 @@
     "tooManyRequests": "Demasiadas solicitudes de inicio de sesión para este email. Inténtalo de nuevo más tarde.",
     "invalidEmail": "Introduce una dirección de email válida.",
     "genericError": "Algo salió mal. Inténtalo de nuevo.",
+    "linkInvalid": "Este enlace para iniciar sesión no es válido o ya expiró. Introduce tu email para recibir uno nuevo.",
+    "linkFailed": "No se pudo iniciar sesión con este enlace. Introduce tu email para recibir uno nuevo.",
     "rememberEmail": "Recordar mi email en este dispositivo, lo que <link>usa una cookie</link>",
     "emailPlaceholder": "Email",
     "sending": "Enviando...",

@@ -58,14 +58,21 @@ describe("GET /api/auth/verify", () => {
   it("keeps the expired-link error and ignores the return path", async () => {
     vi.mocked(findTokenUser).mockResolvedValue(null as never);
     expect(await verify("token=old&returnTo=%2Fen%2Fdashboard")).toBe(
-      "http://localhost:3000/?error=invalid-or-expired-token"
+      "http://localhost:3000/enter?error=invalid-or-expired-token"
     );
     expect(signIn).not.toHaveBeenCalled();
   });
 
+  it("sends a failed sign-in to the enter page", async () => {
+    vi.mocked(signIn).mockRejectedValue(new Error("boom"));
+    expect(await verify("token=tok")).toBe(
+      "http://localhost:3000/enter?error=verification-failed"
+    );
+  });
+
   it("keeps the missing-token error", async () => {
     expect(await verify("returnTo=%2Fen%2Fdashboard")).toBe(
-      "http://localhost:3000/?error=invalid-token"
+      "http://localhost:3000/enter?error=invalid-token"
     );
   });
 });
