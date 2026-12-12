@@ -293,7 +293,8 @@
     "searchHint": "Elige primero un área y luego busca sus conjuntos de datos.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitante} other {{count, number, ::compact-short .#} habitantes}}",
     "clearSearch": "Limpiar búsqueda",
-    "searchFor": "Buscar <strong>{term}</strong>"
+    "searchButton": "Buscar",
+    "pressEnterToSearch": "Presiona Enter para buscar."
   },
   "AddressTypes": {
     "city": "Ciudad",
