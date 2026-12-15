@@ -8,6 +8,7 @@ import type { Dataset } from "@prisma/client";
 import type { TilesState } from "@/schemas/dataset";
 import { AGE_BUCKET_DAYS } from "@/lib/feature-age";
 import { createLogger } from "@/lib/logger";
+import { MINUTE_MS } from "@/lib/time";
 
 const log = createLogger("tiler");
 
@@ -43,7 +44,7 @@ export type TilesColumns = Partial<
 >;
 
 const REQUEST_TIMEOUT_MS = 30_000;
-const DOWNLOAD_TIMEOUT_MS = 10 * 60_000;
+const DOWNLOAD_TIMEOUT_MS = 10 * MINUTE_MS;
 
 // Overpass budgets for over-cap (tiles-only) jobs, in the units the tiler's
 // settings block expects: maxsize in bytes, timeout in seconds.

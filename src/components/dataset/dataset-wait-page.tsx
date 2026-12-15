@@ -13,9 +13,9 @@ import {
 } from "@/lib/constants";
 import type { WaitScreen } from "@/lib/dataset-screen";
 import type { TilesStatus } from "@/types/api";
+import { MINUTE_MS } from "@/lib/time";
 
 const POLL_MS = 4000;
-const MINUTE_MS = 60_000;
 
 /**
  * The stages a person waits through. Counting is the app's own size probe,

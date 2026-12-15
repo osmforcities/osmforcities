@@ -3,6 +3,7 @@ import parisRaw from "./fixtures/nominatim-search-paris.json";
 import saoPauloRaw from "./fixtures/nominatim-search-sao-paulo.json";
 import osascoRaw from "./fixtures/nominatim-search-osasco.json";
 import mexicoRaw from "./fixtures/nominatim-search-mexico.json";
+import { DAY_MS } from "@/lib/time";
 
 type SearchModule = typeof import("@/lib/nominatim-search");
 let searchAreas: SearchModule["searchAreas"];
@@ -114,7 +115,7 @@ describe("searchAreas", () => {
       vi.useFakeTimers();
       const fetchMock = stubFetch(parisRaw);
       await searchAreas("Paris", "en");
-      vi.advanceTimersByTime(24 * 60 * 60 * 1000);
+      vi.advanceTimersByTime(DAY_MS);
       expect(await searchAreas("Paris", "en", { cacheOnly: true })).toBeNull();
       await searchAreas("Paris", "en");
       expect(fetchMock).toHaveBeenCalledTimes(2);

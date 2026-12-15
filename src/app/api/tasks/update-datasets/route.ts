@@ -13,6 +13,7 @@ import {
 } from "@/lib/dataset-catalog-filter";
 import { createLogger } from "@/lib/logger";
 import { withTilesState } from "@/schemas/dataset";
+import { DAY_MS } from "@/lib/time";
 
 const log = createLogger("update-datasets");
 const tilerLog = createLogger("tiler");
@@ -45,7 +46,7 @@ async function deleteUnattendedDatasets(
   tilerConfigured: boolean
 ): Promise<number> {
   const graceCutoff = new Date(
-    Date.now() - CLEANUP_GRACE_DAYS * 24 * 60 * 60 * 1000
+    Date.now() - CLEANUP_GRACE_DAYS * DAY_MS
   );
   const unattended: Prisma.DatasetWhereInput = {
     ...UNCATALOGED_FILTER,

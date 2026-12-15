@@ -21,6 +21,7 @@ import {
 } from "../user-report";
 import { prisma } from "@/lib/db";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
+import { HOUR_MS, DAY_MS } from "@/lib/time";
 
 const mockPrisma = prisma as unknown as {
   user: {
@@ -527,7 +528,7 @@ describe("deadlock scenario", () => {
     cityName: "Sao Paulo",
     area: { name: "Sao Paulo", names: {} },
     stats: {
-      mostRecentElement: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
+      mostRecentElement: new Date(Date.now() - 12 * HOUR_MS).toISOString(),
     },
     template: {
       name: "schools",
@@ -543,7 +544,7 @@ describe("deadlock scenario", () => {
     mockPrisma.user.findFirst.mockResolvedValue(userWithWatches);
     const oldDataset = {
       ...mockDatasetWithChanges,
-      stats: { mostRecentElement: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString() },
+      stats: { mostRecentElement: new Date(Date.now() - 48 * HOUR_MS).toISOString() },
     };
     mockPrisma.dataset.findMany.mockResolvedValue([oldDataset]);
     mockPrisma.user.update.mockResolvedValue(userWithWatches);
@@ -565,7 +566,7 @@ describe("deadlock scenario", () => {
     mockPrisma.user.findFirst.mockResolvedValueOnce(userWithWatches);
     const oldDataset = {
       ...mockDatasetWithChanges,
-      stats: { mostRecentElement: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString() },
+      stats: { mostRecentElement: new Date(Date.now() - 48 * HOUR_MS).toISOString() },
     };
     mockPrisma.dataset.findMany.mockResolvedValueOnce([oldDataset]);
     mockPrisma.user.update.mockResolvedValue(userWithWatches);
@@ -593,7 +594,7 @@ describe("deadlock scenario", () => {
 
     const user23hAgo = {
       ...userWithWatches,
-      lastReportSent: new Date(Date.now() - 23 * 60 * 60 * 1000),
+      lastReportSent: new Date(Date.now() - 23 * HOUR_MS),
     };
     mockPrisma.user.findFirst.mockResolvedValue(user23hAgo);
     mockPrisma.dataset.findMany.mockResolvedValue([mockDatasetWithChanges]);
@@ -609,7 +610,7 @@ describe("deadlock scenario", () => {
     const weeklyUser = {
       ...userWithWatches,
       reportsFrequency: "WEEKLY" as const,
-      lastReportSent: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
+      lastReportSent: new Date(Date.now() - 6 * DAY_MS),
     };
     mockPrisma.user.findFirst.mockResolvedValue(weeklyUser);
     mockPrisma.dataset.findMany.mockResolvedValue([mockDatasetWithChanges]);
@@ -678,7 +679,7 @@ describe("report status tracking helpers", () => {
         templateId: "template-schools",
         cityName: "Sao Paulo",
         area: { name: "Sao Paulo", names: {} },
-        stats: { mostRecentElement: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString() },
+        stats: { mostRecentElement: new Date(Date.now() - 12 * HOUR_MS).toISOString() },
         template: {
           name: "schools",
           description: "Schools and education",

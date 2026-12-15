@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { probeElementCount } from "@/lib/overpass/count-probe";
 import { prisma } from "@/lib/db";
 import { DATASET_CAP_BYTES, OVERPASS_BYTES_PER_ELEMENT_ESTIMATE } from "@/lib/constants";
+import { MINUTE_MS } from "@/lib/time";
 
 vi.mock("@/lib/db", () => ({
   prisma: {
@@ -116,7 +117,7 @@ describe("probeElementCount", () => {
 
   it("probes again once a timeout verdict is past its 30 minutes", async () => {
     findUnique.mockResolvedValue(
-      verdict("timeout", new Date(Date.now() - 31 * 60 * 1000))
+      verdict("timeout", new Date(Date.now() - 31 * MINUTE_MS))
     );
     vi.stubGlobal("fetch", countAnswering(2));
 

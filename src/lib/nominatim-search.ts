@@ -11,6 +11,7 @@ import {
 import { InvalidAreaError } from "@/lib/area-conversion";
 import { nominatimApiUrl, usesPublicNominatim } from "@/lib/nominatim";
 import { getUserAgent } from "@/lib/overpass/transport";
+import { DAY_MS } from "@/lib/time";
 
 const MIN_SEARCH_CHARS = 3;
 const PUBLIC_NOMINATIM_MIN_INTERVAL_MS = 1000;
@@ -22,7 +23,7 @@ const SEARCH_INTERVAL_MS = Math.max(
   usesPublicNominatim() ? PUBLIC_NOMINATIM_MIN_INTERVAL_MS : 0
 );
 const MAX_QUEUE_WAIT_MS = 5000;
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const CACHE_TTL_MS = DAY_MS;
 const CACHE_MAX_ENTRIES = 1000;
 
 let nextSearchAt = 0;

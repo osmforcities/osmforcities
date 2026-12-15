@@ -5,12 +5,13 @@ import { getAreaDetailsById } from "@/lib/nominatim";
 import { mergeAreaNames, toStoredNames } from "@/lib/area-name";
 import { AREA_INFO_TTL_DAYS } from "@/lib/constants";
 import { createLogger } from "@/lib/logger";
+import { DAY_MS } from "@/lib/time";
 
 const logger = createLogger("area-refresh");
 
 export function isAreaInfoStale(refreshedAt: Date | null): boolean {
   if (!refreshedAt) return true;
-  const ttlMs = AREA_INFO_TTL_DAYS * 24 * 60 * 60 * 1000;
+  const ttlMs = AREA_INFO_TTL_DAYS * DAY_MS;
   return Date.now() - refreshedAt.getTime() > ttlMs;
 }
 
