@@ -8,7 +8,7 @@ import type { Dataset } from "@prisma/client";
 import type { TilesState } from "@/schemas/dataset";
 import { AGE_BUCKET_DAYS } from "@/lib/feature-age";
 import { createLogger } from "@/lib/logger";
-import { MINUTE_MS } from "@/lib/time";
+import { SECOND_MS, MINUTE_MS } from "@/lib/time";
 
 const log = createLogger("tiler");
 
@@ -92,7 +92,7 @@ function requireValidJobId(id: string): string {
 
 /** Tiler job ids must match JOB_ID_RE; cuid + epoch does. */
 export function newTileJobId(datasetId: string): string {
-  return `${datasetId}-${Math.floor(Date.now() / 1000)}`;
+  return `${datasetId}-${Math.floor(Date.now() / SECOND_MS)}`;
 }
 
 async function submitTileJob(input: {

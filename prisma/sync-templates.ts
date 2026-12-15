@@ -17,6 +17,7 @@ import { PrismaClient } from "@prisma/client";
 import { DEPRECATION_DAYS } from "../src/lib/constants";
 import { AVAILABLE_LOCALES } from "../src/i18n/constants";
 import { formatCatalogErrors, loadCatalog, type CatalogCategory } from "./lib/template-catalog";
+import { DAY_MS } from "../src/lib/time";
 
 const prisma = new PrismaClient();
 
@@ -65,7 +66,7 @@ async function main() {
   // Mark templates for deprecation
   if (toDeprecate.length > 0) {
     const deprecationDate = new Date(
-      Date.now() + DEPRECATION_DAYS * 24 * 60 * 60 * 1000
+      Date.now() + DEPRECATION_DAYS * DAY_MS
     );
     await prisma.template.updateMany({
       where: { id: { in: toDeprecate.map((t) => t.id) } },

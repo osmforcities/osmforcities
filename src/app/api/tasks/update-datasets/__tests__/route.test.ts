@@ -62,7 +62,6 @@ const dataset = {
 
 const ELEMENT_COUNT = 60_000;
 const CLEANUP_GRACE_MS = 30 * DAY_MS;
-const ROUTE_RUN_TOLERANCE_MS = MINUTE_MS;
 
 const call = () =>
   POST(
@@ -313,7 +312,7 @@ describe("POST /api/tasks/update-datasets", () => {
     const cutoff = (grace.createdAt as { lt: Date }).lt.getTime();
     const cutoffAge = Date.now() - cutoff;
     expect(cutoffAge).toBeGreaterThanOrEqual(CLEANUP_GRACE_MS);
-    expect(cutoffAge).toBeLessThan(CLEANUP_GRACE_MS + ROUTE_RUN_TOLERANCE_MS);
+    expect(cutoffAge).toBeLessThan(CLEANUP_GRACE_MS + MINUTE_MS);
   });
 
   it("skips the delete when nothing is stale", async () => {

@@ -8,6 +8,7 @@ import {
   TestUser,
 } from "../utils/auth";
 import { AMSTERDAM, mockTilerControl, OVER_CAP_COUNT } from "../utils/tiler";
+import { MINUTE_MS } from "../../src/lib/time";
 
 const TEMPLATE_ID = "parks";
 // PMTiles v3 header: magic "PMTiles", then the spec version byte
@@ -22,7 +23,7 @@ test.describe("Real tiler smoke", () => {
     process.env.PMTILER_SMOKE !== "1",
     "Opt-in: PMTILER_SMOKE=1 with an overpass-pmtiler checkout at PMTILER_DIR"
   );
-  test.setTimeout(3 * 60 * 1000);
+  test.setTimeout(3 * MINUTE_MS);
 
   const prisma = new PrismaClient();
   let user: TestUser;
@@ -53,7 +54,7 @@ test.describe("Real tiler smoke", () => {
       (response) =>
         response.url().includes("/api/tiles/") &&
         response.url().endsWith(".pmtiles"),
-      { timeout: 2 * 60 * 1000 }
+      { timeout: 2 * MINUTE_MS }
     );
     await page.goto(`/en/area/${AMSTERDAM}/dataset/${TEMPLATE_ID}`);
 

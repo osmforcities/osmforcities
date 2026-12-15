@@ -15,11 +15,11 @@ import {
   runCronCycle,
   waitPastJobSecond,
 } from "../utils/tiler";
+import { MINUTE_MS } from "../../src/lib/time";
 
 // Same template as create.spec: tests run one at a time and each cleans up
 // its dataset
 const TEMPLATE_ID = "fountains";
-const MINUTE_MS = 60 * 1000;
 
 test.describe("Tiler failure handling", () => {
   const prisma = new PrismaClient();

@@ -10,6 +10,7 @@ import {
   setupAuthenticationWithLogin,
   type TestUser,
 } from "./utils/auth";
+import { DAY_MS } from "../src/lib/time";
 
 test.describe("Template Deprecation", () => {
   test.describe.configure({ mode: "serial" });
@@ -49,7 +50,7 @@ test.describe("Template Deprecation", () => {
           category: { connect: { id: testCategory.id } },
           tags: ["amenity"],
           isActive: true,
-          deprecatesAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          deprecatesAt: new Date(Date.now() + 30 * DAY_MS),
         },
       });
 
@@ -93,7 +94,7 @@ test.describe("Template Deprecation", () => {
           ...base,
           id: "test-replaced",
           name: "Replaced Template",
-          deprecatesAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          deprecatesAt: new Date(Date.now() + 30 * DAY_MS),
           replacedBy: { connect: { id: "test-replacement" } },
         },
       });

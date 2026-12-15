@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { Feature } from "geojson";
 import { AGE_TS_KEY, ageStep, featureTs, bakeClockS } from "../feature-age";
+import { SECOND_MS } from "@/lib/time";
 
 const DAY_S = 86_400;
 const NOW_S = 1_700_000_000;
@@ -63,8 +64,8 @@ describe("ageStep", () => {
 describe("bakeClockS", () => {
   it("reads the Bake time in epoch seconds, as a Date or a cached ISO string", () => {
     const iso = "2026-11-29T12:00:00.000Z";
-    expect(bakeClockS(new Date(iso))).toBe(Date.parse(iso) / 1000);
-    expect(bakeClockS(iso)).toBe(Date.parse(iso) / 1000);
+    expect(bakeClockS(new Date(iso))).toBe(Date.parse(iso) / SECOND_MS);
+    expect(bakeClockS(iso)).toBe(Date.parse(iso) / SECOND_MS);
   });
 
   it("is null before the first Bake lands", () => {
@@ -75,7 +76,7 @@ describe("bakeClockS", () => {
 
 describe("featureTs", () => {
   const EDITED_ISO = "2024-06-15T10:30:00Z";
-  const EDITED_S = Date.parse(EDITED_ISO) / 1000;
+  const EDITED_S = Date.parse(EDITED_ISO) / SECOND_MS;
   const withProps = (properties: Record<string, unknown>): Feature => ({
     type: "Feature",
     geometry: { type: "Point", coordinates: [0, 0] },

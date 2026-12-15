@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
+import { SECOND_MS } from "../../src/lib/time";
 
 export const AMSTERDAM = 271110;
 // Over the 25 MB cap at 500 B per element
@@ -41,7 +42,7 @@ export async function runCronCycle(page: Page) {
 export async function waitPastJobSecond(jobId: string) {
   const submittedAt = Number(jobId.split("-").pop());
   await expect
-    .poll(() => Math.floor(Date.now() / 1000))
+    .poll(() => Math.floor(Date.now() / SECOND_MS))
     .toBeGreaterThan(submittedAt);
 }
 

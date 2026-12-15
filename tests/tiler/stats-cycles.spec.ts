@@ -15,11 +15,12 @@ import {
   waitPastJobSecond,
 } from "../utils/tiler";
 import fixtureStats from "../../src/lib/mocks/tiler/stats.json";
+import { HOUR_MS } from "../../src/lib/time";
 
 const TEMPLATE_ID = "luggage-lockers";
 const PAGE = `/en/area/${AMSTERDAM}/dataset/${TEMPLATE_ID}`;
 // Past the daily refresh cadence, so the next tick refreshes the dataset
-const MORE_THAN_A_DAY_MS = 25 * 60 * 60 * 1000;
+const MORE_THAN_A_DAY_MS = 25 * HOUR_MS;
 
 type Bake = {
   features: number;

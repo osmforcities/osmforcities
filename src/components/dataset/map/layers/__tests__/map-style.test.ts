@@ -12,8 +12,9 @@ import {
   pointLook,
   polygonOutline,
 } from "../map-style";
+import { SECOND_MS } from "@/lib/time";
 
-const BAKE_S = Date.parse("2026-11-29T12:00:00Z") / 1000;
+const BAKE_S = Date.parse("2026-11-29T12:00:00Z") / SECOND_MS;
 
 const knobs = DEFAULT_STYLE_KNOBS;
 const fadedByAge = (full: number) =>
