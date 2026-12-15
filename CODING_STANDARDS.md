@@ -61,7 +61,7 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 
 ## Durations
 
-- Durations in milliseconds use the constants in `src/lib/time.ts` (`30 * DAY_MS`, `5 * MINUTE_MS`), not inline arithmetic like `24 * 60 * 60 * 1000` or `60_000`. Exceptions: values Next needs as literals (`export const revalidate`) and values in seconds (cookie `maxAge`, `Cache-Control`).
+- Durations in milliseconds use the constants in `src/lib/time.ts` (`30 * DAY_MS`, `5 * MINUTE_MS`), not inline arithmetic like `24 * 60 * 60 * 1000` or `60_000`. Exceptions: values Next needs as literals (`export const revalidate`), values in seconds (cookie `maxAge`, `Cache-Control`), and a named `*_MS` constant set to a plain literal (`REQUEST_TIMEOUT_MS = 30_000`).
 
 ## Comments
 

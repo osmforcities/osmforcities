@@ -43,6 +43,6 @@ export function useAreaSearch({
     enabled,
     staleTime: 5 * MINUTE_MS,
     retry: (failureCount, error) => failureCount < 1 && retryAfterMs(error) !== null,
-    retryDelay: (_, error) => retryAfterMs(error) ?? 1000,
+    retryDelay: (_, error) => retryAfterMs(error) ?? SECOND_MS,
   });
 }
