@@ -15,13 +15,11 @@ import {
   OVER_CAP_COUNT,
   runCronCycle,
   waitPastJobSecond,
+  MORE_THAN_A_DAY_MS,
 } from "../utils/tiler";
-import { HOUR_MS } from "../../src/lib/time";
 
 const TEMPLATE_ID = "clocks";
 const PAGE = `/en/area/${AMSTERDAM}/dataset/${TEMPLATE_ID}`;
-// Past the daily refresh cadence, so the next tick refreshes the dataset
-const MORE_THAN_A_DAY_MS = 25 * HOUR_MS;
 const syncButton = (page: Page) =>
   page.getByTitle("Sync with the latest OpenStreetMap data");
 
