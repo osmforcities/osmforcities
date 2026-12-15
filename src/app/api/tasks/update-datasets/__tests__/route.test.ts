@@ -49,7 +49,6 @@ import {
   CATALOG_FILTER,
   UNCATALOGED_FILTER,
 } from "@/lib/dataset-catalog-filter";
-import { NOT_TOO_LARGE } from "@/lib/dataset-retry";
 
 const dataset = {
   id: "ds-1",
@@ -61,6 +60,7 @@ const dataset = {
 };
 
 const ELEMENT_COUNT = 60_000;
+const CLEANUP_GRACE_MS = 30 * 24 * 60 * 60 * 1000;
 
 const call = () =>
   POST(
@@ -301,19 +301,16 @@ describe("POST /api/tasks/update-datasets", () => {
       ...UNCATALOGED_FILTER,
       OR: [
         { createdAt: { lt: expect.any(Date) } },
-        {
-          tilesServedJobId: null,
-          AND: [NOT_TOO_LARGE],
-          OR: [
-            { tilesState: "failed" },
-            { tilesState: null, dataCount: { gt: 0 } },
-          ],
-        },
+        { tilesServedJobId: null, tilesState: null, dataCount: { gt: 0 } },
       ],
     });
     expect(prisma.dataset.deleteMany).toHaveBeenCalledWith({
       where: { id: { in: ["no-map-1"] }, ...cleanupWhere },
     });
+    const [grace] = cleanupWhere.OR as Prisma.DatasetWhereInput[];
+    const cutoff = (grace.createdAt as { lt: Date }).lt.getTime();
+    expect(Date.now() - cutoff).toBeGreaterThanOrEqual(CLEANUP_GRACE_MS);
+    expect(Date.now() - cutoff).toBeLessThan(CLEANUP_GRACE_MS + 60_000);
   });
 
   it("skips the delete when nothing is stale", async () => {
