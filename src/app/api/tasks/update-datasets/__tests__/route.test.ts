@@ -60,6 +60,7 @@ const dataset = {
 };
 
 const ELEMENT_COUNT = 60_000;
+const CLEANUP_GRACE_MS = 30 * 24 * 60 * 60 * 1000;
 
 const call = () =>
   POST(
@@ -308,8 +309,8 @@ describe("POST /api/tasks/update-datasets", () => {
     });
     const [grace] = cleanupWhere.OR as Prisma.DatasetWhereInput[];
     const cutoff = (grace.createdAt as { lt: Date }).lt.getTime();
-    expect(Date.now() - cutoff).toBeGreaterThanOrEqual(30 * 24 * 60 * 60 * 1000);
-    expect(Date.now() - cutoff).toBeLessThan(30 * 24 * 60 * 60 * 1000 + 60_000);
+    expect(Date.now() - cutoff).toBeGreaterThanOrEqual(CLEANUP_GRACE_MS);
+    expect(Date.now() - cutoff).toBeLessThan(CLEANUP_GRACE_MS + 60_000);
   });
 
   it("skips the delete when nothing is stale", async () => {
