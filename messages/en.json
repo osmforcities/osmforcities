@@ -226,6 +226,8 @@
     "tooManyRequests": "Too many sign-in requests for this email. Try again later.",
     "invalidEmail": "Enter a valid email address.",
     "genericError": "Something went wrong. Try again.",
+    "linkInvalid": "This sign-in link is invalid or has expired. Enter your email to get a new one.",
+    "linkFailed": "Sign-in with this link failed. Enter your email to get a new one.",
     "rememberEmail": "Remember my email on this device, which <link>uses a cookie</link>",
     "emailPlaceholder": "Email",
     "sending": "Sending...",

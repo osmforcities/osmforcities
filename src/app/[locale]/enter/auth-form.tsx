@@ -24,6 +24,17 @@ function readReturnTo(): string | undefined {
   return new URLSearchParams(window.location.search).get("returnTo") ?? undefined;
 }
 
+const LINK_ERROR_KEYS = {
+  "invalid-token": "linkInvalid",
+  "invalid-or-expired-token": "linkInvalid",
+  "verification-failed": "linkFailed",
+} as const;
+
+function readLinkErrorKey() {
+  const code = new URLSearchParams(window.location.search).get("error");
+  return LINK_ERROR_KEYS[code as keyof typeof LINK_ERROR_KEYS];
+}
+
 export default function AuthForm() {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -40,7 +51,9 @@ export default function AuthForm() {
       setEmail((typed) => typed || lastEmail);
       setRemember(true);
     }
-  }, []);
+    const linkErrorKey = readLinkErrorKey();
+    if (linkErrorKey) setError(t(linkErrorKey));
+  }, [t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,7 +112,9 @@ export default function AuthForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 rounded text-red-700 dark:text-red-300 text-sm">
+        <div
+          role="alert"
+          className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 rounded text-red-700 dark:text-red-300 text-sm">
           {error}
         </div>
       )}

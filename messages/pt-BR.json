@@ -226,6 +226,8 @@
     "tooManyRequests": "Muitas solicitações de login para este email. Tente novamente mais tarde.",
     "invalidEmail": "Informe um endereço de email válido.",
     "genericError": "Algo deu errado. Tente novamente.",
+    "linkInvalid": "Este link de acesso é inválido ou expirou. Informe seu email para receber um novo.",
+    "linkFailed": "Não foi possível entrar com este link. Informe seu email para receber um novo.",
     "rememberEmail": "Lembrar meu email neste dispositivo, o que <link>usa um cookie</link>",
     "emailPlaceholder": "Email",
     "sending": "Enviando...",
