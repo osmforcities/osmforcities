@@ -418,7 +418,7 @@ describe("user-report email generation", () => {
       const result = await generateNextUserReport();
 
       expect(result?.emailContent.html).toContain("This dataset will be deleted after November 10, 2026.");
-      expect(result?.emailContent.subject).toBe("1 saved dataset will be deleted");
+      expect(result?.emailContent.subject).toBe("1 dataset you follow will be deleted");
       expect(result?.reportData.latestChangeDate).toBeNull();
     });
 

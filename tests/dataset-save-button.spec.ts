@@ -308,7 +308,7 @@ test.describe("Dataset Save Button", () => {
     // Inline message should be shown with link to dashboard
     const message = page.getByTestId("save-limit-message");
     await expect(message).toBeVisible();
-    await expect(message).toContainText(/save up to \d+ datasets/i);
+    await expect(message).toContainText(/follow up to \d+ datasets/i);
     const dashboardLink = message.getByRole("link", { name: /dashboard/i });
     await expect(dashboardLink).toBeVisible();
     await expect(dashboardLink).toHaveAttribute("href", /\/dashboard$/);

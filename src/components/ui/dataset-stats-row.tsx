@@ -1,4 +1,4 @@
-import { MapPin, Users, Pencil, Bookmark } from "lucide-react";
+import { MapPin, Users, Pencil, Bell } from "lucide-react";
 import { formatCompactNumber } from "@/lib/dataset-stats";
 import { useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,7 @@ export type DatasetStat = {
 function getStatIcon(type: StatType) {
   if (type === "contributors") return Users;
   if (type === "lastEdited") return Pencil;
-  if (type === "savedBy") return Bookmark;
+  if (type === "savedBy") return Bell;
   return MapPin;
 }
 

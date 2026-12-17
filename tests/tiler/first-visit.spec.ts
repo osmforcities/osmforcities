@@ -47,7 +47,7 @@ test.describe("First visit to a dataset on the tiles-only lane", () => {
     const counting = countingWaitPage(page);
     await expect(counting).toContainText("Checking the data size");
     await counting
-      .getByRole("button", { name: /Save it and get an email when it's ready/ })
+      .getByRole("button", { name: /Follow it and get an email when it's ready/ })
       .click();
     await expect(page.getByRole("status")).toContainText(CONFIRMED);
 

@@ -17,7 +17,7 @@ export const Member: Story = {
     const nav = canvas.getByRole("navigation", { name: "Dashboard" });
     await expect(nav).toBeInTheDocument();
     await expect(canvas.getAllByRole("link")).toHaveLength(1);
-    await expect(canvas.getByRole("link", { name: /^Saved/ })).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByRole("link", { name: /^Following/ })).toHaveAttribute("aria-current", "page");
   },
 };
 
@@ -26,7 +26,7 @@ export const AdminOnUsers: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole("link")).toHaveLength(4);
     await expect(canvas.getByRole("link", { name: /^Users/ })).toHaveAttribute("aria-current", "page");
-    await expect(canvas.getByRole("link", { name: /^Saved/ })).not.toHaveAttribute("aria-current");
+    await expect(canvas.getByRole("link", { name: /^Following/ })).not.toHaveAttribute("aria-current");
     await expect(canvas.getByRole("link", { name: /^Templates/ })).toHaveAttribute("href", "/en/templates");
   },
 };

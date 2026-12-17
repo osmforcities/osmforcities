@@ -250,7 +250,7 @@ test.describe("Dashboard Tab Navigation", () => {
 
       const nav = page.getByRole("navigation", { name: "Dashboard" });
       await expect(nav).toBeVisible();
-      await expect(nav.getByRole("link", { name: /^Saved/ })).toHaveAttribute("aria-current", "page");
+      await expect(nav.getByRole("link", { name: /^Following/ })).toHaveAttribute("aria-current", "page");
       await expect(nav.getByRole("link", { name: /^Users/ })).not.toHaveAttribute("aria-current");
       await expect(nav.getByRole("link", { name: /^Templates/ })).not.toHaveAttribute("aria-current");
     });

@@ -42,7 +42,7 @@ export const AlreadySaved: Story = {
 export const SavedWithoutEmail: Story = {
   args: { saved: true, notify: false },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("status")).toHaveTextContent(/^Saved$/);
+    await expect(canvas.getByRole("status")).toHaveTextContent(/^Following$/);
   },
 };
 
@@ -50,18 +50,18 @@ export const SavedWithoutEmail: Story = {
 export const SavedThenUnsave: Story = {
   args: { saved: true, onSave: fn(), onUnsave: fn() },
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Unsave" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Unfollow" }));
     await expect(args.onUnsave).toHaveBeenCalled();
     await expect(
       await canvas.findByRole("button", {
-        name: /Save it and get an email when it's ready/,
+        name: /Follow it and get an email when it's ready/,
       })
     ).toBeInTheDocument();
     await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
   },
 };
 
-/** A failed unsave keeps the confirmation so Unsave can be pressed again. */
+/** A failed unsave keeps the confirmation so Unfollow can be pressed again. */
 export const UnsaveFails: Story = {
   args: {
     saved: true,
@@ -70,9 +70,9 @@ export const UnsaveFails: Story = {
     }),
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Unsave" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Unfollow" }));
     await expect(canvas.getByRole("status")).toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Unsave" })).toBeEnabled();
+    await expect(canvas.getByRole("button", { name: "Unfollow" })).toBeEnabled();
   },
 };
 
@@ -82,7 +82,7 @@ export const IfAvailable: Story = {
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("button", {
-        name: /Save it and get an email if it becomes available/,
+        name: /Follow it and get an email if it becomes available/,
       })
     ).toBeInTheDocument();
   },
@@ -119,7 +119,7 @@ export const IfMapped: Story = {
   args: { offer: "mapped", onSave: fn() },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("button", { name: /Save it and get an email if it gets mapped/ })
+      canvas.getByRole("button", { name: /Follow it and get an email if it gets mapped/ })
     ).toBeInTheDocument();
   },
 };
@@ -129,7 +129,7 @@ export const BeforeDatasetExists: Story = {
   args: { disabled: true, onSave: fn() },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("button", { name: /Save it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: /Follow it and get an email when it's ready/ })
     ).toBeDisabled();
   },
 };

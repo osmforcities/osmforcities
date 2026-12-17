@@ -6,8 +6,8 @@ import { Link } from "@/components/ui/link";
 import {
   Download,
   RefreshCw,
-  Bookmark,
-  BookmarkCheck,
+  Bell,
+  BellRing,
   Share2,
   Check,
   Star,
@@ -68,7 +68,7 @@ export function DatasetActionsSection({
     dataset.canSave === false
       ? { text: t("signInToSave"), title: t("signInToSave") }
       : isSaved
-        ? { text: t("unsave"), title: t("unsaveTooltip") }
+        ? { text: t("savedTitle"), title: t("unsaveTooltip") }
         : atLimit
           ? { text: t("saveLimitReached"), title: t("saveLimitReached") }
           : { text: t("save"), title: t("saveTooltip") };
@@ -180,9 +180,9 @@ export function DatasetActionsSection({
         data-testid={isSaved ? "dataset-unsave-button" : "dataset-save-button"}
       >
         {isSaved ? (
-          <BookmarkCheck className="h-4 w-4" />
+          <BellRing className="h-4 w-4" />
         ) : (
-          <Bookmark className="h-4 w-4" />
+          <Bell className="h-4 w-4" />
         )}
         {saveLabel.text}
       </Button>
