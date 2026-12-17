@@ -271,6 +271,11 @@
     "noSearchResultsHint": "Prueba otra palabra o revisa la ortografía.",
     "clearSearch": "Borrar búsqueda"
   },
+  "AreaSignIn": {
+    "title": "Inicia sesión para cargar esta área",
+    "description": "El nombre y los detalles de esta área todavía no están cargados. Se cargan desde OpenStreetMap después de que inicies sesión.",
+    "continueWithEmail": "Continuar con email"
+  },
   "AreaFacts": {
     "capitalCity": "Capital",
     "population": "Pob. {count, number, ::compact-short .#}",

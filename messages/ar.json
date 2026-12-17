@@ -271,6 +271,11 @@
     "noSearchResultsHint": "جرّب كلمة أخرى أو تحقق من الإملاء.",
     "clearSearch": "مسح البحث"
   },
+  "AreaSignIn": {
+    "title": "سجّل الدخول لتحميل هذه المنطقة",
+    "description": "لم يُحمَّل اسم هذه المنطقة وتفاصيلها بعد. تُحمَّل من OpenStreetMap بعد تسجيل دخولك.",
+    "continueWithEmail": "المتابعة بالبريد الإلكتروني"
+  },
   "AreaFacts": {
     "capitalCity": "عاصمة",
     "population": "عدد السكان {count, number, ::compact-short .#}",

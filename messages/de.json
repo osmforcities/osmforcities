@@ -271,6 +271,11 @@
     "noSearchResultsHint": "Probier ein anderes Wort oder prüf die Schreibweise.",
     "clearSearch": "Suche löschen"
   },
+  "AreaSignIn": {
+    "title": "Zum Laden dieses Gebiets anmelden",
+    "description": "Name und Angaben zu diesem Gebiet sind noch nicht geladen. Sie werden nach deiner Anmeldung aus OpenStreetMap geladen.",
+    "continueWithEmail": "Mit E-Mail fortfahren"
+  },
   "AreaFacts": {
     "capitalCity": "Hauptstadt",
     "population": "Einw. {count, number, ::compact-short .#}",

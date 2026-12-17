@@ -271,6 +271,11 @@
     "noSearchResultsHint": "换个词试试，或检查拼写。",
     "clearSearch": "清除搜索"
   },
+  "AreaSignIn": {
+    "title": "登录后加载此区域",
+    "description": "此区域的名称和详情尚未加载。登录后将从 OpenStreetMap 加载。",
+    "continueWithEmail": "使用电子邮件继续"
+  },
   "AreaFacts": {
     "capitalCity": "首都",
     "population": "人口{count, number, ::compact-short .#}",
