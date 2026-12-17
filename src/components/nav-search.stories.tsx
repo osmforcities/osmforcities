@@ -139,6 +139,19 @@ export const TypingNotCachedThenEnter: Story = {
   },
 };
 
+/** Two Chinese characters are enough to search, one is not. */
+export const TwoChineseCharactersSearch: Story = {
+  beforeEach: stubAreaSearch({ cached: null }),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
+    await userEvent.keyboard("巴");
+    await expect(canvas.queryByRole("button", { name: "Search" })).toBeNull();
+    await userEvent.keyboard("黎");
+    await cacheChecked();
+    await expect(canvas.getByRole("button", { name: "Search" })).toBeVisible();
+  },
+};
+
 /** The Search button runs the search and leaves focus in the input. */
 export const ClickSearchButton: Story = {
   beforeEach: stubAreaSearch({ cached: null }),

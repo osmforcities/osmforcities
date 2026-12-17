@@ -88,6 +88,19 @@ describe("resolveAreaName", () => {
     expect(resolveAreaName(a, "pt-BR")).toBe("São Paulo BR");
   });
 
+  it("maps zh-CN to the zh tag when there is no zh-Hans", () => {
+    const a = { name: "上海市", names: { default: "上海市", en: "Shanghai", zh: "上海" } };
+    expect(resolveAreaName(a, "zh-CN")).toBe("上海");
+  });
+
+  it("prefers zh-Hans over zh-Hant for zh-CN", () => {
+    const a = {
+      name: "臺北市",
+      names: { default: "臺北市", en: "Taipei", "zh-Hant": "臺北市", "zh-Hans": "台北市" },
+    };
+    expect(resolveAreaName(a, "zh-CN")).toBe("台北市");
+  });
+
   it("falls back to English when the locale has no tag", () => {
     expect(resolveAreaName(area, "es")).toBe("Tokyo");
   });

@@ -16,6 +16,7 @@ import { Search, X } from "lucide-react";
 import { useAreaSearch } from "@/hooks/useAreaSearch";
 import type { AreaSearchResult as AreaSearchResultData } from "@/lib/area-search";
 import { AreaSearchResult } from "@/components/area-search-result";
+import { isSearchableTerm, minSearchChars } from "@/lib/search-term";
 
 type SearchResultItem = AreaSearchResultData | SpecialSearchItem;
 
@@ -32,7 +33,6 @@ type SpecialSearchItem = {
   country: undefined;
 };
 
-const MIN_SEARCH_CHARS = 3;
 const NO_AREAS: AreaSearchResultData[] = [];
 
 const createSpecialSearchItem = (
@@ -85,7 +85,7 @@ function NavSearch() {
       clearTimeout(searchTimeoutRef.current);
     }
 
-    if (term.length >= MIN_SEARCH_CHARS) {
+    if (isSearchableTerm(term)) {
       searchTimeoutRef.current = setTimeout(() => {
         setDebouncedSearchTerm(term);
       }, 500);
@@ -105,11 +105,11 @@ function NavSearch() {
     searchTerm: debouncedSearchTerm,
     language: locale,
     cacheOnly,
-    enabled: debouncedSearchTerm.length >= MIN_SEARCH_CHARS,
+    enabled: isSearchableTerm(debouncedSearchTerm),
   });
   const areas = data ?? NO_AREAS;
   const isSearching = isLoading && !cacheOnly;
-  const canSearch = term.length >= MIN_SEARCH_CHARS;
+  const canSearch = isSearchableTerm(term);
 
   const submitSearch = () => {
     if (!canSearch) return;
@@ -120,7 +120,7 @@ function NavSearch() {
   };
 
   const searchResults = useMemo((): SearchResultItem[] => {
-    if (term.length < MIN_SEARCH_CHARS) return [];
+    if (!isSearchableTerm(term)) return [];
     if (isSearching) {
       return [createSpecialSearchItem("loading", t("searching"))];
     }
@@ -136,7 +136,7 @@ function NavSearch() {
     if (term.length === 0) return "";
     if (!canSearch) {
       return t("typeMoreChars", {
-        count: MIN_SEARCH_CHARS - term.length,
+        count: minSearchChars(term) - term.length,
       } as Parameters<typeof t>[1]);
     }
     if (isSearching) return t("searching");
