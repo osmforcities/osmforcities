@@ -560,7 +560,7 @@
       "communityGroups": {
         "category": "社区团体",
         "title": "监测本地服务",
-        "description": "跟踪你所在地区的基本设施和服务，发现不足并为社区需求发声。"
+        "description": "跟踪你所在区域的基本设施和服务，发现不足并为社区需求发声。"
       },
       "publicInstitutions": {
         "category": "公共机构和非政府组织",
@@ -570,7 +570,7 @@
       "residents": {
         "category": "居民",
         "title": "了解本地动态",
-        "description": "关注街区变化，当你所在地区有新服务开放或现有服务搬迁时接收更新。"
+        "description": "关注街区变化，当你所在区域有新服务开放或现有服务搬迁时接收更新。"
       },
       "businesses": {
         "category": "企业",
