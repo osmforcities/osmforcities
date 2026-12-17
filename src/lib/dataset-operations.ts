@@ -28,7 +28,7 @@ export async function getOrCreateDataset(
   areaId: number,
   templateIdentifier: string,
   locale: string,
-  options?: { allowCreate?: boolean }
+  { signedIn = true }: { signedIn?: boolean } = {}
 ): Promise<DatasetCreationResult> {
   const template = await resolveTemplate(templateIdentifier);
   if (!template) {
@@ -46,14 +46,14 @@ export async function getOrCreateDataset(
   let dataset = await getDatasetWithDetails(areaId, template.id, locale);
 
   if (dataset) {
-    void refreshAreaInfoIfStale(dataset.area);
+    if (signedIn) void refreshAreaInfoIfStale(dataset.area);
     return { dataset, wasCreated: false };
   }
 
   // Anonymous visits (public featured pages) must never create datasets,
   // even if the row disappears between the page's featured check and this
   // fetch — the invariant is enforced here, where creation happens
-  if (options?.allowCreate === false) {
+  if (!signedIn) {
     throw new Error(`Dataset not found: ${templateIdentifier}`);
   }
 

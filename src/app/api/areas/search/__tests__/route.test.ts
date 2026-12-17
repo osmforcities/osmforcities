@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { SearchBusyError, searchAreas } from "@/lib/nominatim-search";
 import { GET } from "../route";
 
+vi.mock("@/lib/area-details", () => ({ storeAreaLookups: vi.fn() }));
 vi.mock("@/lib/nominatim-search", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/nominatim-search")>()),
   searchAreas: vi.fn(),

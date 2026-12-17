@@ -271,6 +271,11 @@
     "noSearchResultsHint": "Try another word or check the spelling.",
     "clearSearch": "Clear search"
   },
+  "AreaSignIn": {
+    "title": "Sign in to load this area",
+    "description": "This area's name and details are not loaded yet. They load from OpenStreetMap after you sign in.",
+    "continueWithEmail": "Continue with email"
+  },
   "AreaFacts": {
     "capitalCity": "Capital city",
     "population": "Pop. {count, number, ::compact-short .#}",

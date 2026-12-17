@@ -4,6 +4,13 @@ import saoPauloRaw from "./fixtures/nominatim-search-sao-paulo.json";
 import osascoRaw from "./fixtures/nominatim-search-osasco.json";
 import mexicoRaw from "./fixtures/nominatim-search-mexico.json";
 import { DAY_MS } from "@/lib/time";
+import { fromNominatim } from "@/lib/area-conversion";
+import { NominatimSearchResponseSchema } from "@/schemas/nominatim";
+
+const nominatimLog = vi.hoisted(() => ({ info: vi.fn() }));
+const storeAreaLookups = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/logger", () => ({ createLogger: () => nominatimLog }));
+vi.mock("@/lib/area-details", () => ({ storeAreaLookups }));
 
 type SearchModule = typeof import("@/lib/nominatim-search");
 let searchAreas: SearchModule["searchAreas"];
@@ -28,6 +35,8 @@ describe("searchAreas", () => {
     // Fresh module per test so the slot schedule and cache start empty.
     vi.resetModules();
     ({ searchAreas, SearchBusyError } = await import("@/lib/nominatim-search"));
+    nominatimLog.info.mockClear();
+    storeAreaLookups.mockReset();
   });
 
   afterEach(() => {
@@ -36,7 +45,7 @@ describe("searchAreas", () => {
     vi.unstubAllGlobals();
   });
 
-  it("requests extratags and the locale, with a User-Agent", async () => {
+  it("requests extratags, name translations and the locale, with a User-Agent", async () => {
     const fetchMock = stubFetch([]);
     await searchAreas("  Paris  ", "pt-BR");
 
@@ -44,6 +53,7 @@ describe("searchAreas", () => {
     const url = new URL(requestUrl);
     expect(url.searchParams.get("q")).toBe("Paris");
     expect(url.searchParams.get("extratags")).toBe("1");
+    expect(url.searchParams.get("namedetails")).toBe("1");
     expect(url.searchParams.get("addressdetails")).toBe("1");
     expect(url.searchParams.get("accept-language")).toBe("pt-BR,pt");
     expect(url.searchParams.has("polygon_geojson")).toBe(false);
@@ -87,6 +97,63 @@ describe("searchAreas", () => {
     const fetchMock = stubFetch([]);
     expect(await searchAreas("上", "zh-CN")).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  describe("stored Areas", () => {
+    const parisWithNames = parisRaw.map((result) => ({
+      ...result,
+      namedetails: { name: result.name, "name:pt": "Paris", "name:ja": "パリ" },
+    }));
+
+    it("stores the Areas of a result for the search locale, as a lookup returns them", async () => {
+      stubFetch(parisWithNames);
+
+      await searchAreas("Paris", "pt-BR");
+
+      const commune = NominatimSearchResponseSchema.parse(parisWithNames).find(
+        (result) => result.osm_id === 7444
+      )!;
+      expect(storeAreaLookups).toHaveBeenCalledExactlyOnceWith(
+        [fromNominatim(commune)],
+        "pt-BR"
+      );
+      expect(storeAreaLookups.mock.calls[0][0][0]).toMatchObject({
+        names: { default: "Paris", pt: "Paris", ja: "パリ" },
+        addresstype: "suburb",
+      });
+    });
+
+    it("keeps name translations out of the search results", async () => {
+      stubFetch(parisWithNames);
+
+      const [paris] = (await searchAreas("Paris", "en"))!;
+
+      expect(paris.names).toEqual({});
+      expect(paris.name).toBe("Paris");
+    });
+
+    it("writes nothing for an answer served from the search cache", async () => {
+      stubFetch(parisRaw);
+
+      await searchAreas("Paris", "en");
+      await searchAreas("Paris", "en");
+      await searchAreas("Paris", "en", { cacheOnly: true });
+
+      expect(storeAreaLookups).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("log", () => {
+    it("writes one line of kind search per request, and none for a cached answer", async () => {
+      stubFetch(parisRaw);
+
+      await searchAreas("Paris", "en");
+      await searchAreas("Paris", "en");
+
+      expect(nominatimLog.info).toHaveBeenCalledExactlyOnceWith("Nominatim request", {
+        kind: "search",
+      });
+    });
   });
 
   describe("cache", () => {

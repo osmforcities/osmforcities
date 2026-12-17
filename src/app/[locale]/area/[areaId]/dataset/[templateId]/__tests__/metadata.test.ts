@@ -68,7 +68,12 @@ describe("dataset page metadata", () => {
     expect((await metadataFor()).description).toBe("Mapa de Pharmacies em Lisboa.");
   });
 
-  it("leaves the layout defaults for an unknown template or area", async () => {
+  it("keeps a page whose Area has no stored details out of search indexes", async () => {
+    vi.mocked(getAreaDetails).mockResolvedValue(null);
+    expect(await metadataFor()).toEqual({ robots: { index: false } });
+  });
+
+  it("leaves the layout defaults for an unknown template or an invalid area id", async () => {
     expect(await metadataFor("pharmacies", "-1")).toEqual({});
     expect(getAreaDetails).not.toHaveBeenCalled();
 
@@ -82,10 +87,6 @@ describe("dataset page metadata", () => {
     expect(await metadataFor("not-a-template")).toEqual({});
 
     vi.mocked(resolveTemplate).mockRejectedValue(new Error("db down"));
-    expect(await metadataFor()).toEqual({});
-
-    vi.mocked(resolveTemplate).mockResolvedValue(pharmacies as never);
-    vi.mocked(getAreaDetails).mockResolvedValue(null);
     expect(await metadataFor()).toEqual({});
   });
 });

@@ -183,6 +183,34 @@ describe("getOrCreateDataset — area info refresh", () => {
       existingDatasetRow.area
     );
   });
+
+  it("starts no Area refresh for a signed-out view", async () => {
+    mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
+
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en", {
+      signedIn: false,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(dataset.id).toBe("ds-1");
+    expect(mockRefreshAreaInfoIfStale).not.toHaveBeenCalled();
+  });
+});
+
+describe("getOrCreateDataset — signed-out view of a missing dataset", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("creates nothing and reads no Area", async () => {
+    await expect(
+      getOrCreateDataset(1, "test-template", "en", { signedIn: false })
+    ).rejects.toThrow("Dataset not found: test-template");
+
+    expect(prisma.dataset.create).not.toHaveBeenCalled();
+    expect(prisma.area.findUnique).not.toHaveBeenCalled();
+    expect(mockRefreshAreaInfoIfStale).not.toHaveBeenCalled();
+  });
 });
 
 describe("getOrCreateDataset — creation", () => {

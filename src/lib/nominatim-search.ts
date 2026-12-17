@@ -8,8 +8,14 @@ import {
   toAreaSearchResult,
   type AreaSearchResult,
 } from "@/lib/area-search";
-import { InvalidAreaError } from "@/lib/area-conversion";
-import { nominatimApiUrl, nominatimLanguage, usesPublicNominatim } from "@/lib/nominatim";
+import { InvalidAreaError, fromNominatim } from "@/lib/area-conversion";
+import { storeAreaLookups } from "@/lib/area-details";
+import {
+  logNominatimRequest,
+  nominatimApiUrl,
+  nominatimLanguage,
+  usesPublicNominatim,
+} from "@/lib/nominatim";
 import { getUserAgent } from "@/lib/overpass/transport";
 import { isSearchableTerm } from "@/lib/search-term";
 import { DAY_MS } from "@/lib/time";
@@ -61,15 +67,22 @@ function writeCache(key: string, results: AreaSearchResult[]): void {
   cache.set(key, { results, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
-function toAreaSearchResults(results: NominatimResult[]): AreaSearchResult[] {
+function convertValidAreas<T>(
+  results: NominatimResult[],
+  convert: (result: NominatimResult) => T
+): T[] {
   return results.flatMap((result) => {
     try {
-      return [toAreaSearchResult(result)];
+      return [convert(result)];
     } catch (error) {
       if (error instanceof InvalidAreaError) return [];
       throw error;
     }
   });
+}
+
+function toSearchResultWithoutNameTranslations(result: NominatimResult): AreaSearchResult {
+  return toAreaSearchResult({ ...result, namedetails: undefined });
 }
 
 async function searchAreasWithNominatim(
@@ -81,10 +94,11 @@ async function searchAreasWithNominatim(
   const acceptLanguage = nominatimLanguage(language);
   await waitForSearchSlot(signal);
 
+  logNominatimRequest("search");
   const response = await fetch(
     `${baseUrl}/search?q=${encodeURIComponent(
       searchTerm
-    )}&format=json&addressdetails=1&extratags=1&limit=10&accept-language=${encodeURIComponent(
+    )}&format=json&addressdetails=1&extratags=1&namedetails=1&limit=10&accept-language=${encodeURIComponent(
       acceptLanguage
     )}`,
     {
@@ -123,9 +137,9 @@ export async function searchAreas(
   const cached = readCache(key);
   if (cached || cacheOnly) return cached;
 
-  const results = toAreaSearchResults(
-    await searchAreasWithNominatim(term, language, signal)
-  );
+  const found = await searchAreasWithNominatim(term, language, signal);
+  await storeAreaLookups(convertValidAreas(found, fromNominatim), language);
+  const results = convertValidAreas(found, toSearchResultWithoutNameTranslations);
   writeCache(key, results);
   return results;
 }
