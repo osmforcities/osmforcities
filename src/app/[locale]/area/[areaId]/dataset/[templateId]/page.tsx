@@ -221,9 +221,8 @@ async function AreaTemplateDatasetView({
     let notifyRequested = false;
     let savedCount = 0;
     let saveLimit = MAX_SAVES_PER_USER;
-    let reportsEnabled = true;
     if (session?.user?.id) {
-      const [saveRecord, count, userSaveLimit, reportPreference] = await Promise.all([
+      const [saveRecord, count, userSaveLimit] = await Promise.all([
         prisma.datasetSave.findUnique({
           where: {
             userId_datasetId: {
@@ -234,16 +233,11 @@ async function AreaTemplateDatasetView({
         }),
         prisma.datasetSave.count({ where: { userId: session.user.id } }),
         getSaveLimit(session.user.id),
-        prisma.user.findUnique({
-          where: { id: session.user.id },
-          select: { reportsEnabled: true },
-        }),
       ]);
       isSaved = !!saveRecord;
       notifyRequested = !!saveRecord?.notifyWhenReady;
       savedCount = count;
       saveLimit = userSaveLimit;
-      reportsEnabled = reportPreference?.reportsEnabled ?? true;
     }
 
     // No detail-view tracker: the flip to the map remounts the page and would
@@ -355,7 +349,7 @@ async function AreaTemplateDatasetView({
     return (
       <div className="bg-gray-50 lg:h-[calc(100dvh_-_var(--nav-height))] lg:flex lg:overflow-hidden">
         {trackDetailView}
-        <DatasetInteractiveSection dataset={dataset} boundary={boundary} areaName={areaName} categoryHref={categoryHref} query={summaryProps.query} savedCount={savedCount} saveLimit={saveLimit} reportsEnabled={reportsEnabled} />
+        <DatasetInteractiveSection dataset={dataset} boundary={boundary} areaName={areaName} categoryHref={categoryHref} query={summaryProps.query} savedCount={savedCount} saveLimit={saveLimit} />
       </div>
     );
   } catch (error) {

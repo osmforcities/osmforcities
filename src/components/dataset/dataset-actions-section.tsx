@@ -21,7 +21,6 @@ type DatasetActionsSectionProps = {
   dataset: Dataset;
   savedCount?: number;
   saveLimit?: number;
-  reportsEnabled?: boolean;
   onRefreshed?: (lastChecked: Date) => void;
 };
 
@@ -29,7 +28,6 @@ export function DatasetActionsSection({
   dataset,
   savedCount = 0,
   saveLimit,
-  reportsEnabled: initialReportsEnabled = true,
   onRefreshed,
 }: DatasetActionsSectionProps) {
   const t = useTranslations("DatasetPage");
@@ -39,7 +37,6 @@ export function DatasetActionsSection({
 
   const [isSaved, setIsSaved] = useState(dataset.isSaved || false);
   const [saveCount, setSaveCount] = useState(savedCount);
-  const [reportsEnabled, setReportsEnabled] = useState(initialReportsEnabled);
   const [isRefreshing, setIsRefreshing] = useState(false);
   // Derived from the prop: router.refresh() keeps client state, so a seeded flag would miss the bake landing.
   const [isRebuildQueued, setIsRebuildQueued] = useState(false);
@@ -71,9 +68,7 @@ export function DatasetActionsSection({
     dataset.canSave === false
       ? { text: t("signInToSave"), title: t("signInToSave") }
       : isSaved
-        ? reportsEnabled
-          ? { text: t("followingEmailsOn"), title: t("unsaveTooltip") }
-          : { text: t("followingEmailsOff"), title: t("followingEmailsOffTooltip") }
+        ? { text: t("following"), title: t("unsaveTooltip") }
         : atLimit
           ? { text: t("saveLimitReached"), title: t("saveLimitReached") }
           : { text: t("save"), title: t("saveTooltip") };
@@ -93,7 +88,6 @@ export function DatasetActionsSection({
         if (result.success) {
           setIsSaved(true);
           setSaveCount((c) => c + 1);
-          setReportsEnabled(true);
         } else if (result.error === "save_limit_reached") {
           setSaveCount(saveLimit ?? saveCount);
         } else {

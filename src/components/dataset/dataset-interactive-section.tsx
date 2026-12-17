@@ -26,7 +26,6 @@ type DatasetInteractiveSectionProps = {
   query: string;
   savedCount?: number;
   saveLimit?: number;
-  reportsEnabled?: boolean;
 };
 
 export function DatasetInteractiveSection({
@@ -37,7 +36,6 @@ export function DatasetInteractiveSection({
   query,
   savedCount = 0,
   saveLimit,
-  reportsEnabled,
 }: DatasetInteractiveSectionProps) {
   const [selection, setSelection] = useState<{
     feature: Feature;
@@ -123,7 +121,6 @@ export function DatasetInteractiveSection({
               dataset={dataset}
               savedCount={savedCount}
               saveLimit={saveLimit}
-              reportsEnabled={reportsEnabled}
               onRefreshed={setLastChecked}
             />
           </div>

@@ -107,9 +107,9 @@ const followSucceeds = () => {
   };
 };
 
-/** Following turns report emails back on, so the label can promise them. */
-export const FollowTurnsEmailsOn: Story = {
-  args: { dataset, reportsEnabled: false },
+/** Following always turns emails on, so the label promises them. */
+export const FollowPromisesEmails: Story = {
+  args: { dataset },
   beforeEach: followSucceeds,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
@@ -117,16 +117,6 @@ export const FollowTurnsEmailsOn: Story = {
     );
     await expect(
       await canvas.findByRole("button", { name: "Following, email updates on" })
-    ).toBeInTheDocument();
-  },
-};
-
-/** Emails turned off in Preferences after following: the label says so. */
-export const FollowingWithEmailsOff: Story = {
-  args: { dataset: { ...dataset, isSaved: true }, reportsEnabled: false },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("button", { name: "Following, emails off" })
     ).toBeInTheDocument();
   },
 };
