@@ -11,6 +11,7 @@ People see "Follow" and "Following" wherever the app shows their relationship to
 ## What this means
 
 - UI copy, emails, docs and the glossary say follow, following, followers and unfollow, in every locale.
+- Following keeps the promise: a new follow, or a request for the ready email, turns report emails back on (`reportsEnabled`) for the whole account. The button says when emails were turned off afterwards.
 - Code keeps save for now (`DatasetSave`, `savedBy`, `saveLimit`, `/api/datasets/[id]/save`). [#320] renames identifiers, routes and the Prisma model once the new term has proved out.
 - The analytics events `dataset_save` and `dataset_unsave` never change, so their series stay continuous.
 
