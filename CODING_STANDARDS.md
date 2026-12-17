@@ -59,6 +59,10 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 - Name things with the terms in [docs/glossary.md](docs/glossary.md). Respect its _Avoid_ lists in code, tests, commits and UI copy.
 - Decisions in [docs/adr/](docs/adr/) are binding until superseded. A change that contradicts one says so explicitly.
 
+## Durations
+
+- Durations in milliseconds use the constants in `src/lib/time.ts` (`30 * DAY_MS`, `5 * MINUTE_MS`, `Date.now() / SECOND_MS`), not unit arithmetic like `24 * 60 * 60 * 1000`, `60_000` for a minute or `/ 1000`. Exceptions: values Next needs as literals (`export const revalidate`), values in seconds (cookie `maxAge`, `Cache-Control`), a named `*_MS` constant set to a plain literal (`REQUEST_TIMEOUT_MS = 30_000`), and short timeouts under a minute written as a literal (`{ timeout: 10_000 }`).
+
 ## Comments
 
 Default is no comment. Names, types, tests and ADRs carry meaning; comments rot. Before writing one, classify it:

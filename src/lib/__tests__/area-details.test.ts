@@ -15,9 +15,9 @@ import { AREA_INFO_TTL_DAYS } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { getAreaDetailsById } from "@/lib/nominatim";
 import type { Area } from "@/types/area";
+import { DAY_MS } from "@/lib/time";
 
 const LISBON = 5400890;
-const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = new Date("2026-12-01T12:00:00.000Z");
 
 const lisbonInPortuguese: Area = {

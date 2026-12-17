@@ -6,6 +6,7 @@ import { fillAreaQuery } from "@/lib/overpass/area-query";
 import { prisma } from "@/lib/db";
 import { LARGE_JOB_MAXSIZE_BYTES } from "@/lib/tiler/client";
 import { TIMEOUT_VERDICT_TTL_MINUTES } from "@/lib/constants";
+import { MINUTE_MS } from "@/lib/time";
 
 /** "unknown": Overpass gave up counting, so the tiler decides on over-cap budgets */
 export type ElementCount = number | "unknown";
@@ -32,7 +33,7 @@ async function hasFreshTimeoutVerdict(
   return (
     check?.status === "timeout" &&
     Date.now() - check.checkedAt.getTime() <=
-      TIMEOUT_VERDICT_TTL_MINUTES * 60 * 1000
+      TIMEOUT_VERDICT_TTL_MINUTES * MINUTE_MS
   );
 }
 

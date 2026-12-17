@@ -9,6 +9,7 @@
  */
 
 import type { Feature } from "geojson";
+import { SECOND_MS } from "@/lib/time";
 
 export const AGE_TS_KEY = "_ts";
 
@@ -36,7 +37,7 @@ export function featureTs(feature: Feature): number | undefined {
   const raw = feature.properties?.["@timestamp"];
   if (!raw) return undefined;
   const ms = new Date(raw).getTime();
-  return isNaN(ms) ? undefined : Math.floor(ms / 1000);
+  return isNaN(ms) ? undefined : Math.floor(ms / SECOND_MS);
 }
 
 /** The clock every age bucket reads against, null before the first Bake lands */
@@ -46,7 +47,7 @@ export function bakeClockS(
   if (!bakeLandedAt) return null;
   const ms =
     typeof bakeLandedAt === "string" ? Date.parse(bakeLandedAt) : bakeLandedAt.getTime();
-  return Number.isFinite(ms) ? ms / 1000 : null;
+  return Number.isFinite(ms) ? ms / SECOND_MS : null;
 }
 
 /**

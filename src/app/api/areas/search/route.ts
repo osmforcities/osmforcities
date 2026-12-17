@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AVAILABLE_LOCALES, DEFAULT_LOCALE } from "@/i18n/constants";
 import { SearchBusyError, searchAreas } from "@/lib/nominatim-search";
+import { SECOND_MS } from "@/lib/time";
 
 const MAX_TERM_LENGTH = 200;
 
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
         { error: "Search is busy, try again shortly" },
         {
           status: 429,
-          headers: { "Retry-After": String(Math.ceil(error.retryAfterMs / 1000)) },
+          headers: { "Retry-After": String(Math.ceil(error.retryAfterMs / SECOND_MS)) },
         }
       );
     }

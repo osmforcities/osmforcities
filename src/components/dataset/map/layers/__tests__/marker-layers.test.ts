@@ -13,8 +13,9 @@ import {
   markerImageName,
 } from "../map-style";
 import { INTERACTIVE_LAYER_IDS, MARKER_LAYERS } from "../layer-ids";
+import { SECOND_MS } from "@/lib/time";
 
-const BAKE_S = Date.parse("2026-11-29T12:00:00Z") / 1000;
+const BAKE_S = Date.parse("2026-11-29T12:00:00Z") / SECOND_MS;
 const agePaint = { theme: null, ageClockS: BAKE_S };
 
 const { colors } = DEFAULT_STYLE_KNOBS;

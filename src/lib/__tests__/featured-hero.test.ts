@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { featuredHeroWhere, heroTiles } from "../featured-hero";
 import type { FilterDimension } from "../filter-dimensions";
+import { SECOND_MS } from "@/lib/time";
 
 const surfaceDimension: FilterDimension = {
   kind: "tag",
@@ -57,13 +58,13 @@ describe("heroTiles", () => {
       profile: expect.objectContaining({ pointsPerKm2: 40, areasPerKm2: 900, meanAreaKm2: 3 / 488 }),
       bbox: [4.7, 52.2, 5.1, 52.5],
       filterDimensions: [surfaceDimension, lanesDimension],
-      ageClockS: Date.parse(BAKE_ISO) / 1000,
+      ageClockS: Date.parse(BAKE_ISO) / SECOND_MS,
     });
   });
 
   it("reads the Bake clock from the cached row's ISO string", () => {
     expect(heroTiles({ ...servedRow, tilesUpdatedAt: BAKE_ISO })?.ageClockS).toBe(
-      Date.parse(BAKE_ISO) / 1000
+      Date.parse(BAKE_ISO) / SECOND_MS
     );
   });
 

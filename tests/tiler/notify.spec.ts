@@ -12,6 +12,7 @@ import {
   mockTilerControl,
   runCronCycle,
   waitPastJobSecond,
+  MORE_THAN_A_DAY_MS,
 } from "../utils/tiler";
 import fixtureStats from "../../src/lib/mocks/tiler/stats.json";
 
@@ -19,8 +20,6 @@ import fixtureStats from "../../src/lib/mocks/tiler/stats.json";
 // each time because cleanupTestUser deletes unsaved datasets
 const TEMPLATE_ID = "give-box";
 const PAGE = `/en/area/${AMSTERDAM}/dataset/${TEMPLATE_ID}`;
-// Past the daily refresh cadence, so the next tick refreshes the dataset
-const MORE_THAN_A_DAY_MS = 25 * 60 * 60 * 1000;
 const CONFIRMED = /You'll get an email when the map is ready/;
 
 const notifyButton = (page: Page) =>

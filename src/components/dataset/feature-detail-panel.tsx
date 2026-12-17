@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import type { Feature } from "geojson";
 import { AGE_TS_KEY, featureTs } from "@/lib/feature-age";
 import type { TagSet } from "@/lib/tiles-full-tags";
+import { SECOND_MS } from "@/lib/time";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -66,7 +67,7 @@ export function FeatureDetailPanel({
       : null;
 
   const formattedDate = editedTs
-    ? format.dateTime(new Date(editedTs * 1000), { dateStyle: "medium" })
+    ? format.dateTime(new Date(editedTs * SECOND_MS), { dateStyle: "medium" })
     : null;
 
   return (

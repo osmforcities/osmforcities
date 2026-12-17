@@ -8,6 +8,7 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { DATASET_FAILURE_FLAG_THRESHOLD } from "@/lib/constants";
 import { isFleetHealthy } from "@/lib/dataset-health";
 import { tilerEnabled } from "@/lib/tiler/client";
+import { DAY_MS } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 async function getUpdateStatus() {
-  const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const oneDayAgo = new Date(Date.now() - DAY_MS);
   const activeWhere = { isActive: true } as const;
 
   const [

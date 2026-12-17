@@ -1,19 +1,19 @@
 import type { TilesState } from "@/schemas/dataset";
 import { REFRESH_INTERVAL_HOURS } from "@/lib/dataset-health";
 import { TIMEOUT_VERDICT_TTL_MINUTES } from "@/lib/constants";
+import { DAY_MS, HOUR_MS, MINUTE_MS } from "@/lib/time";
 
 // How long a dataset waits before the update task retries it, by consecutive
 // failures. Short first rungs absorb a blip; past them the daily floor is cheap
 // enough that nothing ever gives up (health and the admin failed-bakes list
 // cover "stuck").
-const MINUTE_MS = 60 * 1000;
-const DAILY_MS = REFRESH_INTERVAL_HOURS * 60 * MINUTE_MS;
-const LADDER_MS = [15 * MINUTE_MS, 60 * MINUTE_MS, 6 * 60 * MINUTE_MS];
+const DAILY_MS = REFRESH_INTERVAL_HOURS * HOUR_MS;
+const LADDER_MS = [15 * MINUTE_MS, HOUR_MS, 6 * HOUR_MS];
 // Outlasts the slowest probe (default timeout plus the raised-budget retry)
 const COUNT_PROBE_BUDGET_MS = 10 * MINUTE_MS;
 // A too-large refusal is near-permanent, but a reverted bad import can bring
 // the area back under the ceiling, so it is retried weekly rather than never.
-const TOO_LARGE_WAIT_MS = 7 * 24 * 60 * MINUTE_MS;
+const TOO_LARGE_WAIT_MS = 7 * DAY_MS;
 
 // reconcileDataset prefixes the tiler's errorKind onto tilesError.
 const TOO_LARGE_PREFIX = "too_large:";

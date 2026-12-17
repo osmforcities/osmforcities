@@ -1,11 +1,10 @@
 import { prisma } from "@/lib/db";
 import { MAGIC_LINK_TOKEN_TTL_MS } from "@/lib/magic-link-ttl";
-
-const MINUTE = 60 * 1000;
+import { MINUTE_MS, DAY_MS } from "@/lib/time";
 
 const LIMITS = [
-  { windowMs: 15 * MINUTE, max: 3 },
-  { windowMs: 24 * 60 * MINUTE, max: 10 },
+  { windowMs: 15 * MINUTE_MS, max: 3 },
+  { windowMs: DAY_MS, max: 10 },
 ];
 
 /**
