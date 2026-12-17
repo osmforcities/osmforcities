@@ -62,6 +62,8 @@ export default defineConfig({
             'prisma/**/__tests__/**/*.test.ts',
           ],
           exclude: ['**/node_modules/**', '**/tests/**'],
+          // next-intl's ESM imports `next/server` without an extension, which Node cannot resolve
+          server: { deps: { inline: ['next-intl'] } },
         },
       }),
     ],

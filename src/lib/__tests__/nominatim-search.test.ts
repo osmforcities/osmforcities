@@ -44,7 +44,7 @@ describe("searchAreas", () => {
     expect(url.searchParams.get("q")).toBe("Paris");
     expect(url.searchParams.get("extratags")).toBe("1");
     expect(url.searchParams.get("addressdetails")).toBe("1");
-    expect(url.searchParams.get("accept-language")).toBe("pt-BR");
+    expect(url.searchParams.get("accept-language")).toBe("pt-BR,pt");
     expect(url.searchParams.has("polygon_geojson")).toBe(false);
     expect(init.headers["User-Agent"]).toMatch(/\S/);
   });
@@ -73,6 +73,18 @@ describe("searchAreas", () => {
   it("does not call Nominatim for fewer than 3 characters", async () => {
     const fetchMock = stubFetch([]);
     expect(await searchAreas(" Pa ", "en")).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("searches a two-character Chinese name", async () => {
+    const fetchMock = stubFetch([]);
+    await searchAreas("上海", "zh-CN");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("does not call Nominatim for a single Chinese character", async () => {
+    const fetchMock = stubFetch([]);
+    expect(await searchAreas("上", "zh-CN")).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

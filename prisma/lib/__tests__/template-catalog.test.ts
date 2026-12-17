@@ -4,8 +4,8 @@ import { buildOverpassQuery, loadCatalog } from "../template-catalog";
 import { AVAILABLE_LOCALES } from "../../../src/i18n/constants";
 
 const translation = (name: string) => ({
-  name: { en: name, pt: `${name} pt`, es: `${name} es`, fr: `${name} fr`, de: `${name} de`, ar: `${name} ar` },
-  desc: { en: `${name} here`, pt: `${name} aqui`, es: `${name} aquí`, fr: `${name} ici`, de: `${name} hier`, ar: `${name} هنا` },
+  name: { en: name, pt: `${name} pt`, es: `${name} es`, fr: `${name} fr`, de: `${name} de`, ar: `${name} ar`, "zh-CN": `${name} zh` },
+  desc: { en: `${name} here`, pt: `${name} aqui`, es: `${name} aquí`, fr: `${name} ici`, de: `${name} hier`, ar: `${name} هنا`, "zh-CN": `${name} 这里` },
 });
 
 const baseLogic = {
@@ -49,7 +49,7 @@ describe("loadCatalog", () => {
     expect(catalog.errors).toEqual([]);
     const benches = catalog.templates.find((t) => t.id === "benches");
     expect(benches).toMatchObject({
-      name: { en: "Benches", "pt-BR": "Benches pt", es: "Benches es", fr: "Benches fr", de: "Benches de", ar: "Benches ar" },
+      name: { en: "Benches", "pt-BR": "Benches pt", es: "Benches es", fr: "Benches fr", de: "Benches de", ar: "Benches ar", "zh-CN": "Benches zh" },
       description: { en: "Benches here", "pt-BR": "Benches aqui" },
       category: "amenities",
       icon: "bench_with_backrest",
