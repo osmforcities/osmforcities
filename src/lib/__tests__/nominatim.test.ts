@@ -40,4 +40,15 @@ describe("getAreaDetailsById", () => {
     );
     expect(url.searchParams.get("osm_ids")).toBe("R271110");
   });
+
+  it("asks for Simplified Chinese names, not the mixed name:zh, for zh-CN", async () => {
+    vi.stubEnv("NOMINATIM_API_URL", "http://localhost:3000/api/mock-nominatim");
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response("[]"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await getAreaDetailsById(271110, "zh-CN");
+
+    const url = new URL(String(fetchMock.mock.calls[0][0]));
+    expect(url.searchParams.get("accept-language")).toBe("zh-Hans,zh");
+  });
 });
