@@ -423,7 +423,7 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
     getTranslations("SEO"),
   ]);
   if (!areaInfo) return { robots: { index: false } };
-  if (!template?.isActive || template.deprecatesAt || !areaInfo) return {};
+  if (!template?.isActive || template.deprecatesAt) return {};
 
   const localized = resolveTemplateForLocale(template, locale);
   const names = { dataset: localized.name, area: resolveAreaName(areaInfo, locale) };

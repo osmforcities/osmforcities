@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({
   prisma: {
     area: {
@@ -25,6 +26,7 @@ vi.mock("next/cache", () => ({
 }));
 
 import { fetchOsmRelationData, getAreaBoundary } from "@/lib/area-boundary";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { revalidateTag } from "next/cache";
 import {
@@ -36,6 +38,7 @@ const mockExecuteOverpassQuery = vi.mocked(executeOverpassQuery);
 const mockConvert = vi.mocked(convertOverpassToGeoJSON);
 const mockFindUnique = vi.mocked(prisma.area.findUnique);
 const mockUpdate = vi.mocked(prisma.area.updateMany);
+const mockAuth = vi.mocked(auth as () => Promise<{ user?: { id: string } } | null>);
 
 /** A real boundary: >5 points in the outer ring. */
 const storedPolygon = {
@@ -176,6 +179,31 @@ describe("getAreaBoundary", () => {
     vi.clearAllMocks();
     mockUpdate.mockResolvedValue({ count: 1 });
     mockConvert.mockReturnValue({ type: "FeatureCollection", features: [] });
+    mockAuth.mockResolvedValue({ user: { id: "user-1" } });
+  });
+
+  describe("for a signed-out visitor", () => {
+    beforeEach(() => {
+      mockAuth.mockResolvedValue(null);
+    });
+
+    it("returns the stored boundary", async () => {
+      mockFindUnique.mockResolvedValueOnce({ geojson: storedPolygon } as never);
+
+      expect((await getAreaBoundary(1802546))?.features).toHaveLength(1);
+    });
+
+    it.each([
+      ["only a bbox rectangle", { geojson: storedBbox }],
+      ["nothing", { geojson: null }],
+      ["no row", null],
+    ])("returns null without Overpass when %s is stored", async (_, row) => {
+      mockFindUnique.mockResolvedValueOnce(row as never);
+
+      expect(await getAreaBoundary(1802546)).toBeNull();
+      expect(mockExecuteOverpassQuery).not.toHaveBeenCalled();
+      expect(mockUpdate).not.toHaveBeenCalled();
+    });
   });
 
   it("returns the stored boundary without querying Overpass", async () => {

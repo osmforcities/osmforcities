@@ -28,7 +28,7 @@ export async function getOrCreateDataset(
   areaId: number,
   templateIdentifier: string,
   locale: string,
-  { signedIn = true }: { signedIn?: boolean } = {}
+  { signedIn }: { signedIn: boolean }
 ): Promise<DatasetCreationResult> {
   const template = await resolveTemplate(templateIdentifier);
   if (!template) {

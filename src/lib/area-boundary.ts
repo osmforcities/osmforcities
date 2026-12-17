@@ -1,3 +1,4 @@
+import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { unstable_cache, revalidateTag } from "next/cache";
 import simplify from "@turf/simplify";
@@ -61,7 +62,7 @@ const getStoredBoundary = unstable_cache(
 
 /**
  * Fetch area boundary for visualization.
- * Checks DB cache first, then fetches from Overpass if needed.
+ * Checks DB cache first, then fetches from Overpass if needed, for a signed-in visitor only.
  * Simplifies geometry to reduce file size while preserving detail.
  *
  * @param areaId - OSM relation ID
@@ -70,6 +71,9 @@ const getStoredBoundary = unstable_cache(
 export async function getAreaBoundary(areaId: number): Promise<FeatureCollection | null> {
   const stored = await getStoredBoundary(areaId);
   if (stored) return stored;
+
+  const session = await auth();
+  if (!session?.user) return null;
 
   const queryString = `[out:json][timeout:60];rel(${areaId});out geom;`;
   let overpassData;
