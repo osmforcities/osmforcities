@@ -746,9 +746,10 @@
     "chooseDifferentTemplate": "选择其他模板"
   },
   "DatasetUpsell": {
-    "signInToView": "登录后即可查看由 OpenStreetMap 社区制作的地图。",
+    "signInToView": "登录后即可查看用 OpenStreetMap 数据制作的地图。",
     "continueWithEmail": "使用电子邮件继续",
-    "back": "返回"
+    "noPassword": "无需密码。你会收到一封包含登录链接的邮件。",
+    "browseArea": "浏览{area}的其他主题"
   },
   "ExplorePage": {
     "metaTitle": "探索 — OSM for Cities",

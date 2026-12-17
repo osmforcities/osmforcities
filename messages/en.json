@@ -746,9 +746,10 @@
     "chooseDifferentTemplate": "Choose Different Template"
   },
   "DatasetUpsell": {
-    "signInToView": "Sign in to view the map, made by the OpenStreetMap community.",
+    "signInToView": "Sign in to see the map, made with OpenStreetMap data.",
     "continueWithEmail": "Continue with email",
-    "back": "Back"
+    "noPassword": "No password needed. You'll get a sign-in link by email.",
+    "browseArea": "Browse other topics in {area}"
   },
   "ExplorePage": {
     "metaTitle": "Explore — OSM for Cities",

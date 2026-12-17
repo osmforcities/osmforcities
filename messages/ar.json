@@ -746,9 +746,10 @@
     "chooseDifferentTemplate": "اختر قالبًا آخر"
   },
   "DatasetUpsell": {
-    "signInToView": "سجّل الدخول لعرض الخريطة التي أنشأها مجتمع OpenStreetMap.",
+    "signInToView": "سجّل الدخول لعرض الخريطة المُعدّة من بيانات OpenStreetMap.",
     "continueWithEmail": "المتابعة بالبريد الإلكتروني",
-    "back": "رجوع"
+    "noPassword": "لا حاجة إلى كلمة مرور. سيصلك رابط تسجيل الدخول بالبريد الإلكتروني.",
+    "browseArea": "تصفّح مواضيع أخرى في {area}"
   },
   "ExplorePage": {
     "metaTitle": "استكشاف — OSM for Cities",

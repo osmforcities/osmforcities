@@ -154,11 +154,11 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
           url={`/area/${areaId}/dataset/${encodeURIComponent(templateId)}/upsell`}
         />
         <DatasetUpsellPage
-          datasetName={templateName}
+          title={t("datasetInArea", { dataset: templateName, area: areaName })}
+          description={summaryProps.description}
           areaName={areaName}
           areaId={areaId}
           returnTo={getDatasetPath({ locale, areaId: osmRelationId, templateId })}
-          summary={<TemplateSummary {...summaryProps} timestamps={null} />}
         />
       </>
     );

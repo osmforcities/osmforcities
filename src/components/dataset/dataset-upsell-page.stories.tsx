@@ -1,17 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { DatasetUpsellPage } from "./dataset-upsell-page";
-import { TemplateSummary } from "./template-summary";
 import { NavBarView } from "@/components/nav-bar-view";
-
-const sanFranciscoHydrants = {
-  description: "Pillar or underground outlets firefighters connect hoses to",
-  query:
-    '[out:json];\nrel(111968);\nmap_to_area -> .searchArea;\nnwr["emergency"="fire_hydrant"](area.searchArea);\nout geom meta;',
-  category: { slug: "firefighting" },
-  areaName: "San Francisco",
-  categoryHref: "/area/111968/topics/emergency/firefighting",
-};
 
 const meta = {
   title: "Pages/DatasetUpsellPage",
@@ -28,11 +18,11 @@ const meta = {
     ),
   ],
   args: {
-    datasetName: "Fire hydrants",
+    title: "Fire hydrants in San Francisco",
+    description: "Pillar or underground outlets firefighters connect hoses to",
     areaName: "San Francisco",
     areaId: "111968",
     returnTo: "/en/area/111968/dataset/fire-hydrants",
-    summary: <TemplateSummary {...sanFranciscoHydrants} timestamps={null} />,
   },
 } satisfies Meta<typeof DatasetUpsellPage>;
 
@@ -47,16 +37,8 @@ export const SignedOut: Story = {
     await expect(
       canvas.getByText("Pillar or underground outlets firefighters connect hoses to")
     ).toBeVisible();
-    await expect(
-      canvas.getByRole("link", { name: /Firefighting datasets in San Francisco/ })
-    ).toHaveAttribute(
-      "href",
-      expect.stringContaining("/area/111968/topics/emergency/firefighting")
-    );
-    await expect(canvas.getByRole("button", { name: "Query" })).toBeVisible();
-    await expect(canvas.queryByText(/not available yet/)).not.toBeInTheDocument();
 
-    await expect(canvas.getByText(/^Sign in to view/)).toBeVisible();
+    await expect(canvas.getByText(/^Sign in to see the map/)).toBeVisible();
     const signIn = canvas.getByRole("link", { name: "Continue with email" });
     await expect(signIn).toHaveAttribute("href", expect.stringContaining("/enter?"));
     await expect(signIn).toHaveAttribute(
@@ -65,9 +47,22 @@ export const SignedOut: Story = {
         `returnTo=${encodeURIComponent("/en/area/111968/dataset/fire-hydrants")}`
       )
     );
-    await expect(canvas.getByRole("link", { name: "Back" })).toHaveAttribute(
-      "href",
-      expect.stringContaining("/area/111968")
-    );
+    await expect(canvas.getByText(/^No password needed/)).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: "Browse other topics in San Francisco" })
+    ).toHaveAttribute("href", expect.stringMatching(/\/area\/111968$/));
+
+    await expect(canvas.queryByRole("button", { name: "Query" })).not.toBeInTheDocument();
+  },
+};
+
+export const NoDescription: Story = {
+  args: { title: "Buildings in San Francisco", description: null },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { level: 1, name: "Buildings in San Francisco" })
+    ).toBeVisible();
+    await expect(canvas.queryByTestId("dataset-template-description")).toBeNull();
+    await expect(canvas.getByRole("link", { name: "Continue with email" })).toBeVisible();
   },
 };

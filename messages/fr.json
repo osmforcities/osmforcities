@@ -746,9 +746,10 @@
     "chooseDifferentTemplate": "Choisir un autre modèle"
   },
   "DatasetUpsell": {
-    "signInToView": "Connectez-vous pour voir la carte, réalisée par la communauté OpenStreetMap.",
+    "signInToView": "Connectez-vous pour voir la carte, réalisée avec les données d'OpenStreetMap.",
     "continueWithEmail": "Continuer avec l'e-mail",
-    "back": "Retour"
+    "noPassword": "Pas besoin de mot de passe. Vous recevrez un lien de connexion par e-mail.",
+    "browseArea": "Parcourir d'autres thèmes à {area}"
   },
   "ExplorePage": {
     "metaTitle": "Explorer — OSM for Cities",
