@@ -98,3 +98,35 @@ export const SyncWhileBakePending: Story = {
     ).toBeDisabled();
   },
 };
+
+const followSucceeds = () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ success: true });
+  return () => {
+    globalThis.fetch = realFetch;
+  };
+};
+
+/** Following turns report emails back on, so the label can promise them. */
+export const FollowTurnsEmailsOn: Story = {
+  args: { dataset, reportsEnabled: false },
+  beforeEach: followSucceeds,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Follow for email updates" })
+    );
+    await expect(
+      await canvas.findByRole("button", { name: "Following, email updates on" })
+    ).toBeInTheDocument();
+  },
+};
+
+/** Emails turned off in Preferences after following: the label says so. */
+export const FollowingWithEmailsOff: Story = {
+  args: { dataset: { ...dataset, isSaved: true }, reportsEnabled: false },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "Following, emails off" })
+    ).toBeInTheDocument();
+  },
+};

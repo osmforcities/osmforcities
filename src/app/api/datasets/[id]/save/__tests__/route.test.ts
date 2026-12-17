@@ -15,13 +15,14 @@ vi.mock("@/lib/umami", () => ({
 
 const tx = {
   datasetSave: { count: vi.fn(), create: vi.fn() },
-  user: { findUnique: vi.fn() },
+  user: { findUnique: vi.fn(), update: vi.fn() },
 };
 
 vi.mock("@/lib/db", () => ({
   prisma: {
     dataset: { findUnique: vi.fn() },
     datasetSave: { findUnique: vi.fn(), update: vi.fn() },
+    user: { update: vi.fn() },
     $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
   },
 }));
@@ -167,5 +168,44 @@ describe("POST /api/datasets/[id]/save", () => {
     const full = await post();
     expect(full.status).toBe(403);
     expect(await full.json()).toEqual({ error: "save_limit_reached", limit: 30 });
+  });
+});
+
+describe("Following turns report emails on", () => {
+  const reportsOn = { where: { id: "u1" }, data: { reportsEnabled: true } };
+
+  it("a new follow turns them on", async () => {
+    const res = await post();
+
+    expect(res.status).toBe(200);
+    expect(tx.user.update).toHaveBeenCalledWith(reportsOn);
+  });
+
+  it("asking for the ready email on an existing follow turns them on", async () => {
+    vi.mocked(prisma.datasetSave.findUnique).mockResolvedValue(save as never);
+
+    const res = await post({ notifyWhenReady: true });
+
+    expect(res.status).toBe(200);
+    expect(prisma.user.update).toHaveBeenCalledWith(reportsOn);
+  });
+
+  it("a follow refused by the limit leaves them alone", async () => {
+    tx.datasetSave.count.mockResolvedValue(MAX_SAVES_PER_USER);
+
+    const res = await post();
+
+    expect(res.status).toBe(403);
+    expect(tx.user.update).not.toHaveBeenCalled();
+  });
+
+  it("a repeated follow leaves them alone", async () => {
+    vi.mocked(prisma.datasetSave.findUnique).mockResolvedValue(save as never);
+
+    const res = await post();
+
+    expect(res.status).toBe(400);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(tx.user.update).not.toHaveBeenCalled();
   });
 });

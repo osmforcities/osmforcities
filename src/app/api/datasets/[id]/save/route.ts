@@ -49,7 +49,10 @@ export async function POST(
     const notifyWhenReady =
       notifyRequested && datasetScreen(withTilesState(dataset)) !== "map";
 
+    const turnReportsOn = { where: { id: user.id }, data: { reportsEnabled: true } };
+
     if (existingSave && notifyRequested) {
+      await prisma.user.update(turnReportsOn);
       const save = notifyWhenReady
         ? await prisma.datasetSave.update({
             where: { id: existingSave.id },
@@ -79,6 +82,7 @@ export async function POST(
           notifyWhenReady,
         },
       });
+      await tx.user.update(turnReportsOn);
       return { save, limit };
     });
 
