@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Dashboard - OSM for Cities",
-  description: "Manage your saved OpenStreetMap datasets",
+  description: "Manage the OpenStreetMap datasets you follow",
 };
 
 async function getSavedDatasets(userId: string) {

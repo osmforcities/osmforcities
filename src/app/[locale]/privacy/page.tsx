@@ -20,7 +20,7 @@ import { getLocalizedMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
-const LAST_UPDATED = new Date(Date.UTC(2026, 11, 3, 12));
+const LAST_UPDATED = new Date(Date.UTC(2026, 11, 17, 12));
 
 const UMAMI_URL = "https://umami.is";
 

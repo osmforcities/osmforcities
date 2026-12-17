@@ -13,7 +13,7 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 
 - Changing an existing English string updates every locale in the same PR. A stale translation is worse than a missing one.
 - Accessible names (`aria-label`, alt text) and plain-text email parts go through i18n like visible text.
-- One term per glossary concept, per locale. Dataset: es _conjunto de datos_, pt-BR _conjunto de dados_, fr _jeu de données_, de _Datensatz_, ar _مجموعة بيانات_. Template: _plantilla_, _modelo_, _modèle_, _Vorlage_, _قالب_. Area: _área_, _área_, _zone_, _Gebiet_, _منطقة_. Save: _guardar_, _salvar_, _enregistrer_, _speichern_, _حفظ_. Feature: _elemento_, _elemento_, _élément_, _Objekt_, _عنصر_.
+- One term per glossary concept, per locale. Dataset: es _conjunto de datos_, pt-BR _conjunto de dados_, fr _jeu de données_, de _Datensatz_, ar _مجموعة بيانات_. Template: _plantilla_, _modelo_, _modèle_, _Vorlage_, _قالب_. Area: _área_, _área_, _zone_, _Gebiet_, _منطقة_. Follow: _seguir_, _seguir_, _suivre_, _folgen_, _متابعة_. Feature: _elemento_, _elemento_, _élément_, _Objekt_, _عنصر_.
 - One address form per locale: es _tú_, pt-BR _você_, fr _vous_, de _du_, ar masculine singular imperative.
 - Spanish is Latin American neutral, Portuguese is Brazilian, Arabic is Modern Standard with no dialect. No regional slang, no English left untranslated. Run `pnpm i18n:review` after changing translations.
 - English headings, buttons and labels use sentence case. Other locales never copy English title case, except pt-BR in the next rule.

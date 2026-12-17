@@ -11,7 +11,7 @@
     "about": "حول",
     "myDatasets": "مجموعات البيانات الخاصة بي",
     "public": "العامة",
-    "saved": "المتابَعة",
+    "saved": "متابَعاتي",
     "templates": "القوالب",
     "users": "المستخدمون",
     "preferences": "التفضيلات",
@@ -32,8 +32,8 @@
     "welcomeBack": "مرحبًا بعودتك، {name}",
     "welcomeBackGeneric": "مرحبًا بعودتك",
     "manageDatasetsSubtitle": "أدر مجموعات البيانات الخاصة بك واستكشف المنصة",
-    "saved": "المتابَعة",
-    "savedAriaLabel": "المتابَعة - عرض مجموعات البيانات التي تتابعها",
+    "saved": "متابَعاتي",
+    "savedAriaLabel": "متابَعاتي - عرض مجموعات البيانات التي تتابعها",
     "explore": "استكشاف",
     "templates": "القوالب",
     "users": "المستخدمون",
@@ -107,9 +107,9 @@
     "lastChecked": "آخر فحص:"
   },
   "Watched": {
-    "metaTitle": "المتابَعة - OSM for Cities",
+    "metaTitle": "متابَعاتي - OSM for Cities",
     "metaDescription": "مجموعات البيانات التي تتابعها",
-    "title": "المتابَعة",
+    "title": "متابَعاتي",
     "emptyMessage": "لا تتابع أي مجموعة بيانات بعد.",
     "emptyActionText": "تصفح مجموعات البيانات العامة"
   },

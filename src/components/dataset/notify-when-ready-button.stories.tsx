@@ -61,7 +61,7 @@ export const SavedThenUnsave: Story = {
   },
 };
 
-/** A failed unsave keeps the confirmation so Unfollow can be pressed again. */
+/** A failed unfollow keeps the confirmation so Unfollow can be pressed again. */
 export const UnsaveFails: Story = {
   args: {
     saved: true,
