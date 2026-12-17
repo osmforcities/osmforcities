@@ -132,6 +132,7 @@
     "tilesStageCountingCold": "Still checking, large area",
     "tilesNoteCounting": "Counting how many features this area has.",
     "datasetInArea": "{dataset} in {area}",
+    "metaDescription": "{dataset} in {area}, on a map made with OpenStreetMap data. {description}",
     "stateBakeFailed": "Bake failed.",
     "stateTooLarge": "Too large to bake.",
     "stateNoData": "No data yet.",
@@ -745,8 +746,7 @@
     "chooseDifferentTemplate": "Choose Different Template"
   },
   "DatasetUpsell": {
-    "accountRequired": "Sign in to view",
-    "signInToBrowse": "Explore the map of <strong>{dataset} in {area}</strong>, made by the OpenStreetMap community.",
+    "signInToView": "Sign in to view the map, made by the OpenStreetMap community.",
     "continueWithEmail": "Continue with email",
     "back": "Back"
   },

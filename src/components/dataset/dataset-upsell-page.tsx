@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -10,6 +11,7 @@ interface DatasetUpsellPageProps {
   areaName: string;
   areaId: string;
   returnTo: string;
+  summary: ReactNode;
 }
 
 export function DatasetUpsellPage({
@@ -17,8 +19,10 @@ export function DatasetUpsellPage({
   areaName,
   areaId,
   returnTo,
+  summary,
 }: DatasetUpsellPageProps) {
   const t = useTranslations("DatasetUpsell");
+  const tDataset = useTranslations("DatasetPage");
 
   return (
     <PageShell placement="top">
@@ -32,18 +36,13 @@ export function DatasetUpsellPage({
         </Link>
 
         <InfoCard>
-          <h1 className="text-xl font-medium text-gray-900 mb-4">
-            {t("accountRequired")}
+          <h1 className="text-xl font-medium text-gray-900">
+            {tDataset("datasetInArea", { dataset: datasetName, area: areaName })}
           </h1>
+          {summary}
 
-          <p className="text-gray-600 mb-8">
-            {t.rich("signInToBrowse", {
-              strong: (chunks) => (
-                <strong className="text-gray-900">{chunks}</strong>
-              ),
-              dataset: datasetName,
-              area: areaName,
-            })}
+          <p className="mt-6 mb-4 border-t border-gray-200 pt-6 text-gray-600">
+            {t("signInToView")}
           </p>
 
           <Link

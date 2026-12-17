@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
-import { DEFAULT_SEO, getLocalizedMetadata } from "@/lib/metadata";
+import { getLocalizedMetadata } from "@/lib/metadata";
 import { Suspense, cache, type ComponentProps } from "react";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
@@ -158,6 +158,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
           areaName={areaName}
           areaId={areaId}
           returnTo={getDatasetPath({ locale, areaId: osmRelationId, templateId })}
+          summary={<TemplateSummary {...summaryProps} timestamps={null} />}
         />
       </>
     );
@@ -403,10 +404,14 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
   ]);
   if (!template?.isActive || template.deprecatesAt || !areaInfo) return {};
 
-  const { name, description } = resolveTemplateForLocale(template, locale);
+  const localized = resolveTemplateForLocale(template, locale);
+  const names = { dataset: localized.name, area: resolveAreaName(areaInfo, locale) };
   return getLocalizedMetadata(locale as Locale, {
-    title: t("datasetInArea", { dataset: name, area: resolveAreaName(areaInfo, locale) }),
-    description: description ?? DEFAULT_SEO.description,
+    title: t("datasetInArea", names),
+    description: t("metaDescription", {
+      ...names,
+      description: shownDescription(localized) ?? "",
+    }).trim(),
     path: `/area/${osmRelationId}/dataset/${templateId}`,
   });
 }

@@ -132,6 +132,7 @@
     "tilesStageCountingCold": "Prüfung läuft noch, großes Gebiet",
     "tilesNoteCounting": "Es wird gezählt, wie viele Objekte es in diesem Gebiet gibt.",
     "datasetInArea": "{dataset} in {area}",
+    "metaDescription": "{dataset} in {area}, auf einer Karte aus OpenStreetMap-Daten. {description}",
     "stateBakeFailed": "Erstellung fehlgeschlagen.",
     "stateTooLarge": "Zu groß zum Erstellen.",
     "stateNoData": "Noch keine Daten.",
@@ -745,8 +746,7 @@
     "chooseDifferentTemplate": "Andere Vorlage wählen"
   },
   "DatasetUpsell": {
-    "accountRequired": "Zum Ansehen anmelden",
-    "signInToBrowse": "Entdecke die Karte von <strong>{dataset} in {area}</strong>, erstellt von der OpenStreetMap-Community.",
+    "signInToView": "Melde dich an, um die von der OpenStreetMap-Community erstellte Karte zu sehen.",
     "continueWithEmail": "Mit E-Mail fortfahren",
     "back": "Zurück"
   },

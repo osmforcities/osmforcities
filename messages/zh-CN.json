@@ -132,6 +132,7 @@
     "tilesStageCountingCold": "仍在检查，区域较大",
     "tilesNoteCounting": "正在统计此区域的要素数量。",
     "datasetInArea": "{area}的{dataset}",
+    "metaDescription": "{area}的{dataset}，基于 OpenStreetMap 数据制作的地图。{description}",
     "stateBakeFailed": "地图生成失败。",
     "stateTooLarge": "数据过大，无法生成地图。",
     "stateNoData": "暂无数据。",
@@ -745,8 +746,7 @@
     "chooseDifferentTemplate": "选择其他模板"
   },
   "DatasetUpsell": {
-    "accountRequired": "登录后查看",
-    "signInToBrowse": "探索由 OpenStreetMap 社区制作的<strong>{area}的{dataset}</strong>地图。",
+    "signInToView": "登录后即可查看由 OpenStreetMap 社区制作的地图。",
     "continueWithEmail": "使用电子邮件继续",
     "back": "返回"
   },

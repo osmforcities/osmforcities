@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { createTranslator } from "next-intl";
 import { resolveTemplate } from "@/lib/template-resolver";
 import { getAreaDetails } from "@/lib/area-details";
-import { DEFAULT_SEO } from "@/lib/metadata";
+import { AVAILABLE_LOCALES } from "@/i18n/constants";
 import type { Area } from "@/types/area";
 import { generateMetadata } from "../page";
 
@@ -15,8 +17,12 @@ vi.mock("@/lib/template-resolver", async (importOriginal) => ({
 vi.mock("@/lib/area-details", () => ({ getAreaDetails: vi.fn() }));
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "pt-BR",
-  getTranslations: async () => (_key: string, v: { dataset: string; area: string }) =>
-    `${v.dataset} em ${v.area}`,
+  getTranslations:
+    async () =>
+    (key: string, v: { dataset: string; area: string; description?: string }) =>
+      key === "metaDescription"
+        ? `Mapa de ${v.dataset} em ${v.area}. ${v.description}`
+        : `${v.dataset} em ${v.area}`,
 }));
 
 const lisbon = { name: "Lisboa", names: { en: "Lisbon", pt: "Lisboa" } } as unknown as Area;
@@ -41,15 +47,23 @@ describe("dataset page metadata", () => {
   it("names the template and area in the locale, for the tab and the link preview", async () => {
     expect(await metadataFor()).toMatchObject({
       title: "Farmácias em Lisboa",
-      description: "Lojas que vendem medicamentos",
+      description: "Mapa de Farmácias em Lisboa. Lojas que vendem medicamentos",
       alternates: { canonical: expect.stringMatching(/\/pt-BR\/area\/5400890\/dataset\/pharmacies$/) },
-      openGraph: { title: "Farmácias em Lisboa", description: "Lojas que vendem medicamentos" },
+      openGraph: {
+        title: "Farmácias em Lisboa",
+        description: "Mapa de Farmácias em Lisboa. Lojas que vendem medicamentos",
+      },
     });
   });
 
-  it("uses the site description when the template has none", async () => {
+  it("still names the template and area when the template has no description", async () => {
     vi.mocked(resolveTemplate).mockResolvedValue({ ...pharmacies, description: null, translations: [] } as never);
-    expect((await metadataFor()).description).toBe(DEFAULT_SEO.description);
+    expect((await metadataFor()).description).toBe("Mapa de Pharmacies em Lisboa.");
+  });
+
+  it("leaves out a description that only repeats the template name", async () => {
+    vi.mocked(resolveTemplate).mockResolvedValue({ ...pharmacies, description: "Pharmacies", translations: [] } as never);
+    expect((await metadataFor()).description).toBe("Mapa de Pharmacies em Lisboa.");
   });
 
   it("leaves the layout defaults for an unknown template or area", async () => {
@@ -71,5 +85,26 @@ describe("dataset page metadata", () => {
     vi.mocked(resolveTemplate).mockResolvedValue(pharmacies as never);
     vi.mocked(getAreaDetails).mockResolvedValue(null);
     expect(await metadataFor()).toEqual({});
+  });
+});
+
+describe("dataset page meta description message", () => {
+  it.each(AVAILABLE_LOCALES)("names the dataset and the area, template description last, in %s", (locale) => {
+    const t = createTranslator({
+      locale,
+      messages: JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")),
+      namespace: "DatasetPage",
+    });
+    const names = { dataset: "Bakeries", area: "Lisbon" };
+
+    const described = t("metaDescription", { ...names, description: "Shops that bake bread" });
+    expect(described).toContain("Bakeries");
+    expect(described).toContain("Lisbon");
+    expect(described).toContain("OpenStreetMap");
+    expect(described.endsWith("Shops that bake bread")).toBe(true);
+
+    const undescribed = t("metaDescription", { ...names, description: "" });
+    expect(undescribed).toContain("Bakeries");
+    expect(undescribed).toContain("Lisbon");
   });
 });

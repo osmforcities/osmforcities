@@ -132,6 +132,7 @@
     "tilesStageCountingCold": "لا يزال الفحص جاريًا، المنطقة كبيرة",
     "tilesNoteCounting": "جارٍ عدّ العناصر الموجودة في هذه المنطقة.",
     "datasetInArea": "{dataset} في {area}",
+    "metaDescription": "{dataset} في {area}، على خريطة مُعدّة من بيانات OpenStreetMap. {description}",
     "stateBakeFailed": "فشل بناء الخريطة.",
     "stateTooLarge": "أكبر من أن تُبنى خريطتها.",
     "stateNoData": "لا توجد بيانات بعد.",
@@ -745,8 +746,7 @@
     "chooseDifferentTemplate": "اختر قالبًا آخر"
   },
   "DatasetUpsell": {
-    "accountRequired": "سجّل الدخول للعرض",
-    "signInToBrowse": "استكشف خريطة <strong>{dataset} في {area}</strong>، التي أنشأها مجتمع OpenStreetMap.",
+    "signInToView": "سجّل الدخول لعرض الخريطة التي أنشأها مجتمع OpenStreetMap.",
     "continueWithEmail": "المتابعة بالبريد الإلكتروني",
     "back": "رجوع"
   },
