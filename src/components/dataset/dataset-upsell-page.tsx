@@ -30,20 +30,21 @@ export function DatasetUpsellPage({
         </h1>
         {description && (
           <p
-            className="mt-2 text-balance text-gray-600"
+            className="mt-1 text-sm text-balance text-gray-600"
             data-testid="dataset-template-description"
           >
             {description}
           </p>
         )}
 
-        <p className="mt-8 mb-4 text-balance text-gray-900">{t("signInToView")}</p>
-        <Button asChild variant="primary" size="lg" className="w-full">
-          <Link href={{ pathname: "/enter", query: { returnTo } }}>
-            {t("continueWithEmail")}
-          </Link>
-        </Button>
-        <p className="mt-3 text-sm text-balance text-gray-600">{t("noPassword")}</p>
+        <div className="mt-6 border-t border-gray-200 pt-6">
+          <p className="mb-3 text-sm text-balance text-gray-900">{t("signInToView")}</p>
+          <Button asChild variant="primary" size="lg" className="w-full">
+            <Link href={{ pathname: "/enter", query: { returnTo } }}>
+              {t("continueWithEmail")}
+            </Link>
+          </Button>
+        </div>
       </InfoCard>
 
       <Link

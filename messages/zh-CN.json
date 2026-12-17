@@ -746,10 +746,9 @@
     "chooseDifferentTemplate": "选择其他模板"
   },
   "DatasetUpsell": {
-    "signInToView": "登录后即可查看用 OpenStreetMap 数据制作的地图。",
+    "signInToView": "登录即可查看地图，无需密码。",
     "continueWithEmail": "使用电子邮件继续",
-    "noPassword": "无需密码。你会收到一封包含登录链接的邮件。",
-    "browseArea": "浏览{area}的其他主题"
+    "browseArea": "浏览{area}的其他数据集"
   },
   "ExplorePage": {
     "metaTitle": "探索 — OSM for Cities",

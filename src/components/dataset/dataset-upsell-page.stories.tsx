@@ -38,7 +38,9 @@ export const SignedOut: Story = {
       canvas.getByText("Pillar or underground outlets firefighters connect hoses to")
     ).toBeVisible();
 
-    await expect(canvas.getByText(/^Sign in to see the map/)).toBeVisible();
+    await expect(
+      canvas.getByText("Sign in to see the map. No password needed.")
+    ).toBeVisible();
     const signIn = canvas.getByRole("link", { name: "Continue with email" });
     await expect(signIn).toHaveAttribute("href", expect.stringContaining("/enter?"));
     await expect(signIn).toHaveAttribute(
@@ -47,9 +49,9 @@ export const SignedOut: Story = {
         `returnTo=${encodeURIComponent("/en/area/111968/dataset/fire-hydrants")}`
       )
     );
-    await expect(canvas.getByText(/^No password needed/)).toBeVisible();
+    await expect(canvas.queryByText(/sign-in link by email/)).not.toBeInTheDocument();
     await expect(
-      canvas.getByRole("link", { name: "Browse other topics in San Francisco" })
+      canvas.getByRole("link", { name: "Browse other datasets in San Francisco" })
     ).toHaveAttribute("href", expect.stringMatching(/\/area\/111968$/));
 
     await expect(canvas.queryByRole("button", { name: "Query" })).not.toBeInTheDocument();

@@ -746,10 +746,9 @@
     "chooseDifferentTemplate": "اختر قالبًا آخر"
   },
   "DatasetUpsell": {
-    "signInToView": "سجّل الدخول لعرض الخريطة المُعدّة من بيانات OpenStreetMap.",
+    "signInToView": "سجّل الدخول لعرض الخريطة. لا حاجة إلى كلمة مرور.",
     "continueWithEmail": "المتابعة بالبريد الإلكتروني",
-    "noPassword": "لا حاجة إلى كلمة مرور. سيصلك رابط تسجيل الدخول بالبريد الإلكتروني.",
-    "browseArea": "تصفّح مواضيع أخرى في {area}"
+    "browseArea": "تصفّح مجموعات بيانات أخرى في {area}"
   },
   "ExplorePage": {
     "metaTitle": "استكشاف — OSM for Cities",

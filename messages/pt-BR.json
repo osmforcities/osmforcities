@@ -755,10 +755,9 @@
     "chooseDifferentTemplate": "Escolher Modelo Diferente"
   },
   "DatasetUpsell": {
-    "signInToView": "Entre para ver o mapa, feito com dados do OpenStreetMap.",
+    "signInToView": "Entre para ver o mapa. Não precisa de senha.",
     "continueWithEmail": "Continuar com email",
-    "noPassword": "Não precisa de senha. Você recebe por email um link para entrar.",
-    "browseArea": "Ver outros temas em {area}"
+    "browseArea": "Ver outros conjuntos de dados em {area}"
   },
   "ExplorePage": {
     "metaTitle": "Explorar — OSM for Cities",

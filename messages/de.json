@@ -746,10 +746,9 @@
     "chooseDifferentTemplate": "Andere Vorlage wählen"
   },
   "DatasetUpsell": {
-    "signInToView": "Melde dich an, um die Karte aus OpenStreetMap-Daten zu sehen.",
+    "signInToView": "Melde dich an, um die Karte zu sehen. Kein Passwort nötig.",
     "continueWithEmail": "Mit E-Mail fortfahren",
-    "noPassword": "Kein Passwort nötig. Du bekommst einen Anmeldelink per E-Mail.",
-    "browseArea": "Weitere Themen in {area} entdecken"
+    "browseArea": "Weitere Datensätze in {area} entdecken"
   },
   "ExplorePage": {
     "metaTitle": "Entdecken — OSM for Cities",
