@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { BellOff, Check, Mail } from "lucide-react";
+import { Check, Mail, MailX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
@@ -106,7 +106,7 @@ export function NotifyWhenReadyButton({
             disabled={sending}
             onClick={() => submit(onUnsave, false)}
           >
-            <BellOff className="h-4 w-4" />
+            <MailX className="h-4 w-4" />
             {t("unsave")}
           </Button>
         )}

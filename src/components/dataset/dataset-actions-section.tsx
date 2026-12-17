@@ -6,8 +6,8 @@ import { Link } from "@/components/ui/link";
 import {
   Download,
   RefreshCw,
-  Bell,
-  BellRing,
+  Mail,
+  MailCheck,
   Share2,
   Check,
   Star,
@@ -180,9 +180,9 @@ export function DatasetActionsSection({
         data-testid={isSaved ? "dataset-unsave-button" : "dataset-save-button"}
       >
         {isSaved ? (
-          <BellRing className="h-4 w-4" />
+          <MailCheck className="h-4 w-4" />
         ) : (
-          <Bell className="h-4 w-4" />
+          <Mail className="h-4 w-4" />
         )}
         {saveLabel.text}
       </Button>
