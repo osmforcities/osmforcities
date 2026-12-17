@@ -62,10 +62,10 @@ describe("signed-out requests", () => {
   });
 
   it.each([
-    [undefined, "en"],
-    ["pt-BR,pt;q=0.9", "pt-BR"],
-    ["zh-TW,fr;q=0.9", "fr"],
-  ])("a path without a locale and Accept-Language %s redirects to %s", async (acceptLanguage, locale) => {
+    ["no Accept-Language", "en", undefined],
+    ["Accept-Language pt-BR,pt;q=0.9", "pt-BR", "pt-BR,pt;q=0.9"],
+    ["Accept-Language zh-TW,fr;q=0.9", "fr", "zh-TW,fr;q=0.9"],
+  ])("a path without a locale and %s redirects to %s", async (_header, locale, acceptLanguage) => {
     for (const [, path] of PAGES) {
       const response = await request(path, { acceptLanguage });
       expect(redirectPath(response)).toBe(`/${locale}${path}`);

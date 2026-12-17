@@ -167,6 +167,7 @@ test.describe.serial("Featured datasets", () => {
       for (const locale of ["en", "pt-BR"]) {
         const response = await request.get(`/${locale}${path}`, {
           headers: { "accept-language": "de" },
+          maxRedirects: 0,
         });
         const cookies = response
           .headersArray()
