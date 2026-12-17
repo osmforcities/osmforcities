@@ -22,10 +22,6 @@ export default async function middleware(req: NextRequest) {
       "X-Debug-User-Language",
       session?.user?.language || "none"
     );
-    response.headers.set(
-      "X-Debug-Cookie-Language",
-      req.cookies.get("language-preference")?.value || "none"
-    );
     return response;
   };
 
