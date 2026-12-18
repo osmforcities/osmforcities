@@ -25,8 +25,10 @@ type DatasetActionsSectionProps = {
   onRefreshed?: (lastChecked: Date) => void;
 };
 
-const UNFOLLOW_TINT =
-  "hover:border-red-300 hover:bg-red-100 hover:text-red-700 focus-visible:border-red-300 focus-visible:bg-red-100 focus-visible:text-red-700 focus-visible:ring-red-500 dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:border-red-800 dark:focus-visible:bg-red-950 dark:focus-visible:text-red-300";
+const UNFOLLOW_FOCUS_TINT =
+  "focus-visible:border-red-300 focus-visible:bg-red-100 focus-visible:text-red-700 focus-visible:ring-red-500 dark:focus-visible:border-red-800 dark:focus-visible:bg-red-950 dark:focus-visible:text-red-300";
+const UNFOLLOW_HOVER_TINT =
+  "hover:border-red-300 hover:bg-red-100 hover:text-red-700 dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300";
 
 export function DatasetActionsSection({
   dataset,
@@ -40,6 +42,7 @@ export function DatasetActionsSection({
     useDatasetActions();
 
   const [isSaved, setIsSaved] = useState(dataset.isSaved || false);
+  const [unfollowOnHover, setUnfollowOnHover] = useState(true);
   const [saveCount, setSaveCount] = useState(savedCount);
   const [isRefreshing, setIsRefreshing] = useState(false);
   // Derived from the prop: router.refresh() keeps client state, so a seeded flag would miss the bake landing.
@@ -91,6 +94,7 @@ export function DatasetActionsSection({
         const result = await saveDataset(dataset.id);
         if (result.success) {
           setIsSaved(true);
+          setUnfollowOnHover(false);
           setSaveCount((c) => c + 1);
         } else if (result.error === "save_limit_reached") {
           setSaveCount(saveLimit ?? saveCount);
@@ -176,8 +180,10 @@ export function DatasetActionsSection({
       </div>
       <Button
         onClick={handleToggleSave}
+        onMouseLeave={() => setUnfollowOnHover(true)}
+        data-unfollow-on-hover={isSaved && unfollowOnHover ? "" : undefined}
         disabled={isLoading || atLimit || dataset.canSave === false}
-        className={`group h-8 w-full text-sm ${isSaved ? UNFOLLOW_TINT : ""}`}
+        className={`group h-8 w-full text-sm ${isSaved ? UNFOLLOW_FOCUS_TINT : ""} ${isSaved && unfollowOnHover ? UNFOLLOW_HOVER_TINT : ""}`}
         variant={isSaved ? "outline" : "default"}
         title={saveLabel.title}
         aria-label={saveLabel.text}
@@ -185,13 +191,15 @@ export function DatasetActionsSection({
       >
         {isSaved ? (
           <>
-            <span className="contents group-hover:hidden group-focus-visible:hidden">
+            <span
+              className={`contents group-focus-visible:hidden ${unfollowOnHover ? "group-hover:hidden" : ""}`}
+            >
               <MailCheck className="h-4 w-4" />
               {saveLabel.text}
             </span>
             <span
               data-testid="unfollow-hint"
-              className="hidden group-hover:contents group-focus-visible:contents"
+              className={`hidden group-focus-visible:contents ${unfollowOnHover ? "group-hover:contents" : ""}`}
             >
               <MailX className="h-4 w-4" />
               {t("unsave")}

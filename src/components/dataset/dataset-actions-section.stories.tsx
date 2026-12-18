@@ -124,3 +124,18 @@ export const FollowingOffersUnfollowOnFocus: Story = {
     await expect(canvas.getByTestId("unfollow-hint")).toHaveTextContent("Unfollow");
   },
 };
+
+export const UnfollowWaitsForPointerToLeave: Story = {
+  args: { dataset },
+  beforeEach: () => stubFetch({ success: true }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Follow for email updates" })
+    );
+    const following = await canvas.findByRole("button", { name: "Following" });
+    await expect(following).not.toHaveAttribute("data-unfollow-on-hover");
+
+    await userEvent.unhover(following);
+    await expect(following).toHaveAttribute("data-unfollow-on-hover");
+  },
+};
