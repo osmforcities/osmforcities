@@ -272,8 +272,8 @@
     "clearSearch": "مسح البحث"
   },
   "AreaSignIn": {
-    "title": "سجّل الدخول لتحميل هذه المنطقة",
-    "description": "لم يُحمَّل اسم هذه المنطقة وتفاصيلها بعد. تُحمَّل من OpenStreetMap بعد تسجيل دخولك.",
+    "title": "سجّل الدخول لعرض هذه المنطقة",
+    "description": "من رسم مجتمع OpenStreetMap.",
     "continueWithEmail": "المتابعة بالبريد الإلكتروني"
   },
   "AreaFacts": {

@@ -272,8 +272,8 @@
     "clearSearch": "Borrar búsqueda"
   },
   "AreaSignIn": {
-    "title": "Inicia sesión para cargar esta área",
-    "description": "El nombre y los detalles de esta área todavía no están cargados. Se cargan desde OpenStreetMap después de que inicies sesión.",
+    "title": "Inicia sesión para ver esta área",
+    "description": "Mapeado por la comunidad de OpenStreetMap.",
     "continueWithEmail": "Continuar con email"
   },
   "AreaFacts": {

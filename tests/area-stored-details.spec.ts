@@ -7,7 +7,7 @@ const AREA_ID = 54321;
 const AREA_PATH = `/en/area/${AREA_ID}`;
 const TOPIC_PATH = `${AREA_PATH}/topics/mobility`;
 const DATASET_PATH = `${AREA_PATH}/dataset/bicycle-parking`;
-const SIGN_IN_HEADING = { name: "Sign in to load this area" };
+const SIGN_IN_HEADING = { name: "Sign in to see this area" };
 const AREA_HEADING = { level: 1, name: "São Paulo" };
 
 test.describe.serial("Area details for signed-out visitors", () => {

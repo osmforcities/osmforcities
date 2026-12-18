@@ -272,8 +272,8 @@
     "clearSearch": "Clear search"
   },
   "AreaSignIn": {
-    "title": "Sign in to load this area",
-    "description": "This area's name and details are not loaded yet. They load from OpenStreetMap after you sign in.",
+    "title": "Sign in to see this area",
+    "description": "Mapped by the OpenStreetMap community.",
     "continueWithEmail": "Continue with email"
   },
   "AreaFacts": {

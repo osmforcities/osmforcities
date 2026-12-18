@@ -272,8 +272,8 @@
     "clearSearch": "清除搜索"
   },
   "AreaSignIn": {
-    "title": "登录后加载此区域",
-    "description": "此区域的名称和详情尚未加载。登录后将从 OpenStreetMap 加载。",
+    "title": "登录即可查看此区域",
+    "description": "由 OpenStreetMap 社区绘制。",
     "continueWithEmail": "使用电子邮件继续"
   },
   "AreaFacts": {

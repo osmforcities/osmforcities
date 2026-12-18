@@ -272,8 +272,8 @@
     "clearSearch": "Effacer la recherche"
   },
   "AreaSignIn": {
-    "title": "Connectez-vous pour charger cette zone",
-    "description": "Le nom et les détails de cette zone ne sont pas encore chargés. Ils sont chargés depuis OpenStreetMap après votre connexion.",
+    "title": "Connectez-vous pour voir cette zone",
+    "description": "Cartographié par la communauté OpenStreetMap.",
     "continueWithEmail": "Continuer avec l'e-mail"
   },
   "AreaFacts": {

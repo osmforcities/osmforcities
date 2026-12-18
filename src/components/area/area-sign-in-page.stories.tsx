@@ -29,10 +29,10 @@ export const AreaNotStored: Story = {
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("heading", { level: 1, name: "Sign in to load this area" })
+      canvas.getByRole("heading", { level: 1, name: "Sign in to see this area" })
     ).toBeVisible();
     await expect(
-      canvas.getByText(/name and details are not loaded yet/)
+      canvas.getByText("Mapped by the OpenStreetMap community.")
     ).toBeVisible();
     await expect(
       canvas.getByRole("link", { name: "Continue with email" })
