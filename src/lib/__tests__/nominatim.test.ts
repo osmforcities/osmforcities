@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { getAreaDetailsById, nominatimApiUrl } from "@/lib/nominatim";
 
+const nominatimLog = vi.hoisted(() => ({ info: vi.fn() }));
+vi.mock("@/lib/logger", () => ({ createLogger: () => nominatimLog }));
+
 afterEach(() => {
+  nominatimLog.info.mockClear();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -50,5 +54,16 @@ describe("getAreaDetailsById", () => {
 
     const url = new URL(String(fetchMock.mock.calls[0][0]));
     expect(url.searchParams.get("accept-language")).toBe("zh-Hans,zh");
+  });
+
+  it("writes one log line of kind lookup per request", async () => {
+    vi.stubEnv("NOMINATIM_API_URL", "http://localhost:3000/api/mock-nominatim");
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async () => new Response("[]")));
+
+    await getAreaDetailsById(271110);
+
+    expect(nominatimLog.info).toHaveBeenCalledExactlyOnceWith("Nominatim request", {
+      kind: "lookup",
+    });
   });
 });

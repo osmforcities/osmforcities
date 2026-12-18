@@ -271,6 +271,11 @@
     "noSearchResultsHint": "جرّب كلمة أخرى أو تحقق من الإملاء.",
     "clearSearch": "مسح البحث"
   },
+  "AreaSignIn": {
+    "title": "سجّل الدخول لعرض هذه المنطقة",
+    "description": "من رسم مجتمع OpenStreetMap.",
+    "continueWithEmail": "المتابعة بالبريد الإلكتروني"
+  },
   "AreaFacts": {
     "capitalCity": "عاصمة",
     "population": "عدد السكان {count, number, ::compact-short .#}",

@@ -271,6 +271,11 @@
     "noSearchResultsHint": "Probier ein anderes Wort oder prüf die Schreibweise.",
     "clearSearch": "Suche löschen"
   },
+  "AreaSignIn": {
+    "title": "Melde dich an, um dieses Gebiet zu sehen",
+    "description": "Kartiert von der OpenStreetMap-Community.",
+    "continueWithEmail": "Mit E-Mail fortfahren"
+  },
   "AreaFacts": {
     "capitalCity": "Hauptstadt",
     "population": "Einw. {count, number, ::compact-short .#}",

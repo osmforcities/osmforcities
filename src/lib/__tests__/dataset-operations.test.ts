@@ -93,6 +93,7 @@ import { Prisma } from "@prisma/client";
 
 const mockDatasetFindFirst = vi.mocked(prisma.dataset.findFirst);
 const mockRefreshAreaInfoIfStale = vi.mocked(refreshAreaInfoIfStale);
+const SIGNED_IN = { signedIn: true };
 
 const existingDatasetRow = {
   id: "ds-1",
@@ -129,7 +130,7 @@ describe("getOrCreateDataset — isFeatured passthrough", () => {
   it("selects isFeatured and returns it so the toggle reflects real state", async () => {
     mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
 
-    const { dataset } = await getOrCreateDataset(1, "test-template", "en");
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     // The select must request isFeatured, otherwise the detail page button
     // always initializes to "not featured" regardless of the DB value.
@@ -148,7 +149,7 @@ describe("getOrCreateDataset — stored geojson", () => {
     mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
     vi.mocked(prisma.dataset.count).mockResolvedValueOnce(1);
 
-    const { dataset } = await getOrCreateDataset(1, "test-template", "en");
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     expect(mockDatasetFindFirst.mock.calls[0]?.[0]?.select).not.toHaveProperty(
       "geojson"
@@ -159,7 +160,7 @@ describe("getOrCreateDataset — stored geojson", () => {
   it("never reads the Area geojson", async () => {
     mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
 
-    await getOrCreateDataset(1, "test-template", "en");
+    await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     const select = mockDatasetFindFirst.mock.calls[0]?.[0]?.select;
     expect(select).toHaveProperty("area.select");
@@ -175,13 +176,41 @@ describe("getOrCreateDataset — area info refresh", () => {
   it("hands the area to refreshAreaInfoIfStale without blocking the response", async () => {
     mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
 
-    await getOrCreateDataset(1, "test-template", "en");
+    await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
     // Refresh is fire-and-forget; flush pending promises
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(mockRefreshAreaInfoIfStale).toHaveBeenCalledWith(
       existingDatasetRow.area
     );
+  });
+
+  it("starts no Area refresh for a signed-out view", async () => {
+    mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
+
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en", {
+      signedIn: false,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(dataset.id).toBe("ds-1");
+    expect(mockRefreshAreaInfoIfStale).not.toHaveBeenCalled();
+  });
+});
+
+describe("getOrCreateDataset — signed-out view of a missing dataset", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("creates nothing and reads no Area", async () => {
+    await expect(
+      getOrCreateDataset(1, "test-template", "en", { signedIn: false })
+    ).rejects.toThrow("Dataset not found: test-template");
+
+    expect(prisma.dataset.create).not.toHaveBeenCalled();
+    expect(prisma.area.findUnique).not.toHaveBeenCalled();
+    expect(mockRefreshAreaInfoIfStale).not.toHaveBeenCalled();
   });
 });
 
@@ -201,7 +230,7 @@ describe("getOrCreateDataset — creation", () => {
       tilesState: "counting",
     } as never);
 
-    const { dataset, wasCreated } = await getOrCreateDataset(1, "test-template", "en");
+    const { dataset, wasCreated } = await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     expect(wasCreated).toBe(true);
     expect(dataset.tilesState).toBe("counting");
@@ -216,7 +245,7 @@ describe("getOrCreateDataset — creation", () => {
   it("sends dataset_create after the response with the visitor's headers", async () => {
     vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
 
-    await getOrCreateDataset(1, "test-template", "en");
+    await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     expect(trackEventAfterRequest).toHaveBeenCalledTimes(1);
     expect(trackEventAfterRequest).toHaveBeenCalledWith(
@@ -229,7 +258,7 @@ describe("getOrCreateDataset — creation", () => {
   it("sends no dataset_create when the dataset already exists", async () => {
     mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
 
-    await getOrCreateDataset(1, "test-template", "en");
+    await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     expect(trackEventAfterRequest).not.toHaveBeenCalled();
   });
@@ -243,7 +272,7 @@ describe("getOrCreateDataset — creation", () => {
     );
     mockDatasetFindFirst.mockResolvedValueOnce(null).mockResolvedValueOnce(existingDatasetRow as never);
 
-    const { dataset } = await getOrCreateDataset(1, "test-template", "en");
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     expect(dataset.id).toBe("ds-1");
     expect(trackEventAfterRequest).not.toHaveBeenCalled();
@@ -252,7 +281,7 @@ describe("getOrCreateDataset — creation", () => {
   it("reads the Area without its geojson", async () => {
     vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
 
-    await getOrCreateDataset(1, "test-template", "en");
+    await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     const select = vi.mocked(prisma.area.findUnique).mock.calls[0]?.[0]?.select;
     expect(select).toHaveProperty("id");
@@ -271,7 +300,7 @@ describe("getOrCreateDataset — creation", () => {
     vi.mocked(prisma.area.upsert).mockResolvedValueOnce({ id: 1, name: "Test City" } as never);
     vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
 
-    await getOrCreateDataset(1, "test-template", "en");
+    await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     const select = vi.mocked(prisma.area.upsert).mock.calls[0]?.[0]?.select;
     expect(select).toHaveProperty("id");
@@ -284,7 +313,7 @@ describe("getOrCreateDataset — creation", () => {
     });
 
     it("refuses to create a dataset and writes no row", async () => {
-      await expect(getOrCreateDataset(1, "test-template", "en")).rejects.toThrow(
+      await expect(getOrCreateDataset(1, "test-template", "en", SIGNED_IN)).rejects.toThrow(
         "New datasets need a tiler"
       );
 
@@ -296,7 +325,7 @@ describe("getOrCreateDataset — creation", () => {
     it("still returns a dataset that exists", async () => {
       mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
 
-      const { dataset, wasCreated } = await getOrCreateDataset(1, "test-template", "en");
+      const { dataset, wasCreated } = await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
       expect(wasCreated).toBe(false);
       expect(dataset.id).toBe("ds-1");

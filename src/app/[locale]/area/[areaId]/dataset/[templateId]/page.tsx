@@ -21,6 +21,7 @@ import { getOrCreateDataset } from "@/lib/dataset-operations";
 import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
 import { getAreaDetails } from "@/lib/area-details";
+import { AreaSignInPage } from "@/components/area/area-sign-in-page";
 import { resolveAreaName } from "@/lib/area-name";
 import {
   isValidTemplateIdentifier,
@@ -141,7 +142,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
 
   if (!session?.user) {
     if (!areaInfo) {
-      return <AreaNotFoundError areaId={areaId} />;
+      return <AreaSignInPage />;
     }
 
     // Featured datasets are public: render the full view without a session.
@@ -219,7 +220,7 @@ async function AreaTemplateDatasetView({
   const summary = <TemplateSummary {...summaryProps} />;
   try {
     const result = await getOrCreateDataset(areaId, templateId, locale, {
-      allowCreate: !!session?.user,
+      signedIn: !!session?.user,
     });
 
     // Check if current user has saved this dataset, and total save count for quota UI
@@ -381,7 +382,7 @@ async function AreaTemplateDatasetView({
         return <AreaNotFoundError areaId={areaId.toString()} />;
       }
 
-      // Anonymous view raced a dataset deactivation (allowCreate: false)
+      // Anonymous view raced a dataset deactivation (signedIn: false)
       if (error.message.startsWith("Dataset not found:")) {
         notFound();
       }
@@ -421,7 +422,8 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
     getTranslations("DatasetPage"),
     getTranslations("SEO"),
   ]);
-  if (!template?.isActive || template.deprecatesAt || !areaInfo) return {};
+  if (!areaInfo) return { robots: { index: false } };
+  if (!template?.isActive || template.deprecatesAt) return {};
 
   const localized = resolveTemplateForLocale(template, locale);
   const names = { dataset: localized.name, area: resolveAreaName(areaInfo, locale) };

@@ -1,9 +1,11 @@
 import { Suspense, type ReactNode } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { AreaBrowse, AreaBrowseSkeleton } from "@/components/area/area-browse";
 import { AreaFacts, AreaFlag } from "@/components/area/area-facts";
+import { AreaSignInPage } from "@/components/area/area-sign-in-page";
 import { TrackView } from "@/components/analytics/track-view";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getAreaDetails } from "@/lib/area-details";
@@ -17,6 +19,14 @@ type AreaBrowseLayoutProps = {
   children: ReactNode;
   params: Promise<{ areaId: string }>;
 };
+
+export async function generateMetadata({
+  params,
+}: Pick<AreaBrowseLayoutProps, "params">): Promise<Metadata> {
+  const { areaId } = await params;
+  const areaInfo = await getAreaDetails(parseAreaIdOrNotFound(areaId), await getLocale());
+  return areaInfo ? {} : { robots: { index: false } };
+}
 
 export default function AreaBrowseLayout({ children, params }: AreaBrowseLayoutProps) {
   return (
@@ -37,7 +47,10 @@ async function AreaBrowseShell({ children, params }: AreaBrowseLayoutProps) {
     getActiveTemplates(locale),
     auth(),
   ]);
-  if (!areaInfo) notFound();
+  if (!areaInfo) {
+    if (!session?.user) return <AreaSignInPage />;
+    notFound();
+  }
 
   const areaName = resolveAreaName(areaInfo, locale);
   // A state can share the area's name (Mexico City), which would repeat the title

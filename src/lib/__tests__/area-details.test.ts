@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({
-  prisma: { area: { findUnique: vi.fn(), upsert: vi.fn() } },
+  prisma: { area: { findUnique: vi.fn(), findMany: vi.fn(), upsert: vi.fn() } },
 }));
 vi.mock("@/lib/nominatim", () => ({ getAreaDetailsById: vi.fn() }));
 vi.mock("@/lib/area-boundary", () => ({
@@ -10,7 +11,8 @@ vi.mock("@/lib/area-boundary", () => ({
 }));
 
 import { fetchOsmRelationData, getAreaBoundary } from "@/lib/area-boundary";
-import { getAreaDetails } from "@/lib/area-details";
+import { auth } from "@/auth";
+import { getAreaDetails, storeAreaLookups } from "@/lib/area-details";
 import { AREA_INFO_TTL_DAYS } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { getAreaDetailsById } from "@/lib/nominatim";
@@ -51,7 +53,20 @@ const germanNames = {
   state: "Bezirk Lissabon",
 };
 
+const PORTO = 3372453;
+const portoInPortuguese: Area = {
+  ...lisbonInPortuguese,
+  id: PORTO,
+  name: "Porto",
+  names: { default: "Porto", en: "Porto" },
+  displayName: "Porto, Portugal",
+  isCapital: false,
+  wikidata: "Q36433",
+};
+
+const mockAuth = vi.mocked(auth as () => Promise<{ user?: { id: string } } | null>);
 const mockFindUnique = vi.mocked(prisma.area.findUnique);
+const mockFindMany = vi.mocked(prisma.area.findMany);
 const mockUpsert = vi.mocked(prisma.area.upsert);
 const mockLookup = vi.mocked(getAreaDetailsById);
 
@@ -67,6 +82,7 @@ describe("getAreaDetails", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    mockAuth.mockResolvedValue({ user: { id: "user-1" } });
   });
 
   afterEach(() => {
@@ -192,5 +208,125 @@ describe("getAreaDetails", () => {
     mockUpsert.mockRejectedValue(new Error("db down"));
 
     expect(await getAreaDetails(LISBON, "pt-BR")).toEqual(lisbonInPortuguese);
+  });
+
+  describe("for a signed-out visitor", () => {
+    beforeEach(() => {
+      mockAuth.mockResolvedValue(null);
+    });
+
+    it("serves fresh stored details without a lookup", async () => {
+      areaRowWith({
+        newestLookup: lisbonInPortuguese,
+        localized: { "pt-BR": { storedAt: daysAgo(1), ...portugueseNames } },
+      });
+
+      expect(await getAreaDetails(LISBON, "pt-BR")).toEqual(lisbonInPortuguese);
+      expect(mockLookup).not.toHaveBeenCalled();
+    });
+
+    it("serves expired stored details without a lookup", async () => {
+      areaRowWith({
+        newestLookup: lisbonInGerman,
+        localized: {
+          "pt-BR": { storedAt: daysAgo(AREA_INFO_TTL_DAYS + 1), ...portugueseNames },
+          de: { storedAt: daysAgo(1), ...germanNames },
+        },
+      });
+
+      expect(await getAreaDetails(LISBON, "pt-BR")).toEqual(lisbonInPortuguese);
+      expect(mockLookup).not.toHaveBeenCalled();
+      expect(mockUpsert).not.toHaveBeenCalled();
+    });
+
+    it("serves the newest stored lookup when only another locale is stored", async () => {
+      areaRowWith({
+        newestLookup: lisbonInGerman,
+        localized: { de: { storedAt: daysAgo(AREA_INFO_TTL_DAYS + 1), ...germanNames } },
+      });
+
+      expect(await getAreaDetails(LISBON, "pt-BR")).toEqual(lisbonInGerman);
+      expect(mockLookup).not.toHaveBeenCalled();
+      expect(mockUpsert).not.toHaveBeenCalled();
+    });
+
+    it("returns null without a lookup when nothing is stored, and creates no row", async () => {
+      mockFindUnique.mockResolvedValue(null);
+
+      expect(await getAreaDetails(LISBON, "pt-BR")).toBeNull();
+      expect(mockLookup).not.toHaveBeenCalled();
+      expect(mockUpsert).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe("storeAreaLookups", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("stores every Area for the locale, with no lookup, no dataset and no Overpass request", async () => {
+    const german = { storedAt: daysAgo(3), ...germanNames };
+    mockFindMany.mockResolvedValue([
+      { id: LISBON, details: { newestLookup: lisbonInGerman, localized: { de: german } } },
+    ] as never);
+
+    await storeAreaLookups([lisbonInPortuguese, portoInPortuguese], "pt-BR");
+
+    expect(mockFindMany.mock.calls[0][0]?.where).toEqual({ id: { in: [LISBON, PORTO] } });
+    const [lisbon, porto] = mockUpsert.mock.calls.map(([upsert]) => upsert);
+    expect(lisbon.where).toEqual({ id: LISBON });
+    expect(lisbon.update).toEqual({
+      details: {
+        newestLookup: lisbonInPortuguese,
+        localized: {
+          de: german,
+          "pt-BR": { storedAt: NOW.toISOString(), ...portugueseNames },
+        },
+      },
+    });
+    const portoDetails = {
+      newestLookup: portoInPortuguese,
+      localized: {
+        "pt-BR": {
+          storedAt: NOW.toISOString(),
+          name: "Porto",
+          displayName: "Porto, Portugal",
+          country: "Portugal",
+        },
+      },
+    };
+    expect(porto.create).toEqual({
+      id: PORTO,
+      name: "Porto",
+      names: portoInPortuguese.names,
+      countryCode: "pt",
+      centerLat: 38.7078,
+      centerLon: -9.1366,
+      details: portoDetails,
+    });
+    expect(porto.update).toEqual({ details: portoDetails });
+    expect(mockLookup).not.toHaveBeenCalled();
+    expect(fetchOsmRelationData).not.toHaveBeenCalled();
+    expect(getAreaBoundary).not.toHaveBeenCalled();
+  });
+
+  it("reads and writes nothing for an empty result", async () => {
+    await storeAreaLookups([], "pt-BR");
+
+    expect(mockFindMany).not.toHaveBeenCalled();
+    expect(mockUpsert).not.toHaveBeenCalled();
+  });
+
+  it("does not throw when the database is down", async () => {
+    mockFindMany.mockRejectedValue(new Error("db down"));
+
+    await expect(storeAreaLookups([lisbonInPortuguese], "pt-BR")).resolves.toBeUndefined();
+    expect(mockUpsert).not.toHaveBeenCalled();
   });
 });
