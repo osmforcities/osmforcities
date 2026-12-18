@@ -179,6 +179,7 @@ export function DatasetActionsSection({
       <Button
         onClick={handleToggleSave}
         onMouseLeave={() => setUnfollowArmed(true)}
+        onFocus={() => setUnfollowArmed(true)}
         data-unfollow-armed={isSaved && unfollowArmed ? "" : undefined}
         disabled={isLoading || atLimit || dataset.canSave === false}
         className={`group h-8 w-full text-sm ${UNFOLLOW_TINT}`}

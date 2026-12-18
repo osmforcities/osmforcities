@@ -33,7 +33,7 @@
     "welcomeBackGeneric": "Bienvenido de vuelta",
     "manageDatasetsSubtitle": "Gestiona tus conjuntos de datos y explora la plataforma",
     "saved": "Siguiendo",
-    "savedAriaLabel": "Siguiendo - Ver conjuntos de datos que sigues",
+    "savedAriaLabel": "Siguiendo, conjuntos de datos que sigues",
     "explore": "Explorar",
     "templates": "Plantillas",
     "users": "Usuarios",
@@ -251,7 +251,7 @@
     "sections": {
       "featured": "Destacados",
       "largest": "Conjuntos de Datos Más Grandes",
-      "mostSaved": "Más Seguidos",
+      "mostSaved": "Más seguidos",
       "mostContributors": "Más Contribuidores",
       "recentlyEdited": "Editados Recientemente"
     },
@@ -777,7 +777,7 @@
     "sections": {
       "featured": "Destacados",
       "largest": "Conjuntos de datos más grandes",
-      "mostSaved": "Más Seguidos",
+      "mostSaved": "Más seguidos",
       "mostContributors": "Más colaboradores",
       "recentlyEdited": "Editados recientemente"
     }

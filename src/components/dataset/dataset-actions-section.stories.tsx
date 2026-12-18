@@ -93,17 +93,19 @@ export const SyncWhileBakePending: Story = {
   },
 };
 
-/** The promise sits on the Follow label; once followed the button only says so. */
-export const FollowPromisesEmails: Story = {
+/** The promise sits on the Follow label; once followed the button only says so until the pointer leaves. */
+export const FollowThenPointerLeaveArmsUnfollow: Story = {
   args: { dataset },
   beforeEach: () => stubFetch({ success: true }),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
       canvas.getByRole("button", { name: "Follow for email updates" })
     );
-    await expect(
-      await canvas.findByRole("button", { name: "Following" })
-    ).toBeInTheDocument();
+    const following = await canvas.findByRole("button", { name: "Following" });
+    await expect(following).not.toHaveAttribute("data-unfollow-armed");
+
+    await userEvent.unhover(following);
+    await expect(following).toHaveAttribute("data-unfollow-armed");
   },
 };
 
@@ -117,26 +119,9 @@ export const FollowingOffersUnfollowOnFocus: Story = {
     const following = await canvas.findByRole("button", { name: "Following" });
     await expect(canvas.getByTestId("unfollow-hint")).not.toBeVisible();
 
-    await userEvent.unhover(following);
-    await expect(following).toHaveAttribute("data-unfollow-armed");
     await userEvent.tab();
     await expect(following).toHaveFocus();
     await expect(canvas.getByTestId("unfollow-hint")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Unfollow" })).toBe(following);
-  },
-};
-
-export const UnfollowWaitsForPointerToLeave: Story = {
-  args: { dataset },
-  beforeEach: () => stubFetch({ success: true }),
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Follow for email updates" })
-    );
-    const following = await canvas.findByRole("button", { name: "Following" });
-    await expect(following).not.toHaveAttribute("data-unfollow-armed");
-
-    await userEvent.unhover(following);
-    await expect(following).toHaveAttribute("data-unfollow-armed");
   },
 };

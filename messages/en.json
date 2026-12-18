@@ -33,7 +33,7 @@
     "welcomeBackGeneric": "Welcome back",
     "manageDatasetsSubtitle": "Manage your datasets and explore the platform",
     "saved": "Following",
-    "savedAriaLabel": "Following - View datasets you follow",
+    "savedAriaLabel": "Following, datasets you follow",
     "explore": "Explore",
     "templates": "Templates",
     "users": "Users",
@@ -251,7 +251,7 @@
     "sections": {
       "featured": "Featured",
       "largest": "Largest Datasets",
-      "mostSaved": "Most Followed",
+      "mostSaved": "Most followed",
       "mostContributors": "Most Contributors",
       "recentlyEdited": "Recently Edited"
     },
@@ -768,7 +768,7 @@
     "sections": {
       "featured": "Featured",
       "largest": "Largest Datasets",
-      "mostSaved": "Most Followed",
+      "mostSaved": "Most followed",
       "mostContributors": "Most Contributors",
       "recentlyEdited": "Recently Edited"
     }
