@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
-import { getLocalizedMetadata } from "@/lib/metadata";
+import { DEFAULT_SEO, getLocalizedMetadata } from "@/lib/metadata";
 import { Suspense, cache, type ComponentProps } from "react";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
