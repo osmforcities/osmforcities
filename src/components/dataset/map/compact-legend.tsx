@@ -4,9 +4,11 @@ import { PALETTES } from "@/lib/map-palettes";
 export function CompactLegend({
   title,
   rows,
+  onHighlight,
 }: {
   title: string;
   rows: Pick<LegendCategory, "id" | "label" | "color" | "hollow">[];
+  onHighlight?: (rowId: string | null) => void;
 }) {
   return (
     <div className="bg-white/90 border rounded-lg px-2.5 py-1.5 shadow-sm">
@@ -15,7 +17,12 @@ export function CompactLegend({
       </span>
       <div className="space-y-0.5">
         {rows.map((row) => (
-          <div key={row.id} className="flex items-center gap-1.5 text-xs">
+          <div
+            key={row.id}
+            onPointerEnter={() => onHighlight?.(row.id)}
+            onPointerLeave={() => onHighlight?.(null)}
+            className="flex items-center gap-1.5 text-xs"
+          >
             <div
               className="w-2.5 h-2.5 rounded-sm border"
               style={

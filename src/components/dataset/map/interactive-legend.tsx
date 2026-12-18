@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Button, Checkbox } from "react-aria-components";
 import { Check, ChevronUp, Layers } from "lucide-react";
@@ -27,6 +27,7 @@ type InteractiveLegendProps = {
   hiddenIds: ReadonlySet<string>;
   onViewChange: (viewId: string) => void;
   onToggle: (categoryId: string) => void;
+  onHighlight?: (categoryId: string | null) => void;
 };
 
 /**
@@ -44,6 +45,7 @@ export function InteractiveLegend({
   hiddenIds,
   onViewChange,
   onToggle,
+  onHighlight,
 }: InteractiveLegendProps) {
   const t = useTranslations("DatasetMap");
   const locale = useLocale();
@@ -60,6 +62,13 @@ export function InteractiveLegend({
   useEffect(() => {
     if (window.matchMedia(BELOW_SM_BREAKPOINT).matches) setCollapsed(true);
   }, []);
+
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [focusVisibleId, setFocusVisibleId] = useState<string | null>(null);
+  const highlightedId = hoveredId ?? focusVisibleId;
+  useEffect(() => {
+    onHighlight?.(highlightedId);
+  }, [highlightedId, onHighlight]);
 
   if (collapsed) {
     return (
@@ -122,50 +131,76 @@ export function InteractiveLegend({
               key={category.id}
               isSelected={!hidden}
               onChange={() => onToggle(category.id)}
+              onHoverChange={(isHovering) => setHoveredId(isHovering ? category.id : null)}
               className={({ isFocusVisible }) =>
                 `flex items-center gap-2 w-full text-xs rounded-sm px-1 py-1.5 lg:py-1 cursor-pointer ${
                   isFocusVisible ? FOCUS_RING : "hover:bg-gray-50"
                 }`
               }
             >
-              <span
-                aria-hidden="true"
-                className="w-4 h-4 rounded-sm border-2 shrink-0 flex items-center justify-center"
-                style={{
-                  borderColor: category.color,
-                  backgroundColor: hidden
-                    ? "transparent"
-                    : category.hollow
-                      ? PALETTES.categorical.hollowFill
-                      : category.color,
-                }}
-              >
-                {!hidden && (
-                  <Check
-                    className={category.hollow ? "w-3 h-3" : "w-3 h-3 text-white"}
-                    style={category.hollow ? { color: category.color } : undefined}
-                    strokeWidth={3}
+              {({ isFocusVisible }) => (
+                <>
+                  <FocusVisibleSync
+                    id={category.id}
+                    isFocusVisible={isFocusVisible}
+                    onChange={setFocusVisibleId}
                   />
-                )}
-              </span>
-              <span
-                className={`flex-1 truncate ${
-                  hidden
-                    ? "text-gray-400"
-                    : category.muted
-                      ? "text-gray-500"
-                      : "text-gray-700"
-                }`}
-              >
-                <bdi>{category.label}</bdi>
-              </span>
-              <span className="text-gray-400 tabular-nums">
-                {category.count.toLocaleString(locale)}
-              </span>
+                  <span
+                    aria-hidden="true"
+                    className="w-4 h-4 rounded-sm border-2 shrink-0 flex items-center justify-center"
+                    style={{
+                      borderColor: category.color,
+                      backgroundColor: hidden
+                        ? "transparent"
+                        : category.hollow
+                          ? PALETTES.categorical.hollowFill
+                          : category.color,
+                    }}
+                  >
+                    {!hidden && (
+                      <Check
+                        className={category.hollow ? "w-3 h-3" : "w-3 h-3 text-white"}
+                        style={category.hollow ? { color: category.color } : undefined}
+                        strokeWidth={3}
+                      />
+                    )}
+                  </span>
+                  <span
+                    className={`flex-1 truncate ${
+                      hidden
+                        ? "text-gray-400"
+                        : category.muted
+                          ? "text-gray-500"
+                          : "text-gray-700"
+                    }`}
+                  >
+                    <bdi>{category.label}</bdi>
+                  </span>
+                  <span className="text-gray-400 tabular-nums">
+                    {category.count.toLocaleString(locale)}
+                  </span>
+                </>
+              )}
             </Checkbox>
           );
         })}
       </div>
     </div>
   );
+}
+
+function FocusVisibleSync({
+  id,
+  isFocusVisible,
+  onChange,
+}: {
+  id: string;
+  isFocusVisible: boolean;
+  onChange: Dispatch<SetStateAction<string | null>>;
+}) {
+  useEffect(() => {
+    if (isFocusVisible) onChange(id);
+    else onChange((current) => (current === id ? null : current));
+  }, [id, isFocusVisible, onChange]);
+  return null;
 }

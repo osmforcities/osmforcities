@@ -4,8 +4,11 @@ import {
   buildCuratedThemesFromDimensions,
   buildTagVisibilityFilter,
   findOpeningTheme,
+  MISSING_CATEGORY,
+  OTHER_CATEGORY,
   type CuratedTheme,
 } from "./curated-themes";
+import { AGE_CATEGORY_ORDER } from "./feature-age";
 import { resolveFilterDimensions, type FilterDimension } from "./filter-dimensions";
 
 export const AGE_VIEW_ID = "age";
@@ -17,6 +20,7 @@ export type PaintSource = {
 
 export type MapPaint = PaintSource & {
   visibilityFilter?: FilterSpecification;
+  highlightFilter?: FilterSpecification;
 };
 
 export function legendViews(
@@ -72,16 +76,41 @@ export function toggleLegendRow(state: LegendState, rowId: string): LegendState 
   return { ...state, hiddenIds };
 }
 
-export function mapPaint(
+function rowIds(theme: CuratedTheme | null): string[] {
+  return theme
+    ? [
+        ...theme.topValues.map(({ value }) => value.toLowerCase()),
+        OTHER_CATEGORY,
+        MISSING_CATEGORY,
+      ]
+    : [...AGE_CATEGORY_ORDER];
+}
+
+function rowsFilter(
   theme: CuratedTheme | null,
   ageClockS: number | null,
   hidden: ReadonlySet<string>
+) {
+  return theme
+    ? buildTagVisibilityFilter(theme, hidden)
+    : buildAgeVisibilityFilter(hidden, ageClockS);
+}
+
+export function mapPaint(
+  theme: CuratedTheme | null,
+  ageClockS: number | null,
+  hidden: ReadonlySet<string>,
+  highlightedId: string | null = null
 ): MapPaint {
+  const ids = rowIds(theme);
+  const highlighted =
+    highlightedId !== null && ids.includes(highlightedId) && !hidden.has(highlightedId);
   return {
     theme,
     ageClockS,
-    visibilityFilter: theme
-      ? buildTagVisibilityFilter(theme, hidden)
-      : buildAgeVisibilityFilter(hidden, ageClockS),
+    visibilityFilter: rowsFilter(theme, ageClockS, hidden),
+    highlightFilter: highlighted
+      ? rowsFilter(theme, ageClockS, new Set(ids.filter((id) => id !== highlightedId)))
+      : undefined,
   };
 }

@@ -232,3 +232,41 @@ export const Interactive: Story = {
     ).toBeChecked();
   },
 };
+
+export const HighlightsRowOnHoverAndFocus: Story = {
+  args: {
+    views: [ageView],
+    activeViewId: "age",
+    categories: ageCategories,
+    hiddenIds: new Set<string>(),
+    onViewChange: fn(),
+    onToggle: fn(),
+    onHighlight: fn(),
+  },
+  play: async ({ args, canvas }) => {
+    const row = (name: RegExp) => canvas.getByRole("checkbox", { name }).closest("label")!;
+
+    await userEvent.hover(row(/8-30 days ago/));
+    await expect(args.onHighlight).toHaveBeenLastCalledWith("medium");
+    await userEvent.unhover(row(/8-30 days ago/));
+    await expect(args.onHighlight).toHaveBeenLastCalledWith(null);
+
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(args.onHighlight).toHaveBeenLastCalledWith("recent");
+    await userEvent.tab();
+    await expect(args.onHighlight).toHaveBeenLastCalledWith("medium");
+    await userEvent.tab();
+    await expect(args.onHighlight).toHaveBeenLastCalledWith("older");
+
+    await userEvent.hover(row(/7 days ago/));
+    await expect(args.onHighlight).toHaveBeenLastCalledWith("recent");
+    await userEvent.unhover(row(/7 days ago/));
+    await expect(args.onHighlight).toHaveBeenLastCalledWith("older");
+
+    await userEvent.click(row(/8-30 days ago/));
+    await userEvent.click(row(/8-30 days ago/));
+    await userEvent.unhover(row(/8-30 days ago/));
+    await expect(args.onHighlight).toHaveBeenLastCalledWith(null);
+  },
+};
