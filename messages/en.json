@@ -788,8 +788,7 @@
       "description": "What personal data OSM for Cities collects, why, how long it is kept, and how to have it removed."
     },
     "dataset": {
-      "title": "{template} in {area} - OSM for Cities",
-      "description": "{description} dataset for {area}"
+      "title": "{template} in {area} - OSM for Cities"
     },
     "area": {
       "title": "{area} - Datasets - OSM for Cities",

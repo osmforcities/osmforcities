@@ -788,8 +788,7 @@
       "description": "OSM for Cities 收集哪些个人数据、收集原因、保存时长以及如何删除这些数据。"
     },
     "dataset": {
-      "title": "{area}的{template} - OSM for Cities",
-      "description": "{area}的{description}数据集"
+      "title": "{area}的{template} - OSM for Cities"
     },
     "area": {
       "title": "{area} - 数据集 - OSM for Cities",

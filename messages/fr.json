@@ -784,8 +784,7 @@
       "description": "OSM for Cities rend les données OpenStreetMap accessibles. Parcourez plus de 200 catégories et téléchargez des données urbaines."
     },
     "dataset": {
-      "title": "{template} à {area} - OSM for Cities",
-      "description": "Jeu de données {description} pour {area}"
+      "title": "{template} à {area} - OSM for Cities"
     },
     "area": {
       "title": "{area} - Jeux de données - OSM for Cities",

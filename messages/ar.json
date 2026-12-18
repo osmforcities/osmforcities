@@ -784,8 +784,7 @@
       "description": "يجعل OSM for Cities بيانات OpenStreetMap في المتناول. تصفح أكثر من 200 فئة ونزّل بيانات المدن."
     },
     "dataset": {
-      "title": "{template} في {area} - OSM for Cities",
-      "description": "مجموعة بيانات {description} لـ {area}"
+      "title": "{template} في {area} - OSM for Cities"
     },
     "area": {
       "title": "{area} - مجموعات البيانات - OSM for Cities",
