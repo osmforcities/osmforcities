@@ -132,6 +132,7 @@
     "tilesStageCountingCold": "Aún comprobando, área grande",
     "tilesNoteCounting": "Contando cuántos elementos hay en esta área.",
     "datasetInArea": "{dataset} en {area}",
+    "metaDescription": "{dataset} en {area}, en un mapa hecho con datos de OpenStreetMap. {description}",
     "stateBakeFailed": "Error al generar.",
     "stateTooLarge": "Demasiado grande para generar.",
     "stateNoData": "Aún sin datos.",
@@ -754,10 +755,10 @@
     "chooseDifferentTemplate": "Elegir Plantilla Diferente"
   },
   "DatasetUpsell": {
-    "accountRequired": "Inicia sesión para ver",
-    "signInToBrowse": "Explora el mapa de <strong>{dataset} en {area}</strong>, creado por la comunidad de OpenStreetMap.",
-    "continueWithEmail": "Continuar con email",
-    "back": "Volver"
+    "signInToView": "Inicia sesión para ver el mapa",
+    "mapCredit": "Mapeado por la comunidad de OpenStreetMap.",
+    "describedMapCredit": "{description}. Mapeado por la comunidad de OpenStreetMap.",
+    "browseArea": "Explorar otros conjuntos de datos en {area}"
   },
   "ExplorePage": {
     "metaTitle": "Explorar — OSM for Cities",
@@ -792,8 +793,7 @@
       "description": "OSM for Cities hace accesibles los datos de OpenStreetMap. Explora 200+ categorías y descarga datos de ciudades."
     },
     "dataset": {
-      "title": "{template} en {area} - OSM for Cities",
-      "description": "Conjunto de datos {description} para {area}"
+      "title": "{template} en {area} - OSM for Cities"
     },
     "area": {
       "title": "{area} - Conjuntos de Datos - OSM for Cities",

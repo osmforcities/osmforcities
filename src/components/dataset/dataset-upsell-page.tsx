@@ -1,19 +1,24 @@
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/ui/page-shell";
 import { InfoCard } from "@/components/ui/info-card";
 
 interface DatasetUpsellPageProps {
-  datasetName: string;
+  title: string;
+  description: string | null;
+  icon: ReactNode;
   areaName: string;
   areaId: string;
   returnTo: string;
 }
 
 export function DatasetUpsellPage({
-  datasetName,
+  title,
+  description,
+  icon,
   areaName,
   areaId,
   returnTo,
@@ -21,40 +26,33 @@ export function DatasetUpsellPage({
   const t = useTranslations("DatasetUpsell");
 
   return (
-    <PageShell placement="top">
-      <div className="w-full max-w-md mx-auto">
-        <Link
-          href={`/area/${areaId}`}
-          className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors mb-8"
+    <PageShell placement="center" className="flex-col gap-6 px-4 py-8">
+      <InfoCard className="flex w-full max-w-md flex-col items-center text-center">
+        <span className="mb-4 flex size-14 items-center justify-center rounded-xl bg-olive-100 text-olive-600 [&_svg]:size-8">
+          {icon}
+        </span>
+        <h1 className="text-2xl font-semibold leading-tight text-balance text-gray-900">
+          {title}
+        </h1>
+        <p
+          className="mt-1 text-sm text-balance text-gray-600"
+          data-testid={description ? "dataset-template-description" : undefined}
         >
-          <ArrowLeft size={16} className="rtl:-scale-x-100" />
-          {t("back")}
-        </Link>
+          {description ? t("describedMapCredit", { description }) : t("mapCredit")}
+        </p>
 
-        <InfoCard>
-          <h1 className="text-xl font-medium text-gray-900 mb-4">
-            {t("accountRequired")}
-          </h1>
+        <Button asChild variant="primary" size="lg" className="mt-6 w-full">
+          <Link href={{ pathname: "/enter", query: { returnTo } }}>{t("signInToView")}</Link>
+        </Button>
+      </InfoCard>
 
-          <p className="text-gray-600 mb-8">
-            {t.rich("signInToBrowse", {
-              strong: (chunks) => (
-                <strong className="text-gray-900">{chunks}</strong>
-              ),
-              dataset: datasetName,
-              area: areaName,
-            })}
-          </p>
-
-          <Link
-            href={{ pathname: "/enter", query: { returnTo } }}
-            className="w-full">
-            <Button variant="primary" size="lg" className="w-full">
-              {t("continueWithEmail")}
-            </Button>
-          </Link>
-        </InfoCard>
-      </div>
+      <Link
+        href={`/area/${areaId}`}
+        className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900 hover:underline transition-colors"
+      >
+        {t("browseArea", { area: areaName })}
+        <ArrowRight className="size-3.5 flex-shrink-0 rtl:-scale-x-100" aria-hidden />
+      </Link>
     </PageShell>
   );
 }

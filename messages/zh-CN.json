@@ -132,6 +132,7 @@
     "tilesStageCountingCold": "仍在检查，区域较大",
     "tilesNoteCounting": "正在统计此区域的要素数量。",
     "datasetInArea": "{area}的{dataset}",
+    "metaDescription": "{area}的{dataset}，基于 OpenStreetMap 数据制作的地图。{description}",
     "stateBakeFailed": "地图生成失败。",
     "stateTooLarge": "数据过大，无法生成地图。",
     "stateNoData": "暂无数据。",
@@ -745,10 +746,10 @@
     "chooseDifferentTemplate": "选择其他模板"
   },
   "DatasetUpsell": {
-    "accountRequired": "登录后查看",
-    "signInToBrowse": "探索由 OpenStreetMap 社区制作的<strong>{area}的{dataset}</strong>地图。",
-    "continueWithEmail": "使用电子邮件继续",
-    "back": "返回"
+    "signInToView": "登录即可查看地图",
+    "mapCredit": "由 OpenStreetMap 社区绘制。",
+    "describedMapCredit": "{description}。由 OpenStreetMap 社区绘制。",
+    "browseArea": "浏览{area}的其他数据集"
   },
   "ExplorePage": {
     "metaTitle": "探索 — OSM for Cities",
@@ -787,8 +788,7 @@
       "description": "OSM for Cities 收集哪些个人数据、收集原因、保存时长以及如何删除这些数据。"
     },
     "dataset": {
-      "title": "{area}的{template} - OSM for Cities",
-      "description": "{area}的{description}数据集"
+      "title": "{area}的{template} - OSM for Cities"
     },
     "area": {
       "title": "{area} - 数据集 - OSM for Cities",

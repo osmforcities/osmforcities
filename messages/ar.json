@@ -132,6 +132,7 @@
     "tilesStageCountingCold": "لا يزال الفحص جاريًا، المنطقة كبيرة",
     "tilesNoteCounting": "جارٍ عدّ العناصر الموجودة في هذه المنطقة.",
     "datasetInArea": "{dataset} في {area}",
+    "metaDescription": "{dataset} في {area}، على خريطة مُعدّة من بيانات OpenStreetMap. {description}",
     "stateBakeFailed": "فشل بناء الخريطة.",
     "stateTooLarge": "أكبر من أن تُبنى خريطتها.",
     "stateNoData": "لا توجد بيانات بعد.",
@@ -745,10 +746,10 @@
     "chooseDifferentTemplate": "اختر قالبًا آخر"
   },
   "DatasetUpsell": {
-    "accountRequired": "سجّل الدخول للعرض",
-    "signInToBrowse": "استكشف خريطة <strong>{dataset} في {area}</strong>، التي أنشأها مجتمع OpenStreetMap.",
-    "continueWithEmail": "المتابعة بالبريد الإلكتروني",
-    "back": "رجوع"
+    "signInToView": "سجّل الدخول لعرض الخريطة",
+    "mapCredit": "من رسم مجتمع OpenStreetMap.",
+    "describedMapCredit": "{description}. من رسم مجتمع OpenStreetMap.",
+    "browseArea": "تصفّح مجموعات بيانات أخرى في {area}"
   },
   "ExplorePage": {
     "metaTitle": "استكشاف — OSM for Cities",
@@ -783,8 +784,7 @@
       "description": "يجعل OSM for Cities بيانات OpenStreetMap في المتناول. تصفح أكثر من 200 فئة ونزّل بيانات المدن."
     },
     "dataset": {
-      "title": "{template} في {area} - OSM for Cities",
-      "description": "مجموعة بيانات {description} لـ {area}"
+      "title": "{template} في {area} - OSM for Cities"
     },
     "area": {
       "title": "{area} - مجموعات البيانات - OSM for Cities",
