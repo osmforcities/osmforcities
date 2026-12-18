@@ -33,7 +33,7 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 
 - Server components do not use `useState`, `useEffect` or event handlers.
 - Any file using client-side APIs starts with `'use client'`.
-- Async server components that fetch data have a Suspense boundary with a fallback in their parent.
+- Async server components that fetch data have a Suspense boundary with a fallback in their parent. Exception: public pages that must be readable without JavaScript (featured dataset pages) render without one, because streamed content stays hidden until a script reveals it.
 
 ## Caching
 
