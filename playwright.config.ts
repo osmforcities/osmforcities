@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { loadEnvConfig } from "@next/env";
+import { SECOND_MS, MINUTE_MS } from "./src/lib/time";
 
 // Same .env.test the servers load, so specs read secrets instead of copying them
 loadEnvConfig(process.cwd());
@@ -26,9 +27,9 @@ export default defineConfig({
   // workers delete each other's freshly-created test data. CI parallelism
   // comes from the shard matrix in .github/workflows/tests.yml instead.
   workers: 1,
-  timeout: 60 * 1000,
+  timeout: MINUTE_MS,
   expect: {
-    timeout: 30 * 1000,
+    timeout: 30 * SECOND_MS,
   },
   use: {
     trace: "on-first-retry",
@@ -60,7 +61,7 @@ export default defineConfig({
       command: "NODE_ENV=test ENABLE_TEST_AUTH=true pnpm dev",
       url: "http://localhost:3000",
       reuseExistingServer: true,
-      timeout: 120 * 1000,
+      timeout: 2 * MINUTE_MS,
       stdout: "pipe" as const,
       stderr: "pipe" as const,
       env: {
@@ -77,7 +78,7 @@ export default defineConfig({
       url: "http://localhost:3100",
       // A running :3100 points at the mock tiler
       reuseExistingServer: !pmtilerSmoke,
-      timeout: 120 * 1000,
+      timeout: 2 * MINUTE_MS,
       stdout: "pipe" as const,
       stderr: "pipe" as const,
       env: {

@@ -26,6 +26,7 @@ import { fetchOsmRelationData } from "@/lib/area-boundary";
 import { getAreaDetailsById } from "@/lib/nominatim";
 import { prisma } from "@/lib/db";
 import { Prisma } from "@prisma/client";
+import { DAY_MS } from "@/lib/time";
 
 const mockFetchOsmRelationData = vi.mocked(fetchOsmRelationData);
 const mockGetAreaDetailsById = vi.mocked(getAreaDetailsById);
@@ -52,12 +53,12 @@ describe("isAreaInfoStale", () => {
   });
 
   it("is stale when older than 30 days", () => {
-    const fortyDaysAgo = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000);
+    const fortyDaysAgo = new Date(Date.now() - 40 * DAY_MS);
     expect(isAreaInfoStale(fortyDaysAgo)).toBe(true);
   });
 
   it("is fresh within 30 days", () => {
-    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const yesterday = new Date(Date.now() - DAY_MS);
     expect(isAreaInfoStale(yesterday)).toBe(false);
   });
 });

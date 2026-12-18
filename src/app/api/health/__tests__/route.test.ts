@@ -13,8 +13,9 @@ import { tilerDownForMs, tilerEnabled } from "@/lib/tiler/client";
 
 import { GET } from "../route";
 import { CATALOG_FILTER } from "@/lib/dataset-catalog-filter";
+import { MINUTE_MS, HOUR_MS } from "@/lib/time";
 
-const hoursAgo = (h: number) => new Date(Date.now() - h * 60 * 60 * 1000);
+const hoursAgo = (h: number) => new Date(Date.now() - h * HOUR_MS);
 
 describe("GET /api/health", () => {
   beforeEach(() => {
@@ -58,14 +59,14 @@ describe("GET /api/health", () => {
 
   it("degrades when the tiler has been unreachable for over 30 minutes", async () => {
     freshFleet();
-    vi.mocked(tilerDownForMs).mockReturnValue(31 * 60 * 1000);
+    vi.mocked(tilerDownForMs).mockReturnValue(31 * MINUTE_MS);
 
     const res = await GET();
     expect(res.status).toBe(503);
     expect(await res.json()).toMatchObject({ reason: "tiler unreachable" });
 
     freshFleet();
-    vi.mocked(tilerDownForMs).mockReturnValue(29 * 60 * 1000);
+    vi.mocked(tilerDownForMs).mockReturnValue(29 * MINUTE_MS);
     expect((await GET()).status).toBe(200);
   });
 
@@ -85,7 +86,7 @@ describe("GET /api/health", () => {
     vi.mocked(prisma.dataset.findFirst).mockResolvedValueOnce({
       lastChecked: hoursAgo(40),
     } as never);
-    vi.mocked(tilerDownForMs).mockReturnValue(60 * 60 * 1000);
+    vi.mocked(tilerDownForMs).mockReturnValue(HOUR_MS);
 
     expect(await (await GET()).json()).toMatchObject({
       reason: "datasets not updating; tiler unreachable",

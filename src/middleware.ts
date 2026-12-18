@@ -1,10 +1,8 @@
-import createMiddleware from "next-intl/middleware";
 import { routing, type Locale } from "./i18n/routing";
+import { localeMiddleware } from "./i18n/locale-middleware";
 import { auth } from "./auth";
 import { NextResponse, type NextRequest } from "next/server";
 import { PROTECTED_ROUTES } from "./lib/protected-routes";
-
-const intlMiddleware = createMiddleware(routing);
 
 function isValidLocalePath(pathname: string): boolean {
   return routing.locales.some((loc) => pathname.startsWith(`/${loc}`));
@@ -98,7 +96,7 @@ export default async function middleware(req: NextRequest) {
   }
 
   // Fallback to intl middleware
-  const response = intlMiddleware(req);
+  const response = localeMiddleware(req);
   return addDebugHeaders(response);
 }
 

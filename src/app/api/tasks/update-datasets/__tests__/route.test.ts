@@ -49,6 +49,7 @@ import {
   CATALOG_FILTER,
   UNCATALOGED_FILTER,
 } from "@/lib/dataset-catalog-filter";
+import { DAY_MS, MINUTE_MS } from "@/lib/time";
 
 const dataset = {
   id: "ds-1",
@@ -60,7 +61,7 @@ const dataset = {
 };
 
 const ELEMENT_COUNT = 60_000;
-const CLEANUP_GRACE_MS = 30 * 24 * 60 * 60 * 1000;
+const CLEANUP_GRACE_MS = 30 * DAY_MS;
 
 const call = () =>
   POST(
@@ -309,8 +310,9 @@ describe("POST /api/tasks/update-datasets", () => {
     });
     const [grace] = cleanupWhere.OR as Prisma.DatasetWhereInput[];
     const cutoff = (grace.createdAt as { lt: Date }).lt.getTime();
-    expect(Date.now() - cutoff).toBeGreaterThanOrEqual(CLEANUP_GRACE_MS);
-    expect(Date.now() - cutoff).toBeLessThan(CLEANUP_GRACE_MS + 60_000);
+    const cutoffAge = Date.now() - cutoff;
+    expect(cutoffAge).toBeGreaterThanOrEqual(CLEANUP_GRACE_MS);
+    expect(cutoffAge).toBeLessThan(CLEANUP_GRACE_MS + MINUTE_MS);
   });
 
   it("skips the delete when nothing is stale", async () => {

@@ -11,10 +11,10 @@ vi.mock("@/lib/db", () => ({
 import { isMagicLinkRateLimited } from "@/lib/magic-link-rate-limit";
 import { MAGIC_LINK_TOKEN_TTL_MS } from "@/lib/magic-link-ttl";
 import { prisma } from "@/lib/db";
+import { MINUTE_MS, DAY_MS } from "@/lib/time";
 
 const mockCount = vi.mocked(prisma.verificationToken.count);
 
-const MINUTE = 60 * 1000;
 const now = new Date("2026-10-05T12:00:00Z");
 
 // Token creation time is not stored; it is expires minus the token lifetime.
@@ -34,7 +34,7 @@ function countFrom(issuedAt: Date[]) {
 }
 
 function minutesAgo(n: number) {
-  return new Date(now.getTime() - n * MINUTE);
+  return new Date(now.getTime() - n * MINUTE_MS);
 }
 
 describe("isMagicLinkRateLimited", () => {
@@ -77,12 +77,12 @@ describe("isMagicLinkRateLimited", () => {
     await isMagicLinkRateLimited("a@example.com", now);
 
     expect(mockCount).toHaveBeenCalledWith({
-      where: { identifier: "a@example.com", expires: { gt: issuedAfter(15 * MINUTE) } },
+      where: { identifier: "a@example.com", expires: { gt: issuedAfter(15 * MINUTE_MS) } },
     });
     expect(mockCount).toHaveBeenCalledWith({
       where: {
         identifier: "a@example.com",
-        expires: { gt: issuedAfter(24 * 60 * MINUTE) },
+        expires: { gt: issuedAfter(DAY_MS) },
       },
     });
   });

@@ -13,9 +13,9 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 
 - Changing an existing English string updates every locale in the same PR. A stale translation is worse than a missing one.
 - Accessible names (`aria-label`, alt text) and plain-text email parts go through i18n like visible text.
-- One term per glossary concept, per locale. Dataset: es _conjunto de datos_, pt-BR _conjunto de dados_, fr _jeu de données_, de _Datensatz_, ar _مجموعة بيانات_. Template: _plantilla_, _modelo_, _modèle_, _Vorlage_, _قالب_. Area: _área_, _área_, _zone_, _Gebiet_, _منطقة_. Follow: _seguir_, _seguir_, _suivre_, _folgen_, _متابعة_. Feature: _elemento_, _elemento_, _élément_, _Objekt_, _عنصر_.
-- One address form per locale: es _tú_, pt-BR _você_, fr _vous_, de _du_, ar masculine singular imperative.
-- Spanish is Latin American neutral, Portuguese is Brazilian, Arabic is Modern Standard with no dialect. No regional slang, no English left untranslated. Run `pnpm i18n:review` after changing translations.
+- One term per glossary concept, per locale. Dataset: es _conjunto de datos_, pt-BR _conjunto de dados_, fr _jeu de données_, de _Datensatz_, ar _مجموعة بيانات_, zh-CN _数据集_. Template: _plantilla_, _modelo_, _modèle_, _Vorlage_, _قالب_, _模板_. Area: _área_, _área_, _zone_, _Gebiet_, _منطقة_, _区域_. Follow: _seguir_, _seguir_, _suivre_, _folgen_, _متابعة_, _关注_. Feature: _elemento_, _elemento_, _élément_, _Objekt_, _عنصر_, _要素_.
+- One address form per locale: es _tú_, pt-BR _você_, fr _vous_, de _du_, ar masculine singular imperative, zh-CN _你_.
+- Spanish is Latin American neutral, Portuguese is Brazilian, Arabic is Modern Standard with no dialect, Chinese is mainland Simplified. No regional slang, no English left untranslated. Run `pnpm i18n:review` after changing translations.
 - English headings, buttons and labels use sentence case. Other locales never copy English title case, except pt-BR in the next rule.
 - Title case exception, in en and pt-BR only: topic and category labels (`CategoryLabel`) and visible nav items (`Navigation`, Sign In and Sign Out included) use title case. Small words stay lowercase unless first: en `and`, `or`, `of`, `for`, `in`, `on`, `the`, `a`, `to`; pt-BR `e`, `ou`, `de`, `do`, `da`, `dos`, `das`, `em`, `no`, `na`, `para`, `o`, `a`. Template names, buttons, headings, descriptions and accessible names (`mainMenu`, `breadcrumbLabel`) keep sentence case. Spanish and French stay sentence case, German capitalizes nouns as usual.
 - Full sentences end with a period; headings, labels and buttons do not.
@@ -58,6 +58,10 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 
 - Name things with the terms in [docs/glossary.md](docs/glossary.md). Respect its _Avoid_ lists in code, tests, commits and UI copy.
 - Decisions in [docs/adr/](docs/adr/) are binding until superseded. A change that contradicts one says so explicitly.
+
+## Durations
+
+- Durations in milliseconds use the constants in `src/lib/time.ts` (`30 * DAY_MS`, `5 * MINUTE_MS`, `Date.now() / SECOND_MS`), not unit arithmetic like `24 * 60 * 60 * 1000`, `60_000` for a minute or `/ 1000`. Exceptions: values Next needs as literals (`export const revalidate`), values in seconds (cookie `maxAge`, `Cache-Control`), a named `*_MS` constant set to a plain literal (`REQUEST_TIMEOUT_MS = 30_000`), and short timeouts under a minute written as a literal (`{ timeout: 10_000 }`).
 
 ## Comments
 

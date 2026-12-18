@@ -17,6 +17,7 @@ import rotterdam from "./__fixtures__/boundary-324431.json";
 import saoPaulo from "./__fixtures__/boundary-298285.json";
 import osasco from "./__fixtures__/boundary-298470.json";
 import tokyo from "./__fixtures__/boundary-1543125.json";
+import { MINUTE_MS } from "@/lib/time";
 
 /**
  * The component polls the tiles-status route, which Storybook does not serve.
@@ -291,7 +292,7 @@ export const FetchingWaited: Story = {
     state: "pending",
     stage: "fetching",
     progress: { bytes: 0 },
-    startedAt: new Date(Date.now() - 3.5 * 60_000).toISOString(),
+    startedAt: new Date(Date.now() - 3.5 * MINUTE_MS).toISOString(),
   })),
   play: async ({ canvas }) => {
     await expect(
@@ -343,7 +344,7 @@ export const BakingTiles: Story = {
     state: "pending",
     stage: "baking",
     progress: { pct: 62 },
-    startedAt: new Date(Date.now() - 12.5 * 60_000).toISOString(),
+    startedAt: new Date(Date.now() - 12.5 * MINUTE_MS).toISOString(),
   })),
   play: async ({ canvas }) => {
     await expect(

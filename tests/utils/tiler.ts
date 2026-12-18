@@ -1,9 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
+import { HOUR_MS, SECOND_MS } from "../../src/lib/time";
 
 export const AMSTERDAM = 271110;
 // Over the 25 MB cap at 500 B per element
 export const OVER_CAP_COUNT = 60_000;
+// Past the daily refresh cadence, so the next tick refreshes the dataset
+export const MORE_THAN_A_DAY_MS = 25 * HOUR_MS;
 
 // maxRetries only retries ECONNRESET, which CI hits on control requests sent from afterEach
 export const mockTilerControl = (page: Page, data: object) =>
@@ -41,7 +44,7 @@ export async function runCronCycle(page: Page) {
 export async function waitPastJobSecond(jobId: string) {
   const submittedAt = Number(jobId.split("-").pop());
   await expect
-    .poll(() => Math.floor(Date.now() / 1000))
+    .poll(() => Math.floor(Date.now() / SECOND_MS))
     .toBeGreaterThan(submittedAt);
 }
 

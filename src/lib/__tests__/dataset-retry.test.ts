@@ -5,10 +5,7 @@ import {
   isRetryDue,
   retryWaitMs,
 } from "../dataset-retry";
-
-const MIN = 60 * 1000;
-const HOUR = 60 * MIN;
-const DAY = 24 * HOUR;
+import { MINUTE_MS, HOUR_MS, DAY_MS } from "@/lib/time";
 
 describe("isRetryDue", () => {
   const now = new Date("2026-10-05T12:00:00Z");
@@ -23,15 +20,15 @@ describe("isRetryDue", () => {
   });
 
   it("follows the ladder from lastAttempted", () => {
-    expect(isRetryDue(row(14 * MIN, 1), now)).toBe(false);
-    expect(isRetryDue(row(16 * MIN, 1), now)).toBe(true);
-    expect(isRetryDue(row(59 * MIN, 2), now)).toBe(false);
-    expect(isRetryDue(row(61 * MIN, 2), now)).toBe(true);
+    expect(isRetryDue(row(14 * MINUTE_MS, 1), now)).toBe(false);
+    expect(isRetryDue(row(16 * MINUTE_MS, 1), now)).toBe(true);
+    expect(isRetryDue(row(59 * MINUTE_MS, 2), now)).toBe(false);
+    expect(isRetryDue(row(61 * MINUTE_MS, 2), now)).toBe(true);
   });
 
   it("keeps the weekly wait after a too-large refusal", () => {
-    expect(isRetryDue(row(6 * DAY, 1, "too_large: out of memory"), now)).toBe(false);
-    expect(isRetryDue(row(8 * DAY, 1, "too_large: out of memory"), now)).toBe(true);
+    expect(isRetryDue(row(6 * DAY_MS, 1, "too_large: out of memory"), now)).toBe(false);
+    expect(isRetryDue(row(8 * DAY_MS, 1, "too_large: out of memory"), now)).toBe(true);
   });
 });
 
@@ -44,42 +41,42 @@ describe("isCountProbeDue", () => {
   });
 
   it("leaves a probe alone while it may still be running", () => {
-    expect(isCountProbeDue(counting(9 * MIN), now)).toBe(false);
+    expect(isCountProbeDue(counting(9 * MINUTE_MS), now)).toBe(false);
   });
 
   it("picks up a probe lost past its 10 minute budget", () => {
-    expect(isCountProbeDue(counting(11 * MIN), now)).toBe(true);
+    expect(isCountProbeDue(counting(11 * MINUTE_MS), now)).toBe(true);
   });
 
   it("waits out the timed-out verdict before probing again", () => {
-    expect(isCountProbeDue(counting(29 * MIN, 1), now)).toBe(false);
-    expect(isCountProbeDue(counting(31 * MIN, 1), now)).toBe(true);
+    expect(isCountProbeDue(counting(29 * MINUTE_MS, 1), now)).toBe(false);
+    expect(isCountProbeDue(counting(31 * MINUTE_MS, 1), now)).toBe(true);
   });
 
   it("is never due for a row past counting", () => {
-    expect(isCountProbeDue({ ...counting(DAY), tilesState: "pending" }, now)).toBe(false);
+    expect(isCountProbeDue({ ...counting(DAY_MS), tilesState: "pending" }, now)).toBe(false);
   });
 });
 
 describe("retryWaitMs", () => {
   it("keeps the daily cadence for a healthy row", () => {
-    expect(retryWaitMs(0, null)).toBe(DAY);
+    expect(retryWaitMs(0, null)).toBe(DAY_MS);
   });
 
   it("climbs the ladder: 15 min, 1 h, 6 h", () => {
-    expect(retryWaitMs(1, null)).toBe(15 * MIN);
-    expect(retryWaitMs(2, "job failed")).toBe(HOUR);
-    expect(retryWaitMs(3, null)).toBe(6 * HOUR);
+    expect(retryWaitMs(1, null)).toBe(15 * MINUTE_MS);
+    expect(retryWaitMs(2, "job failed")).toBe(HOUR_MS);
+    expect(retryWaitMs(3, null)).toBe(6 * HOUR_MS);
   });
 
   it("settles on daily above three failures, never giving up", () => {
-    expect(retryWaitMs(4, null)).toBe(DAY);
-    expect(retryWaitMs(50, "job failed")).toBe(DAY);
+    expect(retryWaitMs(4, null)).toBe(DAY_MS);
+    expect(retryWaitMs(50, "job failed")).toBe(DAY_MS);
   });
 
   it("waits a week after a too-large refusal, whatever the count", () => {
-    expect(retryWaitMs(1, "too_large: out of memory")).toBe(7 * DAY);
-    expect(retryWaitMs(9, "too_large: out of memory")).toBe(7 * DAY);
+    expect(retryWaitMs(1, "too_large: out of memory")).toBe(7 * DAY_MS);
+    expect(retryWaitMs(9, "too_large: out of memory")).toBe(7 * DAY_MS);
   });
 });
 
@@ -96,12 +93,12 @@ describe("dueForRefreshWhere", () => {
     ).sort();
     expect(cutoffs).toEqual(
       [
-        ago(7 * DAY),
-        ago(DAY),
-        ago(6 * HOUR),
-        ago(HOUR),
-        ago(15 * MIN),
-        ago(10 * MIN),
+        ago(7 * DAY_MS),
+        ago(DAY_MS),
+        ago(6 * HOUR_MS),
+        ago(HOUR_MS),
+        ago(15 * MINUTE_MS),
+        ago(10 * MINUTE_MS),
       ].map(
         (d) => d.getTime()
       )
@@ -123,7 +120,7 @@ describe("dueForRefreshWhere", () => {
     );
     expect(clause).toMatchObject({
       consecutiveFailures: 0,
-      lastAttempted: { lt: ago(10 * MIN) },
+      lastAttempted: { lt: ago(10 * MINUTE_MS) },
     });
   });
 

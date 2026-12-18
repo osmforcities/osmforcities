@@ -5,6 +5,7 @@ import { probeElementCount } from "@/lib/overpass/count-probe";
 import { recordFailedSubmit, submitTilesForDataset } from "@/lib/tiler/submit";
 import { UNCATALOGED_FILTER } from "@/lib/dataset-catalog-filter";
 import { resumeCountProbeIfDue, runCountProbe } from "@/lib/dataset-count-probe";
+import { MINUTE_MS } from "@/lib/time";
 
 vi.mock("next/server", () => ({ after: vi.fn() }));
 
@@ -26,7 +27,6 @@ vi.mock("@/lib/tiler/submit", () => ({
   recordFailedSubmit: vi.fn(),
 }));
 
-const MINUTE_MS = 60 * 1000;
 const claimedAt = new Date("2026-11-05T12:00:00Z");
 const stillClaimed = { id: "ds-1", tilesState: "counting", lastAttempted: claimedAt };
 

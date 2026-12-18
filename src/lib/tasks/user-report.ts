@@ -15,6 +15,7 @@ import {
   EMAIL_REMOVED_TEMPLATE_ICON,
   renderEmail,
 } from "@/lib/email-layout";
+import { DAY_MS } from "@/lib/time";
 
 /** Email with subject line, HTML body, and plain text fallback. */
 export interface EmailContent {
@@ -160,7 +161,7 @@ export async function generateNextUserReport(): Promise<{
             { reportsFrequency: "DAILY" },
             {
               lastReportSent: {
-                lt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+                lt: new Date(Date.now() - DAY_MS),
               },
             },
           ],
@@ -170,7 +171,7 @@ export async function generateNextUserReport(): Promise<{
             { reportsFrequency: "WEEKLY" },
             {
               lastReportSent: {
-                lt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+                lt: new Date(Date.now() - 7 * DAY_MS),
               },
             },
           ],
@@ -191,7 +192,7 @@ export async function generateNextUserReport(): Promise<{
 
   const userLocale = (user.language || "en") as Locale;
   const since = new Date(
-    Date.now() - (user.reportsFrequency === "DAILY" ? 24 : 7 * 24) * 60 * 60 * 1000
+    Date.now() - (user.reportsFrequency === "DAILY" ? DAY_MS : 7 * DAY_MS)
   );
 
   const recentDatasets = await prisma.dataset.findMany({

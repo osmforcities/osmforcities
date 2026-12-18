@@ -9,10 +9,11 @@ import {
   type AreaSearchResult,
 } from "@/lib/area-search";
 import { InvalidAreaError } from "@/lib/area-conversion";
-import { nominatimApiUrl, usesPublicNominatim } from "@/lib/nominatim";
+import { nominatimApiUrl, nominatimLanguage, usesPublicNominatim } from "@/lib/nominatim";
 import { getUserAgent } from "@/lib/overpass/transport";
+import { isSearchableTerm } from "@/lib/search-term";
+import { DAY_MS } from "@/lib/time";
 
-const MIN_SEARCH_CHARS = 3;
 const PUBLIC_NOMINATIM_MIN_INTERVAL_MS = 1000;
 const configuredInterval = Number(
   process.env.NOMINATIM_SEARCH_INTERVAL_MS || PUBLIC_NOMINATIM_MIN_INTERVAL_MS
@@ -22,7 +23,7 @@ const SEARCH_INTERVAL_MS = Math.max(
   usesPublicNominatim() ? PUBLIC_NOMINATIM_MIN_INTERVAL_MS : 0
 );
 const MAX_QUEUE_WAIT_MS = 5000;
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const CACHE_TTL_MS = DAY_MS;
 const CACHE_MAX_ENTRIES = 1000;
 
 let nextSearchAt = 0;
@@ -77,20 +78,21 @@ async function searchAreasWithNominatim(
   signal?: AbortSignal
 ): Promise<NominatimResult[]> {
   const baseUrl = nominatimApiUrl();
+  const acceptLanguage = nominatimLanguage(language);
   await waitForSearchSlot(signal);
 
   const response = await fetch(
     `${baseUrl}/search?q=${encodeURIComponent(
       searchTerm
     )}&format=json&addressdetails=1&extratags=1&limit=10&accept-language=${encodeURIComponent(
-      language
+      acceptLanguage
     )}`,
     {
       signal,
       // A second cache would let a cached=1 answer disagree with a full search.
       cache: "no-store",
       headers: {
-        "Accept-Language": language,
+        "Accept-Language": acceptLanguage,
         "User-Agent": getUserAgent(),
       },
     }
@@ -115,7 +117,7 @@ export async function searchAreas(
   { cacheOnly = false, signal }: { cacheOnly?: boolean; signal?: AbortSignal } = {}
 ): Promise<AreaSearchResult[] | null> {
   const term = searchTerm.trim().replace(/\s+/g, " ");
-  if (term.length < MIN_SEARCH_CHARS) return [];
+  if (!isSearchableTerm(term)) return [];
 
   const key = `${language}:${term.toLowerCase()}`;
   const cached = readCache(key);

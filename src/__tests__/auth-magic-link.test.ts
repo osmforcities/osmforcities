@@ -27,6 +27,7 @@ vi.mock("@/lib/db", () => ({
 
 import "@/auth";
 import { prisma } from "@/lib/db";
+import { MINUTE_MS } from "@/lib/time";
 
 const mockUserFindFirst = vi.mocked(prisma.user.findFirst);
 const mockTokenFindUnique = vi.mocked(prisma.verificationToken.findUnique);
@@ -55,7 +56,7 @@ describe("magic-link provider", () => {
     mockTokenFindUnique.mockResolvedValue({
       identifier: user.email,
       token: "good",
-      expires: new Date(Date.now() + 60_000),
+      expires: new Date(Date.now() + MINUTE_MS),
     } as never);
     mockUserFindFirst.mockResolvedValue(user as never);
 
@@ -75,7 +76,7 @@ describe("magic-link provider", () => {
     mockTokenFindUnique.mockResolvedValue({
       identifier: user.email,
       token: "old",
-      expires: new Date(Date.now() - 60_000),
+      expires: new Date(Date.now() - MINUTE_MS),
     } as never);
     mockUserFindFirst.mockResolvedValue(user as never);
 
