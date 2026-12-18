@@ -117,11 +117,12 @@ export const FollowingOffersUnfollowOnFocus: Story = {
     const following = await canvas.findByRole("button", { name: "Following" });
     await expect(canvas.getByTestId("unfollow-hint")).not.toBeVisible();
 
-    following.blur();
+    await userEvent.unhover(following);
+    await expect(following).toHaveAttribute("data-unfollow-armed");
     await userEvent.tab();
     await expect(following).toHaveFocus();
     await expect(canvas.getByTestId("unfollow-hint")).toBeVisible();
-    await expect(canvas.getByTestId("unfollow-hint")).toHaveTextContent("Unfollow");
+    await expect(canvas.getByRole("button", { name: "Unfollow" })).toBe(following);
   },
 };
 
@@ -133,9 +134,9 @@ export const UnfollowWaitsForPointerToLeave: Story = {
       canvas.getByRole("button", { name: "Follow for email updates" })
     );
     const following = await canvas.findByRole("button", { name: "Following" });
-    await expect(following).not.toHaveAttribute("data-unfollow-on-hover");
+    await expect(following).not.toHaveAttribute("data-unfollow-armed");
 
     await userEvent.unhover(following);
-    await expect(following).toHaveAttribute("data-unfollow-on-hover");
+    await expect(following).toHaveAttribute("data-unfollow-armed");
   },
 };

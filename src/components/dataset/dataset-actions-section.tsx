@@ -25,10 +25,8 @@ type DatasetActionsSectionProps = {
   onRefreshed?: (lastChecked: Date) => void;
 };
 
-const UNFOLLOW_FOCUS_TINT =
-  "focus-visible:border-red-300 focus-visible:bg-red-100 focus-visible:text-red-700 focus-visible:ring-red-500 dark:focus-visible:border-red-800 dark:focus-visible:bg-red-950 dark:focus-visible:text-red-300";
-const UNFOLLOW_HOVER_TINT =
-  "hover:border-red-300 hover:bg-red-100 hover:text-red-700 dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300";
+const UNFOLLOW_TINT =
+  "data-unfollow-armed:hover:border-red-300 data-unfollow-armed:hover:bg-red-100 data-unfollow-armed:hover:text-red-700 data-unfollow-armed:focus-visible:border-red-300 data-unfollow-armed:focus-visible:bg-red-100 data-unfollow-armed:focus-visible:text-red-700 data-unfollow-armed:focus-visible:ring-red-500 dark:data-unfollow-armed:hover:border-red-800 dark:data-unfollow-armed:hover:bg-red-950 dark:data-unfollow-armed:hover:text-red-300 dark:data-unfollow-armed:focus-visible:border-red-800 dark:data-unfollow-armed:focus-visible:bg-red-950 dark:data-unfollow-armed:focus-visible:text-red-300";
 
 export function DatasetActionsSection({
   dataset,
@@ -42,7 +40,7 @@ export function DatasetActionsSection({
     useDatasetActions();
 
   const [isSaved, setIsSaved] = useState(dataset.isSaved || false);
-  const [unfollowOnHover, setUnfollowOnHover] = useState(true);
+  const [unfollowArmed, setUnfollowArmed] = useState(true);
   const [saveCount, setSaveCount] = useState(savedCount);
   const [isRefreshing, setIsRefreshing] = useState(false);
   // Derived from the prop: router.refresh() keeps client state, so a seeded flag would miss the bake landing.
@@ -94,7 +92,7 @@ export function DatasetActionsSection({
         const result = await saveDataset(dataset.id);
         if (result.success) {
           setIsSaved(true);
-          setUnfollowOnHover(false);
+          setUnfollowArmed(false);
           setSaveCount((c) => c + 1);
         } else if (result.error === "save_limit_reached") {
           setSaveCount(saveLimit ?? saveCount);
@@ -180,26 +178,23 @@ export function DatasetActionsSection({
       </div>
       <Button
         onClick={handleToggleSave}
-        onMouseLeave={() => setUnfollowOnHover(true)}
-        data-unfollow-on-hover={isSaved && unfollowOnHover ? "" : undefined}
+        onMouseLeave={() => setUnfollowArmed(true)}
+        data-unfollow-armed={isSaved && unfollowArmed ? "" : undefined}
         disabled={isLoading || atLimit || dataset.canSave === false}
-        className={`group h-8 w-full text-sm ${isSaved ? UNFOLLOW_FOCUS_TINT : ""} ${isSaved && unfollowOnHover ? UNFOLLOW_HOVER_TINT : ""}`}
+        className={`group h-8 w-full text-sm ${UNFOLLOW_TINT}`}
         variant={isSaved ? "outline" : "default"}
         title={saveLabel.title}
-        aria-label={saveLabel.text}
         data-testid={isSaved ? "dataset-unsave-button" : "dataset-save-button"}
       >
         {isSaved ? (
           <>
-            <span
-              className={`contents group-focus-visible:hidden ${unfollowOnHover ? "group-hover:hidden" : ""}`}
-            >
+            <span className="contents group-data-unfollow-armed:group-hover:hidden group-data-unfollow-armed:group-focus-visible:hidden">
               <MailCheck className="h-4 w-4" />
               {saveLabel.text}
             </span>
             <span
               data-testid="unfollow-hint"
-              className={`hidden group-focus-visible:contents ${unfollowOnHover ? "group-hover:contents" : ""}`}
+              className="hidden group-data-unfollow-armed:group-hover:contents group-data-unfollow-armed:group-focus-visible:contents"
             >
               <MailX className="h-4 w-4" />
               {t("unsave")}
