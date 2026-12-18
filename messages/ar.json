@@ -747,7 +747,8 @@
   },
   "DatasetUpsell": {
     "signInToView": "سجّل الدخول لعرض الخريطة",
-    "noPassword": "لا حاجة إلى كلمة مرور.",
+    "mapCredit": "من رسم مجتمع OpenStreetMap.",
+    "describedMapCredit": "{description}. من رسم مجتمع OpenStreetMap.",
     "browseArea": "تصفّح مجموعات بيانات أخرى في {area}"
   },
   "ExplorePage": {

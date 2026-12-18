@@ -747,7 +747,8 @@
   },
   "DatasetUpsell": {
     "signInToView": "Melde dich an, um die Karte zu sehen",
-    "noPassword": "Kein Passwort nötig.",
+    "mapCredit": "Kartiert von der OpenStreetMap-Community.",
+    "describedMapCredit": "{description}. Kartiert von der OpenStreetMap-Community.",
     "browseArea": "Weitere Datensätze in {area} entdecken"
   },
   "ExplorePage": {

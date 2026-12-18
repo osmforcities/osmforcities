@@ -37,11 +37,9 @@ export const SignedOut: Story = {
       canvas.getByRole("heading", { level: 1, name: "Fire hydrants in San Francisco" })
     ).toBeVisible();
     await expect(
-      canvas.getByText("Pillar or underground outlets firefighters connect hoses to")
-    ).toBeVisible();
-
-    await expect(
-      canvas.getByText("No password needed.")
+      canvas.getByText(
+        "Pillar or underground outlets firefighters connect hoses to. Mapped by the OpenStreetMap community."
+      )
     ).toBeVisible();
     const signIn = canvas.getByRole("link", { name: "Sign in to see the map" });
     await expect(signIn).toHaveAttribute("href", expect.stringContaining("/enter?"));
@@ -67,6 +65,7 @@ export const NoDescription: Story = {
       canvas.getByRole("heading", { level: 1, name: "Buildings in San Francisco" })
     ).toBeVisible();
     await expect(canvas.queryByTestId("dataset-template-description")).toBeNull();
+    await expect(canvas.getByText("Mapped by the OpenStreetMap community.")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Sign in to see the map" })).toBeVisible();
   },
 };

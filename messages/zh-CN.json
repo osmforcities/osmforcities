@@ -747,7 +747,8 @@
   },
   "DatasetUpsell": {
     "signInToView": "登录即可查看地图",
-    "noPassword": "无需密码。",
+    "mapCredit": "由 OpenStreetMap 社区绘制。",
+    "describedMapCredit": "{description}。由 OpenStreetMap 社区绘制。",
     "browseArea": "浏览{area}的其他数据集"
   },
   "ExplorePage": {

@@ -34,19 +34,16 @@ export function DatasetUpsellPage({
         <h1 className="text-2xl font-semibold leading-tight text-balance text-gray-900">
           {title}
         </h1>
-        {description && (
-          <p
-            className="mt-1 text-sm text-balance text-gray-600"
-            data-testid="dataset-template-description"
-          >
-            {description}
-          </p>
-        )}
+        <p
+          className="mt-1 text-sm text-balance text-gray-600"
+          data-testid={description ? "dataset-template-description" : undefined}
+        >
+          {description ? t("describedMapCredit", { description }) : t("mapCredit")}
+        </p>
 
         <Button asChild variant="primary" size="lg" className="mt-6 w-full">
           <Link href={{ pathname: "/enter", query: { returnTo } }}>{t("signInToView")}</Link>
         </Button>
-        <p className="mt-2 text-xs text-gray-500">{t("noPassword")}</p>
       </InfoCard>
 
       <Link

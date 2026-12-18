@@ -747,7 +747,8 @@
   },
   "DatasetUpsell": {
     "signInToView": "Sign in to see the map",
-    "noPassword": "No password needed.",
+    "mapCredit": "Mapped by the OpenStreetMap community.",
+    "describedMapCredit": "{description}. Mapped by the OpenStreetMap community.",
     "browseArea": "Browse other datasets in {area}"
   },
   "ExplorePage": {
