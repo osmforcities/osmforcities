@@ -755,8 +755,8 @@
     "chooseDifferentTemplate": "Escolher Modelo Diferente"
   },
   "DatasetUpsell": {
-    "signInToView": "Entre para ver o mapa. Não precisa de senha.",
-    "continueWithEmail": "Continuar com email",
+    "signInToView": "Entre para ver o mapa",
+    "noPassword": "Não precisa de senha.",
     "browseArea": "Ver outros conjuntos de dados em {area}"
   },
   "ExplorePage": {

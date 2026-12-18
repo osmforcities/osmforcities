@@ -746,8 +746,8 @@
     "chooseDifferentTemplate": "اختر قالبًا آخر"
   },
   "DatasetUpsell": {
-    "signInToView": "سجّل الدخول لعرض الخريطة. لا حاجة إلى كلمة مرور.",
-    "continueWithEmail": "المتابعة بالبريد الإلكتروني",
+    "signInToView": "سجّل الدخول لعرض الخريطة",
+    "noPassword": "لا حاجة إلى كلمة مرور.",
     "browseArea": "تصفّح مجموعات بيانات أخرى في {area}"
   },
   "ExplorePage": {

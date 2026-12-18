@@ -755,8 +755,8 @@
     "chooseDifferentTemplate": "Elegir Plantilla Diferente"
   },
   "DatasetUpsell": {
-    "signInToView": "Inicia sesión para ver el mapa. No necesitas contraseña.",
-    "continueWithEmail": "Continuar con email",
+    "signInToView": "Inicia sesión para ver el mapa",
+    "noPassword": "No necesitas contraseña.",
     "browseArea": "Explorar otros conjuntos de datos en {area}"
   },
   "ExplorePage": {

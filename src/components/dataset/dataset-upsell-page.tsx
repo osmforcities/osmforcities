@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
@@ -8,6 +9,7 @@ import { InfoCard } from "@/components/ui/info-card";
 interface DatasetUpsellPageProps {
   title: string;
   description: string | null;
+  icon: ReactNode;
   areaName: string;
   areaId: string;
   returnTo: string;
@@ -16,6 +18,7 @@ interface DatasetUpsellPageProps {
 export function DatasetUpsellPage({
   title,
   description,
+  icon,
   areaName,
   areaId,
   returnTo,
@@ -24,7 +27,10 @@ export function DatasetUpsellPage({
 
   return (
     <PageShell placement="center" className="flex-col gap-6 px-4 py-8">
-      <InfoCard className="w-full max-w-md text-center">
+      <InfoCard className="flex w-full max-w-md flex-col items-center text-center">
+        <span className="mb-4 flex size-14 items-center justify-center rounded-xl bg-olive-100 text-olive-600 [&_svg]:size-8">
+          {icon}
+        </span>
         <h1 className="text-2xl font-semibold leading-tight text-balance text-gray-900">
           {title}
         </h1>
@@ -37,14 +43,10 @@ export function DatasetUpsellPage({
           </p>
         )}
 
-        <div className="mt-6 border-t border-gray-200 pt-6">
-          <p className="mb-3 text-sm text-balance text-gray-900">{t("signInToView")}</p>
-          <Button asChild variant="primary" size="lg" className="w-full">
-            <Link href={{ pathname: "/enter", query: { returnTo } }}>
-              {t("continueWithEmail")}
-            </Link>
-          </Button>
-        </div>
+        <Button asChild variant="primary" size="lg" className="mt-6 w-full">
+          <Link href={{ pathname: "/enter", query: { returnTo } }}>{t("signInToView")}</Link>
+        </Button>
+        <p className="mt-2 text-xs text-gray-500">{t("noPassword")}</p>
       </InfoCard>
 
       <Link

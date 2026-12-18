@@ -746,8 +746,8 @@
     "chooseDifferentTemplate": "Choisir un autre modèle"
   },
   "DatasetUpsell": {
-    "signInToView": "Connectez-vous pour voir la carte. Pas besoin de mot de passe.",
-    "continueWithEmail": "Continuer avec l'e-mail",
+    "signInToView": "Connectez-vous pour voir la carte",
+    "noPassword": "Pas besoin de mot de passe.",
     "browseArea": "Parcourir d'autres jeux de données à {area}"
   },
   "ExplorePage": {
@@ -783,7 +783,7 @@
       "description": "OSM for Cities rend les données OpenStreetMap accessibles. Parcourez plus de 200 catégories et téléchargez des données urbaines."
     },
     "dataset": {
-      "title": "{template} dans {area} - OSM for Cities",
+      "title": "{template} à {area} - OSM for Cities",
       "description": "Jeu de données {description} pour {area}"
     },
     "area": {

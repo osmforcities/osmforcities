@@ -746,8 +746,8 @@
     "chooseDifferentTemplate": "Choose Different Template"
   },
   "DatasetUpsell": {
-    "signInToView": "Sign in to see the map. No password needed.",
-    "continueWithEmail": "Continue with email",
+    "signInToView": "Sign in to see the map",
+    "noPassword": "No password needed.",
     "browseArea": "Browse other datasets in {area}"
   },
   "ExplorePage": {

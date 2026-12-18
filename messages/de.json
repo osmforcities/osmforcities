@@ -746,8 +746,8 @@
     "chooseDifferentTemplate": "Andere Vorlage wählen"
   },
   "DatasetUpsell": {
-    "signInToView": "Melde dich an, um die Karte zu sehen. Kein Passwort nötig.",
-    "continueWithEmail": "Mit E-Mail fortfahren",
+    "signInToView": "Melde dich an, um die Karte zu sehen",
+    "noPassword": "Kein Passwort nötig.",
     "browseArea": "Weitere Datensätze in {area} entdecken"
   },
   "ExplorePage": {

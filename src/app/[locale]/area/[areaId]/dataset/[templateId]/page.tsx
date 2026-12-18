@@ -43,6 +43,7 @@ import {
   DatasetTooLargeState,
 } from "@/components/ui/dataset-error-states";
 import { DatasetUpsellPage } from "@/components/dataset/dataset-upsell-page";
+import { getTemplateIcon } from "@/lib/category-icons";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { TrackView } from "@/components/analytics/track-view";
@@ -156,6 +157,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
         <DatasetUpsellPage
           title={t("datasetInArea", { dataset: templateName, area: areaName })}
           description={summaryProps.description}
+          icon={getTemplateIcon(template.id, template.category?.slug ?? "other")}
           areaName={areaName}
           areaId={areaId}
           returnTo={getDatasetPath({ locale, areaId: osmRelationId, templateId })}
@@ -396,18 +398,19 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
   }
 
   const locale = await getLocale();
-  const [template, areaInfo, t] = await Promise.all([
+  const [template, areaInfo, t, seo] = await Promise.all([
     // The layout defaults stand in for a page that can't be named
     resolveTemplateOnce(templateId).catch(() => null),
     getAreaDetails(osmRelationId, locale),
     getTranslations("DatasetPage"),
+    getTranslations("SEO"),
   ]);
   if (!template?.isActive || template.deprecatesAt || !areaInfo) return {};
 
   const localized = resolveTemplateForLocale(template, locale);
   const names = { dataset: localized.name, area: resolveAreaName(areaInfo, locale) };
   return getLocalizedMetadata(locale as Locale, {
-    title: t("datasetInArea", names),
+    title: seo("dataset.title", { template: names.dataset, area: names.area }),
     description: t("metaDescription", {
       ...names,
       description: shownDescription(localized) ?? "",

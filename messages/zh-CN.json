@@ -746,8 +746,8 @@
     "chooseDifferentTemplate": "选择其他模板"
   },
   "DatasetUpsell": {
-    "signInToView": "登录即可查看地图，无需密码。",
-    "continueWithEmail": "使用电子邮件继续",
+    "signInToView": "登录即可查看地图",
+    "noPassword": "无需密码。",
     "browseArea": "浏览{area}的其他数据集"
   },
   "ExplorePage": {

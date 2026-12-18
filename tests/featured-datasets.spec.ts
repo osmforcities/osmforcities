@@ -20,7 +20,7 @@ const AREA_ID = 271110;
 const FEATURED_TEMPLATE_ID = "bicycle-parking";
 const FEATURED_PATH = `/en/area/${AREA_ID}/dataset/${FEATURED_TEMPLATE_ID}`;
 const NON_FEATURED_PATH = `/en/area/${AREA_ID}/dataset/drinking-water`;
-const SIGN_IN_LINK = { name: "Continue with email" };
+const SIGN_IN_LINK = { name: "Sign in to see the map" };
 const DATASET_VIEW = "[data-testid='dataset-sidebar-default']";
 
 test.describe.serial("Featured datasets", () => {

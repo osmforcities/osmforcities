@@ -19,10 +19,12 @@ vi.mock("next-intl/server", () => ({
   getLocale: async () => "pt-BR",
   getTranslations:
     async () =>
-    (key: string, v: { dataset: string; area: string; description?: string }) =>
+    (key: string, v: { dataset?: string; template?: string; area: string; description?: string }) =>
       key === "metaDescription"
         ? `Mapa de ${v.dataset} em ${v.area}. ${v.description}`
-        : `${v.dataset} em ${v.area}`,
+        : key === "dataset.title"
+          ? `${v.template} em ${v.area} - OSM for Cities`
+          : `${v.dataset} em ${v.area}`,
 }));
 
 const lisbon = { name: "Lisboa", names: { en: "Lisbon", pt: "Lisboa" } } as unknown as Area;
@@ -46,11 +48,11 @@ describe("dataset page metadata", () => {
 
   it("names the template and area in the locale, for the tab and the link preview", async () => {
     expect(await metadataFor()).toMatchObject({
-      title: "Farmácias em Lisboa",
+      title: "Farmácias em Lisboa - OSM for Cities",
       description: "Mapa de Farmácias em Lisboa. Lojas que vendem medicamentos",
       alternates: { canonical: expect.stringMatching(/\/pt-BR\/area\/5400890\/dataset\/pharmacies$/) },
       openGraph: {
-        title: "Farmácias em Lisboa",
+        title: "Farmácias em Lisboa - OSM for Cities",
         description: "Mapa de Farmácias em Lisboa. Lojas que vendem medicamentos",
       },
     });
