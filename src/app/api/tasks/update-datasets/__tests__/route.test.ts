@@ -43,6 +43,7 @@ vi.mock("@/lib/tiler/client", async (importOriginal) => ({
 import { pingTiler, tilerEnabled } from "@/lib/tiler/client";
 import { submitTilesForDataset } from "@/lib/tiler/submit";
 
+import { Prisma } from "@prisma/client";
 import { POST } from "../route";
 import {
   CATALOG_FILTER,

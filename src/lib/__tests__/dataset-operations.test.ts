@@ -165,7 +165,7 @@ describe("getOrCreateDataset — stored geojson", () => {
     } as never);
     vi.mocked(pulledGeojsonPath).mockResolvedValueOnce("tiles/ds-1-100.geojson");
 
-    const { dataset } = await getOrCreateDataset(1, "test-template", "en");
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     expect(pulledGeojsonPath).toHaveBeenCalledWith("ds-1-100");
     expect(dataset.hasGeojson).toBe(true);
@@ -174,7 +174,7 @@ describe("getOrCreateDataset — stored geojson", () => {
   it("reports no GeoJSON with neither a file nor the column", async () => {
     mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
 
-    const { dataset } = await getOrCreateDataset(1, "test-template", "en");
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
 
     expect(dataset.hasGeojson).toBe(false);
   });
