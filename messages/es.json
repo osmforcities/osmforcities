@@ -209,7 +209,6 @@
     "unsave": "Dejar de seguir",
     "saveTooltip": "Recibe un correo cuando estos datos cambien",
     "unsaveTooltip": "Dejar de recibir correos sobre estos datos",
-    "following": "Siguiendo, correos activados",
     "saveLimitReached": "Límite para seguir alcanzado",
     "saveLimitMessage": "Puedes seguir hasta {limit, number} conjuntos de datos. Deja de seguir uno desde tu panel primero. <link>Ir al panel</link>.",
     "featured": "Destacado",

@@ -86,25 +86,28 @@ test.describe("Dataset Save Button", () => {
 
   test("following turns report emails back on", async ({ page }) => {
     const prisma = new PrismaClient();
-    await prisma.user.update({
-      where: { id: testUser.id },
-      data: { reportsEnabled: false },
-    });
+    try {
+      await prisma.user.update({
+        where: { id: testUser.id },
+        data: { reportsEnabled: false },
+      });
 
-    await page.goto(
-      getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
-    );
-    await page.getByRole("button", { name: "Follow for email updates" }).click();
-    await expect(
-      page.getByRole("button", { name: "Following, email updates on" })
-    ).toBeVisible({ timeout: 10000 });
+      await page.goto(
+        getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      );
+      await page.getByRole("button", { name: "Follow for email updates" }).click();
+      await expect(
+        page.getByRole("button", { name: "Following", exact: true })
+      ).toBeVisible({ timeout: 10000 });
 
-    const user = await prisma.user.findUniqueOrThrow({
-      where: { id: testUser.id },
-      select: { reportsEnabled: true },
-    });
-    await prisma.$disconnect();
-    expect(user.reportsEnabled).toBe(true);
+      const user = await prisma.user.findUniqueOrThrow({
+        where: { id: testUser.id },
+        select: { reportsEnabled: true },
+      });
+      expect(user.reportsEnabled).toBe(true);
+    } finally {
+      await prisma.$disconnect();
+    }
   });
 
   test("should successfully save a dataset", async ({ page }) => {

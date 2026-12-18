@@ -209,7 +209,6 @@
     "unsave": "Entfolgen",
     "saveTooltip": "Erhalte eine E-Mail, wenn sich diese Daten ändern",
     "unsaveTooltip": "Keine E-Mails mehr zu diesen Daten erhalten",
-    "following": "Folge ich, E-Mail-Updates an",
     "saveLimitReached": "Folgelimit erreicht",
     "saveLimitMessage": "Du kannst bis zu {limit, number} Datensätzen folgen. Entfolge zuerst einem in deinem Dashboard. <link>Zum Dashboard</link>.",
     "featured": "Empfohlen",

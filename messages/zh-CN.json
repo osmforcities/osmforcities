@@ -209,7 +209,6 @@
     "unsave": "取消关注",
     "saveTooltip": "数据变化时收到邮件",
     "unsaveTooltip": "不再接收关于这些数据的邮件",
-    "following": "正在关注，邮件更新已开启",
     "saveLimitReached": "已达关注上限",
     "saveLimitMessage": "你最多可以关注{limit, number}个数据集。请先在控制台中取消关注一个。<link>前往控制台</link>。",
     "featured": "精选",

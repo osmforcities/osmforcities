@@ -31,6 +31,14 @@ const dataset: Dataset = {
   canRefresh: true,
 };
 
+const stubFetch = (body: object) => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json(body);
+  return () => {
+    globalThis.fetch = realFetch;
+  };
+};
+
 const meta: Meta<typeof DatasetActionsSection> = {
   title: "Dataset/DatasetActionsSection",
   component: DatasetActionsSection,
@@ -51,14 +59,7 @@ export const SyncEnabled: Story = {
 
 export const SyncQueuesRebuild: Story = {
   args: { dataset, onRefreshed: fn() },
-  beforeEach: () => {
-    const realFetch = globalThis.fetch;
-    globalThis.fetch = async () =>
-      Response.json({ success: true, tilesState: "pending" });
-    return () => {
-      globalThis.fetch = realFetch;
-    };
-  },
+  beforeEach: () => stubFetch({ success: true, tilesState: "pending" }),
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Sync/ }));
     await waitFor(() =>
@@ -73,14 +74,7 @@ export const SyncQueuesRebuild: Story = {
 
 export const SyncEmptyDataset: Story = {
   args: { dataset, onRefreshed: fn() },
-  beforeEach: () => {
-    const realFetch = globalThis.fetch;
-    globalThis.fetch = async () =>
-      Response.json({ success: true, tilesState: null });
-    return () => {
-      globalThis.fetch = realFetch;
-    };
-  },
+  beforeEach: () => stubFetch({ success: true, tilesState: null }),
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Sync/ }));
     await waitFor(() => expect(args.onRefreshed).toHaveBeenCalledOnce());
@@ -99,24 +93,16 @@ export const SyncWhileBakePending: Story = {
   },
 };
 
-const followSucceeds = () => {
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async () => Response.json({ success: true });
-  return () => {
-    globalThis.fetch = realFetch;
-  };
-};
-
-/** Following always turns emails on, so the label promises them. */
+/** The promise sits on the Follow label; once followed the button only says so. */
 export const FollowPromisesEmails: Story = {
   args: { dataset },
-  beforeEach: followSucceeds,
+  beforeEach: () => stubFetch({ success: true }),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
       canvas.getByRole("button", { name: "Follow for email updates" })
     );
     await expect(
-      await canvas.findByRole("button", { name: "Following, email updates on" })
+      await canvas.findByRole("button", { name: "Following" })
     ).toBeInTheDocument();
   },
 };

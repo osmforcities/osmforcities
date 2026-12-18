@@ -68,7 +68,7 @@ export function DatasetActionsSection({
     dataset.canSave === false
       ? { text: t("signInToSave"), title: t("signInToSave") }
       : isSaved
-        ? { text: t("following"), title: t("unsaveTooltip") }
+        ? { text: t("savedTitle"), title: t("unsaveTooltip") }
         : atLimit
           ? { text: t("saveLimitReached"), title: t("saveLimitReached") }
           : { text: t("save"), title: t("saveTooltip") };
