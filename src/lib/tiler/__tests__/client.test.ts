@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { mkdtemp, rm, writeFile, readdir } from "node:fs/promises";
+import { mkdtemp, rm, writeFile, readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { DATASET_CAP_BYTES } from "@/lib/constants";
 import {
   tilerEnabled,
   newTileJobId,
@@ -9,7 +10,7 @@ import {
   pingTiler,
   tilerDownForMs,
   downloadTileOutputs,
-  fetchTileNdjson,
+  pulledGeojsonPath,
   submitTilesColumns,
   pruneTileArchives,
   LARGE_JOB_MAXSIZE_BYTES,
@@ -50,37 +51,114 @@ describe("newTileJobId", () => {
   });
 });
 
-describe("fetchTileNdjson", () => {
-  it("returns the bake's data.ndjson as text", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response("{}\n"));
-    vi.stubGlobal("fetch", fetchMock);
+describe("downloadTileOutputs", () => {
+  let dir: string;
 
-    expect(await fetchTileNdjson("d1-1", 100)).toBe("{}\n");
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      "http://127.0.0.1:8099/jobs/d1-1/data.ndjson"
-    );
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "tiles-test-"));
+    vi.stubEnv("TILES_DIR", dir);
   });
 
-  it("returns null once the body passes the cap, without buffering the rest", async () => {
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  const GEOJSON = '{"type":"FeatureCollection","features":[]}';
+
+  // A tiler serving every output; the overrides answer for one file
+  const stubTiler = (overrides: Record<string, Response> = {}) => {
+    const fetchMock = vi.fn(async (url: string) => {
+      const file = url.split("/").pop() as string;
+      return overrides[file] ?? new Response(file === "data.geojson" ? GEOJSON : file);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  };
+
+  it("copies the archive, the stats and the GeoJSON, one GET each", async () => {
+    const fetchMock = stubTiler();
+
+    await downloadTileOutputs("d1-1");
+
+    expect((await readdir(dir)).sort()).toEqual([
+      "d1-1.geojson",
+      "d1-1.pmtiles",
+      "d1-1.stats.json",
+    ]);
+    expect(await readFile(path.join(dir, "d1-1.geojson"), "utf8")).toBe(GEOJSON);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("copies no GeoJSON when the job has none", async () => {
+    stubTiler({ "data.geojson": new Response(null, { status: 404 }) });
+
+    await downloadTileOutputs("d1-1");
+
+    expect((await readdir(dir)).sort()).toEqual(["d1-1.pmtiles", "d1-1.stats.json"]);
+  });
+
+  it("throws on a missing archive", async () => {
+    stubTiler({ "output.pmtiles": new Response(null, { status: 404 }) });
+
+    await expect(downloadTileOutputs("d1-1")).rejects.toThrow("404");
+  });
+
+  it("throws on a GeoJSON error other than missing", async () => {
+    stubTiler({ "data.geojson": new Response(null, { status: 500 }) });
+
+    await expect(downloadTileOutputs("d1-1")).rejects.toThrow("500");
+  });
+
+  it("copies no GeoJSON over the download cap, whatever its headers say", async () => {
+    // No Content-Length, as a chunked response sends: the bytes are the check
     let pulled = 0;
     const endless = new ReadableStream<Uint8Array>({
       pull(controller) {
         pulled++;
-        controller.enqueue(new Uint8Array(64));
+        controller.enqueue(new Uint8Array(1024 * 1024));
       },
     });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(endless)));
+    stubTiler({ "data.geojson": new Response(endless) });
 
-    expect(await fetchTileNdjson("d1-1", 100)).toBeNull();
-    expect(pulled).toBeLessThan(5);
+    await downloadTileOutputs("d1-1");
+
+    expect((await readdir(dir)).sort()).toEqual(["d1-1.pmtiles", "d1-1.stats.json"]);
+    expect(pulled * 1024 * 1024).toBeLessThan(DATASET_CAP_BYTES + 4 * 1024 * 1024);
   });
 
-  it("throws on a non-2xx", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({ ok: false, status: 404 } as Response)
-    );
-    await expect(fetchTileNdjson("d1-1", 100)).rejects.toThrow(/404/);
+  it("throws on a failed GeoJSON copy and leaves no file behind", async () => {
+    const broken = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('{"type":'));
+        controller.error(new Error("connection reset"));
+      },
+    });
+    stubTiler({ "data.geojson": new Response(broken) });
+
+    await expect(downloadTileOutputs("d1-1")).rejects.toThrow("connection reset");
+
+    expect((await readdir(dir)).sort()).toEqual(["d1-1.pmtiles", "d1-1.stats.json"]);
+  });
+});
+
+describe("pulledGeojsonPath", () => {
+  let dir: string;
+
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "tiles-test-"));
+    vi.stubEnv("TILES_DIR", dir);
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it("is the bake's file when it was pulled, null otherwise", async () => {
+    await writeFile(path.join(dir, "d1-1.geojson"), "{}");
+
+    expect(await pulledGeojsonPath("d1-1")).toBe(path.join(dir, "d1-1.geojson"));
+    expect(await pulledGeojsonPath("d1-2")).toBeNull();
+    expect(await pulledGeojsonPath(null)).toBeNull();
   });
 });
 
@@ -178,7 +256,7 @@ describe("submitTilesColumns", () => {
     expect(body.filterableTags).toEqual(["name"]);
     // The legend's age buckets, so tiles-only stats carry them too.
     expect(body.ageBandsDays).toEqual([7, 30, 90]);
-    // Meta in data.ndjson, so the reconcile feature fill carries it
+    // Meta in the download's features
     expect(body.keepMeta).toBe(true);
     expect(body.maxsize).toBeUndefined();
     expect(body.timeout).toBeUndefined();
@@ -198,6 +276,18 @@ describe("submitTilesColumns", () => {
     const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
     expect(body.maxsize).toBe(LARGE_JOB_MAXSIZE_BYTES);
     expect(body.timeout).toBe(LARGE_JOB_TIMEOUT_SECONDS);
+  });
+
+  it("puts the requested formats in the submit body", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 202 } as Response);
+    vi.stubGlobal("fetch", fetchMock);
+
+    await submitTilesColumns("d1", "[out:json]", ["name"], { formats: ["geojson"] });
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(body.formats).toEqual(["geojson"]);
   });
 
   it("returns empty columns when the tiler is disabled", async () => {
@@ -233,6 +323,7 @@ describe("pruneTileArchives", () => {
     for (const epoch of [100, 200, 300]) {
       await writeFile(path.join(dir, `d1-${epoch}.pmtiles`), "x");
       await writeFile(path.join(dir, `d1-${epoch}.stats.json`), "{}");
+      await writeFile(path.join(dir, `d1-${epoch}.geojson`), "{}");
     }
     await writeFile(path.join(dir, "other-50.pmtiles"), "x");
 
@@ -240,8 +331,10 @@ describe("pruneTileArchives", () => {
 
     const names = (await readdir(dir)).sort();
     expect(names).toEqual([
+      "d1-200.geojson",
       "d1-200.pmtiles",
       "d1-200.stats.json",
+      "d1-300.geojson",
       "d1-300.pmtiles",
       "d1-300.stats.json",
       "other-50.pmtiles",

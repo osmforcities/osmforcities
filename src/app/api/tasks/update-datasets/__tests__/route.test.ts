@@ -348,22 +348,6 @@ describe("POST /api/tasks/update-datasets", () => {
     });
   });
 
-  it("sweeps geojson from deactivated datasets", async () => {
-    vi.mocked(prisma.dataset.findMany).mockResolvedValue([] as never);
-    vi.mocked(prisma.dataset.updateMany).mockResolvedValue({
-      count: 2,
-    } as never);
-
-    const res = await call();
-    const body = await res.json();
-
-    expect(prisma.dataset.updateMany).toHaveBeenCalledWith({
-      where: { isActive: false, geojson: { not: Prisma.AnyNull } },
-      data: { geojson: Prisma.JsonNull },
-    });
-    expect(body.data.cleanup.geojsonCleared).toBe(2);
-  });
-
   it("returns 401 without the cron secret", async () => {
     const res = await POST(
       new NextRequest("http://localhost/api/tasks/update-datasets", {

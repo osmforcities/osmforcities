@@ -52,13 +52,11 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Tiles state**: The app's view of a Dataset's latest bake: counting (the count probe runs, no bake yet), pending, done, or failed. _Avoid:_ job state, bake status (the tiler's stages are finer than this).
 
-**Reconcile**: Checking on a pending bake and pulling the finished archive and stats into the app. _Avoid:_ poll, sync, pull.
+**Reconcile**: Checking on a pending bake and pulling the finished archive, stats and, under the cap, the download GeoJSON into the app. _Avoid:_ poll, sync, pull.
 
 **Rebuild**: A bake for a Dataset that already has a served archive, triggered by the scheduled refresh or an admin. _Avoid:_ refresh (the act that requests it), re-bake.
 
 **Backfill**: The one-time bake of every existing Dataset before the map switches to archives for everyone. _Avoid:_ migration, catch-up.
-
-**Feature fill**: Storing an under-cap Dataset's features from the tiler's output so the download keeps working. _Avoid:_ backfill (taken, see above), geojson fill.
 
 **Local density**: How many points, or polygons, sit in the same cell of about 500 m as a typical one, per km2. The map uses it to pick a sparse or dense look ([ADR 0003](adr/0003-map-looks-read-local-density.md)). _Avoid:_ crowding (that is `cellOverlap`), point density.
 
