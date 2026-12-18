@@ -18,10 +18,10 @@ import { withTilesState } from "@/schemas/dataset";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Dashboard - OSM for Cities",
-  description: "Manage the OpenStreetMap datasets you follow",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Watched");
+  return { title: t("metaTitle"), description: t("metaDescription") };
+}
 
 async function getSavedDatasets(userId: string) {
   const savedDatasets = await prisma.datasetSave.findMany({

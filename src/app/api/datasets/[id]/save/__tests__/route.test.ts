@@ -190,6 +190,16 @@ describe("Following turns report emails on", () => {
     expect(prisma.user.update).toHaveBeenCalledWith(reportsOn);
   });
 
+  it("asking for the ready email once the map is ready leaves them alone", async () => {
+    vi.mocked(prisma.dataset.findUnique).mockResolvedValue(archiveServed as never);
+    vi.mocked(prisma.datasetSave.findUnique).mockResolvedValue(save as never);
+
+    const res = await post({ notifyWhenReady: true });
+
+    expect(res.status).toBe(200);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+
   it("a follow refused by the limit leaves them alone", async () => {
     tx.datasetSave.count.mockResolvedValue(MAX_SAVES_PER_USER);
 
