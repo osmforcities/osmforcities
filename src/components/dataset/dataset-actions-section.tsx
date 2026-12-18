@@ -170,7 +170,6 @@ export function DatasetActionsSection({
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {statusMessage}
       </div>
-      {/* Primary CTA — Save. Filled to invite use; switches to outline once done. */}
       <Button
         onClick={handleToggleSave}
         disabled={isLoading || atLimit || dataset.canSave === false}
