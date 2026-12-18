@@ -146,4 +146,36 @@ test.describe.serial("Featured datasets", () => {
         .locator(`a[href$='/dataset/${FEATURED_TEMPLATE_ID}']`)
     ).toBeVisible();
   });
+
+  test("signed-out Dataset and Area pages set no cookie", async ({ request }) => {
+    const prisma = new PrismaClient();
+    const notFeatured = await prisma.dataset.create({
+      data: { areaId: AREA_ID, templateId: "pharmacies", cityName: "Amsterdam" },
+    });
+    await prisma.$disconnect();
+
+    const pages = {
+      "featured Dataset": `/area/${AREA_ID}/dataset/${FEATURED_TEMPLATE_ID}`,
+      "Dataset that is not featured": `/area/${AREA_ID}/dataset/${notFeatured.templateId}`,
+      "Dataset that does not exist": `/area/${AREA_ID}/dataset/schools`,
+      "Area page": `/area/${AREA_ID}`,
+      "topic page": `/area/${AREA_ID}/topics/mobility`,
+      "category page": `/area/${AREA_ID}/topics/mobility/cycling`,
+    };
+
+    for (const [name, path] of Object.entries(pages)) {
+      for (const locale of ["en", "pt-BR"]) {
+        const response = await request.get(`/${locale}${path}`, {
+          headers: { "accept-language": "de" },
+          maxRedirects: 0,
+        });
+        const cookies = response
+          .headersArray()
+          .filter((header) => header.name.toLowerCase() === "set-cookie");
+
+        expect(response.status(), `${name} in ${locale}`).toBe(200);
+        expect(cookies, `${name} in ${locale}`).toEqual([]);
+      }
+    }
+  });
 });
