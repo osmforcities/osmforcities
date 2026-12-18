@@ -106,3 +106,21 @@ export const FollowPromisesEmails: Story = {
     ).toBeInTheDocument();
   },
 };
+
+export const FollowingOffersUnfollowOnFocus: Story = {
+  args: { dataset },
+  beforeEach: () => stubFetch({ success: true }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Follow for email updates" })
+    );
+    const following = await canvas.findByRole("button", { name: "Following" });
+    await expect(canvas.getByTestId("unfollow-hint")).not.toBeVisible();
+
+    following.blur();
+    await userEvent.tab();
+    await expect(following).toHaveFocus();
+    await expect(canvas.getByTestId("unfollow-hint")).toBeVisible();
+    await expect(canvas.getByTestId("unfollow-hint")).toHaveTextContent("Unfollow");
+  },
+};

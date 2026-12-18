@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Mail,
   MailCheck,
+  MailX,
   Share2,
   Check,
   Star,
@@ -23,6 +24,9 @@ type DatasetActionsSectionProps = {
   saveLimit?: number;
   onRefreshed?: (lastChecked: Date) => void;
 };
+
+const UNFOLLOW_TINT =
+  "hover:border-red-300 hover:bg-red-100 hover:text-red-700 focus-visible:border-red-300 focus-visible:bg-red-100 focus-visible:text-red-700 focus-visible:ring-red-500 dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:border-red-800 dark:focus-visible:bg-red-950 dark:focus-visible:text-red-300";
 
 export function DatasetActionsSection({
   dataset,
@@ -173,17 +177,32 @@ export function DatasetActionsSection({
       <Button
         onClick={handleToggleSave}
         disabled={isLoading || atLimit || dataset.canSave === false}
-        className="h-8 w-full text-sm"
+        className={`group h-8 w-full text-sm ${isSaved ? UNFOLLOW_TINT : ""}`}
         variant={isSaved ? "outline" : "default"}
         title={saveLabel.title}
+        aria-label={saveLabel.text}
         data-testid={isSaved ? "dataset-unsave-button" : "dataset-save-button"}
       >
         {isSaved ? (
-          <MailCheck className="h-4 w-4" />
+          <>
+            <span className="contents group-hover:hidden group-focus-visible:hidden">
+              <MailCheck className="h-4 w-4" />
+              {saveLabel.text}
+            </span>
+            <span
+              data-testid="unfollow-hint"
+              className="hidden group-hover:contents group-focus-visible:contents"
+            >
+              <MailX className="h-4 w-4" />
+              {t("unsave")}
+            </span>
+          </>
         ) : (
-          <Mail className="h-4 w-4" />
+          <>
+            <Mail className="h-4 w-4" />
+            {saveLabel.text}
+          </>
         )}
-        {saveLabel.text}
       </Button>
       {atLimit && saveLimit !== undefined && (
         <p
