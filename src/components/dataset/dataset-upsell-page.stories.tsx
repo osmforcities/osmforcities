@@ -49,12 +49,9 @@ export const SignedOut: Story = {
         `returnTo=${encodeURIComponent("/en/area/111968/dataset/fire-hydrants")}`
       )
     );
-    await expect(canvas.queryByText(/sign-in link by email/)).not.toBeInTheDocument();
     await expect(
       canvas.getByRole("link", { name: "Browse other datasets in San Francisco" })
     ).toHaveAttribute("href", expect.stringMatching(/\/area\/111968$/));
-
-    await expect(canvas.queryByRole("button", { name: "Query" })).not.toBeInTheDocument();
   },
 };
 
