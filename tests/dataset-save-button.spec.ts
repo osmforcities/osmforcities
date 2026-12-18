@@ -81,8 +81,33 @@ test.describe("Dataset Save Button", () => {
     const saveButton = page.getByTestId("dataset-save-button");
     await expect(saveButton).toBeVisible();
 
-    // Check button has bookmark icon
-    await expect(saveButton.locator("svg")).toBeVisible(); // Bookmark icon
+    await expect(saveButton.locator("svg")).toBeVisible();
+  });
+
+  test("following turns report emails back on", async ({ page }) => {
+    const prisma = new PrismaClient();
+    try {
+      await prisma.user.update({
+        where: { id: testUser.id },
+        data: { reportsEnabled: false },
+      });
+
+      await page.goto(
+        getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      );
+      await page.getByRole("button", { name: "Follow for email updates" }).click();
+      await expect(
+        page.getByRole("button", { name: "Following", exact: true })
+      ).toBeVisible({ timeout: 10000 });
+
+      const user = await prisma.user.findUniqueOrThrow({
+        where: { id: testUser.id },
+        select: { reportsEnabled: true },
+      });
+      expect(user.reportsEnabled).toBe(true);
+    } finally {
+      await prisma.$disconnect();
+    }
   });
 
   test("should successfully save a dataset", async ({ page }) => {
@@ -308,7 +333,7 @@ test.describe("Dataset Save Button", () => {
     // Inline message should be shown with link to dashboard
     const message = page.getByTestId("save-limit-message");
     await expect(message).toBeVisible();
-    await expect(message).toContainText(/save up to \d+ datasets/i);
+    await expect(message).toContainText(/follow up to \d+ datasets/i);
     const dashboardLink = message.getByRole("link", { name: /dashboard/i });
     await expect(dashboardLink).toBeVisible();
     await expect(dashboardLink).toHaveAttribute("href", /\/dashboard$/);

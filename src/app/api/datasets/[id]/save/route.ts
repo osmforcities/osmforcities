@@ -49,11 +49,19 @@ export async function POST(
     const notifyWhenReady =
       notifyRequested && datasetScreen(withTilesState(dataset)) !== "map";
 
+    const turnReportsOn = {
+      where: { id: user.id, reportsEnabled: false },
+      data: { reportsEnabled: true, lastReportSent: new Date() },
+    };
+
     if (existingSave && notifyRequested) {
       const save = notifyWhenReady
-        ? await prisma.datasetSave.update({
-            where: { id: existingSave.id },
-            data: { notifyWhenReady: true },
+        ? await prisma.$transaction(async (tx) => {
+            await tx.user.updateMany(turnReportsOn);
+            return tx.datasetSave.update({
+              where: { id: existingSave.id },
+              data: { notifyWhenReady: true },
+            });
           })
         : existingSave;
       return NextResponse.json({ success: true, save });
@@ -79,6 +87,7 @@ export async function POST(
           notifyWhenReady,
         },
       });
+      await tx.user.updateMany(turnReportsOn);
       return { save, limit };
     });
 

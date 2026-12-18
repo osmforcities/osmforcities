@@ -16,9 +16,9 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Category**: A grouping of Templates under a Topic, such as Bicycle under Mobility. A Template belongs to exactly one, or directly to a Topic. _Avoid:_ tag, type.
 
-**Catalog**: The full set of Templates, Categories and Topics, defined in `prisma/templates.yml` and `prisma/templates.i18n.yml`. _Avoid:_ cataloged, for a saved or featured Dataset (say saved or featured).
+**Catalog**: The full set of Templates, Categories and Topics, defined in `prisma/templates.yml` and `prisma/templates.i18n.yml`. _Avoid:_ cataloged, for a followed or featured Dataset (say followed or featured).
 
-**Dataset**: One Template applied to one Area: its features, stats and map. The thing people open, save and share. _Avoid:_ monitor, layer, snapshot.
+**Dataset**: One Template applied to one Area: its features, stats and map. The thing people open, follow and share. _Avoid:_ monitor, layer, snapshot.
 
 **Feature**: One OpenStreetMap object (node, way or relation) in a Dataset: a bench, a bus stop, a building. _Avoid:_ resource, item, record.
 
@@ -26,7 +26,7 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Stats**: The numbers derived from a snapshot: feature counts, geometry mix, edit recency, mappers, tag coverage. _Avoid:_ metrics, analytics.
 
-**Save**: A person's follow relationship to a Dataset. Saved datasets appear on the dashboard and in report emails. _Avoid:_ watch, subscribe, follow, bookmark.
+**Follow**: A person's relationship to a Dataset that sends them report emails when its data changes. Followed datasets appear on the dashboard. Code names it save (`DatasetSave`, `savedBy`) and, in places, watch, until #320; the analytics events `dataset_save` and `dataset_unsave` keep their names ([ADR 0005](adr/0005-follow-is-the-user-facing-term.md)). _Avoid:_ save, watch, subscribe, bookmark (in UI copy and docs).
 
 ## Size
 
@@ -68,4 +68,4 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Wait page**: The full page between opening a Dataset for the first time and seeing its map. Four moods: counting, baking, failed, count failed (the count probe hit an error other than a timeout). _Avoid:_ loading state, skeleton, processing panel.
 
-**Ready notification**: A one-time email asked for on a dataset with no map yet, sent once when a bake with features lands, never for a failure. Asking is saving with the flag set; unsaving cancels it. _Avoid:_ alert, subscription, report (reports are the recurring saved-dataset emails).
+**Ready notification**: A one-time email asked for on a dataset with no map yet, sent once when a bake with features lands, never for a failure. Asking is following with the flag set; unfollowing cancels it. _Avoid:_ alert, subscription, report (reports are the recurring emails about followed datasets).

@@ -6,8 +6,9 @@ import { Link } from "@/components/ui/link";
 import {
   Download,
   RefreshCw,
-  Bookmark,
-  BookmarkCheck,
+  Mail,
+  MailCheck,
+  MailX,
   Share2,
   Check,
   Star,
@@ -24,6 +25,9 @@ type DatasetActionsSectionProps = {
   onRefreshed?: (lastChecked: Date) => void;
 };
 
+const UNFOLLOW_TINT =
+  "data-unfollow-armed:hover:border-red-300 data-unfollow-armed:hover:bg-red-100 data-unfollow-armed:hover:text-red-700 data-unfollow-armed:focus-visible:border-red-300 data-unfollow-armed:focus-visible:bg-red-100 data-unfollow-armed:focus-visible:text-red-700 data-unfollow-armed:focus-visible:ring-red-500 dark:data-unfollow-armed:hover:border-red-800 dark:data-unfollow-armed:hover:bg-red-950 dark:data-unfollow-armed:hover:text-red-300 dark:data-unfollow-armed:focus-visible:border-red-800 dark:data-unfollow-armed:focus-visible:bg-red-950 dark:data-unfollow-armed:focus-visible:text-red-300";
+
 export function DatasetActionsSection({
   dataset,
   savedCount = 0,
@@ -36,6 +40,7 @@ export function DatasetActionsSection({
     useDatasetActions();
 
   const [isSaved, setIsSaved] = useState(dataset.isSaved || false);
+  const [unfollowArmed, setUnfollowArmed] = useState(true);
   const [saveCount, setSaveCount] = useState(savedCount);
   const [isRefreshing, setIsRefreshing] = useState(false);
   // Derived from the prop: router.refresh() keeps client state, so a seeded flag would miss the bake landing.
@@ -68,7 +73,7 @@ export function DatasetActionsSection({
     dataset.canSave === false
       ? { text: t("signInToSave"), title: t("signInToSave") }
       : isSaved
-        ? { text: t("unsave"), title: t("unsaveTooltip") }
+        ? { text: t("savedTitle"), title: t("unsaveTooltip") }
         : atLimit
           ? { text: t("saveLimitReached"), title: t("saveLimitReached") }
           : { text: t("save"), title: t("saveTooltip") };
@@ -87,6 +92,7 @@ export function DatasetActionsSection({
         const result = await saveDataset(dataset.id);
         if (result.success) {
           setIsSaved(true);
+          setUnfollowArmed(false);
           setSaveCount((c) => c + 1);
         } else if (result.error === "save_limit_reached") {
           setSaveCount(saveLimit ?? saveCount);
@@ -170,21 +176,37 @@ export function DatasetActionsSection({
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {statusMessage}
       </div>
-      {/* Primary CTA — Save. Filled to invite use; switches to outline once done. */}
       <Button
         onClick={handleToggleSave}
+        onMouseLeave={() => setUnfollowArmed(true)}
+        onFocus={() => setUnfollowArmed(true)}
+        data-unfollow-armed={isSaved && unfollowArmed ? "" : undefined}
         disabled={isLoading || atLimit || dataset.canSave === false}
-        className="h-8 w-full text-sm"
+        className={`group h-8 w-full text-sm ${UNFOLLOW_TINT}`}
         variant={isSaved ? "outline" : "default"}
         title={saveLabel.title}
         data-testid={isSaved ? "dataset-unsave-button" : "dataset-save-button"}
       >
         {isSaved ? (
-          <BookmarkCheck className="h-4 w-4" />
+          <>
+            <span className="contents group-data-unfollow-armed:group-hover:hidden group-data-unfollow-armed:group-focus-visible:hidden">
+              <MailCheck className="h-4 w-4" />
+              {saveLabel.text}
+            </span>
+            <span
+              data-testid="unfollow-hint"
+              className="hidden group-data-unfollow-armed:group-hover:contents group-data-unfollow-armed:group-focus-visible:contents"
+            >
+              <MailX className="h-4 w-4" />
+              {t("unsave")}
+            </span>
+          </>
         ) : (
-          <Bookmark className="h-4 w-4" />
+          <>
+            <Mail className="h-4 w-4" />
+            {saveLabel.text}
+          </>
         )}
-        {saveLabel.text}
       </Button>
       {atLimit && saveLimit !== undefined && (
         <p

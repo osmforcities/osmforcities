@@ -23,7 +23,7 @@ const PAGE = `/en/area/${AMSTERDAM}/dataset/${TEMPLATE_ID}`;
 const CONFIRMED = /You'll get an email when the map is ready/;
 
 const notifyButton = (page: Page) =>
-  page.getByRole("button", { name: /Save it and get an email if it gets mapped/ });
+  page.getByRole("button", { name: /Follow it and get an email if it gets mapped/ });
 
 // The tiler server runs with EMAIL_DISABLE, but a sent mail still clears the
 // save's flag, so the flag is what these tests watch
@@ -134,7 +134,7 @@ test.describe("Ready notification from the empty state", () => {
     expect(await readTiles()).toEqual(notBaked);
 
     await page.goto("/en/dashboard");
-    await expect(page.getByText("1 save")).toBeVisible();
+    await expect(page.getByText("1 follower")).toBeVisible();
     await expect(page.getByText("Tiles failed")).toHaveCount(0);
   });
 
@@ -160,7 +160,7 @@ test.describe("Ready notification from the empty state", () => {
 
   test("unsaving first leaves nothing to send", async ({ page }) => {
     const datasetId = await optInOnEmptyDataset(page);
-    await page.getByRole("button", { name: "Unsave" }).click();
+    await page.getByRole("button", { name: "Unfollow" }).click();
     await expect(notifyButton(page)).toBeVisible();
     expect(await readSave(datasetId)).toBeNull();
 

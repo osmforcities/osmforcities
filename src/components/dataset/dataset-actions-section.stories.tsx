@@ -31,6 +31,14 @@ const dataset: Dataset = {
   canRefresh: true,
 };
 
+const stubFetch = (body: object) => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json(body);
+  return () => {
+    globalThis.fetch = realFetch;
+  };
+};
+
 const meta: Meta<typeof DatasetActionsSection> = {
   title: "Dataset/DatasetActionsSection",
   component: DatasetActionsSection,
@@ -51,14 +59,7 @@ export const SyncEnabled: Story = {
 
 export const SyncQueuesRebuild: Story = {
   args: { dataset, onRefreshed: fn() },
-  beforeEach: () => {
-    const realFetch = globalThis.fetch;
-    globalThis.fetch = async () =>
-      Response.json({ success: true, tilesState: "pending" });
-    return () => {
-      globalThis.fetch = realFetch;
-    };
-  },
+  beforeEach: () => stubFetch({ success: true, tilesState: "pending" }),
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Sync/ }));
     await waitFor(() =>
@@ -73,14 +74,7 @@ export const SyncQueuesRebuild: Story = {
 
 export const SyncEmptyDataset: Story = {
   args: { dataset, onRefreshed: fn() },
-  beforeEach: () => {
-    const realFetch = globalThis.fetch;
-    globalThis.fetch = async () =>
-      Response.json({ success: true, tilesState: null });
-    return () => {
-      globalThis.fetch = realFetch;
-    };
-  },
+  beforeEach: () => stubFetch({ success: true, tilesState: null }),
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Sync/ }));
     await waitFor(() => expect(args.onRefreshed).toHaveBeenCalledOnce());
@@ -96,5 +90,38 @@ export const SyncWhileBakePending: Story = {
     await expect(
       canvas.getByRole("button", { name: /Updating/ })
     ).toBeDisabled();
+  },
+};
+
+/** The promise sits on the Follow label; once followed the button only says so until the pointer leaves. */
+export const FollowThenPointerLeaveArmsUnfollow: Story = {
+  args: { dataset },
+  beforeEach: () => stubFetch({ success: true }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Follow for email updates" })
+    );
+    const following = await canvas.findByRole("button", { name: "Following" });
+    await expect(following).not.toHaveAttribute("data-unfollow-armed");
+
+    await userEvent.unhover(following);
+    await expect(following).toHaveAttribute("data-unfollow-armed");
+  },
+};
+
+export const FollowingOffersUnfollowOnFocus: Story = {
+  args: { dataset },
+  beforeEach: () => stubFetch({ success: true }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Follow for email updates" })
+    );
+    const following = await canvas.findByRole("button", { name: "Following" });
+    await expect(canvas.getByTestId("unfollow-hint")).not.toBeVisible();
+
+    await userEvent.tab();
+    await expect(following).toHaveFocus();
+    await expect(canvas.getByTestId("unfollow-hint")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Unfollow" })).toBe(following);
   },
 };
