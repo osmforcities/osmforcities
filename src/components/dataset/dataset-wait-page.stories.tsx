@@ -59,7 +59,10 @@ function EmptyPage({
       categoryHref="/area/1/topics/mobility"
       title={t("datasetInArea", { dataset: templateName, area: areaName })}
       lead={t("stateNoData")}
-      description={`${t("emptyDescription")} ${t("notifyHintMapped")}`}
+      description={t("withFollowHint", {
+        text: t("emptyDescription"),
+        hint: t("notifyHintMapped"),
+      })}
       action={<NotifyWhenReadyButton offer="mapped" signedOut={signedOut} />}
     />
   );
@@ -228,6 +231,9 @@ export const BakingQueued: Story = {
     );
     await expect(
       canvas.getByRole("button", { name: "Follow dataset by email" })
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByText(/Hit Follow to get notified when it's done\./)
     ).toBeInTheDocument();
   },
 };
@@ -423,12 +429,14 @@ export const NotifyConfirmed: Story = {
   args: {
     ...BakingFetching.args,
     notify: <NotifyWhenReadyButton saved />,
+    following: true,
   },
   beforeEach: BakingFetching.beforeEach,
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("status")
     ).toHaveTextContent(/You'll get an email when it's ready/);
+    await expect(canvas.queryByText(/Hit Follow/)).not.toBeInTheDocument();
     await expect(
       canvas.queryByRole("button", { name: "Follow dataset by email" })
     ).not.toBeInTheDocument();

@@ -199,6 +199,7 @@ export function DatasetTooLargeState({
   categoryHref,
   summary,
   notify,
+  following = false,
 }: {
   templateName: string;
   areaName: string;
@@ -207,6 +208,8 @@ export function DatasetTooLargeState({
   summary?: ReactNode;
   /** The save-and-email button; its hint says "if it becomes available". */
   notify?: ReactNode;
+  /** Already followed on an earlier visit: the paragraph drops its hint. */
+  following?: boolean;
 }) {
   const t = useTranslations("DatasetPage");
 
@@ -221,8 +224,11 @@ export function DatasetTooLargeState({
       summary={summary}
       lead={t("stateTooLarge")}
       description={
-        notify
-          ? `${t("tooLargeDescription")} ${t("notifyHintAvailable")}`
+        notify && !following
+          ? t("withFollowHint", {
+              text: t("tooLargeDescription"),
+              hint: t("notifyHintAvailable"),
+            })
           : t("tooLargeDescription")
       }
       action={notify}

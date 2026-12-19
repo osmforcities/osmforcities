@@ -285,6 +285,7 @@ async function AreaTemplateDatasetView({
             summary={<TemplateSummary {...summaryProps} timestamps={null} />}
             areaId={areaId}
             notify={notify("available")}
+            following={isSaved}
           />
         );
       }
@@ -298,6 +299,7 @@ async function AreaTemplateDatasetView({
           summary={summary}
           areaId={areaId}
           notify={notify("ready")}
+          following={isSaved}
         />
       );
     }
@@ -345,8 +347,11 @@ async function AreaTemplateDatasetView({
             })}
             lead={datasetT("stateNoData")}
             description={
-              offersFollow
-                ? `${emptyDescription} ${datasetT("notifyHintMapped")}`
+              offersFollow && !isSaved
+                ? datasetT("withFollowHint", {
+                    text: emptyDescription,
+                    hint: datasetT("notifyHintMapped"),
+                  })
                 : emptyDescription
             }
             action={

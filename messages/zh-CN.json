@@ -140,6 +140,7 @@
     "notifyHintReady": "点击“关注”，完成后会通知你。",
     "notifyHintMapped": "关注后，绘制时会通知你。",
     "notifyHintAvailable": "关注后，如果可用会通知你。",
+    "withFollowHint": "{text}{hint}",
     "savedTitle": "正在关注",
     "notifyConfirmedSub": "已关注。准备就绪后你会收到邮件。",
     "notifyConfirmedIfAvailable": "已关注。如果可用，你会收到邮件。",

@@ -140,6 +140,7 @@
     "notifyHintReady": "Klicke auf Folgen, um benachrichtigt zu werden, wenn es fertig ist.",
     "notifyHintMapped": "Folge, um benachrichtigt zu werden, sobald es kartiert ist.",
     "notifyHintAvailable": "Folge, um benachrichtigt zu werden, falls es verfügbar wird.",
+    "withFollowHint": "{text} {hint}",
     "savedTitle": "Folge ich",
     "notifyConfirmedSub": "Gefolgt. Du bekommst eine E-Mail, sobald es fertig ist.",
     "notifyConfirmedIfAvailable": "Gefolgt. Du bekommst eine E-Mail, falls es verfügbar wird.",

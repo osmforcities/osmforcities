@@ -140,6 +140,7 @@
     "notifyHintReady": "Cliquez sur Suivre pour être prévenu à la fin.",
     "notifyHintMapped": "Suivez-le pour être prévenu quand ce sera cartographié.",
     "notifyHintAvailable": "Suivez-le pour être prévenu s'il devient disponible.",
+    "withFollowHint": "{text} {hint}",
     "savedTitle": "Suivi",
     "notifyConfirmedSub": "Suivi. Vous recevrez un e-mail quand ce sera prêt.",
     "notifyConfirmedIfAvailable": "Suivi. Vous recevrez un e-mail s'il devient disponible.",

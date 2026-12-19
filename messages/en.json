@@ -140,6 +140,7 @@
     "notifyHintReady": "Hit Follow to get notified when it's done.",
     "notifyHintMapped": "Follow to get notified when it's mapped.",
     "notifyHintAvailable": "Follow to get notified if it becomes available.",
+    "withFollowHint": "{text} {hint}",
     "savedTitle": "Following",
     "notifyConfirmedSub": "Following. You'll get an email when it's ready.",
     "notifyConfirmedIfAvailable": "Following. You'll get an email if it becomes available.",

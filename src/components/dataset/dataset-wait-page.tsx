@@ -47,6 +47,8 @@ type DatasetWaitPageProps = {
   mood: WaitScreen;
   /** The save-and-email button. Nothing renders in its place without it. */
   notify?: ReactNode;
+  /** Already followed on an earlier visit: the note drops its "Follow to…" hint. */
+  following?: boolean;
 };
 
 /**
@@ -65,6 +67,7 @@ export function DatasetWaitPage({
   summary,
   mood,
   notify,
+  following = false,
 }: DatasetWaitPageProps) {
   const t = useTranslations("DatasetPage");
   const format = useFormatter();
@@ -177,8 +180,12 @@ export function DatasetWaitPage({
                 )}
               </p>
               <p className="text-sm text-gray-600 tabular-nums">
-                {stageNote}
-                {notify && ` ${t("notifyHintReady")}`}
+                {notify && !following
+                  ? t("withFollowHint", {
+                      text: stageNote,
+                      hint: t("notifyHintReady"),
+                    })
+                  : stageNote}
               </p>
             </div>
           )

@@ -140,6 +140,7 @@
     "notifyHintReady": "Pulsa Seguir para recibir un aviso cuando termine.",
     "notifyHintMapped": "Síguelo para recibir un aviso cuando se mapee.",
     "notifyHintAvailable": "Síguelo para recibir un aviso si queda disponible.",
+    "withFollowHint": "{text} {hint}",
     "savedTitle": "Siguiendo",
     "notifyConfirmedSub": "Siguiendo. Recibirás un correo cuando esté listo.",
     "notifyConfirmedIfAvailable": "Siguiendo. Recibirás un correo si queda disponible.",
