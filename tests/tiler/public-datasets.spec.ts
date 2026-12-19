@@ -19,6 +19,7 @@ const TEMPLATE_ID = "atms";
 const MISSING_TEMPLATE_ID = "playgrounds";
 const OVER_BUDGET_TEMPLATE_ID = "drinking-water";
 const BUDGET_FILLER_TEMPLATE_ID = "post-boxes";
+const UNSTORED_AREA = 9_999_901;
 const FAILED_TEMPLATE_ID = "public-toilets";
 const SIGN_IN_LINK = { name: "Sign in to see the map" };
 const DATASET_VIEW = "[data-testid='dataset-sidebar-default']";
@@ -91,6 +92,23 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     await expect(page.locator(DATASET_VIEW)).toBeVisible();
     expect(await page.evaluate(() => "notReloaded" in window)).toBe(true);
     await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
+  });
+
+  test("a dataset in an Area that is not stored shows the Area sign-in page and sends no create request", async ({
+    page,
+  }) => {
+    const createRequests: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST" && request.url().endsWith("/api/datasets")) {
+        createRequests.push(request.url());
+      }
+    });
+
+    await page.goto(`/en/area/${UNSTORED_AREA}/dataset/${MISSING_TEMPLATE_ID}`);
+
+    await expect(page.getByRole("heading", { name: "Sign in to see this area" })).toBeVisible();
+    expect(createRequests).toEqual([]);
+    expect(await prisma.dataset.count({ where: { areaId: UNSTORED_AREA } })).toBe(0);
   });
 
   test("with the creation budget used up, a dataset that does not exist shows the sign-in page and is not created", async ({

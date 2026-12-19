@@ -27,7 +27,7 @@ export class CreationBudgetUsedUpError extends Error {
   }
 }
 
-export type DatasetVisit = "signedIn" | "signedOut" | "signedOutCreate";
+type DatasetVisit = "signedIn" | "signedOut" | "signedOutCreate";
 
 export type DatasetCreationResult = {
   dataset: NonNullable<Awaited<ReturnType<typeof getDatasetWithDetails>>>;
