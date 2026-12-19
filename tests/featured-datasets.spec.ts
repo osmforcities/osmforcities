@@ -131,6 +131,23 @@ test.describe.serial("Featured datasets", () => {
     );
   });
 
+  test("existing dataset that is not featured shows the upsell (logged out)", async ({ page }) => {
+    const prisma = new PrismaClient();
+    const existing = await prisma.dataset.create({
+      data: { areaId: AREA_ID, templateId: "banks", cityName: "Amsterdam", dataCount: 12 },
+    });
+
+    try {
+      await page.goto(`/en/area/${AREA_ID}/dataset/banks`);
+
+      await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
+      await expect(page.locator(DATASET_VIEW)).toBeHidden();
+    } finally {
+      await prisma.dataset.delete({ where: { id: existing.id } });
+      await prisma.$disconnect();
+    }
+  });
+
   test("magic-link sign-in from the upsell returns to the dataset", async ({ page }) => {
     const prisma = new PrismaClient();
     const user = await createTestUser(prisma);

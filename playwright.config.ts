@@ -89,6 +89,7 @@ export default defineConfig({
           ? `http://127.0.0.1:${PMTILER_SMOKE_PORT}`
           : "http://localhost:3100/api/mock-tiler",
         TILES_DIR: "./data/tiles-test", // data/ is gitignored
+        PUBLIC_DATASETS: "true",
         // next dev runs as development whatever NODE_ENV says, so sendEmail's
         // test no-op never applies: without this a map-ready mail throws
         EMAIL_DISABLE: "true",
