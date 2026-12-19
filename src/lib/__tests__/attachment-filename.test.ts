@@ -15,6 +15,16 @@ describe("attachmentDisposition", () => {
     expect(attachmentDisposition("Bike lanes-São Paulo.geojson")).toBe(
       "attachment; filename=\"Bike_lanes-Sao_Paulo.geojson\"; filename*=UTF-8''Bike_lanes-S%C3%A3o_Paulo.geojson"
     );
+    expect(attachmentDisposition(`Parks-St. John's (North)*!/"x".geojson`)).toBe(
+      "attachment; filename=\"Parks-St._John_s_North_x_.geojson\"; filename*=UTF-8''Parks-St._John_s_North_x_.geojson"
+    );
+  });
+
+  it("spells out letters that have no accent to strip in the ASCII fallback", () => {
+    expect(attachmentDisposition("Parks-Łódź.geojson")).toContain('filename="Parks-Lodz.geojson"');
+    expect(attachmentDisposition("Parks-Straße-Tromsø-Ærø-Đakovo.geojson")).toContain(
+      'filename="Parks-Strasse-Tromso-AEro-Dakovo.geojson"'
+    );
   });
 
   it("keeps non-Latin names in filename*", () => {
