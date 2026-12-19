@@ -207,6 +207,7 @@
     "refreshInactiveTitle": "只有活跃的数据集才能同步",
     "save": "关注以接收邮件更新",
     "signInToSave": "登录后关注",
+    "signInToDownload": "登录后下载",
     "unsave": "取消关注",
     "saveTooltip": "数据变化时收到邮件",
     "unsaveTooltip": "不再接收关于这些数据的邮件",

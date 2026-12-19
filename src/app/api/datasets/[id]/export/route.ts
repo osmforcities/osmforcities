@@ -1,10 +1,12 @@
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { pulledGeojsonPath } from "@/lib/tiler/client";
 import { trackEvent, getClientInfo } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
+import { attachmentDisposition } from "@/lib/attachment-filename";
 
 async function geojsonBody(dataset: {
   id: string;
@@ -25,6 +27,11 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
 
     const dataset = await prisma.dataset.findUnique({
@@ -54,16 +61,13 @@ export async function GET(
       getClientInfo(_request.headers),
     );
 
-    const safeName = `${dataset.template.name}-${dataset.cityName}.geojson`.replace(
-      /[^\w.\-]+/g,
-      "_"
-    );
-
     return new NextResponse(body, {
       status: 200,
       headers: {
         "Content-Type": "application/geo+json",
-        "Content-Disposition": `attachment; filename="${safeName}"`,
+        "Content-Disposition": attachmentDisposition(
+          `${dataset.template.name}-${dataset.cityName}.geojson`
+        ),
         // No Cache-Control on purpose: a cached response never reaches the
         // origin, so the DATASET_DOWNLOAD event above would go unrecorded.
       },
