@@ -678,7 +678,7 @@
     "metaTitle": "About - OSM for Cities",
     "metaDescription": "Learn about OSM for Cities - Daily updated datasets from OpenStreetMap",
     "title": "About OSM for Cities",
-    "intro": "<strong>OSM for Cities</strong> is a free, open-source service that turns <osm>OpenStreetMap</osm>, the map of the world built by volunteers, into datasets for any place. Pick a city and a topic, such as bike lanes, schools or drinking water. See it on a map, download it, and get an email when it changes.",
+    "intro": "<strong>OSM for Cities</strong> is a free, open-source service that turns <osm>OpenStreetMap</osm>, the map of the world built by volunteers, into datasets for any place. Pick an area and what to look for, such as bike lanes, schools or drinking water. See it on a map, download it, and get an email when it changes.",
     "story": "It started in 2021 as a side project by <vitor>Vitor George</vitor>. The first version kept the history of OpenStreetMap data for each city in git, so that every change left a trace. In 2025 it was rewritten as the service it is today. It is still built and run by one person, in the open.",
     "principlesTitle": "Free for everyone",
     "principlesIntro": "OSM for Cities is run as a public service, not as a business. The maintainer pays for the servers out of pocket.",
@@ -691,7 +691,7 @@
     "creditsTitle": "Who makes it possible",
     "credits": {
       "mappers": "The volunteers who map the world in <osm>OpenStreetMap</osm>. Every dataset here is their work.",
-      "earlyContributors": "Early contributors <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> and <lane>Lane Goodman</lane>, who shared feedback and design ideas.",
+      "earlyContributors": "Early contributors <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> and <lane>Lane Goodman</lane>, who shared code, feedback and design ideas.",
       "devseed": "<devseed>Development Seed</devseed>, the maintainer's employer, which hosted the early versions and gave them some work time.",
       "projects": "The people behind the open projects this service runs on, such as <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> and <pinhead>Pinhead</pinhead>.",
       "feedback": "Everyone who <contact>sends feedback</contact> or reports a problem. It shapes what gets built next."

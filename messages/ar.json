@@ -678,7 +678,7 @@
     "metaTitle": "حول - OSM for Cities",
     "metaDescription": "تعرّف على OSM for Cities - مجموعات بيانات من OpenStreetMap تُحدَّث يوميًا",
     "title": "حول OSM for Cities",
-    "intro": "<strong>OSM for Cities</strong> خدمة مجانية ومفتوحة المصدر تحوّل <osm>OpenStreetMap</osm>، خريطة العالم التي يبنيها المتطوعون، إلى مجموعات بيانات لأي مكان. اختر مدينة وموضوعًا، مثل مسارات الدراجات أو المدارس أو مياه الشرب. شاهده على الخريطة، ونزّله، وتلقَّ رسالة بالبريد الإلكتروني عند تغيّره.",
+    "intro": "<strong>OSM for Cities</strong> خدمة مجانية ومفتوحة المصدر تحوّل <osm>OpenStreetMap</osm>، خريطة العالم التي يبنيها المتطوعون، إلى مجموعات بيانات لأي مكان. اختر منطقة وما تبحث عنه، مثل مسارات الدراجات أو المدارس أو مياه الشرب. شاهده على الخريطة، ونزّله، وتلقَّ رسالة بالبريد الإلكتروني عند تغيّره.",
     "story": "بدأ المشروع عام 2021 مشروعًا جانبيًا أنشأه <vitor>Vitor George</vitor>. كانت النسخة الأولى تحفظ سجل بيانات OpenStreetMap لكل مدينة في git، ليترك كل تغيير أثرًا. وفي عام 2025 أُعيدت كتابته ليصبح الخدمة التي هو عليها اليوم. وما زال يطوّره ويشغّله شخص واحد، بشكل علني.",
     "principlesTitle": "مجاني للجميع",
     "principlesIntro": "يُدار OSM for Cities بوصفه خدمة عامة، لا نشاطًا تجاريًا. يدفع المشرف على المشروع تكاليف الخوادم من ماله الخاص.",
@@ -691,7 +691,7 @@
     "creditsTitle": "من يجعل ذلك ممكنًا",
     "credits": {
       "mappers": "المتطوعون الذين يرسمون خريطة العالم في <osm>OpenStreetMap</osm>. كل مجموعة بيانات هنا من عملهم.",
-      "earlyContributors": "المساهمون الأوائل <junior>Junior Flores</junior> و<marc>Marc Farra</marc> و<ruben>Ruben Mendoza</ruben> و<lane>Lane Goodman</lane>، الذين شاركوا ملاحظاتهم وأفكارًا للتصميم.",
+      "earlyContributors": "المساهمون الأوائل <junior>Junior Flores</junior> و<marc>Marc Farra</marc> و<ruben>Ruben Mendoza</ruben> و<lane>Lane Goodman</lane>، الذين شاركوا شيفرة برمجية وملاحظاتهم وأفكارًا للتصميم.",
       "devseed": "<devseed>Development Seed</devseed>، جهة عمل المشرف على المشروع، التي استضافت النسخ الأولى وخصّصت لها بعض وقت العمل.",
       "projects": "القائمون على المشاريع المفتوحة التي تعتمد عليها هذه الخدمة، مثل <overpass>Overpass API</overpass> و<nominatim>Nominatim</nominatim> و<maplibre>MapLibre</maplibre> و<openfreemap>OpenFreeMap</openfreemap> و<pmtiles>PMTiles</pmtiles> و<pinhead>Pinhead</pinhead>.",
       "feedback": "كل من <contact>يرسل ملاحظاته</contact> أو يبلّغ عن مشكلة. ذلك يحدد ما يُبنى لاحقًا."

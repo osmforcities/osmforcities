@@ -678,7 +678,7 @@
     "metaTitle": "Über das Projekt - OSM for Cities",
     "metaDescription": "Erfahre mehr über OSM for Cities - täglich aktualisierte Datensätze aus OpenStreetMap",
     "title": "Über OSM for Cities",
-    "intro": "<strong>OSM for Cities</strong> ist ein kostenloser Open-Source-Dienst, der <osm>OpenStreetMap</osm>, die von Freiwilligen erstellte Weltkarte, in Datensätze für jeden Ort verwandelt. Wähle eine Stadt und ein Thema, zum Beispiel Radwege, Schulen oder Trinkwasser. Sieh es dir auf einer Karte an, lade es herunter und erhalte eine E-Mail, wenn sich etwas ändert.",
+    "intro": "<strong>OSM for Cities</strong> ist ein kostenloser Open-Source-Dienst, der <osm>OpenStreetMap</osm>, die von Freiwilligen erstellte Weltkarte, in Datensätze für jeden Ort verwandelt. Wähle ein Gebiet und wonach du suchst, zum Beispiel Radwege, Schulen oder Trinkwasser. Sieh es dir auf einer Karte an, lade es herunter und erhalte eine E-Mail, wenn sich etwas ändert.",
     "story": "Es begann 2021 als Nebenprojekt von <vitor>Vitor George</vitor>. Die erste Version speicherte den Verlauf der OpenStreetMap-Daten jeder Stadt in Git, sodass jede Änderung eine Spur hinterließ. 2025 wurde es als der heutige Dienst neu geschrieben. Es wird weiterhin von einer einzigen Person offen entwickelt und betrieben.",
     "principlesTitle": "Kostenlos für alle",
     "principlesIntro": "OSM for Cities wird als öffentlicher Dienst betrieben, nicht als Geschäft. Der Maintainer bezahlt die Server aus eigener Tasche.",
@@ -691,7 +691,7 @@
     "creditsTitle": "Wer das möglich macht",
     "credits": {
       "mappers": "Die Freiwilligen, die die Welt in <osm>OpenStreetMap</osm> kartieren. Jeder Datensatz hier ist ihre Arbeit.",
-      "earlyContributors": "Die frühen Mitwirkenden <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> und <lane>Lane Goodman</lane>, die Feedback und Designideen eingebracht haben.",
+      "earlyContributors": "Die frühen Mitwirkenden <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> und <lane>Lane Goodman</lane>, die Code, Feedback und Designideen eingebracht haben.",
       "devseed": "<devseed>Development Seed</devseed>, der Arbeitgeber des Maintainers, der die frühen Versionen gehostet und ihnen etwas Arbeitszeit gewidmet hat.",
       "projects": "Die Menschen hinter den offenen Projekten, auf denen dieser Dienst aufbaut, zum Beispiel <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> und <pinhead>Pinhead</pinhead>.",
       "feedback": "Alle, die <contact>Feedback senden</contact> oder ein Problem melden. Das bestimmt mit, was als Nächstes gebaut wird."
