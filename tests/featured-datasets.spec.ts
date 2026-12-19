@@ -192,7 +192,7 @@ test.describe.serial("Featured datasets", () => {
 
     try {
       await page.goto(FEATURED_PATH);
-      await page.getByRole("link", { name: "Follow for email updates" }).click();
+      await page.getByRole("link", { name: "Follow dataset by email" }).click();
       await expect(page).toHaveURL(/\/en\/enter\?returnTo=/);
 
       await page.getByPlaceholder("Email").fill(user.email);
@@ -211,7 +211,7 @@ test.describe.serial("Featured datasets", () => {
 
       await expect(page).toHaveURL(new RegExp(`${FEATURED_PATH}$`));
       await expect(
-        page.getByRole("button", { name: "Follow for email updates" })
+        page.getByRole("button", { name: "Follow dataset by email" })
       ).toBeEnabled();
       await expect(page.getByRole("button", { name: "Download Data" })).toBeVisible();
     } finally {

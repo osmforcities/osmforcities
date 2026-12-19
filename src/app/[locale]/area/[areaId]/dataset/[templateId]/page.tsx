@@ -10,6 +10,7 @@ import { DatasetInteractiveSection } from "@/components/dataset/dataset-interact
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
 import { SaveAndNotifyButton } from "@/components/dataset/save-and-notify-button";
 import { NotifyWhenReadyButton } from "@/components/dataset/notify-when-ready-button";
+import { WithFollowHint } from "@/components/dataset/follow-hint";
 import { tilerEnabled } from "@/lib/tiler/client";
 import { retryFailedBake } from "@/lib/tiler/submit";
 import {
@@ -285,6 +286,7 @@ async function AreaTemplateDatasetView({
             summary={<TemplateSummary {...summaryProps} timestamps={null} />}
             areaId={areaId}
             notify={notify("available")}
+            following={isSaved}
           />
         );
       }
@@ -298,6 +300,7 @@ async function AreaTemplateDatasetView({
           summary={summary}
           areaId={areaId}
           notify={notify("ready")}
+          following={isSaved}
         />
       );
     }
@@ -319,6 +322,9 @@ async function AreaTemplateDatasetView({
     // Empty state: dataset has no features in this area.
     if (screen === "empty") {
       const datasetT = await getTranslations("DatasetPage");
+      // The mail is sent only by a bake, so no tiler means no offer.
+      const offersFollow = tilerEnabled();
+      const emptyDescription = datasetT("emptyDescription");
       return (
         <>
           {trackDetailView}
@@ -341,11 +347,15 @@ async function AreaTemplateDatasetView({
               area: areaName,
             })}
             lead={datasetT("stateNoData")}
-            description={datasetT("emptyDescription")}
-            action={
-              // The mail is sent only by a bake, so no tiler means no offer.
-              tilerEnabled() && notify("mapped")
+            description={
+              offersFollow ? (
+                <WithFollowHint text={emptyDescription} offer="mapped" />
+              ) : (
+                emptyDescription
+              )
             }
+            action={offersFollow && notify("mapped")}
+            following={isSaved}
           />
         </>
       );
