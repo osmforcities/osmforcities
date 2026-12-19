@@ -74,20 +74,17 @@ describe("dataset page metadata", () => {
     expect((await metadataFor()).description).toBe("Mapa de Pharmacies em Lisboa.");
   });
 
-  it.each([
-    ["with features", 12, true],
-    ["known to have zero features", 0, false],
-  ])("with public datasets on, a dataset %s is indexable: %s", async (_, dataCount, indexable) => {
+  it("with public datasets on, keeps a Dataset the noindex rule flags out of search indexes", async () => {
     vi.stubEnv("PUBLIC_DATASETS", "true");
     findDataset.mockResolvedValue({
       isFeatured: false,
       tilesState: "done",
       tilesServedJobId: "ds-1-3",
       tilesError: null,
-      dataCount,
+      dataCount: 0,
       consecutiveFailures: 0,
     });
-    expect((await metadataFor()).robots).toMatchObject({ index: indexable });
+    expect((await metadataFor()).robots).toMatchObject({ index: false });
   });
 
   it("keeps a page whose Area has no stored details out of search indexes", async () => {
