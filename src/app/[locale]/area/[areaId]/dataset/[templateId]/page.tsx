@@ -16,7 +16,9 @@ import {
   datasetScreen,
   isCountScreen,
   isWaitScreen,
+  SCREEN_SELECT,
 } from "@/lib/dataset-screen";
+import { isNoIndexDataset, showsDatasetSignedOut } from "@/lib/public-datasets";
 import { getOrCreateDataset } from "@/lib/dataset-operations";
 import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
@@ -60,6 +62,13 @@ export const revalidate = 3600;
 
 // One lookup per request, shared by the page and its metadata
 const resolveTemplateOnce = cache(resolveTemplate);
+const findActiveDatasetOnce = cache(async (areaId: number, templateId: string) => {
+  const row = await prisma.dataset.findFirst({
+    where: { areaId, templateId, isActive: true },
+    select: { isFeatured: true, ...SCREEN_SELECT },
+  });
+  return row && withTilesState(row);
+});
 
 type DatasetPageProps = {
   params: Promise<{
@@ -121,10 +130,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
     />
   );
 
-  const existing = await prisma.dataset.findFirst({
-    where: { areaId: osmRelationId, templateId: template.id, isActive: true },
-    select: { isFeatured: true },
-  });
+  const existing = await findActiveDatasetOnce(osmRelationId, template.id);
 
   const view = (
     <AreaTemplateDatasetView
@@ -145,10 +151,8 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       return <AreaSignInPage />;
     }
 
-    // Featured datasets are public: render the full view without a session.
-    // Anonymous visits must not create datasets.
     // No Suspense: a streamed view stays hidden from readers without JavaScript
-    if (existing?.isFeatured) {
+    if (showsDatasetSignedOut(existing)) {
       return view;
     }
 
@@ -218,9 +222,10 @@ async function AreaTemplateDatasetView({
   session: Awaited<ReturnType<typeof auth>> | null;
 }) {
   const summary = <TemplateSummary {...summaryProps} />;
+  const signedIn = !!session?.user;
   try {
     const result = await getOrCreateDataset(areaId, templateId, locale, {
-      signedIn: !!session?.user,
+      signedIn,
     });
 
     // Check if current user has saved this dataset, and total save count for quota UI
@@ -252,15 +257,14 @@ async function AreaTemplateDatasetView({
     let row = withTilesState(result.dataset);
     let screen = datasetScreen(row);
     if (screen !== "map" && screen !== "empty") {
-      // A failed bake is retried by a later visit, not the creating one
-      if (!result.wasCreated) {
+      const isLaterSignedInVisit = signedIn && !result.wasCreated;
+      if (isLaterSignedInVisit) {
         row = { ...row, ...(await retryFailedBake(row)) };
         screen = datasetScreen(row);
       }
       if (isCountScreen(screen)) {
         screen = (await resumeCountProbeIfDue(row)) ? "counting" : "countFailed";
       }
-      // Saving needs a session; anonymous visitors reach here on featured pages
       const notify = (offer: "ready" | "available") =>
         session?.user && (
           <SaveAndNotifyButton
@@ -302,6 +306,7 @@ async function AreaTemplateDatasetView({
       <TrackView
         event={ANALYTICS_EVENTS.DATASET_DETAIL_VIEW}
         url={`/area/${areaId}/dataset/${encodeURIComponent(templateId)}/view`}
+        data={{ signedIn }}
       />
     );
 
@@ -427,6 +432,7 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
 
   const localized = resolveTemplateForLocale(template, locale);
   const names = { dataset: localized.name, area: resolveAreaName(areaInfo, locale) };
+  const existing = await findActiveDatasetOnce(osmRelationId, template.id);
   return getLocalizedMetadata(locale as Locale, {
     title: seo("dataset.title", { template: names.dataset, area: names.area }),
     description: t("metaDescription", {
@@ -434,5 +440,6 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
       description: shownDescription(localized) ?? "",
     }).trim(),
     path: `/area/${osmRelationId}/dataset/${templateId}`,
+    noIndex: isNoIndexDataset(existing),
   });
 }

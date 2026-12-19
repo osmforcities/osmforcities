@@ -1,0 +1,74 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import type { ScreenRow } from "../dataset-screen";
+import { isNoIndexDataset, showsDatasetSignedOut } from "../public-datasets";
+
+beforeEach(() => {
+  vi.stubEnv("TILER_URL", "http://127.0.0.1:8099");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+const FLAG_ON: [string, string] = ["on", "true"];
+const FLAG_OFF_STATES: [string, string | undefined][] = [
+  ["off", "false"],
+  ["unset", undefined],
+];
+const FLAG_STATES = [FLAG_ON, ...FLAG_OFF_STATES];
+
+const notFeatured = { isFeatured: false };
+const featured = { isFeatured: true };
+
+describe("showsDatasetSignedOut", () => {
+  it.each(FLAG_STATES)("flag %s: a Dataset that does not exist shows the sign-in page", (_, flag) => {
+    vi.stubEnv("PUBLIC_DATASETS", flag);
+    expect(showsDatasetSignedOut(null)).toBe(false);
+  });
+
+  it.each(FLAG_STATES)("flag %s: a featured Dataset shows its page", (_, flag) => {
+    vi.stubEnv("PUBLIC_DATASETS", flag);
+    expect(showsDatasetSignedOut(featured)).toBe(true);
+  });
+
+  it("flag on: an existing Dataset that is not featured shows its page", () => {
+    vi.stubEnv("PUBLIC_DATASETS", FLAG_ON[1]);
+    expect(showsDatasetSignedOut(notFeatured)).toBe(true);
+  });
+
+  it.each(FLAG_OFF_STATES)("flag %s: an existing Dataset that is not featured shows the sign-in page", (_, flag) => {
+    vi.stubEnv("PUBLIC_DATASETS", flag);
+    expect(showsDatasetSignedOut(notFeatured)).toBe(false);
+  });
+});
+
+const row: ScreenRow = {
+  tilesState: "done",
+  tilesServedJobId: "ds-1-3",
+  tilesError: null,
+  dataCount: 12,
+  consecutiveFailures: 0,
+};
+const empty: ScreenRow = { ...row, dataCount: 0 };
+const counting: ScreenRow = { ...row, tilesState: "counting", tilesServedJobId: null, dataCount: 0 };
+
+describe("isNoIndexDataset", () => {
+  it("flag on: a Dataset known to have zero features is noindex", () => {
+    vi.stubEnv("PUBLIC_DATASETS", "true");
+    expect(isNoIndexDataset(empty)).toBe(true);
+  });
+
+  it.each([
+    ["with features", row],
+    ["still counting", counting],
+    ["that does not exist", null],
+  ])("flag on: a Dataset %s is indexable", (_, dataset) => {
+    vi.stubEnv("PUBLIC_DATASETS", "true");
+    expect(isNoIndexDataset(dataset)).toBe(false);
+  });
+
+  it.each(FLAG_OFF_STATES)("flag %s: an empty Dataset is indexable", (_, flag) => {
+    vi.stubEnv("PUBLIC_DATASETS", flag);
+    expect(isNoIndexDataset(empty)).toBe(false);
+  });
+});

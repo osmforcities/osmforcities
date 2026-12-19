@@ -19,6 +19,7 @@ declare global {
 }
 
 export const RETRY_INTERVAL_MS = 500;
+type EventData = Record<string, string | number | boolean>;
 export const MAX_WAIT_MS = 10_000;
 
 // Exported for unit tests (unit project is node-env, so the React wrapper
@@ -26,13 +27,18 @@ export const MAX_WAIT_MS = 10_000;
 // stops polling; calls onFired only when the event was actually sent.
 export function startTrackViewEvent(
   event: string,
-  url: string | undefined,
+  { url, data }: { url?: string; data?: EventData },
   onFired: () => void,
 ): () => void {
   const fire = () => {
     if (!window.umami) return false;
-    if (url) {
-      window.umami.track((props) => ({ ...props, name: event, url }));
+    if (url || data) {
+      window.umami.track((props) => ({
+        ...props,
+        name: event,
+        ...(url && { url }),
+        ...(data && { data }),
+      }));
     } else {
       window.umami.track(event);
     }
@@ -64,6 +70,7 @@ type TrackViewProps = {
   event: AnalyticsEvent;
   /** Virtual URL recorded with the event (defaults to the current page URL). */
   url?: string;
+  data?: EventData;
 };
 
 /**
@@ -72,19 +79,18 @@ type TrackViewProps = {
  * semantics instead of counting every bot hit (see dataset_upsell_view skew).
  * The script loads afterInteractive, so poll briefly until window.umami exists.
  */
-export function TrackView({ event, url }: TrackViewProps) {
+export function TrackView({ event, url, data }: TrackViewProps) {
   const lastFiredKey = useRef<string | null>(null);
+  const dataKey = data && JSON.stringify(data);
 
   useEffect(() => {
-    // Key the guard by event+url: client-side navigation can reuse this
-    // instance with new props (new view to record), while StrictMode re-runs
-    // and timed-out attempts must not re-send the same event.
-    const key = `${event}:${url ?? ""}`;
+    // Navigation can reuse this instance for a new view; StrictMode re-runs must not resend
+    const key = `${event}:${url ?? ""}:${dataKey ?? ""}`;
     if (lastFiredKey.current === key) return;
-    return startTrackViewEvent(event, url, () => {
+    return startTrackViewEvent(event, { url, data: dataKey && JSON.parse(dataKey) }, () => {
       lastFiredKey.current = key;
     });
-  }, [event, url]);
+  }, [event, url, dataKey]);
 
   return null;
 }
