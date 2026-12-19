@@ -149,3 +149,14 @@ export const SignedOut: Story = {
     ).not.toBeInTheDocument();
   },
 };
+
+/** Nothing to download: signed out, the button stays disabled as it does signed in. */
+export const SignedOutWithoutDownload: Story = {
+  args: { dataset: { ...dataset, canSave: false, canRefresh: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Download Data" })).toBeDisabled();
+    await expect(
+      canvas.queryByRole("link", { name: "Sign in to download" })
+    ).not.toBeInTheDocument();
+  },
+};

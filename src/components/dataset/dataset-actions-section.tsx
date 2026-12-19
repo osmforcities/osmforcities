@@ -241,7 +241,7 @@ export function DatasetActionsSection({
       {/* Secondary toolbar — labelled icon actions, mirroring the primary and
           admin rows. */}
       <div className="flex gap-2">
-        {signedOut ? (
+        {signedOut && dataset.hasGeojson ? (
           <Button
             asChild
             className="h-8 flex-1 text-sm"
