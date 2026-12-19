@@ -11,13 +11,29 @@ describe("attachmentDisposition", () => {
     );
   });
 
-  it("turns spaces and punctuation into underscores", () => {
+  it("turns spaces and characters unsafe in file names into underscores", () => {
     expect(attachmentDisposition("Bike lanes-São Paulo.geojson")).toBe(
       "attachment; filename=\"Bike_lanes-Sao_Paulo.geojson\"; filename*=UTF-8''Bike_lanes-S%C3%A3o_Paulo.geojson"
     );
     expect(attachmentDisposition(`Parks-St. John's (North)*!/"x".geojson`)).toBe(
-      "attachment; filename=\"Parks-St._John_s_North_x_.geojson\"; filename*=UTF-8''Parks-St._John_s_North_x_.geojson"
+      "attachment; filename=\"Parks-St._John_s_North_x_.geojson\"; filename*=UTF-8''Parks-St._John%27s_%28North%29_!_x_.geojson"
     );
+    expect(
+      filenameFromDisposition(attachmentDisposition("a\\b:c?d<e>f|g\th\u0000i.geojson"))
+    ).toBe("a_b_c_d_e_f_g_h_i.geojson");
+  });
+
+  it("puts only RFC 5987 attr-chars in filename*", () => {
+    const header = attachmentDisposition(`Parks-St. John's (North) #1 & ~more~ 50% off.geojson`);
+    const encoded = header.split("filename*=UTF-8''")[1];
+    expect(encoded).toMatch(/^[A-Za-z0-9!#$&+\-.^_`|~%]+$/);
+    expect(filenameFromDisposition(header)).toBe(
+      "Parks-St._John's_(North)_#1_&_~more~_50%_off.geojson"
+    );
+  });
+
+  it("survives a lone surrogate", () => {
+    expect(() => attachmentDisposition("Parks-\ud800.geojson")).not.toThrow();
   });
 
   it("spells out letters that have no accent to strip in the ASCII fallback", () => {
@@ -35,8 +51,8 @@ describe("attachmentDisposition", () => {
     expect(filenameFromDisposition(header)).toBe("Parks-Київ.geojson");
   });
 
-  it("keeps combining vowel signs in filename*", () => {
-    for (const area of ["मुंबई", "กรุงเทพ", "தமிழ்நாடு"]) {
+  it("keeps every script in filename*, joiners and vowel signs included", () => {
+    for (const area of ["मुंबई", "กรุงเทพ", "தமிழ்நாடு", "ශ්\u200dරී", "می\u200cبد", "കൊച്ചി"]) {
       const name = `Parks-${area}.geojson`;
       expect(filenameFromDisposition(attachmentDisposition(name))).toBe(name);
     }

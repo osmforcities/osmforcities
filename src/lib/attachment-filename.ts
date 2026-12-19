@@ -1,5 +1,13 @@
+// Only what file systems reject or mangle, so every script passes as written
 const unicodeName = (name: string) =>
-  name.normalize("NFC").replace(/[^\p{L}\p{M}\p{N}.\-]+/gu, "_");
+  name.normalize("NFC").replace(/[\s\p{Cc}\p{Cs}\/\\:*?"<>|]+/gu, "_");
+
+// RFC 5987 attr-chars exclude these, encodeURIComponent leaves them as is
+const rfc5987 = (name: string) =>
+  encodeURIComponent(name).replace(
+    /['()]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`
+  );
 
 // Latin letters NFD does not split into a base letter and a mark
 const SPELLED: Record<string, string> = {
@@ -12,12 +20,12 @@ const asciiName = (name: string) =>
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .replace(/[^\x00-\x7f]/g, (letter) => SPELLED[letter] ?? letter)
-    .replace(/[^\w.\-]+/g, "_");
+    .replace(/[^A-Za-z0-9.\-]+/g, "_");
 
 // Header values are Latin-1 only, so the full name travels in filename* (RFC 6266)
 export function attachmentDisposition(name: string): string {
   const full = unicodeName(name);
-  return `attachment; filename="${asciiName(full)}"; filename*=UTF-8''${encodeURIComponent(full)}`;
+  return `attachment; filename="${asciiName(full)}"; filename*=UTF-8''${rfc5987(full)}`;
 }
 
 export function filenameFromDisposition(header: string | null): string | null {
