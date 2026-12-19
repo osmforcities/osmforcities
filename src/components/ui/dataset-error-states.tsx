@@ -205,7 +205,7 @@ export function DatasetTooLargeState({
   areaId: number;
   categoryHref: string;
   summary?: ReactNode;
-  /** The save-and-email button, worded "if it becomes available". */
+  /** The save-and-email button; its hint says "if it becomes available". */
   notify?: ReactNode;
 }) {
   const t = useTranslations("DatasetPage");
@@ -216,11 +216,15 @@ export function DatasetTooLargeState({
       areaId={areaId}
       tone="error"
       // The lead carries the reason and the paragraph the way out. A refusal
-      // is retried only weekly, so the offer below says "if", not "when".
+      // is retried only weekly, so the hint says "if", not "when".
       title={t("datasetInArea", { dataset: templateName, area: areaName })}
       summary={summary}
       lead={t("stateTooLarge")}
-      description={t("tooLargeDescription")}
+      description={
+        notify
+          ? `${t("tooLargeDescription")} ${t("notifyHintAvailable")}`
+          : t("tooLargeDescription")
+      }
       action={notify}
     />
   );

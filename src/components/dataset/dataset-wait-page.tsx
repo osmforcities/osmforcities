@@ -176,7 +176,10 @@ export function DatasetWaitPage({
                   <span className="ms-2 text-gray-500">{stagePercent}</span>
                 )}
               </p>
-              <p className="text-sm text-gray-600 tabular-nums">{stageNote}</p>
+              <p className="text-sm text-gray-600 tabular-nums">
+                {stageNote}
+                {notify && ` ${t("notifyHintReady")}`}
+              </p>
             </div>
           )
         }

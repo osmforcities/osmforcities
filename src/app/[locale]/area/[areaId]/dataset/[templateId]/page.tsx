@@ -317,6 +317,9 @@ async function AreaTemplateDatasetView({
     // Empty state: dataset has no features in this area.
     if (screen === "empty") {
       const datasetT = await getTranslations("DatasetPage");
+      // The mail is sent only by a bake, so no tiler means no offer.
+      const offersFollow = Boolean(session?.user && tilerEnabled());
+      const emptyDescription = datasetT("emptyDescription");
       return (
         <>
           {trackDetailView}
@@ -339,10 +342,13 @@ async function AreaTemplateDatasetView({
               area: areaName,
             })}
             lead={datasetT("stateNoData")}
-            description={datasetT("emptyDescription")}
+            description={
+              offersFollow
+                ? `${emptyDescription} ${datasetT("notifyHintMapped")}`
+                : emptyDescription
+            }
             action={
-              // The mail is sent only by a bake, so no tiler means no offer.
-              session?.user && tilerEnabled() && (
+              offersFollow && (
                 <SaveAndNotifyButton
                   datasetId={result.dataset.id}
                   saved={isSaved}

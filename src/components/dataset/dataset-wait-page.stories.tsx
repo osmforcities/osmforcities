@@ -57,7 +57,7 @@ function EmptyPage({
       categoryHref="/area/1/topics/mobility"
       title={t("datasetInArea", { dataset: templateName, area: areaName })}
       lead={t("stateNoData")}
-      description={t("emptyDescription")}
+      description={`${t("emptyDescription")} ${t("notifyHintMapped")}`}
       action={<NotifyWhenReadyButton offer="mapped" />}
     />
   );
@@ -194,7 +194,7 @@ export const CountingWithRow: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Checking the data size")).toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Follow it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
   },
 };
@@ -225,7 +225,7 @@ export const BakingQueued: Story = {
       "aria-valuenow"
     );
     await expect(
-      canvas.getByRole("button", { name: /Follow it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
   },
 };
@@ -426,9 +426,9 @@ export const NotifyConfirmed: Story = {
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("status")
-    ).toHaveTextContent(/You'll get an email when the map is ready/);
+    ).toHaveTextContent(/You'll get an email when it's ready/);
     await expect(
-      canvas.queryByRole("button", { name: /Follow it and get an email/ })
+      canvas.queryByRole("button", { name: "Follow dataset by email" })
     ).not.toBeInTheDocument();
   },
 };
@@ -454,7 +454,7 @@ export const FailedNotReady: Story = {
     await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
     await expect(canvas.queryByText(/^Step /)).not.toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Follow it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",
@@ -505,7 +505,7 @@ export const CountFailedWithRow: Story = {
       canvas.getByText("Counting the features failed.")
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Follow it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
   },
 };
@@ -544,7 +544,7 @@ export const FailedTooLarge: Story = {
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole("button", {
-        name: /Follow it and get an email if it becomes available/,
+        name: "Follow dataset by email",
       })
     ).toBeInTheDocument();
   },
@@ -572,7 +572,7 @@ export const FailedTooLargeSignedOut: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("Too large to bake.")).toBeInTheDocument();
     await expect(
-      canvas.queryByRole("button", { name: /Follow it and get an email/ })
+      canvas.queryByRole("button", { name: "Follow dataset by email" })
     ).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",
@@ -602,10 +602,10 @@ export const Empty: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("No data yet.")).toBeInTheDocument();
     await expect(
-      canvas.getByText(/nobody has mapped them/)
+      canvas.getByText(/nobody has mapped it/)
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Follow it and get an email if it gets mapped/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
   },
 };
