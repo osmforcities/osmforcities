@@ -130,7 +130,7 @@ describe("getAreaDetails", () => {
 
     expect(await getAreaDetails(LISBON, "de")).toEqual(lisbonInGerman);
 
-    expect(mockLookup).toHaveBeenCalledExactlyOnceWith(LISBON, "de");
+    expect(mockLookup).toHaveBeenCalledExactlyOnceWith(LISBON, "de", { maxWaitMs: 5000 });
     const { where, create, update } = mockUpsert.mock.calls[0][0];
     const details = {
       newestLookup: lisbonInGerman,
@@ -173,7 +173,7 @@ describe("getAreaDetails", () => {
     mockLookup.mockResolvedValue(lisbonInGerman);
 
     expect(await getAreaDetails(LISBON, "de")).toEqual(lisbonInGerman);
-    expect(mockLookup).toHaveBeenCalledExactlyOnceWith(LISBON, "de");
+    expect(mockLookup).toHaveBeenCalledExactlyOnceWith(LISBON, "de", { maxWaitMs: 5000 });
     expect(mockUpsert.mock.calls[0][0].update).toEqual({
       details: {
         newestLookup: lisbonInGerman,
@@ -476,6 +476,25 @@ describe("refreshStoredAreaDetails", () => {
     areaRows([...unanswered, lisbon]);
     await refreshStoredAreaDetails();
     expect(lookedUp()[0].areaIds[0]).toBe(LISBON);
+  });
+
+  it("puts a failed lookup's Areas behind other due details on the next run", async () => {
+    const stale = (index: number) => ({
+      ...everyLocaleFresh,
+      en: { storedAt: daysAgo(AREA_INFO_TTL_DAYS + 1 + index), ...portugueseNames },
+    });
+    const rows = Array.from({ length: 150 }, (_, index) => areaRow(800_001 + index, stale(index)));
+    const oldestFirst = rows.map((row) => row.id).reverse();
+    mockLookupAreas.mockResolvedValue(null);
+
+    areaRows(rows);
+    await refreshStoredAreaDetails();
+    expect(lookedUp()[0].areaIds).toEqual(oldestFirst.slice(0, 50));
+
+    mockLookupAreas.mockClear();
+    areaRows(rows);
+    await refreshStoredAreaDetails();
+    expect(lookedUp()[0].areaIds).toEqual(oldestFirst.slice(100, 150));
   });
 
   it("stores nothing for a failed lookup, counts it and goes on with the next one", async () => {

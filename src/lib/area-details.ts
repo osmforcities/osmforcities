@@ -11,6 +11,8 @@ import type { Area } from "@/types/area";
 
 const logger = createLogger("area-details");
 
+const PAGE_LOOKUP_MAX_WAIT_MS = 5000;
+
 type LocalizedFields = Pick<Area, "name" | "displayName" | "country" | "state">;
 
 type StoredAreaDetails = {
@@ -38,7 +40,7 @@ export const getAreaDetails = cache(
     const session = await auth();
     if (!session?.user) return storedAtAnyAge;
 
-    const lookup = await getAreaDetailsById(areaId, locale);
+    const lookup = await getAreaDetailsById(areaId, locale, { maxWaitMs: PAGE_LOOKUP_MAX_WAIT_MS });
     if (!lookup) return storedAtAnyAge;
 
     await storeAreaDetails(lookup, withLookup(stored, lookup, locale));
@@ -71,14 +73,14 @@ export async function refreshStoredAreaDetails() {
     for (const { locale, areaIds } of dueLookups(areas).slice(0, AREA_DETAILS_LOOKUPS_PER_RUN)) {
       result.lookups++;
       const lookups = await lookupAreas(areaIds, locale);
+      const answeredIds = new Set(lookups?.map((lookup) => lookup.id));
+      areaIds
+        .filter((id) => !answeredIds.has(id))
+        .forEach((id) => lastMissedAtByLookup.set(lookupKey(id, locale), Date.now()));
       if (!lookups) {
         result.failed++;
         continue;
       }
-      const answeredIds = new Set(lookups.map((lookup) => lookup.id));
-      areaIds
-        .filter((id) => !answeredIds.has(id))
-        .forEach((id) => lastMissedAtByLookup.set(lookupKey(id, locale), Date.now()));
       const storedIds = await storeAreaLookups(lookups, locale);
       storedIds.forEach((id) => refreshed.add(id));
     }

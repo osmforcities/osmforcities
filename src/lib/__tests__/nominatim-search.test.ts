@@ -266,6 +266,21 @@ describe("searchAreas", () => {
       expect(fetchMock).toHaveBeenCalledTimes(7);
     });
 
+    it("gives up a lookup with a wait limit behind a full search queue", async () => {
+      const { lookupAreas } = await import("@/lib/nominatim");
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
+
+      const searches = ["aaa", "bbb", "ccc", "ddd", "eee", "fff"].map((term) =>
+        searchAreas(term, "en")
+      );
+
+      expect(await lookupAreas([71525], "en", { maxWaitMs: 5000 })).toBeNull();
+      await vi.advanceTimersByTimeAsync(5000);
+      await Promise.all(searches);
+      expect(fetchMock).toHaveBeenCalledTimes(6);
+    });
+
     it("takes the interval from NOMINATIM_SEARCH_INTERVAL_MS for a custom instance", async () => {
       vi.stubEnv("NOMINATIM_API_URL", "https://nominatim.example.org");
       vi.stubEnv("NOMINATIM_SEARCH_INTERVAL_MS", "500");

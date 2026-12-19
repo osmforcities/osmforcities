@@ -99,6 +99,20 @@ describe("lookupAreas", () => {
     expect(areas?.map((area) => area.id)).toEqual([7444, 71525]);
   });
 
+  it("drops a malformed result and keeps the others", async () => {
+    const [suburb, city] = parisRaw;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(async () =>
+        new Response(JSON.stringify([{ ...suburb, lat: undefined }, city]))
+      )
+    );
+
+    const areas = await lookupAreas([7444, 71525], "en");
+
+    expect(areas?.map((area) => area.id)).toEqual([71525]);
+  });
+
   it("returns null when Nominatim answers an error", async () => {
     vi.stubGlobal("fetch", vi.fn<typeof fetch>(async () => new Response("", { status: 503 })));
 

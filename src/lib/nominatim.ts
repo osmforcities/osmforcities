@@ -1,9 +1,10 @@
-import { NominatimSearchResponseSchema, type NominatimResult } from "@/schemas/nominatim";
+import { NominatimResultSchema, type NominatimResult } from "@/schemas/nominatim";
 import { InvalidAreaError, fromNominatim } from "@/lib/area-conversion";
 import { assertLocalInTests, getUserAgent } from "@/lib/overpass/transport";
 import type { Area } from "@/types/area";
 import { localeToNameKeys } from "@/lib/area-name";
 import { createLogger } from "@/lib/logger";
+import { DEFAULT_LOCALE } from "@/i18n/constants";
 
 const logger = createLogger("nominatim");
 
@@ -77,16 +78,19 @@ export function convertValidAreas<T>(
   });
 }
 
+type LookupOptions = { maxWaitMs?: number };
+
 export async function lookupAreas(
   osmRelationIds: number[],
-  language: string
+  language: string,
+  { maxWaitMs }: LookupOptions = {}
 ): Promise<Area[] | null> {
   const baseUrl = nominatimApiUrl();
   const acceptLanguage = nominatimLanguage(language);
   const osmIds = osmRelationIds.map((id) => `R${id}`).join(",");
 
   try {
-    await waitForNominatimSlot();
+    await waitForNominatimSlot({ maxWaitMs });
     logNominatimRequest("lookup");
     const response = await fetch(
       `${baseUrl}/lookup?osm_ids=${osmIds}&format=json&addressdetails=1&extratags=1&namedetails=1&accept-language=${encodeURIComponent(acceptLanguage)}`,
@@ -100,7 +104,12 @@ export async function lookupAreas(
     );
     if (!response.ok) return null;
 
-    const results = NominatimSearchResponseSchema.parse(await response.json());
+    const body: unknown = await response.json();
+    if (!Array.isArray(body)) return null;
+    const results = body.flatMap((item) => {
+      const parsed = NominatimResultSchema.safeParse(item);
+      return parsed.success ? [parsed.data] : [];
+    });
     return convertValidAreas(results, fromNominatim);
   } catch (error) {
     logger.error("Nominatim lookup failed", { osmIds, error });
@@ -110,7 +119,8 @@ export async function lookupAreas(
 
 export async function getAreaDetailsById(
   osmRelationId: number,
-  language: string = "en"
+  language: string = DEFAULT_LOCALE,
+  options: LookupOptions = {}
 ): Promise<Area | null> {
-  return (await lookupAreas([osmRelationId], language))?.[0] ?? null;
+  return (await lookupAreas([osmRelationId], language, options))?.[0] ?? null;
 }
