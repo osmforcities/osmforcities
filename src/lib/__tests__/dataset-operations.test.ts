@@ -81,7 +81,8 @@ vi.mock("@/lib/area-refresh", async (importOriginal) => {
   };
 });
 
-import { getOrCreateDataset } from "@/lib/dataset-operations";
+import { CreationBudgetUsedUpError, getOrCreateDataset } from "@/lib/dataset-operations";
+import { HOUR_MS } from "@/lib/time";
 import { refreshAreaInfoIfStale } from "@/lib/area-refresh";
 import { pulledGeojsonPath, tilerEnabled } from "@/lib/tiler/client";
 import { startCountProbe } from "@/lib/dataset-count-probe";
@@ -94,7 +95,7 @@ import { Prisma } from "@prisma/client";
 
 const mockDatasetFindFirst = vi.mocked(prisma.dataset.findFirst);
 const mockRefreshAreaInfoIfStale = vi.mocked(refreshAreaInfoIfStale);
-const SIGNED_IN = { signedIn: true };
+const SIGNED_IN = { visit: "signedIn" } as const;
 
 const existingDatasetRow = {
   id: "ds-1",
@@ -211,7 +212,7 @@ describe("getOrCreateDataset — area info refresh", () => {
     mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
 
     const { dataset } = await getOrCreateDataset(1, "test-template", "en", {
-      signedIn: false,
+      visit: "signedOut",
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -227,7 +228,7 @@ describe("getOrCreateDataset — signed-out view of a missing dataset", () => {
 
   it("creates nothing and reads no Area", async () => {
     await expect(
-      getOrCreateDataset(1, "test-template", "en", { signedIn: false })
+      getOrCreateDataset(1, "test-template", "en", { visit: "signedOut" })
     ).rejects.toThrow("Dataset not found: test-template");
 
     expect(prisma.dataset.create).not.toHaveBeenCalled();
@@ -352,5 +353,138 @@ describe("getOrCreateDataset — creation", () => {
       expect(wasCreated).toBe(false);
       expect(dataset.id).toBe("ds-1");
     });
+  });
+});
+
+describe("getOrCreateDataset — signed-out creation", () => {
+  const SIGNED_OUT_CREATE = { visit: "signedOutCreate" } as const;
+  const mockCount = vi.mocked(prisma.dataset.count);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "3");
+    vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("creates a counting row while the hourly budget has room", async () => {
+    mockCount.mockResolvedValueOnce(2);
+
+    const { dataset, wasCreated } = await getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE);
+
+    expect(wasCreated).toBe(true);
+    expect(dataset.id).toBe("ds-1");
+    expect(startCountProbe).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts every Dataset created in the last hour", async () => {
+    mockCount.mockResolvedValueOnce(0);
+    const before = Date.now();
+
+    await getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE);
+
+    const where = mockCount.mock.calls[0]?.[0]?.where;
+    expect(where).toEqual({ createdAt: { gte: expect.any(Date) } });
+    const since = (where?.createdAt as { gte: Date }).gte.getTime();
+    expect(before - since).toBeGreaterThanOrEqual(HOUR_MS);
+    expect(before - since).toBeLessThan(HOUR_MS + 1000);
+  });
+
+  it("sends dataset_create and anon_dataset_create", async () => {
+    mockCount.mockResolvedValueOnce(0);
+
+    await getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE);
+
+    expect(trackEventAfterRequest).toHaveBeenCalledWith(
+      ANALYTICS_EVENTS.DATASET_CREATE,
+      "/datasets/ds-1/create",
+      visitorHeaders
+    );
+    expect(trackEventAfterRequest).toHaveBeenCalledWith(
+      ANALYTICS_EVENTS.ANON_DATASET_CREATE,
+      "/datasets/ds-1/create",
+      visitorHeaders
+    );
+  });
+
+  it("refuses once the budget is used up, before any Area or Overpass work", async () => {
+    mockCount.mockResolvedValueOnce(3);
+
+    await expect(
+      getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE)
+    ).rejects.toThrow(CreationBudgetUsedUpError);
+
+    expect(prisma.area.findUnique).not.toHaveBeenCalled();
+    expect(fetchOsmRelationData).not.toHaveBeenCalled();
+    expect(prisma.dataset.create).not.toHaveBeenCalled();
+    expect(startCountProbe).not.toHaveBeenCalled();
+    expect(trackEventAfterRequest).toHaveBeenCalledTimes(1);
+    expect(trackEventAfterRequest).toHaveBeenCalledWith(
+      ANALYTICS_EVENTS.ANON_CREATE_CAPPED,
+      "/datasets/create/budget-used-up",
+      visitorHeaders
+    );
+  });
+
+  it.each([
+    ["zero", "0"],
+    ["unset", undefined],
+    ["not a number", "many"],
+  ])("refuses with a budget that is %s", async (_, budget) => {
+    vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", budget);
+    mockCount.mockResolvedValueOnce(0);
+
+    await expect(
+      getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE)
+    ).rejects.toThrow(CreationBudgetUsedUpError);
+
+    expect(prisma.dataset.create).not.toHaveBeenCalled();
+  });
+
+  it("returns an existing Dataset without counting the budget or sending a creation event", async () => {
+    vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "0");
+    mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
+
+    const { dataset, wasCreated } = await getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE);
+
+    expect(wasCreated).toBe(false);
+    expect(dataset.id).toBe("ds-1");
+    expect(mockCount).not.toHaveBeenCalledWith(
+      expect.objectContaining({ where: { createdAt: expect.anything() } })
+    );
+    expect(trackEventAfterRequest).not.toHaveBeenCalled();
+    expect(mockRefreshAreaInfoIfStale).not.toHaveBeenCalled();
+  });
+
+  it("returns the Dataset a concurrent visit created, with no creation event", async () => {
+    mockCount.mockResolvedValueOnce(0);
+    vi.mocked(prisma.dataset.create).mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+        code: "P2002",
+        clientVersion: "test",
+      })
+    );
+    mockDatasetFindFirst.mockResolvedValueOnce(null).mockResolvedValueOnce(existingDatasetRow as never);
+
+    const { dataset } = await getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE);
+
+    expect(dataset.id).toBe("ds-1");
+    expect(trackEventAfterRequest).not.toHaveBeenCalled();
+  });
+
+  it("a signed-in visit ignores a used-up budget", async () => {
+    vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "0");
+
+    const { wasCreated } = await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
+
+    expect(wasCreated).toBe(true);
+    expect(trackEventAfterRequest).not.toHaveBeenCalledWith(
+      ANALYTICS_EVENTS.ANON_DATASET_CREATE,
+      expect.anything(),
+      expect.anything()
+    );
   });
 });

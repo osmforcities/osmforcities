@@ -16,8 +16,18 @@ import { headers } from "next/headers";
 import { trackEventAfterRequest } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { createLogger } from "@/lib/logger";
+import { signedOutCreatesPerHour } from "@/lib/public-datasets";
+import { HOUR_MS } from "@/lib/time";
 
 const logger = createLogger("dataset-operations");
+
+export class CreationBudgetUsedUpError extends Error {
+  constructor() {
+    super("The creation budget for signed-out visitors is used up");
+  }
+}
+
+export type DatasetVisit = "signedIn" | "signedOut" | "signedOutCreate";
 
 export type DatasetCreationResult = {
   dataset: NonNullable<Awaited<ReturnType<typeof getDatasetWithDetails>>>;
@@ -28,7 +38,7 @@ export async function getOrCreateDataset(
   areaId: number,
   templateIdentifier: string,
   locale: string,
-  { signedIn }: { signedIn: boolean }
+  { visit }: { visit: DatasetVisit }
 ): Promise<DatasetCreationResult> {
   const template = await resolveTemplate(templateIdentifier);
   if (!template) {
@@ -46,12 +56,12 @@ export async function getOrCreateDataset(
   let dataset = await getDatasetWithDetails(areaId, template.id, locale);
 
   if (dataset) {
-    if (signedIn) void refreshAreaInfoIfStale(dataset.area);
+    if (visit === "signedIn") void refreshAreaInfoIfStale(dataset.area);
     return { dataset, wasCreated: false };
   }
 
-  // Signed-out visits never create; checked here since the page's existence check can race a deletion
-  if (!signedIn) {
+  // A signed-out page view never creates; the page's existence check can race a deletion
+  if (visit === "signedOut") {
     throw new Error(`Dataset not found: ${templateIdentifier}`);
   }
 
@@ -59,8 +69,27 @@ export async function getOrCreateDataset(
     throw new Error("New datasets need a tiler, and none is configured.");
   }
 
-  dataset = await createDatasetWithArea(areaId, template, locale);
+  const createdSignedOut = visit === "signedOutCreate";
+  if (createdSignedOut && !(await creationBudgetLeft())) {
+    trackEventAfterRequest(
+      ANALYTICS_EVENTS.ANON_CREATE_CAPPED,
+      "/datasets/create/budget-used-up",
+      await headers()
+    );
+    throw new CreationBudgetUsedUpError();
+  }
+
+  dataset = await createDatasetWithArea(areaId, template, locale, createdSignedOut);
   return { dataset, wasCreated: true };
+}
+
+async function creationBudgetLeft(): Promise<boolean> {
+  const budget = signedOutCreatesPerHour();
+  if (budget === 0) return false;
+  const createdLastHour = await prisma.dataset.count({
+    where: { createdAt: { gte: new Date(Date.now() - HOUR_MS) } },
+  });
+  return createdLastHour < budget;
 }
 
 // The detail-page shape, used by both the read and
@@ -178,7 +207,8 @@ async function hasStoredGeojson(id: string): Promise<boolean> {
 async function createDatasetWithArea(
   areaId: number,
   template: NonNullable<Awaited<ReturnType<typeof resolveTemplate>>>,
-  locale: string
+  locale: string,
+  createdSignedOut: boolean
 ) {
   let area = await prisma.area.findUnique({
     where: { id: areaId },
@@ -240,13 +270,14 @@ async function createDatasetWithArea(
     }
   }
 
-  return createCountingDataset(area, template, locale);
+  return createCountingDataset(area, template, locale, createdSignedOut);
 }
 
 async function createCountingDataset(
   area: { id: number; name: string },
   template: NonNullable<Awaited<ReturnType<typeof resolveTemplate>>>,
-  locale: string
+  locale: string,
+  createdSignedOut: boolean
 ) {
   const claimedAt = new Date();
   let dataset;
@@ -274,11 +305,13 @@ async function createCountingDataset(
   }
 
   startCountProbe(dataset.id, claimedAt);
-  trackEventAfterRequest(
-    ANALYTICS_EVENTS.DATASET_CREATE,
-    `/datasets/${dataset.id}/create`,
-    await headers()
-  );
+  const visitorHeaders = await headers();
+  const events = createdSignedOut
+    ? [ANALYTICS_EVENTS.DATASET_CREATE, ANALYTICS_EVENTS.ANON_DATASET_CREATE]
+    : [ANALYTICS_EVENTS.DATASET_CREATE];
+  for (const event of events) {
+    trackEventAfterRequest(event, `/datasets/${dataset.id}/create`, visitorHeaders);
+  }
 
   return {
     ...dataset,
