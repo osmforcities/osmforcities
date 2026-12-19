@@ -11,6 +11,7 @@ const logger = createLogger("nominatim");
 const PUBLIC_NOMINATIM_HOST = "nominatim.openstreetmap.org";
 const PUBLIC_NOMINATIM_API_URL = `https://${PUBLIC_NOMINATIM_HOST}`;
 const PUBLIC_NOMINATIM_MIN_INTERVAL_MS = 1000;
+const LOOKUP_TIMEOUT_MS = 10_000;
 
 // Nominatim /lookup takes at most 50 ids: https://nominatim.org/release-docs/latest/api/Lookup/
 export const LOOKUP_BATCH_SIZE = 50;
@@ -96,6 +97,7 @@ export async function lookupAreas(
       `${baseUrl}/lookup?osm_ids=${osmIds}&format=json&addressdetails=1&extratags=1&namedetails=1&accept-language=${encodeURIComponent(acceptLanguage)}`,
       {
         cache: "no-store",
+        signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
         headers: {
           "Accept-Language": acceptLanguage,
           "User-Agent": getUserAgent(),
@@ -112,7 +114,11 @@ export async function lookupAreas(
     });
     return convertValidAreas(results, fromNominatim);
   } catch (error) {
-    logger.error("Nominatim lookup failed", { osmIds, error });
+    if (error instanceof NominatimBusyError) {
+      logger.warn("Nominatim lookup skipped, queue busy", { osmIds });
+    } else {
+      logger.error("Nominatim lookup failed", { osmIds, error });
+    }
     return null;
   }
 }

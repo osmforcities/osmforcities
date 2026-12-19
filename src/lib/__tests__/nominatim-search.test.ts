@@ -7,7 +7,7 @@ import { DAY_MS } from "@/lib/time";
 import { fromNominatim } from "@/lib/area-conversion";
 import { NominatimSearchResponseSchema } from "@/schemas/nominatim";
 
-const nominatimLog = vi.hoisted(() => ({ info: vi.fn(), error: vi.fn() }));
+const nominatimLog = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }));
 const storeAreaLookups = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/logger", () => ({ createLogger: () => nominatimLog }));
 vi.mock("@/lib/area-details", () => ({ storeAreaLookups }));
@@ -37,6 +37,8 @@ describe("searchAreas", () => {
     ({ searchAreas } = await import("@/lib/nominatim-search"));
     ({ NominatimBusyError } = await import("@/lib/nominatim"));
     nominatimLog.info.mockClear();
+    nominatimLog.warn.mockClear();
+    nominatimLog.error.mockClear();
     storeAreaLookups.mockReset();
   });
 
@@ -276,6 +278,8 @@ describe("searchAreas", () => {
       );
 
       expect(await lookupAreas([71525], "en", { maxWaitMs: 5000 })).toBeNull();
+      expect(nominatimLog.warn).toHaveBeenCalledOnce();
+      expect(nominatimLog.error).not.toHaveBeenCalled();
       await vi.advanceTimersByTimeAsync(5000);
       await Promise.all(searches);
       expect(fetchMock).toHaveBeenCalledTimes(6);

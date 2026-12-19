@@ -69,6 +69,7 @@ describe("getAreaDetailsById", () => {
     await getAreaDetailsById(271110);
 
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: "no-store" });
+    expect(fetchMock.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it("writes one log line of kind lookup per request", async () => {
