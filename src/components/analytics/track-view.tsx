@@ -19,7 +19,6 @@ declare global {
 }
 
 export const RETRY_INTERVAL_MS = 500;
-type EventData = Record<string, string | number | boolean>;
 export const MAX_WAIT_MS = 10_000;
 
 // Exported for unit tests (unit project is node-env, so the React wrapper
@@ -65,6 +64,8 @@ export function startTrackViewEvent(
 
   return () => clearInterval(timer);
 }
+
+type EventData = Record<string, string | number | boolean>;
 
 type TrackViewProps = {
   event: AnalyticsEvent;
