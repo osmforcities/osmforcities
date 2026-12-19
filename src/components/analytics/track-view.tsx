@@ -87,9 +87,10 @@ export function TrackView({ event, url, data }: TrackViewProps) {
     // Navigation can reuse this instance for a new view; StrictMode re-runs must not resend
     const key = `${event}:${url ?? ""}:${dataKey ?? ""}`;
     if (lastFiredKey.current === key) return;
-    return startTrackViewEvent(event, { url, data: dataKey && JSON.parse(dataKey) }, () => {
+    return startTrackViewEvent(event, { url, data }, () => {
       lastFiredKey.current = key;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dataKey stands in for data, a new object each render
   }, [event, url, dataKey]);
 
   return null;
