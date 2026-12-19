@@ -458,6 +458,26 @@ describe("refreshStoredAreaDetails", () => {
     expect(result.lookups).toBe(AREA_DETAILS_LOOKUPS_PER_RUN);
   });
 
+  it("puts Areas the lookup did not answer behind older due details on the next run", async () => {
+    const unanswered = Array.from({ length: 100 }, (_, index) => areaRow(900_001 + index, null, 0));
+    const lisbon = areaRow(LISBON, {
+      ...everyLocaleFresh,
+      en: { storedAt: daysAgo(AREA_INFO_TTL_DAYS + 10), ...portugueseNames },
+    });
+    mockLookupAreas.mockImplementation(async (areaIds) =>
+      areaIds.includes(LISBON) ? [lisbonInPortuguese] : []
+    );
+
+    areaRows([...unanswered, lisbon]);
+    await refreshStoredAreaDetails();
+    expect(lookedUp().flatMap(({ areaIds }) => areaIds)).not.toContain(LISBON);
+
+    mockLookupAreas.mockClear();
+    areaRows([...unanswered, lisbon]);
+    await refreshStoredAreaDetails();
+    expect(lookedUp()[0].areaIds[0]).toBe(LISBON);
+  });
+
   it("stores nothing for a failed lookup, counts it and goes on with the next one", async () => {
     areaRows([areaRow(LISBON, {})]);
     mockLookupAreas.mockResolvedValueOnce(null);

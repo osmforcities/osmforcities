@@ -50,29 +50,35 @@ export const AREA_DETAILS_LOOKUPS_PER_RUN = 2;
 
 type DueLookup = { locale: string; areaIds: number[] };
 
-const AREA_TO_REFRESH_SELECT = {
-  id: true,
-  details: true,
-  _count: { select: { datasets: true } },
-} satisfies Prisma.AreaSelect;
+type AreaToRefresh = { id: number; stored: StoredAreaDetails | null; hasDataset: boolean };
 
-type AreaToRefresh = Prisma.AreaGetPayload<{ select: typeof AREA_TO_REFRESH_SELECT }>;
+const lastMissedAtByLookup = new Map<string, number>();
+const lookupKey = (areaId: number, locale: string) => `${areaId}:${locale}`;
 
 export async function refreshStoredAreaDetails() {
   const result = { lookups: 0, failed: 0, refreshed: 0 };
   try {
     const rows = await prisma.area.findMany({
       where: { OR: [{ details: { equals: Prisma.AnyNull } }, { datasets: { some: {} } }] },
-      select: AREA_TO_REFRESH_SELECT,
+      select: { id: true, details: true, _count: { select: { datasets: true } } },
     });
+    const areas = rows.map((row) => ({
+      id: row.id,
+      stored: row.details as StoredAreaDetails | null,
+      hasDataset: row._count.datasets > 0,
+    }));
     const refreshed = new Set<number>();
-    for (const { locale, areaIds } of dueLookups(rows).slice(0, AREA_DETAILS_LOOKUPS_PER_RUN)) {
+    for (const { locale, areaIds } of dueLookups(areas).slice(0, AREA_DETAILS_LOOKUPS_PER_RUN)) {
       result.lookups++;
       const lookups = await lookupAreas(areaIds, locale);
       if (!lookups) {
         result.failed++;
         continue;
       }
+      const answeredIds = new Set(lookups.map((lookup) => lookup.id));
+      areaIds
+        .filter((id) => !answeredIds.has(id))
+        .forEach((id) => lastMissedAtByLookup.set(lookupKey(id, locale), Date.now()));
       const storedIds = await storeAreaLookups(lookups, locale);
       storedIds.forEach((id) => refreshed.add(id));
     }
@@ -83,24 +89,26 @@ export async function refreshStoredAreaDetails() {
   return result;
 }
 
-function localesToKeep(row: AreaToRefresh, stored: StoredAreaDetails | null): readonly string[] {
-  if (row._count.datasets > 0) return AVAILABLE_LOCALES;
+function localesToKeep({ stored, hasDataset }: AreaToRefresh): readonly string[] {
+  if (hasDataset) return AVAILABLE_LOCALES;
   return stored ? [] : [DEFAULT_LOCALE];
 }
 
-function dueLookups(rows: AreaToRefresh[]): DueLookup[] {
-  const due = rows
-    .flatMap((row) => {
-      const stored = row.details as StoredAreaDetails | null;
-      return localesToKeep(row, stored).flatMap((locale) => {
-        const storedAtIso = stored?.localized[locale]?.storedAt;
+function dueLookups(areas: AreaToRefresh[]): DueLookup[] {
+  const due = areas
+    .flatMap((area) =>
+      localesToKeep(area).flatMap((locale) => {
+        const storedAtIso = area.stored?.localized[locale]?.storedAt;
         const storedAt = storedAtIso ? new Date(storedAtIso) : null;
-        return isAreaInfoStale(storedAt)
-          ? [{ areaId: row.id, locale, storedAtMs: storedAt?.getTime() ?? 0 }]
-          : [];
-      });
-    })
-    .sort((a, b) => a.storedAtMs - b.storedAtMs);
+        if (!isAreaInfoStale(storedAt)) return [];
+        const lastTriedMs = Math.max(
+          storedAt?.getTime() ?? 0,
+          lastMissedAtByLookup.get(lookupKey(area.id, locale)) ?? 0
+        );
+        return [{ areaId: area.id, locale, lastTriedMs }];
+      })
+    )
+    .sort((a, b) => a.lastTriedMs - b.lastTriedMs);
 
   const batches: DueLookup[] = [];
   const openBatchByLocale = new Map<string, DueLookup>();
