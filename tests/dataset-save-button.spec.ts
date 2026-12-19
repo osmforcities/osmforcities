@@ -95,7 +95,7 @@ test.describe("Dataset Save Button", () => {
       await page.goto(
         getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
       );
-      await page.getByRole("button", { name: "Follow for email updates" }).click();
+      await page.getByRole("button", { name: "Follow dataset by email" }).click();
       await expect(
         page.getByRole("button", { name: "Following", exact: true })
       ).toBeVisible({ timeout: 10000 });

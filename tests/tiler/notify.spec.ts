@@ -20,10 +20,10 @@ import fixtureStats from "../../src/lib/mocks/tiler/stats.json";
 // each time because cleanupTestUser deletes unsaved datasets
 const TEMPLATE_ID = "give-box";
 const PAGE = `/en/area/${AMSTERDAM}/dataset/${TEMPLATE_ID}`;
-const CONFIRMED = /You'll get an email when the map is ready/;
+const CONFIRMED = /You'll get an email if it gets mapped/;
 
 const notifyButton = (page: Page) =>
-  page.getByRole("button", { name: /Follow it and get an email if it gets mapped/ });
+  page.getByRole("button", { name: "Follow dataset by email" });
 
 // The tiler server runs with EMAIL_DISABLE, but a sent mail still clears the
 // save's flag, so the flag is what these tests watch

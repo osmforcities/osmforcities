@@ -99,7 +99,7 @@ export const FollowThenPointerLeaveArmsUnfollow: Story = {
   beforeEach: () => stubFetch({ success: true }),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: "Follow for email updates" })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     );
     const following = await canvas.findByRole("button", { name: "Following" });
     await expect(following).not.toHaveAttribute("data-unfollow-armed");
@@ -114,7 +114,7 @@ export const FollowingOffersUnfollowOnFocus: Story = {
   beforeEach: () => stubFetch({ success: true }),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: "Follow for email updates" })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     );
     const following = await canvas.findByRole("button", { name: "Following" });
     await expect(canvas.getByTestId("unfollow-hint")).not.toBeVisible();
@@ -138,9 +138,9 @@ export const SignedOut: Story = {
     nextjs: { navigation: { pathname: "/en/area/62422/dataset/schools" } },
   },
   play: async ({ canvas }) => {
-    const follow = canvas.getByRole("link", { name: "Follow for email updates" });
+    const follow = canvas.getByRole("link", { name: "Follow dataset by email" });
     await expect(follow).toHaveAttribute("href", RETURN_HREF);
-    await expect(follow).toHaveAttribute("title", "Sign in to follow");
+    await expect(follow).toHaveAttribute("title", "Sign in to follow by email");
     const download = canvas.getByRole("link", { name: "Download Data" });
     await expect(download).toHaveAttribute("href", RETURN_HREF);
     await expect(download).toHaveAttribute("title", "Sign in to download");

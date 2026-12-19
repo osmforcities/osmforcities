@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, spyOn, waitFor } from "storybook/test";
+import { expect, fn, spyOn, waitFor } from "storybook/test";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { useTranslations } from "next-intl";
 import { DatasetWaitPage } from "./dataset-wait-page";
 import { NotifyWhenReadyButton } from "./notify-when-ready-button";
+import { WithFollowHint } from "./follow-hint";
 import { TemplateSummary } from "./template-summary";
 import { DatasetTimestamps } from "./dataset-timestamps";
 import type { Dataset } from "@/schemas/dataset";
@@ -59,7 +60,9 @@ function EmptyPage({
       categoryHref="/area/1/topics/mobility"
       title={t("datasetInArea", { dataset: templateName, area: areaName })}
       lead={t("stateNoData")}
-      description={t("emptyDescription")}
+      description={
+        <WithFollowHint text={t("emptyDescription")} offer="mapped" />
+      }
       action={<NotifyWhenReadyButton offer="mapped" signedOut={signedOut} />}
     />
   );
@@ -196,7 +199,7 @@ export const CountingWithRow: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Checking the data size")).toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Follow it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
   },
 };
@@ -227,8 +230,33 @@ export const BakingQueued: Story = {
       "aria-valuenow"
     );
     await expect(
-      canvas.getByRole("button", { name: /Follow it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
+    await expect(
+      canvas.getByText(/Hit Follow to get notified when it's ready\./)
+    ).toBeInTheDocument();
+  },
+};
+
+/** The hint answers the button: gone once followed, back after Unfollow. */
+export const FollowTogglesHint: Story = {
+  args: {
+    ...BakingQueued.args,
+    notify: <NotifyWhenReadyButton onSave={fn()} onUnsave={fn()} />,
+  },
+  beforeEach: BakingQueued.beforeEach,
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByText("Waiting in line")).toBeInTheDocument();
+    await expect(canvas.getByText(/Hit Follow/)).toBeInTheDocument();
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Follow dataset by email" })
+    );
+    await expect(await canvas.findByRole("status")).toBeInTheDocument();
+    await expect(canvas.queryByText(/Hit Follow/)).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Unfollow" }));
+    await expect(await canvas.findByText(/Hit Follow/)).toBeInTheDocument();
   },
 };
 
@@ -423,14 +451,16 @@ export const NotifyConfirmed: Story = {
   args: {
     ...BakingFetching.args,
     notify: <NotifyWhenReadyButton saved />,
+    following: true,
   },
   beforeEach: BakingFetching.beforeEach,
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("status")
-    ).toHaveTextContent(/You'll get an email when the map is ready/);
+    ).toHaveTextContent(/You'll get an email when it's ready/);
+    await expect(canvas.queryByText(/Hit Follow/)).not.toBeInTheDocument();
     await expect(
-      canvas.queryByRole("button", { name: /Follow it and get an email/ })
+      canvas.queryByRole("button", { name: "Follow dataset by email" })
     ).not.toBeInTheDocument();
   },
 };
@@ -451,12 +481,14 @@ export const FailedNotReady: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("Bake failed.")).toBeInTheDocument();
     await expect(
-      canvas.getByText("Open this page later to try again.")
+      canvas.getByText(
+        "Open this page later to try again. Hit Follow to get notified when it's ready."
+      )
     ).toBeInTheDocument();
     await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
     await expect(canvas.queryByText(/^Step /)).not.toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Follow it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",
@@ -507,7 +539,7 @@ export const CountFailedWithRow: Story = {
       canvas.getByText("Counting the features failed.")
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Follow it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
   },
 };
@@ -546,7 +578,7 @@ export const FailedTooLarge: Story = {
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole("button", {
-        name: /Follow it and get an email if it becomes available/,
+        name: "Follow dataset by email",
       })
     ).toBeInTheDocument();
   },
@@ -578,9 +610,7 @@ export const FailedTooLargeSignedOut: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("Too large to bake.")).toBeInTheDocument();
     await expect(
-      canvas.getByRole("link", {
-        name: /Follow it and get an email if it becomes available/,
-      })
+      canvas.getByRole("link", { name: "Follow dataset by email" })
     ).toHaveAttribute(
       "href",
       "/en/enter?returnTo=%2Fen%2Farea%2F1543125%2Fdataset%2Fbuildings"
@@ -613,10 +643,10 @@ export const Empty: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("No data yet.")).toBeInTheDocument();
     await expect(
-      canvas.getByText(/nobody has mapped them/)
+      canvas.getByText(/nobody has mapped it/)
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Follow it and get an email if it gets mapped/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
   },
 };
@@ -635,7 +665,7 @@ export const EmptySignedOut: Story = {
   render: (args) => <EmptyPage {...args} signedOut />,
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("link", { name: /Follow it and get an email if it gets mapped/ })
+      canvas.getByRole("link", { name: "Follow dataset by email" })
     ).toHaveAttribute(
       "href",
       "/en/enter?returnTo=%2Fen%2Farea%2F298470%2Fdataset%2Fhospitals"
