@@ -550,7 +550,7 @@ export const FailedTooLarge: Story = {
   },
 };
 
-/** The tiler's refusal as a signed-out visitor sees it: no offer. */
+/** The tiler's refusal as a signed-out visitor sees it: the offer leads to sign-in. */
 export const FailedTooLargeSignedOut: Story = {
   args: {
     templateName: "Buildings",
@@ -558,12 +558,16 @@ export const FailedTooLargeSignedOut: Story = {
     areaId: 1543125,
     mood: "failed",
   },
+  parameters: {
+    nextjs: { navigation: { pathname: "/en/area/1543125/dataset/buildings" } },
+  },
   render: (args) => (
     <DatasetTooLargeState
       templateName={args.templateName}
       areaName={args.areaName}
       categoryHref={args.categoryHref}
       areaId={args.areaId}
+      notify={<NotifyWhenReadyButton offer="available" signedOut />}
     />
   ),
   play: async ({ canvas }) => {
@@ -572,8 +576,13 @@ export const FailedTooLargeSignedOut: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("Too large to bake.")).toBeInTheDocument();
     await expect(
-      canvas.queryByRole("button", { name: /Follow it and get an email/ })
-    ).not.toBeInTheDocument();
+      canvas.getByRole("link", {
+        name: /Follow it and get an email if it becomes available/,
+      })
+    ).toHaveAttribute(
+      "href",
+      "/en/enter?returnTo=%2Fen%2Farea%2F1543125%2Fdataset%2Fbuildings"
+    );
     await expect(canvas.getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",
       expect.stringContaining("/area/1/topics/mobility")

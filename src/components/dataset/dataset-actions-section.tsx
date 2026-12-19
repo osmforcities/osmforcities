@@ -16,6 +16,7 @@ import {
 import type { Dataset } from "@/schemas/dataset";
 import { useDatasetDownload } from "@/hooks/useDatasetDownload";
 import { useDatasetActions } from "@/hooks/useDatasetActions";
+import { SignInLink } from "@/components/sign-in-link";
 import { useEffect, useRef, useState } from "react";
 
 type DatasetActionsSectionProps = {
@@ -66,17 +67,15 @@ export function DatasetActionsSection({
   const atLimit =
     !isSaved && saveLimit !== undefined && saveCount >= saveLimit;
 
+  // undefined means the producer predates the field: treated as signed in
+  const signedOut = dataset.canSave === false;
+
   // One save-button state drives label and tooltip so they cannot drift.
-  // canSave === false: signed-out visitor on a public featured page
-  // (undefined means the producer predates the field — allowed)
-  const saveLabel =
-    dataset.canSave === false
-      ? { text: t("signInToSave"), title: t("signInToSave") }
-      : isSaved
-        ? { text: t("savedTitle"), title: t("unsaveTooltip") }
-        : atLimit
-          ? { text: t("saveLimitReached"), title: t("saveLimitReached") }
-          : { text: t("save"), title: t("saveTooltip") };
+  const saveLabel = isSaved
+    ? { text: t("savedTitle"), title: t("unsaveTooltip") }
+    : atLimit
+      ? { text: t("saveLimitReached"), title: t("saveLimitReached") }
+      : { text: t("save"), title: t("saveTooltip") };
 
   const handleToggleSave = async () => {
     try {
@@ -176,38 +175,52 @@ export function DatasetActionsSection({
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {statusMessage}
       </div>
-      <Button
-        onClick={handleToggleSave}
-        onMouseLeave={() => setUnfollowArmed(true)}
-        onFocus={() => setUnfollowArmed(true)}
-        data-unfollow-armed={isSaved && unfollowArmed ? "" : undefined}
-        disabled={isLoading || atLimit || dataset.canSave === false}
-        className={`group h-8 w-full text-sm ${UNFOLLOW_TINT}`}
-        variant={isSaved ? "outline" : "default"}
-        title={saveLabel.title}
-        data-testid={isSaved ? "dataset-unsave-button" : "dataset-save-button"}
-      >
-        {isSaved ? (
-          <>
-            <span className="contents group-data-unfollow-armed:group-hover:hidden group-data-unfollow-armed:group-focus-visible:hidden">
-              <MailCheck className="h-4 w-4" />
-              {saveLabel.text}
-            </span>
-            <span
-              data-testid="unfollow-hint"
-              className="hidden group-data-unfollow-armed:group-hover:contents group-data-unfollow-armed:group-focus-visible:contents"
-            >
-              <MailX className="h-4 w-4" />
-              {t("unsave")}
-            </span>
-          </>
-        ) : (
-          <>
+      {signedOut ? (
+        <Button
+          asChild
+          className="h-8 w-full text-sm"
+          title={t("signInToSave")}
+          data-testid="dataset-save-button"
+        >
+          <SignInLink>
             <Mail className="h-4 w-4" />
-            {saveLabel.text}
-          </>
-        )}
-      </Button>
+            {t("signInToSave")}
+          </SignInLink>
+        </Button>
+      ) : (
+        <Button
+          onClick={handleToggleSave}
+          onMouseLeave={() => setUnfollowArmed(true)}
+          onFocus={() => setUnfollowArmed(true)}
+          data-unfollow-armed={isSaved && unfollowArmed ? "" : undefined}
+          disabled={isLoading || atLimit}
+          className={`group h-8 w-full text-sm ${UNFOLLOW_TINT}`}
+          variant={isSaved ? "outline" : "default"}
+          title={saveLabel.title}
+          data-testid={isSaved ? "dataset-unsave-button" : "dataset-save-button"}
+        >
+          {isSaved ? (
+            <>
+              <span className="contents group-data-unfollow-armed:group-hover:hidden group-data-unfollow-armed:group-focus-visible:hidden">
+                <MailCheck className="h-4 w-4" />
+                {saveLabel.text}
+              </span>
+              <span
+                data-testid="unfollow-hint"
+                className="hidden group-data-unfollow-armed:group-hover:contents group-data-unfollow-armed:group-focus-visible:contents"
+              >
+                <MailX className="h-4 w-4" />
+                {t("unsave")}
+              </span>
+            </>
+          ) : (
+            <>
+              <Mail className="h-4 w-4" />
+              {saveLabel.text}
+            </>
+          )}
+        </Button>
+      )}
       {atLimit && saveLimit !== undefined && (
         <p
           role="alert"
@@ -228,17 +241,32 @@ export function DatasetActionsSection({
       {/* Secondary toolbar — labelled icon actions, mirroring the primary and
           admin rows. */}
       <div className="flex gap-2">
-        <Button
-          onClick={() => downloadDataset(dataset)}
-          disabled={!dataset.hasGeojson}
-          className="h-8 flex-1 text-sm"
-          variant="outline"
-          title={t("downloadData")}
-          aria-label={t("downloadData")}
-        >
-          <Download className="h-4 w-4" />
-          {t("download")}
-        </Button>
+        {signedOut ? (
+          <Button
+            asChild
+            className="h-8 flex-1 text-sm"
+            variant="outline"
+            title={t("signInToDownload")}
+            aria-label={t("signInToDownload")}
+          >
+            <SignInLink>
+              <Download className="h-4 w-4" />
+              {t("download")}
+            </SignInLink>
+          </Button>
+        ) : (
+          <Button
+            onClick={() => downloadDataset(dataset)}
+            disabled={!dataset.hasGeojson}
+            className="h-8 flex-1 text-sm"
+            variant="outline"
+            title={t("downloadData")}
+            aria-label={t("downloadData")}
+          >
+            <Download className="h-4 w-4" />
+            {t("download")}
+          </Button>
+        )}
         <Button
           onClick={handleShare}
           className="h-8 flex-1 text-sm"

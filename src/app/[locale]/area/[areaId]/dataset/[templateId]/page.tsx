@@ -260,15 +260,16 @@ async function AreaTemplateDatasetView({
       if (isCountScreen(screen)) {
         screen = (await resumeCountProbeIfDue(row)) ? "counting" : "countFailed";
       }
-      // Saving needs a session; anonymous visitors reach here on featured pages
       const notify = (offer: "ready" | "available") =>
-        session?.user && (
+        session?.user ? (
           <SaveAndNotifyButton
             datasetId={row.id}
             saved={isSaved}
             notify={notifyRequested}
             offer={offer}
           />
+        ) : (
+          <NotifyWhenReadyButton offer={offer} signedOut />
         );
       if (screen === "tooLarge") {
         return (
@@ -337,14 +338,17 @@ async function AreaTemplateDatasetView({
             description={datasetT("emptyDescription")}
             action={
               // The mail is sent only by a bake, so no tiler means no offer.
-              session?.user && tilerEnabled() && (
+              tilerEnabled() &&
+              (session?.user ? (
                 <SaveAndNotifyButton
                   datasetId={result.dataset.id}
                   saved={isSaved}
                   notify={notifyRequested}
                   offer="mapped"
                 />
-              )
+              ) : (
+                <NotifyWhenReadyButton offer="mapped" signedOut />
+              ))
             }
           />
         </>

@@ -169,6 +169,40 @@ test.describe.serial("Featured datasets", () => {
     }
   });
 
+  test("Follow on a featured dataset leads to sign-in and back (logged out)", async ({ page }) => {
+    const prisma = new PrismaClient();
+    const user = await createTestUser(prisma);
+
+    try {
+      await page.goto(FEATURED_PATH);
+      await page.getByRole("link", { name: "Sign in to follow" }).click();
+      await expect(page).toHaveURL(/\/en\/enter\?returnTo=/);
+
+      await page.getByPlaceholder("Email").fill(user.email);
+      const sent = page.waitForResponse("**/api/auth/send-magic-link");
+      await page.getByRole("button", { name: "Continue" }).click();
+      expect(JSON.parse((await sent).request().postData()!)).toMatchObject({
+        returnTo: FEATURED_PATH,
+      });
+      await expect(page.getByText("Check your email")).toBeVisible();
+
+      const { token } = await prisma.verificationToken.findFirstOrThrow({
+        where: { identifier: user.email },
+      });
+      const link = new URLSearchParams({ token, returnTo: FEATURED_PATH });
+      await page.goto(`/api/auth/verify?${link}`);
+
+      await expect(page).toHaveURL(new RegExp(`${FEATURED_PATH}$`));
+      await expect(
+        page.getByRole("button", { name: "Follow for email updates" })
+      ).toBeEnabled();
+      await expect(page.getByRole("button", { name: "Download Data" })).toBeVisible();
+    } finally {
+      await prisma.$disconnect();
+      await cleanupTestUser(user.id);
+    }
+  });
+
   test("non-featured dataset is fully accessible (logged in)", async ({ page }) => {
     const prisma = new PrismaClient();
     const user = await createTestUser(prisma);
