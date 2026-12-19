@@ -9,7 +9,6 @@ import { DEFAULT_LOCALE, AVAILABLE_LOCALES } from "@/i18n/constants";
 import {
   LOOKUP_BATCH_SIZE,
   NOMINATIM_MAX_WAIT_MS,
-  getAreaDetailsById,
   lookupAreas,
 } from "@/lib/nominatim";
 import type { Area } from "@/types/area";
@@ -43,7 +42,7 @@ export const getAreaDetails = cache(
     const session = await auth();
     if (!session?.user) return storedAtAnyAge;
 
-    const lookup = await getAreaDetailsById(areaId, locale, { maxWaitMs: NOMINATIM_MAX_WAIT_MS });
+    const [lookup] = (await lookupAreas([areaId], locale, { maxWaitMs: NOMINATIM_MAX_WAIT_MS })) ?? [];
     if (!lookup) return storedAtAnyAge;
 
     await storeAreaDetails(lookup, withLookup(stored, lookup, locale));
@@ -76,16 +75,12 @@ export async function refreshStoredAreaDetails() {
     for (const { locale, areaIds } of dueLookups(areas).slice(0, AREA_DETAILS_LOOKUPS_PER_RUN)) {
       result.lookups++;
       const lookups = await lookupAreas(areaIds, locale);
-      const answeredIds = new Set(lookups?.map((lookup) => lookup.id));
-      areaIds
-        .filter((id) => !answeredIds.has(id))
-        .forEach((id) => lastMissedAtByLookup.set(lookupKey(id, locale), Date.now()));
-      if (!lookups) {
-        result.failed++;
-        continue;
-      }
-      const storedIds = await storeAreaLookups(lookups, locale);
+      if (!lookups) result.failed++;
+      const storedIds = lookups ? await storeAreaLookups(lookups, locale) : [];
       storedIds.forEach((id) => refreshed.add(id));
+      areaIds
+        .filter((id) => !storedIds.includes(id))
+        .forEach((id) => lastMissedAtByLookup.set(lookupKey(id, locale), Date.now()));
     }
     result.refreshed = refreshed.size;
   } catch (error) {

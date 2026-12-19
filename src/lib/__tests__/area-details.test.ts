@@ -5,7 +5,6 @@ vi.mock("@/lib/db", () => ({
   prisma: { area: { findUnique: vi.fn(), findMany: vi.fn(), upsert: vi.fn() } },
 }));
 vi.mock("@/lib/nominatim", () => ({
-  getAreaDetailsById: vi.fn(),
   lookupAreas: vi.fn(),
   LOOKUP_BATCH_SIZE: 50,
   NOMINATIM_MAX_WAIT_MS: 5000,
@@ -24,7 +23,7 @@ import {
 } from "@/lib/area-details";
 import { AREA_INFO_TTL_DAYS } from "@/lib/constants";
 import { prisma } from "@/lib/db";
-import { getAreaDetailsById, lookupAreas } from "@/lib/nominatim";
+import { lookupAreas } from "@/lib/nominatim";
 import { AVAILABLE_LOCALES } from "@/i18n/constants";
 import { Prisma } from "@prisma/client";
 import type { Area } from "@/types/area";
@@ -79,7 +78,7 @@ const mockAuth = vi.mocked(auth as () => Promise<{ user?: { id: string } } | nul
 const mockFindUnique = vi.mocked(prisma.area.findUnique);
 const mockFindMany = vi.mocked(prisma.area.findMany);
 const mockUpsert = vi.mocked(prisma.area.upsert);
-const mockLookup = vi.mocked(getAreaDetailsById);
+const mockLookup = vi.mocked(lookupAreas);
 
 function daysAgo(days: number) {
   return new Date(NOW.getTime() - days * DAY_MS).toISOString();
@@ -126,11 +125,11 @@ describe("getAreaDetails", () => {
 
   it("looks up an Area that is not stored and creates its row, with no dataset and no Overpass request", async () => {
     mockFindUnique.mockResolvedValue(null);
-    mockLookup.mockResolvedValue(lisbonInGerman);
+    mockLookup.mockResolvedValue([lisbonInGerman]);
 
     expect(await getAreaDetails(LISBON, "de")).toEqual(lisbonInGerman);
 
-    expect(mockLookup).toHaveBeenCalledExactlyOnceWith(LISBON, "de", { maxWaitMs: 5000 });
+    expect(mockLookup).toHaveBeenCalledExactlyOnceWith([LISBON], "de", { maxWaitMs: 5000 });
     const { where, create, update } = mockUpsert.mock.calls[0][0];
     const details = {
       newestLookup: lisbonInGerman,
@@ -156,7 +155,7 @@ describe("getAreaDetails", () => {
       newestLookup: { ...lisbonInPortuguese, population: 1 },
       localized: { "pt-BR": { storedAt: daysAgo(AREA_INFO_TTL_DAYS + 1), ...portugueseNames } },
     });
-    mockLookup.mockResolvedValue(lisbonInPortuguese);
+    mockLookup.mockResolvedValue([lisbonInPortuguese]);
 
     expect(await getAreaDetails(LISBON, "pt-BR")).toEqual(lisbonInPortuguese);
     expect(mockUpsert.mock.calls[0][0].update).toEqual({
@@ -170,10 +169,10 @@ describe("getAreaDetails", () => {
   it("looks up a locale that is not stored yet and keeps the stored ones", async () => {
     const portuguese = { storedAt: daysAgo(1), ...portugueseNames };
     areaRowWith({ newestLookup: lisbonInPortuguese, localized: { "pt-BR": portuguese } });
-    mockLookup.mockResolvedValue(lisbonInGerman);
+    mockLookup.mockResolvedValue([lisbonInGerman]);
 
     expect(await getAreaDetails(LISBON, "de")).toEqual(lisbonInGerman);
-    expect(mockLookup).toHaveBeenCalledExactlyOnceWith(LISBON, "de", { maxWaitMs: 5000 });
+    expect(mockLookup).toHaveBeenCalledExactlyOnceWith([LISBON], "de", { maxWaitMs: 5000 });
     expect(mockUpsert.mock.calls[0][0].update).toEqual({
       details: {
         newestLookup: lisbonInGerman,
@@ -215,7 +214,7 @@ describe("getAreaDetails", () => {
 
   it("returns the lookup result when storing it fails", async () => {
     mockFindUnique.mockResolvedValue(null);
-    mockLookup.mockResolvedValue(lisbonInPortuguese);
+    mockLookup.mockResolvedValue([lisbonInPortuguese]);
     mockUpsert.mockRejectedValue(new Error("db down"));
 
     expect(await getAreaDetails(LISBON, "pt-BR")).toEqual(lisbonInPortuguese);
@@ -478,6 +477,27 @@ describe("refreshStoredAreaDetails", () => {
 
     mockLookupAreas.mockClear();
     areaRows([...unanswered, lisbon]);
+    await refreshStoredAreaDetails();
+    expect(lookedUp()[0].areaIds[0]).toBe(LISBON);
+  });
+
+  it("puts Areas whose details were not written behind older due details on the next run", async () => {
+    const unwritten = Array.from({ length: 100 }, (_, index) => areaRow(900_001 + index, null, 0));
+    const lisbon = areaRow(LISBON, {
+      ...everyLocaleFresh,
+      en: { storedAt: daysAgo(AREA_INFO_TTL_DAYS + 10), ...portugueseNames },
+    });
+    mockUpsert.mockImplementation((async (args: { where: { id: number } }) => {
+      if (args.where.id !== LISBON) throw new Error("db down");
+      return {};
+    }) as never);
+
+    areaRows([...unwritten, lisbon]);
+    await refreshStoredAreaDetails();
+    expect(lookedUp().flatMap(({ areaIds }) => areaIds)).not.toContain(LISBON);
+
+    mockLookupAreas.mockClear();
+    areaRows([...unwritten, lisbon]);
     await refreshStoredAreaDetails();
     expect(lookedUp()[0].areaIds[0]).toBe(LISBON);
   });

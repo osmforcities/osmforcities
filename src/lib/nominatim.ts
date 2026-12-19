@@ -124,8 +124,7 @@ export async function lookupAreas(
 
 export async function getAreaDetailsById(
   osmRelationId: number,
-  language: string = DEFAULT_LOCALE,
-  options: { maxWaitMs?: number } = {}
+  language: string = DEFAULT_LOCALE
 ): Promise<Area | null> {
-  return (await lookupAreas([osmRelationId], language, options))?.[0] ?? null;
+  return (await lookupAreas([osmRelationId], language))?.[0] ?? null;
 }
