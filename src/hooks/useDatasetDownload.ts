@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import type { Dataset } from "@/schemas/dataset";
+import { filenameFromDisposition } from "@/lib/attachment-filename";
 
 export function useDatasetDownload() {
   const downloadDataset = useCallback(async (dataset: Dataset) => {
@@ -16,9 +17,9 @@ export function useDatasetDownload() {
       return;
     }
 
-    const contentDisposition = response.headers.get("Content-Disposition");
-    const match = contentDisposition?.match(/filename="([^"]+)"/);
-    const filename = match?.[1] ?? defaultFilename;
+    const filename =
+      filenameFromDisposition(response.headers.get("Content-Disposition")) ??
+      defaultFilename;
 
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");

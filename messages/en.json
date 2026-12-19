@@ -209,6 +209,7 @@
     "refreshInactiveTitle": "Only active datasets can be synced",
     "save": "Follow dataset by email",
     "signInToSave": "Sign in to follow by email",
+    "signInToDownload": "Sign in to download",
     "unsave": "Unfollow",
     "saveTooltip": "Get an email when this data changes",
     "unsaveTooltip": "Stop getting emails about this data",

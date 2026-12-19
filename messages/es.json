@@ -209,6 +209,7 @@
     "refreshInactiveTitle": "Solo los conjuntos de datos activos se pueden sincronizar",
     "save": "Seguir conjunto de datos por correo",
     "signInToSave": "Inicia sesión para seguir por correo",
+    "signInToDownload": "Inicia sesión para descargar",
     "unsave": "Dejar de seguir",
     "saveTooltip": "Recibe un correo cuando estos datos cambien",
     "unsaveTooltip": "Dejar de recibir correos sobre estos datos",

@@ -45,10 +45,12 @@ function EmptyPage({
   templateName,
   areaName,
   areaId,
+  signedOut,
 }: {
   templateName: string;
   areaName: string;
   areaId: number;
+  signedOut?: boolean;
 }) {
   const t = useTranslations("DatasetPage");
   return (
@@ -58,7 +60,7 @@ function EmptyPage({
       title={t("datasetInArea", { dataset: templateName, area: areaName })}
       lead={t("stateNoData")}
       description={`${t("emptyDescription")} ${t("notifyHintMapped")}`}
-      action={<NotifyWhenReadyButton offer="mapped" />}
+      action={<NotifyWhenReadyButton offer="mapped" signedOut={signedOut} />}
     />
   );
 }
@@ -77,7 +79,7 @@ type Story = StoryObj<typeof meta>;
 
 const notify = <NotifyWhenReadyButton />;
 
-/** Signed out on a featured page: nobody to save for, so no offer. */
+/** The counting stage on its own, with no offer below it. */
 export const CountingWarm: Story = {
   args: {
     templateName: "Buildings",
@@ -550,7 +552,7 @@ export const FailedTooLarge: Story = {
   },
 };
 
-/** The tiler's refusal as a signed-out visitor sees it: no offer. */
+/** The tiler's refusal as a signed-out visitor sees it: the offer leads to sign-in. */
 export const FailedTooLargeSignedOut: Story = {
   args: {
     templateName: "Buildings",
@@ -558,12 +560,16 @@ export const FailedTooLargeSignedOut: Story = {
     areaId: 1543125,
     mood: "failed",
   },
+  parameters: {
+    nextjs: { navigation: { pathname: "/en/area/1543125/dataset/buildings" } },
+  },
   render: (args) => (
     <DatasetTooLargeState
       templateName={args.templateName}
       areaName={args.areaName}
       categoryHref={args.categoryHref}
       areaId={args.areaId}
+      notify={<NotifyWhenReadyButton offer="available" signedOut />}
     />
   ),
   play: async ({ canvas }) => {
@@ -572,8 +578,11 @@ export const FailedTooLargeSignedOut: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("Too large to bake.")).toBeInTheDocument();
     await expect(
-      canvas.queryByRole("button", { name: "Follow dataset by email" })
-    ).not.toBeInTheDocument();
+      canvas.getByRole("link", { name: "Follow dataset by email" })
+    ).toHaveAttribute(
+      "href",
+      "/en/enter?returnTo=%2Fen%2Farea%2F1543125%2Fdataset%2Fbuildings"
+    );
     await expect(canvas.getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",
       expect.stringContaining("/area/1/topics/mobility")
@@ -607,5 +616,27 @@ export const Empty: Story = {
     await expect(
       canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
+  },
+};
+
+/** Signed out, the empty screen's offer leads to sign-in, then back to the dataset. */
+export const EmptySignedOut: Story = {
+  args: {
+    templateName: "Hospitals",
+    areaName: "Osasco",
+    areaId: 298470,
+    mood: "failed",
+  },
+  parameters: {
+    nextjs: { navigation: { pathname: "/en/area/298470/dataset/hospitals" } },
+  },
+  render: (args) => <EmptyPage {...args} signedOut />,
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Follow dataset by email" })
+    ).toHaveAttribute(
+      "href",
+      "/en/enter?returnTo=%2Fen%2Farea%2F298470%2Fdataset%2Fhospitals"
+    );
   },
 };

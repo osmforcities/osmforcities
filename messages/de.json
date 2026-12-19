@@ -209,6 +209,7 @@
     "refreshInactiveTitle": "Nur aktive Datensätze können synchronisiert werden",
     "save": "Datensatz per E-Mail folgen",
     "signInToSave": "Anmelden, um per E-Mail zu folgen",
+    "signInToDownload": "Zum Herunterladen anmelden",
     "unsave": "Entfolgen",
     "saveTooltip": "Erhalte eine E-Mail, wenn sich diese Daten ändern",
     "unsaveTooltip": "Keine E-Mails mehr zu diesen Daten erhalten",

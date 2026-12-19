@@ -109,15 +109,6 @@ export const FollowThenPointerLeaveArmsUnfollow: Story = {
   },
 };
 
-export const SignedOut: Story = {
-  args: { dataset: { ...dataset, canSave: false, canRefresh: false } },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("button", { name: "Sign in to follow by email" })
-    ).toBeDisabled();
-  },
-};
-
 export const FollowingOffersUnfollowOnFocus: Story = {
   args: { dataset },
   beforeEach: () => stubFetch({ success: true }),
@@ -132,5 +123,40 @@ export const FollowingOffersUnfollowOnFocus: Story = {
     await expect(following).toHaveFocus();
     await expect(canvas.getByTestId("unfollow-hint")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Unfollow" })).toBe(following);
+  },
+};
+
+const RETURN_HREF =
+  "/en/enter?returnTo=%2Fen%2Farea%2F62422%2Fdataset%2Fschools";
+
+/** Signed out: Follow and Download keep their labels and lead to sign-in, then back here. */
+export const SignedOut: Story = {
+  args: {
+    dataset: { ...dataset, hasGeojson: true, canSave: false, canRefresh: false },
+  },
+  parameters: {
+    nextjs: { navigation: { pathname: "/en/area/62422/dataset/schools" } },
+  },
+  play: async ({ canvas }) => {
+    const follow = canvas.getByRole("link", { name: "Follow dataset by email" });
+    await expect(follow).toHaveAttribute("href", RETURN_HREF);
+    await expect(follow).toHaveAttribute("title", "Sign in to follow by email");
+    const download = canvas.getByRole("link", { name: "Download Data" });
+    await expect(download).toHaveAttribute("href", RETURN_HREF);
+    await expect(download).toHaveAttribute("title", "Sign in to download");
+    await expect(
+      canvas.queryByRole("button", { name: /Follow|Download/ })
+    ).not.toBeInTheDocument();
+  },
+};
+
+/** Nothing to download: signed out, the button stays disabled as it does signed in. */
+export const SignedOutWithoutDownload: Story = {
+  args: { dataset: { ...dataset, canSave: false, canRefresh: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Download Data" })).toBeDisabled();
+    await expect(
+      canvas.queryByRole("link", { name: "Download Data" })
+    ).not.toBeInTheDocument();
   },
 };
