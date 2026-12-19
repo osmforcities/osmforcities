@@ -12,6 +12,7 @@ const PUBLIC_NOMINATIM_HOST = "nominatim.openstreetmap.org";
 const PUBLIC_NOMINATIM_API_URL = `https://${PUBLIC_NOMINATIM_HOST}`;
 const PUBLIC_NOMINATIM_MIN_INTERVAL_MS = 1000;
 const LOOKUP_TIMEOUT_MS = 10_000;
+export const NOMINATIM_MAX_WAIT_MS = 5000;
 
 // Nominatim /lookup takes at most 50 ids: https://nominatim.org/release-docs/latest/api/Lookup/
 export const LOOKUP_BATCH_SIZE = 50;
@@ -79,12 +80,10 @@ export function convertValidAreas<T>(
   });
 }
 
-type LookupOptions = { maxWaitMs?: number };
-
 export async function lookupAreas(
   osmRelationIds: number[],
   language: string,
-  { maxWaitMs }: LookupOptions = {}
+  { maxWaitMs }: { maxWaitMs?: number } = {}
 ): Promise<Area[] | null> {
   const baseUrl = nominatimApiUrl();
   const acceptLanguage = nominatimLanguage(language);
@@ -126,7 +125,7 @@ export async function lookupAreas(
 export async function getAreaDetailsById(
   osmRelationId: number,
   language: string = DEFAULT_LOCALE,
-  options: LookupOptions = {}
+  options: { maxWaitMs?: number } = {}
 ): Promise<Area | null> {
   return (await lookupAreas([osmRelationId], language, options))?.[0] ?? null;
 }

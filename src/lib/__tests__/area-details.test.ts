@@ -8,6 +8,7 @@ vi.mock("@/lib/nominatim", () => ({
   getAreaDetailsById: vi.fn(),
   lookupAreas: vi.fn(),
   LOOKUP_BATCH_SIZE: 50,
+  NOMINATIM_MAX_WAIT_MS: 5000,
 }));
 vi.mock("@/lib/area-boundary", () => ({
   fetchOsmRelationData: vi.fn(),

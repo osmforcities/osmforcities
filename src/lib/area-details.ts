@@ -6,12 +6,15 @@ import { toStoredNames } from "@/lib/area-name";
 import { isAreaInfoStale } from "@/lib/area-refresh";
 import { createLogger } from "@/lib/logger";
 import { DEFAULT_LOCALE, AVAILABLE_LOCALES } from "@/i18n/constants";
-import { LOOKUP_BATCH_SIZE, getAreaDetailsById, lookupAreas } from "@/lib/nominatim";
+import {
+  LOOKUP_BATCH_SIZE,
+  NOMINATIM_MAX_WAIT_MS,
+  getAreaDetailsById,
+  lookupAreas,
+} from "@/lib/nominatim";
 import type { Area } from "@/types/area";
 
 const logger = createLogger("area-details");
-
-const PAGE_LOOKUP_MAX_WAIT_MS = 5000;
 
 type LocalizedFields = Pick<Area, "name" | "displayName" | "country" | "state">;
 
@@ -40,7 +43,7 @@ export const getAreaDetails = cache(
     const session = await auth();
     if (!session?.user) return storedAtAnyAge;
 
-    const lookup = await getAreaDetailsById(areaId, locale, { maxWaitMs: PAGE_LOOKUP_MAX_WAIT_MS });
+    const lookup = await getAreaDetailsById(areaId, locale, { maxWaitMs: NOMINATIM_MAX_WAIT_MS });
     if (!lookup) return storedAtAnyAge;
 
     await storeAreaDetails(lookup, withLookup(stored, lookup, locale));

@@ -13,6 +13,7 @@ import { storeAreaLookups } from "@/lib/area-details";
 import {
   convertValidAreas,
   logNominatimRequest,
+  NOMINATIM_MAX_WAIT_MS,
   nominatimApiUrl,
   nominatimLanguage,
   waitForNominatimSlot,
@@ -21,7 +22,6 @@ import { getUserAgent } from "@/lib/overpass/transport";
 import { isSearchableTerm } from "@/lib/search-term";
 import { DAY_MS } from "@/lib/time";
 
-const MAX_QUEUE_WAIT_MS = 5000;
 const CACHE_TTL_MS = DAY_MS;
 const CACHE_MAX_ENTRIES = 1000;
 
@@ -54,7 +54,7 @@ async function searchAreasWithNominatim(
 ): Promise<NominatimResult[]> {
   const baseUrl = nominatimApiUrl();
   const acceptLanguage = nominatimLanguage(language);
-  await waitForNominatimSlot({ signal, maxWaitMs: MAX_QUEUE_WAIT_MS });
+  await waitForNominatimSlot({ signal, maxWaitMs: NOMINATIM_MAX_WAIT_MS });
 
   logNominatimRequest("search");
   const response = await fetch(
