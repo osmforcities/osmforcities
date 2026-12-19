@@ -684,8 +684,11 @@
     "getInvolvedTitle": "شارك معنا",
     "getInvolvedDescription": "تساعد ملاحظاتك في تشكيل هذا المشروع. سواء كانت لديك أفكار لميزات جديدة، أو وجدت شيئًا لا يعمل كما ينبغي، أو تريد فقط مشاركة طريقة استخدامك له، يسعدنا أن نسمع منك.",
     "acknowledgmentsTitle": "شكر وتقدير",
+    "iconsCredit": "رموز الخريطة مأخوذة من <link>Pinhead</link>، وهي مجموعة رموز في الملك العام.",
     "privacyTitle": "الخصوصية",
-    "privacyDescription": "توضّح <link>سياسة الخصوصية</link> البيانات التي تُجمع وكيفية طلب حذفها."
+    "privacyDescription": "توضّح <link>سياسة الخصوصية</link> البيانات التي تُجمع وكيفية طلب حذفها.",
+    "trademarksTitle": "العلامات التجارية",
+    "trademarksNotice": "OpenStreetMap وشعار العدسة المكبرة علامتان تجاريتان لمؤسسة OpenStreetMap. مشروع OSM for Cities مستقل ومفتوح المصدر، ولا تدعمه مؤسسة OpenStreetMap ولا يتبع لها."
   },
   "PrivacyPage": {
     "title": "سياسة الخصوصية",

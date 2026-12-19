@@ -693,8 +693,11 @@
     "getInvolvedTitle": "Participe",
     "getInvolvedDescription": "Seu feedback ajuda a moldar este projeto. Seja uma ideia para novos recursos, algo que não funciona bem ou apenas compartilhar como você está usando, adoraríamos ouvir de você.",
     "acknowledgmentsTitle": "Agradecimentos",
+    "iconsCredit": "Os ícones de mapa vêm do <link>Pinhead</link>, um conjunto de ícones em domínio público.",
     "privacyTitle": "Privacidade",
-    "privacyDescription": "A <link>política de privacidade</link> explica quais dados são coletados e como pedir a remoção deles."
+    "privacyDescription": "A <link>política de privacidade</link> explica quais dados são coletados e como pedir a remoção deles.",
+    "trademarksTitle": "Marcas",
+    "trademarksNotice": "OpenStreetMap e o logotipo da lupa são marcas da OpenStreetMap Foundation. O OSM for Cities é um projeto independente de código aberto, sem endosso da OpenStreetMap Foundation nem afiliação com ela."
   },
   "PrivacyPage": {
     "title": "Política de privacidade",
