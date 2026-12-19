@@ -26,8 +26,8 @@ describe("attachmentDisposition", () => {
   });
 
   it("keeps combining vowel signs in filename*", () => {
-    for (const city of ["मुंबई", "กรุงเทพ", "தமிழ்நாடு"]) {
-      const name = `Parks-${city}.geojson`;
+    for (const area of ["मुंबई", "กรุงเทพ", "தமிழ்நாடு"]) {
+      const name = `Parks-${area}.geojson`;
       expect(filenameFromDisposition(attachmentDisposition(name))).toBe(name);
     }
   });
