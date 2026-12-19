@@ -50,9 +50,7 @@ export async function getOrCreateDataset(
     return { dataset, wasCreated: false };
   }
 
-  // Anonymous visits (public featured pages) must never create datasets,
-  // even if the row disappears between the page's featured check and this
-  // fetch — the invariant is enforced here, where creation happens
+  // Signed-out visits never create; checked here since the page's existence check can race a deletion
   if (!signedIn) {
     throw new Error(`Dataset not found: ${templateIdentifier}`);
   }
