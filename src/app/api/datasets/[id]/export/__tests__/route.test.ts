@@ -6,7 +6,9 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { trackEvent } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
+import { auth } from "@/auth";
 
+vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({ prisma: { dataset: { findUnique: vi.fn() } } }));
 vi.mock("@/lib/umami", () => ({
   trackEvent: vi.fn(),
@@ -34,6 +36,7 @@ let dir: string;
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  vi.mocked(auth).mockResolvedValue({ user: { id: "u-1" } } as never);
   dir = await mkdtemp(path.join(tmpdir(), "export-test-"));
   vi.stubEnv("TILES_DIR", dir);
 });
@@ -44,6 +47,16 @@ afterEach(async () => {
 });
 
 describe("GET /api/datasets/[id]/export", () => {
+  it("answers 401 without a session, and records nothing", async () => {
+    vi.mocked(auth).mockResolvedValueOnce(null as never);
+
+    const res = await call();
+
+    expect(res.status).toBe(401);
+    expect(prisma.dataset.findUnique).not.toHaveBeenCalled();
+    expect(trackEvent).not.toHaveBeenCalled();
+  });
+
   it("streams the served bake's GeoJSON file and records the download", async () => {
     await writeFile(path.join(dir, "ds-1-100.geojson"), FILE_GEOJSON);
     vi.mocked(prisma.dataset.findUnique).mockResolvedValueOnce(row as never);

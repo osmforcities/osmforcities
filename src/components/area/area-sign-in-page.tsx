@@ -1,15 +1,14 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { MapPin } from "lucide-react";
-import { Link, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { InfoCard } from "@/components/ui/info-card";
 import { PageShell } from "@/components/ui/page-shell";
+import { SignInLink } from "@/components/sign-in-link";
 
 export function AreaSignInPage() {
   const t = useTranslations("AreaSignIn");
-  const returnTo = `/${useLocale()}${usePathname()}`;
 
   return (
     <PageShell placement="center" className="flex-col gap-6 px-4 py-8">
@@ -22,9 +21,7 @@ export function AreaSignInPage() {
         </h1>
         <p className="mt-1 text-sm text-balance text-gray-600">{t("description")}</p>
         <Button asChild variant="primary" size="lg" className="mt-6 w-full">
-          <Link href={{ pathname: "/enter", query: { returnTo } }}>
-            {t("continueWithEmail")}
-          </Link>
+          <SignInLink>{t("continueWithEmail")}</SignInLink>
         </Button>
       </InfoCard>
     </PageShell>

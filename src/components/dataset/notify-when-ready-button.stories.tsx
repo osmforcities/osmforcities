@@ -146,3 +146,21 @@ export const SaveFails: Story = {
     await expect(canvas.getByRole("button")).toBeEnabled();
   },
 };
+
+/** Signed out, the offer stays and leads to sign-in, then back to the same dataset. */
+export const SignedOut: Story = {
+  args: { signedOut: true, offer: "available" },
+  parameters: {
+    nextjs: { navigation: { pathname: "/en/area/1543125/dataset/buildings" } },
+  },
+  play: async ({ canvas }) => {
+    const offer = canvas.getByRole("link", {
+      name: /Follow it and get an email if it becomes available/,
+    });
+    await expect(offer).toHaveAttribute(
+      "href",
+      "/en/enter?returnTo=%2Fen%2Farea%2F1543125%2Fdataset%2Fbuildings"
+    );
+    await expect(offer).toHaveAttribute("title", "Sign in to follow");
+  },
+};
