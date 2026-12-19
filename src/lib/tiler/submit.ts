@@ -80,20 +80,23 @@ export async function submitTilesForDataset(
     );
     // Over-cap bakes need budgets the default per-query settings refuse. The
     // count probe's element count is the signal, the same number creation
-    // caps on.
+    // caps on. An unknown count gets the budgets and still asks for the
+    // download, which reconcile caps by its real size.
+    const sizeUnknown = elementCount === "unknown";
     const isOverCap =
-      elementCount === "unknown" ||
+      !sizeUnknown &&
       elementCount * OVERPASS_BYTES_PER_ELEMENT_ESTIMATE > DATASET_CAP_BYTES;
     const columns = await submitTilesColumns(
       datasetId,
       query,
       dataset.template.filterableTags,
-      isOverCap
-        ? {
-            maxsize: LARGE_JOB_MAXSIZE_BYTES,
-            timeout: LARGE_JOB_TIMEOUT_SECONDS,
-          }
-        : undefined
+      {
+        ...((isOverCap || sizeUnknown) && {
+          maxsize: LARGE_JOB_MAXSIZE_BYTES,
+          timeout: LARGE_JOB_TIMEOUT_SECONDS,
+        }),
+        ...(!isOverCap && { formats: ["geojson"] }),
+      }
     );
     // Creation has no cron claim, so a started bake records the attempt and
     // its outcome waits out the retry ladder. A refused submit counts no
