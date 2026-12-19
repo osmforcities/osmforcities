@@ -677,14 +677,25 @@
   "AboutPage": {
     "metaTitle": "À propos - OSM for Cities",
     "metaDescription": "Découvrez OSM for Cities - des jeux de données OpenStreetMap mis à jour quotidiennement",
-    "title": "À propos du projet",
-    "description1": "<strong>OSM for Cities</strong> est une plateforme pour explorer et suivre les mises à jour d'OpenStreetMap, une carte du monde libre et ouverte construite par des bénévoles. Créez des jeux de données personnalisés en choisissant un lieu et un thème, suivez-les avec des résumés quotidiens ou hebdomadaires et consultez l'activité des contributeurs et la fréquence des modifications.",
-    "projectDescription1": "OSM for Cities a été créé et est maintenu par",
-    "projectDescription2": ". C'est une expérimentation ouverte pour rendre les données OSM utiles et accessibles, conçue pour les villes, mais suffisamment flexible pour servir de suivi OSM générique.",
-    "getInvolvedTitle": "Participer",
-    "getInvolvedDescription": "Vos retours contribuent à façonner ce projet. Que vous ayez des idées de nouvelles fonctionnalités, trouvé quelque chose qui ne fonctionne pas tout à fait, ou simplement envie de partager la façon dont vous l'utilisez, nous serions ravis de vous lire.",
-    "acknowledgmentsTitle": "Remerciements",
-    "iconsCredit": "Les icônes de carte proviennent de <link>Pinhead</link>, un jeu d’icônes du domaine public.",
+    "title": "À propos d’OSM for Cities",
+    "intro": "<strong>OSM for Cities</strong> est un service gratuit et open source qui transforme <osm>OpenStreetMap</osm>, la carte du monde construite par des bénévoles, en jeux de données pour n’importe quel lieu. Choisissez une zone et ce que vous cherchez, comme les pistes cyclables, les écoles ou l’eau potable. Affichez-le sur une carte, téléchargez-le et recevez un e-mail quand il change.",
+    "story": "Tout a commencé en 2021 comme un projet personnel de <vitor>Vitor George</vitor>. La première version conservait dans git l’historique des données OpenStreetMap de chaque ville, afin que chaque modification laisse une trace. En 2025, il a été réécrit pour devenir le service actuel. Il est toujours développé et géré par une seule personne, de manière ouverte.",
+    "principlesTitle": "Gratuit pour tout le monde",
+    "principlesIntro": "OSM for Cities est géré comme un service public, pas comme une entreprise. Le mainteneur paie les serveurs de sa poche.",
+    "principles": {
+      "free": "Ni publicité ni offre payante.",
+      "openSource": "Open source. Tout le monde peut <repo>lire le code</repo>, l’améliorer ou en faire fonctionner sa propre copie.",
+      "openData": "Données ouvertes. Tout ce qui est affiché provient d’OpenStreetMap et conserve <license>sa licence ouverte</license>."
+    },
+    "support": "Il n’existe pas encore de programme de soutien, mais il est prévu. Les dons sont déjà les bienvenus via le <contact>formulaire de contact</contact>.",
+    "creditsTitle": "Qui rend cela possible",
+    "credits": {
+      "mappers": "Les bénévoles qui cartographient le monde dans <osm>OpenStreetMap</osm>. Chaque jeu de données ici est leur travail.",
+      "earlyContributors": "Les premiers contributeurs <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> et <lane>Lane Goodman</lane>, qui ont partagé du code, leurs retours et des idées de design.",
+      "devseed": "<devseed>Development Seed</devseed>, l’employeur du mainteneur, qui a hébergé les premières versions et leur a consacré un peu de temps de travail.",
+      "projects": "Les personnes à l’origine des projets ouverts sur lesquels ce service repose, comme <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> et <pinhead>Pinhead</pinhead>.",
+      "feedback": "Toutes les personnes qui <contact>envoient des retours</contact> ou signalent un problème. Cela oriente la suite du développement."
+    },
     "privacyTitle": "Confidentialité",
     "privacyDescription": "La <link>politique de confidentialité</link> explique quelles données sont collectées et comment les faire supprimer.",
     "trademarksTitle": "Marques",
