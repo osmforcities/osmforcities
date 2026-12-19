@@ -5,6 +5,7 @@ import { Check, Mail, MailX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SignInLink } from "@/components/sign-in-link";
+import { useSetFollowing } from "./follow-hint";
 
 type NotifyWhenReadyButtonProps = {
   /** Records the request. Omitted until the notification backend exists. */
@@ -18,9 +19,9 @@ type NotifyWhenReadyButtonProps = {
   /**
    * What the email is conditional on. "ready" is a bake in flight. The other
    * two may never happen (a too-large dataset bakes only if the data shrinks,
-   * an empty one only if someone maps it), so their sublines say "if".
+   * an empty one only if someone maps it), so their confirmations say "if".
    */
-  offer?: keyof typeof OFFER_SUB;
+  offer?: keyof typeof CONFIRMED;
   /** Holds the button's place before the dataset exists to save. */
   disabled?: boolean;
   /** Leads to sign-in instead, returning to this page. */
@@ -36,10 +37,10 @@ const SAVE = "h-auto min-h-8 w-full px-6 py-1.5 text-sm whitespace-normal";
 const keepEmailWhole = (text: string) =>
   text.replace(/\b(e)-(mail)/gi, "$1\u2011$2");
 
-const OFFER_SUB = {
-  ready: "notifySub",
-  available: "notifySubIfAvailable",
-  mapped: "notifySubIfMapped",
+const CONFIRMED = {
+  ready: "notifyConfirmedSub",
+  available: "notifyConfirmedIfAvailable",
+  mapped: "notifyConfirmedIfMapped",
 } as const;
 
 function IconLabel({ icon, label }: { icon: ReactNode; label: string }) {
@@ -72,6 +73,7 @@ export function NotifyWhenReadyButton({
   // Any press from here on asks for the email.
   const [notifying, setNotifying] = useState(notify);
   const [sending, setSending] = useState(false);
+  const setFollowing = useSetFollowing();
 
   const submit = async (
     request: (() => Promise<void> | void) | undefined,
@@ -81,6 +83,7 @@ export function NotifyWhenReadyButton({
     try {
       await request?.();
       setConfirmed(confirmedAfter);
+      setFollowing?.(confirmedAfter);
       setNotifying(true);
     } catch {
       // Keep the current state so the same control can simply be pressed
@@ -94,7 +97,7 @@ export function NotifyWhenReadyButton({
   const offerLabel = (
     <IconLabel
       icon={<Mail className="size-4 shrink-0" aria-hidden />}
-      label={t(OFFER_SUB[offer])}
+      label={t("save")}
     />
   );
 
@@ -115,7 +118,9 @@ export function NotifyWhenReadyButton({
         >
           <IconLabel
             icon={<Check className="size-4 shrink-0" aria-hidden />}
-            label={notifying ? t("notifyConfirmedSub") : t("savedTitle")}
+            label={
+              notifying ? t(CONFIRMED[offer]) : t("savedTitle")
+            }
           />
         </p>
         {onUnsave && (

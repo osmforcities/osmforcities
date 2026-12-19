@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/components/ui/link";
 import { PageShell } from "@/components/ui/page-shell";
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
+import { WithFollowHint } from "@/components/dataset/follow-hint";
 
 export function TemplateNotFoundError({
   templateId,
@@ -199,14 +200,17 @@ export function DatasetTooLargeState({
   categoryHref,
   summary,
   notify,
+  following = false,
 }: {
   templateName: string;
   areaName: string;
   areaId: number;
   categoryHref: string;
   summary?: ReactNode;
-  /** The save-and-email button, worded "if it becomes available". */
+  /** The save-and-email button; its hint says "if it becomes available". */
   notify?: ReactNode;
+  /** Already followed on an earlier visit: the paragraph drops its hint. */
+  following?: boolean;
 }) {
   const t = useTranslations("DatasetPage");
 
@@ -216,12 +220,19 @@ export function DatasetTooLargeState({
       areaId={areaId}
       tone="error"
       // The lead carries the reason and the paragraph the way out. A refusal
-      // is retried only weekly, so the offer below says "if", not "when".
+      // is retried only weekly, so the hint says "if", not "when".
       title={t("datasetInArea", { dataset: templateName, area: areaName })}
       summary={summary}
       lead={t("stateTooLarge")}
-      description={t("tooLargeDescription")}
+      description={
+        notify ? (
+          <WithFollowHint text={t("tooLargeDescription")} offer="available" />
+        ) : (
+          t("tooLargeDescription")
+        )
+      }
       action={notify}
+      following={following}
     />
   );
 }
