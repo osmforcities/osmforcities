@@ -688,7 +688,7 @@
     "privacyTitle": "Confidentialité",
     "privacyDescription": "La <link>politique de confidentialité</link> explique quelles données sont collectées et comment les faire supprimer.",
     "trademarksTitle": "Marques",
-    "trademarksNotice": "OpenStreetMap et le logo à la loupe sont des marques de l’OpenStreetMap Foundation. OSM for Cities est un projet open source indépendant, ni approuvé par l’OpenStreetMap Foundation ni affilié à celle-ci."
+    "trademarksNotice": "OpenStreetMap et OSM sont des marques de l’OpenStreetMap Foundation. OSM for Cities est un projet open source indépendant, ni approuvé par l’OpenStreetMap Foundation ni affilié à celle-ci."
   },
   "PrivacyPage": {
     "title": "Politique de confidentialité",

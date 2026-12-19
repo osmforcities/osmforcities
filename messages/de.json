@@ -688,7 +688,7 @@
     "privacyTitle": "Datenschutz",
     "privacyDescription": "Die <link>Datenschutzerklärung</link> erklärt, welche Daten erhoben werden und wie du sie löschen lassen kannst.",
     "trademarksTitle": "Marken",
-    "trademarksNotice": "OpenStreetMap und das Lupen-Logo sind Marken der OpenStreetMap Foundation. OSM for Cities ist ein unabhängiges Open-Source-Projekt. Es wird von der OpenStreetMap Foundation weder unterstützt, noch ist es mit ihr verbunden."
+    "trademarksNotice": "OpenStreetMap und OSM sind Marken der OpenStreetMap Foundation. OSM for Cities ist ein unabhängiges Open-Source-Projekt. Es wird von der OpenStreetMap Foundation weder unterstützt, noch ist es mit ihr verbunden."
   },
   "PrivacyPage": {
     "title": "Datenschutzerklärung",

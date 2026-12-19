@@ -688,7 +688,7 @@
     "privacyTitle": "隐私",
     "privacyDescription": "<link>隐私政策</link>说明了收集哪些数据以及如何删除这些数据。",
     "trademarksTitle": "商标",
-    "trademarksNotice": "OpenStreetMap 和放大镜标志是 OpenStreetMap 基金会的商标。OSM for Cities 是一个独立的开源项目，未获得 OpenStreetMap 基金会的认可，也不隶属于该基金会。"
+    "trademarksNotice": "OpenStreetMap 和 OSM 是 OpenStreetMap 基金会的商标。OSM for Cities 是一个独立的开源项目，未获得 OpenStreetMap 基金会的认可，也不隶属于该基金会。"
   },
   "PrivacyPage": {
     "title": "隐私政策",

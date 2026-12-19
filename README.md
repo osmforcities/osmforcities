@@ -197,7 +197,7 @@ We welcome improvements to our documentation! If you notice something is missing
 
 ## Trademarks
 
-OpenStreetMap and the magnifying glass logo are trademarks of the OpenStreetMap Foundation. OSM for Cities is an independent open-source project, not endorsed by or affiliated with the OpenStreetMap Foundation.
+OpenStreetMap and OSM are trademarks of the OpenStreetMap Foundation. OSM for Cities is an independent open-source project, not endorsed by or affiliated with the OpenStreetMap Foundation.
 
 ## License
 

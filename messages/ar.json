@@ -688,7 +688,7 @@
     "privacyTitle": "الخصوصية",
     "privacyDescription": "توضّح <link>سياسة الخصوصية</link> البيانات التي تُجمع وكيفية طلب حذفها.",
     "trademarksTitle": "العلامات التجارية",
-    "trademarksNotice": "OpenStreetMap وشعار العدسة المكبرة علامتان تجاريتان لمؤسسة OpenStreetMap. مشروع OSM for Cities مستقل ومفتوح المصدر، ولا تدعمه مؤسسة OpenStreetMap ولا يتبع لها."
+    "trademarksNotice": "OpenStreetMap وOSM علامتان تجاريتان لمؤسسة OpenStreetMap. مشروع OSM for Cities مستقل ومفتوح المصدر، ولا تدعمه مؤسسة OpenStreetMap ولا يتبع لها."
   },
   "PrivacyPage": {
     "title": "سياسة الخصوصية",

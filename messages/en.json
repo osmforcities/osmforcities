@@ -688,7 +688,7 @@
     "privacyTitle": "Privacy",
     "privacyDescription": "The <link>privacy policy</link> explains what data is collected and how to have it removed.",
     "trademarksTitle": "Trademarks",
-    "trademarksNotice": "OpenStreetMap and the magnifying glass logo are trademarks of the OpenStreetMap Foundation. OSM for Cities is an independent open-source project, not endorsed by or affiliated with the OpenStreetMap Foundation."
+    "trademarksNotice": "OpenStreetMap and OSM are trademarks of the OpenStreetMap Foundation. OSM for Cities is an independent open-source project, not endorsed by or affiliated with the OpenStreetMap Foundation."
   },
   "PrivacyPage": {
     "title": "Privacy policy",
