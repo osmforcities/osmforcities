@@ -32,6 +32,14 @@ describe("attachmentDisposition", () => {
     );
   });
 
+  it("drops text direction overrides, which can make a name read backwards", () => {
+    for (const control of ["\u202a", "\u202b", "\u202c", "\u202d", "\u202e", "\u2066", "\u2067", "\u2068", "\u2069"]) {
+      expect(filenameFromDisposition(attachmentDisposition(`Parks-a${control}b.geojson`))).toBe(
+        "Parks-a_b.geojson"
+      );
+    }
+  });
+
   it("survives a lone surrogate", () => {
     expect(() => attachmentDisposition("Parks-\ud800.geojson")).not.toThrow();
   });

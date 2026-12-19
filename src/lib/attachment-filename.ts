@@ -1,6 +1,6 @@
-// Only what file systems reject or mangle, so every script passes as written
+// Only what file systems reject or mangle, plus direction overrides that can disguise a name
 const unicodeName = (name: string) =>
-  name.normalize("NFC").replace(/[\s\p{Cc}\p{Cs}\/\\:*?"<>|]+/gu, "_");
+  name.normalize("NFC").replace(/[\s\p{Cc}\p{Cs}\u202a-\u202e\u2066-\u2069\/\\:*?"<>|]+/gu, "_");
 
 // RFC 5987 attr-chars exclude these, encodeURIComponent leaves them as is
 const rfc5987 = (name: string) =>
