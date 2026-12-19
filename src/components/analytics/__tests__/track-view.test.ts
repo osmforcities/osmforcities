@@ -29,7 +29,7 @@ describe("startTrackViewEvent", () => {
     stubWindow({ track });
     const onFired = vi.fn();
 
-    startTrackViewEvent("my_event", undefined, onFired);
+    startTrackViewEvent("my_event", {}, onFired);
 
     expect(track).toHaveBeenCalledWith("my_event");
     expect(onFired).toHaveBeenCalledTimes(1);
@@ -39,7 +39,7 @@ describe("startTrackViewEvent", () => {
     const track = vi.fn();
     stubWindow({ track });
 
-    startTrackViewEvent("my_event", "/virtual/url", vi.fn());
+    startTrackViewEvent("my_event", { url: "/virtual/url" }, vi.fn());
 
     const arg = track.mock.calls[0][0];
     expect(typeof arg).toBe("function");
@@ -51,11 +51,26 @@ describe("startTrackViewEvent", () => {
     });
   });
 
+  it("sends event data with the event", () => {
+    const track = vi.fn();
+    stubWindow({ track });
+
+    startTrackViewEvent("my_event", { data: { signedIn: false } }, vi.fn());
+
+    const arg = track.mock.calls[0][0] as Exclude<TrackArg, string>;
+    expect(arg({ hostname: "h", url: "/page" })).toEqual({
+      hostname: "h",
+      url: "/page",
+      name: "my_event",
+      data: { signedIn: false },
+    });
+  });
+
   it("retries until umami appears", () => {
     stubWindow();
     const onFired = vi.fn();
 
-    startTrackViewEvent("my_event", undefined, onFired);
+    startTrackViewEvent("my_event", {}, onFired);
     vi.advanceTimersByTime(RETRY_INTERVAL_MS * 2);
     expect(onFired).not.toHaveBeenCalled();
 
@@ -71,7 +86,7 @@ describe("startTrackViewEvent", () => {
     stubWindow();
     const onFired = vi.fn();
 
-    startTrackViewEvent("my_event", undefined, onFired);
+    startTrackViewEvent("my_event", {}, onFired);
     const track = vi.fn();
     stubWindow({ track });
     vi.advanceTimersByTime(RETRY_INTERVAL_MS * 5);
@@ -85,7 +100,7 @@ describe("startTrackViewEvent", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const onFired = vi.fn();
 
-    startTrackViewEvent("my_event", undefined, onFired);
+    startTrackViewEvent("my_event", {}, onFired);
     vi.advanceTimersByTime(MAX_WAIT_MS + RETRY_INTERVAL_MS * 2);
 
     expect(onFired).not.toHaveBeenCalled();
@@ -97,7 +112,7 @@ describe("startTrackViewEvent", () => {
     stubWindow();
     const onFired = vi.fn();
 
-    const cleanup = startTrackViewEvent("my_event", undefined, onFired);
+    const cleanup = startTrackViewEvent("my_event", {}, onFired);
     cleanup();
 
     const track = vi.fn();
