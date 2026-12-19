@@ -72,8 +72,8 @@ describe("sitemap", () => {
     storedDatasets([row(1, "benches")]);
 
     await sitemapIndexXml();
-    await sitemapFileXml("areas-1");
-    await sitemapFileXml("datasets-1");
+    await sitemapFileXml("areas-1.xml");
+    await sitemapFileXml("datasets-1.xml");
 
     expect(prisma.dataset.count).toHaveBeenCalledWith({ where: LISTED_DATASET });
     expect(prisma.area.count).toHaveBeenCalledWith({ where: { datasets: { some: LISTED_DATASET } } });
@@ -84,7 +84,7 @@ describe("sitemap", () => {
   it("lists the static pages once per locale in the static file", async () => {
     storedDatasets([]);
 
-    const xml = (await sitemapFileXml("static"))!;
+    const xml = (await sitemapFileXml("static.xml"))!;
 
     expect(urlBlocks(xml, "/")).toHaveLength(AVAILABLE_LOCALES.length);
     expect(urlBlocks(xml, "/about")).toHaveLength(AVAILABLE_LOCALES.length);
@@ -95,14 +95,14 @@ describe("sitemap", () => {
     storedDatasets([]);
 
     expect(indexFiles(await sitemapIndexXml())).toEqual(["static.xml"]);
-    expect(await sitemapFileXml("areas-1")).toBeNull();
-    expect(await sitemapFileXml("datasets-1")).toBeNull();
+    expect(await sitemapFileXml("areas-1.xml")).toBeNull();
+    expect(await sitemapFileXml("datasets-1.xml")).toBeNull();
   });
 
   it("lists a dataset once per locale, with hreflang alternates for every locale and its last edit", async () => {
     storedDatasets([row(271110, "bicycle-parking", "2026-12-01T00:00:00Z")]);
 
-    const blocks = urlBlocks((await sitemapFileXml("datasets-1"))!, "/area/271110/dataset/bicycle-parking");
+    const blocks = urlBlocks((await sitemapFileXml("datasets-1.xml"))!, "/area/271110/dataset/bicycle-parking");
 
     expect(blocks).toHaveLength(AVAILABLE_LOCALES.length);
     for (const locale of AVAILABLE_LOCALES) {
@@ -118,7 +118,7 @@ describe("sitemap", () => {
       { areaId: 1, templateId: "benches", lastEditedAt: null, lastChecked: new Date("2026-11-01T00:00:00Z") },
     ]);
 
-    const [block] = urlBlocks((await sitemapFileXml("datasets-1"))!, "/area/1/dataset/benches");
+    const [block] = urlBlocks((await sitemapFileXml("datasets-1.xml"))!, "/area/1/dataset/benches");
 
     expect(block).toContain("<lastmod>2026-11-01T00:00:00.000Z</lastmod>");
   });
@@ -130,7 +130,7 @@ describe("sitemap", () => {
       row(2, "benches"),
     ]);
 
-    const xml = (await sitemapFileXml("areas-1"))!;
+    const xml = (await sitemapFileXml("areas-1.xml"))!;
     const areaLocs = [...xml.matchAll(/<loc>[^<]+\/area\/(\d+)<\/loc>/g)].map((match) => match[1]);
 
     expect(areaLocs.sort()).toEqual(AVAILABLE_LOCALES.flatMap(() => ["1", "2"]).sort());
@@ -142,9 +142,9 @@ describe("sitemap", () => {
     storedDatasets([row(1, "benches")]);
 
     vi.stubEnv("PUBLIC_DATASETS", "true");
-    const on = [await sitemapIndexXml(), await sitemapFileXml("datasets-1")];
+    const on = [await sitemapIndexXml(), await sitemapFileXml("datasets-1.xml")];
     vi.stubEnv("PUBLIC_DATASETS", "false");
-    const off = [await sitemapIndexXml(), await sitemapFileXml("datasets-1")];
+    const off = [await sitemapIndexXml(), await sitemapFileXml("datasets-1.xml")];
 
     expect(on).toEqual(off);
   });
@@ -153,7 +153,7 @@ describe("sitemap", () => {
     storedDatasets(Array.from({ length: PAGES_PER_FILE * 2 + 1 }, (_, i) => row(i, `t${i}`)));
 
     const files = indexFiles(await sitemapIndexXml());
-    const third = (await sitemapFileXml("datasets-3"))!;
+    const third = (await sitemapFileXml("datasets-3.xml"))!;
 
     expect(files).toEqual([
       "static.xml",
@@ -164,16 +164,16 @@ describe("sitemap", () => {
       "datasets-2.xml",
       "datasets-3.xml",
     ]);
-    expect((await sitemapFileXml("datasets-2"))!.match(/<url>/g)).toHaveLength(PAGES_PER_FILE * AVAILABLE_LOCALES.length);
+    expect((await sitemapFileXml("datasets-2.xml"))!.match(/<url>/g)).toHaveLength(PAGES_PER_FILE * AVAILABLE_LOCALES.length);
     expect(third).toContain(`/area/${PAGES_PER_FILE * 2}/dataset/t${PAGES_PER_FILE * 2}</loc>`);
     expect(PAGES_PER_FILE * AVAILABLE_LOCALES.length).toBeLessThanOrEqual(50_000);
-    expect(await sitemapFileXml("datasets-4")).toBeNull();
+    expect(await sitemapFileXml("datasets-4.xml")).toBeNull();
   });
 
   it("does not serve an unknown file name", async () => {
     storedDatasets([row(1, "benches")]);
 
-    for (const name of ["datasets-0", "datasets-01", "areas", "1", "../static"]) {
+    for (const name of ["static", "datasets-1", "datasets-0.xml", "datasets-01.xml", "areas.xml", "1.xml", "../static.xml"]) {
       expect(await sitemapFileXml(name)).toBeNull();
     }
   });

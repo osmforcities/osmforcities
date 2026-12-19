@@ -5,5 +5,5 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
-  return xmlResponse(file.endsWith(".xml") ? await sitemapFileXml(file.slice(0, -".xml".length)) : null);
+  return xmlResponse(await sitemapFileXml(file));
 }

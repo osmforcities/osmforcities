@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { AVAILABLE_LOCALES, LOCALES } from "../src/i18n/constants";
 import { cleanupTestAreas } from "./utils/auth";
 
-const SITEMAP_AREA_ID = 900_000_000 + Math.floor(Math.random() * 1_000_000);
+const SITEMAP_AREA_ID = 900_000_433;
 
 test.describe("SEO Implementation", () => {
   test.describe("English Locale (en)", () => {

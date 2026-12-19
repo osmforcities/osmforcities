@@ -11,7 +11,7 @@ export const PAGES_PER_FILE = 500;
 const siteUrl = DEFAULT_SEO.siteUrl;
 const BUILD_TIME = process.env.BUILD_TIME || new Date().toISOString();
 const STATIC_ROUTES = ["/", "/about", "/privacy"];
-const FILE_NAME = /^(areas|datasets)-([1-9]\d*)$/;
+const FILE_NAME = /^(areas|datasets)-([1-9]\d*)\.xml$/;
 
 const LISTED_DATASET = {
   isActive: true,
@@ -110,7 +110,7 @@ ${names.map((name) => `<sitemap><loc>${siteUrl}/sitemaps/${name}.xml</loc></site
 }
 
 async function filePages(name: string): Promise<Page[] | null> {
-  if (name === "static") return STATIC_ROUTES.map((path) => ({ path, lastModified: BUILD_TIME }));
+  if (name === "static.xml") return STATIC_ROUTES.map((path) => ({ path, lastModified: BUILD_TIME }));
   const match = FILE_NAME.exec(name);
   if (!match) return null;
   const kind = match[1] as PageKind;
