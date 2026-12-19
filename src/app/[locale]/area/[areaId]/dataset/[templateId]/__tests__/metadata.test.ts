@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createTranslator } from "next-intl";
 import { resolveTemplate } from "@/lib/template-resolver";
 import { getAreaDetails } from "@/lib/area-details";
@@ -9,7 +9,8 @@ import { generateMetadata } from "../page";
 
 vi.mock("@/i18n/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
-vi.mock("@/lib/db", () => ({ prisma: {} }));
+const findDataset = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/db", () => ({ prisma: { dataset: { findFirst: findDataset } } }));
 vi.mock("@/lib/template-resolver", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/template-resolver")>()),
   resolveTemplate: vi.fn(),
@@ -44,6 +45,11 @@ describe("dataset page metadata", () => {
     vi.clearAllMocks();
     vi.mocked(getAreaDetails).mockResolvedValue(lisbon);
     vi.mocked(resolveTemplate).mockResolvedValue(pharmacies as never);
+    findDataset.mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("names the template and area in the locale, for the tab and the link preview", async () => {
@@ -66,6 +72,22 @@ describe("dataset page metadata", () => {
   it("leaves out a description that only repeats the template name", async () => {
     vi.mocked(resolveTemplate).mockResolvedValue({ ...pharmacies, description: "Pharmacies", translations: [] } as never);
     expect((await metadataFor()).description).toBe("Mapa de Pharmacies em Lisboa.");
+  });
+
+  it.each([
+    ["with features", 12, true],
+    ["known to have zero features", 0, false],
+  ])("with public datasets on, a dataset %s is indexable: %s", async (_, dataCount, indexable) => {
+    vi.stubEnv("PUBLIC_DATASETS", "true");
+    findDataset.mockResolvedValue({
+      isFeatured: false,
+      tilesState: "done",
+      tilesServedJobId: "ds-1-3",
+      tilesError: null,
+      dataCount,
+      consecutiveFailures: 0,
+    });
+    expect((await metadataFor()).robots).toMatchObject({ index: indexable });
   });
 
   it("keeps a page whose Area has no stored details out of search indexes", async () => {
