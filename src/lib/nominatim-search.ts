@@ -8,48 +8,24 @@ import {
   toAreaSearchResult,
   type AreaSearchResult,
 } from "@/lib/area-search";
-import { InvalidAreaError, fromNominatim } from "@/lib/area-conversion";
+import { fromNominatim } from "@/lib/area-conversion";
 import { storeAreaLookups } from "@/lib/area-details";
 import {
+  convertValidAreas,
   logNominatimRequest,
+  NOMINATIM_MAX_WAIT_MS,
   nominatimApiUrl,
   nominatimLanguage,
-  usesPublicNominatim,
+  waitForNominatimSlot,
 } from "@/lib/nominatim";
 import { getUserAgent } from "@/lib/overpass/transport";
 import { isSearchableTerm } from "@/lib/search-term";
 import { DAY_MS } from "@/lib/time";
 
-const PUBLIC_NOMINATIM_MIN_INTERVAL_MS = 1000;
-const configuredInterval = Number(
-  process.env.NOMINATIM_SEARCH_INTERVAL_MS || PUBLIC_NOMINATIM_MIN_INTERVAL_MS
-);
-const SEARCH_INTERVAL_MS = Math.max(
-  Number.isFinite(configuredInterval) ? configuredInterval : PUBLIC_NOMINATIM_MIN_INTERVAL_MS,
-  usesPublicNominatim() ? PUBLIC_NOMINATIM_MIN_INTERVAL_MS : 0
-);
-const MAX_QUEUE_WAIT_MS = 5000;
 const CACHE_TTL_MS = DAY_MS;
 const CACHE_MAX_ENTRIES = 1000;
 
-let nextSearchAt = 0;
 const cache = new Map<string, { results: AreaSearchResult[]; expiresAt: number }>();
-
-export class SearchBusyError extends Error {
-  constructor(readonly retryAfterMs: number) {
-    super("Area search is busy");
-  }
-}
-
-async function waitForSearchSlot(signal?: AbortSignal): Promise<void> {
-  signal?.throwIfAborted();
-  const now = Date.now();
-  const slot = Math.max(now, nextSearchAt);
-  if (slot - now > MAX_QUEUE_WAIT_MS) throw new SearchBusyError(slot - now);
-  nextSearchAt = slot + SEARCH_INTERVAL_MS;
-  if (slot > now) await new Promise((resolve) => setTimeout(resolve, slot - now));
-  signal?.throwIfAborted();
-}
 
 function readCache(key: string): AreaSearchResult[] | null {
   const entry = cache.get(key);
@@ -67,20 +43,6 @@ function writeCache(key: string, results: AreaSearchResult[]): void {
   cache.set(key, { results, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
-function convertValidAreas<T>(
-  results: NominatimResult[],
-  convert: (result: NominatimResult) => T
-): T[] {
-  return results.flatMap((result) => {
-    try {
-      return [convert(result)];
-    } catch (error) {
-      if (error instanceof InvalidAreaError) return [];
-      throw error;
-    }
-  });
-}
-
 function toSearchResultWithoutNameTranslations(result: NominatimResult): AreaSearchResult {
   return toAreaSearchResult({ ...result, namedetails: undefined });
 }
@@ -92,7 +54,7 @@ async function searchAreasWithNominatim(
 ): Promise<NominatimResult[]> {
   const baseUrl = nominatimApiUrl();
   const acceptLanguage = nominatimLanguage(language);
-  await waitForSearchSlot(signal);
+  await waitForNominatimSlot({ signal, maxWaitMs: NOMINATIM_MAX_WAIT_MS });
 
   logNominatimRequest("search");
   const response = await fetch(

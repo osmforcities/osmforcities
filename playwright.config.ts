@@ -67,6 +67,7 @@ export default defineConfig({
       env: {
         OVERPASS_API_URL: "http://localhost:3000/api/mock-overpass",
         NOMINATIM_API_URL: "http://localhost:3000/api/mock-nominatim",
+        NOMINATIM_SEARCH_INTERVAL_MS: "0",
         TILER_URL: "http://localhost:3000/api/mock-tiler",
         TILES_DIR: "./data/tiles-test-chromium",
         EMAIL_DISABLE: "true",
@@ -85,6 +86,7 @@ export default defineConfig({
         NEXT_DIST_DIR: ".next-tiler",
         OVERPASS_API_URL: "http://localhost:3100/api/mock-overpass",
         NOMINATIM_API_URL: "http://localhost:3100/api/mock-nominatim",
+        NOMINATIM_SEARCH_INTERVAL_MS: "0",
         TILER_URL: pmtilerSmoke
           ? `http://127.0.0.1:${PMTILER_SMOKE_PORT}`
           : "http://localhost:3100/api/mock-tiler",

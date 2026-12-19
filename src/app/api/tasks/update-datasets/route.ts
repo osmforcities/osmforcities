@@ -14,6 +14,7 @@ import {
 import { createLogger } from "@/lib/logger";
 import { withTilesState } from "@/schemas/dataset";
 import { DAY_MS } from "@/lib/time";
+import { refreshStoredAreaDetails } from "@/lib/area-details";
 
 const log = createLogger("update-datasets");
 const tilerLog = createLogger("tiler");
@@ -219,6 +220,8 @@ export async function POST(req: NextRequest) {
 
     const deleted = await deleteUnattendedDatasets(tilerConfigured);
 
+    const areaDetails = await refreshStoredAreaDetails();
+
     return NextResponse.json({
       success: true,
       message: "Dataset update task completed",
@@ -230,6 +233,7 @@ export async function POST(req: NextRequest) {
         ...results,
         tiles,
         cleanup: { deleted },
+        areaDetails,
       },
     });
   } catch (error) {

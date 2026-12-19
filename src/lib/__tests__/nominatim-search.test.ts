@@ -7,14 +7,14 @@ import { DAY_MS } from "@/lib/time";
 import { fromNominatim } from "@/lib/area-conversion";
 import { NominatimSearchResponseSchema } from "@/schemas/nominatim";
 
-const nominatimLog = vi.hoisted(() => ({ info: vi.fn() }));
+const nominatimLog = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }));
 const storeAreaLookups = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/logger", () => ({ createLogger: () => nominatimLog }));
 vi.mock("@/lib/area-details", () => ({ storeAreaLookups }));
 
 type SearchModule = typeof import("@/lib/nominatim-search");
 let searchAreas: SearchModule["searchAreas"];
-let SearchBusyError: SearchModule["SearchBusyError"];
+let NominatimBusyError: typeof import("@/lib/nominatim")["NominatimBusyError"];
 
 function stubFetch(body: unknown) {
   const fetchMock = vi
@@ -34,8 +34,11 @@ describe("searchAreas", () => {
     vi.stubEnv("NODE_ENV", "development");
     // Fresh module per test so the slot schedule and cache start empty.
     vi.resetModules();
-    ({ searchAreas, SearchBusyError } = await import("@/lib/nominatim-search"));
+    ({ searchAreas } = await import("@/lib/nominatim-search"));
+    ({ NominatimBusyError } = await import("@/lib/nominatim"));
     nominatimLog.info.mockClear();
+    nominatimLog.warn.mockClear();
+    nominatimLog.error.mockClear();
     storeAreaLookups.mockReset();
   });
 
@@ -233,6 +236,55 @@ describe("searchAreas", () => {
       await Promise.all(searches);
     });
 
+    it("spaces a lookup one second after a search", async () => {
+      const { lookupAreas } = await import("@/lib/nominatim");
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
+
+      const requests = [searchAreas("Paris", "en"), lookupAreas([71525], "en")];
+
+      await vi.advanceTimersByTimeAsync(999);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(new URL(fetchMock.mock.calls[1][0]).pathname).toMatch(/\/lookup$/);
+
+      await Promise.all(requests);
+    });
+
+    it("lets a lookup wait behind a full search queue instead of refusing it", async () => {
+      const { lookupAreas } = await import("@/lib/nominatim");
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
+
+      const searches = ["aaa", "bbb", "ccc", "ddd", "eee", "fff"].map((term) =>
+        searchAreas(term, "en")
+      );
+      const lookup = lookupAreas([71525], "en");
+
+      await vi.advanceTimersByTimeAsync(6000);
+      await Promise.all(searches);
+      expect(await lookup).toEqual([]);
+      expect(fetchMock).toHaveBeenCalledTimes(7);
+    });
+
+    it("gives up a lookup with a wait limit behind a full search queue", async () => {
+      const { lookupAreas } = await import("@/lib/nominatim");
+      vi.useFakeTimers();
+      const fetchMock = stubFetch([]);
+
+      const searches = ["aaa", "bbb", "ccc", "ddd", "eee", "fff"].map((term) =>
+        searchAreas(term, "en")
+      );
+
+      expect(await lookupAreas([71525], "en", { maxWaitMs: 5000 })).toBeNull();
+      expect(nominatimLog.warn).toHaveBeenCalledOnce();
+      expect(nominatimLog.error).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(5000);
+      await Promise.all(searches);
+      expect(fetchMock).toHaveBeenCalledTimes(6);
+    });
+
     it("takes the interval from NOMINATIM_SEARCH_INTERVAL_MS for a custom instance", async () => {
       vi.stubEnv("NOMINATIM_API_URL", "https://nominatim.example.org");
       vi.stubEnv("NOMINATIM_SEARCH_INTERVAL_MS", "500");
@@ -318,7 +370,7 @@ describe("searchAreas", () => {
       );
       const refused = searchAreas("ggg", "en").catch((error: unknown) => error);
 
-      expect(await refused).toBeInstanceOf(SearchBusyError);
+      expect(await refused).toBeInstanceOf(NominatimBusyError);
       expect(await refused).toHaveProperty("retryAfterMs", 6000);
       await vi.advanceTimersByTimeAsync(5000);
       await Promise.all(queued);
