@@ -1,5 +1,5 @@
 const unicodeName = (name: string) =>
-  name.normalize("NFC").replace(/[^\p{L}\p{N}.\-]+/gu, "_");
+  name.normalize("NFC").replace(/[^\p{L}\p{M}\p{N}.\-]+/gu, "_");
 
 const asciiName = (name: string) =>
   name.normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\w.\-]+/g, "_");

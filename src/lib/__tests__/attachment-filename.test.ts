@@ -25,6 +25,13 @@ describe("attachmentDisposition", () => {
     expect(filenameFromDisposition(header)).toBe("Parks-Київ.geojson");
   });
 
+  it("keeps combining vowel signs in filename*", () => {
+    for (const city of ["मुंबई", "กรุงเทพ", "தமிழ்நாடு"]) {
+      const name = `Parks-${city}.geojson`;
+      expect(filenameFromDisposition(attachmentDisposition(name))).toBe(name);
+    }
+  });
+
   it("produces a header value with ASCII only", () => {
     expect(attachmentDisposition("Escolas-東京.geojson")).toMatch(/^[\x20-\x7e]+$/);
   });
