@@ -67,7 +67,7 @@ describe("GET /api/datasets/[id]/export", () => {
     expect(await res.text()).toBe(FILE_GEOJSON);
     expect(res.headers.get("Content-Type")).toBe("application/geo+json");
     expect(res.headers.get("Content-Disposition")).toBe(
-      'attachment; filename="Bike_lanes-S_o_Paulo.geojson"'
+      "attachment; filename=\"Bike_lanes-Sao_Paulo.geojson\"; filename*=UTF-8''Bike_lanes-S%C3%A3o_Paulo.geojson"
     );
     expect(trackEvent).toHaveBeenCalledWith(
       ANALYTICS_EVENTS.DATASET_DOWNLOAD,
