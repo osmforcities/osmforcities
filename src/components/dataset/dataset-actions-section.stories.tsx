@@ -109,6 +109,15 @@ export const FollowThenPointerLeaveArmsUnfollow: Story = {
   },
 };
 
+export const SignedOut: Story = {
+  args: { dataset: { ...dataset, canSave: false, canRefresh: false } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: "Sign in to follow by email" })
+    ).toBeDisabled();
+  },
+};
+
 export const FollowingOffersUnfollowOnFocus: Story = {
   args: { dataset },
   beforeEach: () => stubFetch({ success: true }),
