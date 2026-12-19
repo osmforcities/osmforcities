@@ -330,6 +330,17 @@ describe("getOrCreateDataset — creation", () => {
     expect(select).not.toHaveProperty("geojson");
   });
 
+  it("reports an Area that neither Overpass nor Nominatim knows as not found", async () => {
+    vi.mocked(prisma.area.findUnique).mockResolvedValueOnce(null);
+    vi.mocked(fetchOsmRelationData).mockResolvedValueOnce(null as never);
+    vi.mocked(getAreaDetailsById).mockResolvedValueOnce(null as never);
+
+    await expect(getOrCreateDataset(1, "test-template", "en", SIGNED_IN)).rejects.toThrow(
+      "Area not found: 1"
+    );
+    expect(prisma.dataset.create).not.toHaveBeenCalled();
+  });
+
   describe("without a tiler", () => {
     beforeEach(() => {
       vi.mocked(tilerEnabled).mockReturnValue(false);
@@ -473,6 +484,28 @@ describe("getOrCreateDataset — signed-out creation", () => {
 
     expect(dataset.id).toBe("ds-1");
     expect(trackEventAfterRequest).not.toHaveBeenCalled();
+  });
+
+  it("refuses an Area that is not stored, without asking Overpass or Nominatim", async () => {
+    mockCount.mockResolvedValueOnce(0);
+    vi.mocked(prisma.area.findUnique).mockResolvedValueOnce(null);
+
+    await expect(
+      getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE)
+    ).rejects.toThrow("Area not found: 1");
+
+    expect(fetchOsmRelationData).not.toHaveBeenCalled();
+    expect(getAreaDetailsById).not.toHaveBeenCalled();
+    expect(prisma.dataset.create).not.toHaveBeenCalled();
+  });
+
+  it("creates on the stored Area without refreshing it", async () => {
+    mockCount.mockResolvedValueOnce(0);
+
+    await getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE);
+
+    expect(mockRefreshAreaInfoIfStale).not.toHaveBeenCalled();
+    expect(prisma.dataset.create).toHaveBeenCalledTimes(1);
   });
 
   it("a signed-in visit ignores a used-up budget", async () => {

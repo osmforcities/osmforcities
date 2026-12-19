@@ -74,6 +74,19 @@ describe("isNoIndexDataset", () => {
 });
 
 describe("createsDatasetSignedOut", () => {
+  beforeEach(() => {
+    vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "5");
+  });
+
+  it.each([["zero", "0"], ["unset", undefined]])(
+    "flag on, creation budget %s: a Dataset that does not exist shows the sign-in page",
+    (_, budget) => {
+      vi.stubEnv("PUBLIC_DATASETS", "true");
+      vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", budget);
+      expect(createsDatasetSignedOut(null)).toBe(false);
+    }
+  );
+
   it("flag on: a Dataset that does not exist is created from the browser", () => {
     vi.stubEnv("PUBLIC_DATASETS", "true");
     expect(createsDatasetSignedOut(null)).toBe(true);

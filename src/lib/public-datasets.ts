@@ -14,8 +14,8 @@ export function showsDatasetSignedOut(existing: { isFeatured: boolean } | null):
   return existing.isFeatured || publicDatasetsEnabled();
 }
 
-export function createsDatasetSignedOut(existing: object | null): boolean {
-  return existing === null && publicDatasetsEnabled();
+export function createsDatasetSignedOut(existing: unknown): boolean {
+  return existing === null && publicDatasetsEnabled() && signedOutCreatesPerHour() > 0;
 }
 
 export function isNoIndexDataset(existing: ScreenRow | null): boolean {

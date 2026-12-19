@@ -215,6 +215,12 @@ async function createDatasetWithArea(
     select: REFRESHABLE_AREA_SELECT,
   });
 
+  // Signed-out creation calls no outside service for the Area: the page only offers it once Area details are stored
+  if (createdSignedOut) {
+    if (!area) throw new Error(`Area not found: ${areaId}`);
+    return createCountingDataset(area, template, locale, createdSignedOut);
+  }
+
   if (area) {
     area = await refreshAreaInfoIfStale(area);
   }
@@ -265,6 +271,7 @@ async function createDatasetWithArea(
         select: REFRESHABLE_AREA_SELECT,
       });
     } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Area not found:")) throw error;
       logger.error("Failed to fetch area data", { areaId, error });
       throw new Error(`Failed to fetch area data: ${areaId}`);
     }
@@ -306,11 +313,9 @@ async function createCountingDataset(
 
   startCountProbe(dataset.id, claimedAt);
   const visitorHeaders = await headers();
-  const events = createdSignedOut
-    ? [ANALYTICS_EVENTS.DATASET_CREATE, ANALYTICS_EVENTS.ANON_DATASET_CREATE]
-    : [ANALYTICS_EVENTS.DATASET_CREATE];
-  for (const event of events) {
-    trackEventAfterRequest(event, `/datasets/${dataset.id}/create`, visitorHeaders);
+  trackEventAfterRequest(ANALYTICS_EVENTS.DATASET_CREATE, `/datasets/${dataset.id}/create`, visitorHeaders);
+  if (createdSignedOut) {
+    trackEventAfterRequest(ANALYTICS_EVENTS.ANON_DATASET_CREATE, `/datasets/${dataset.id}/create`, visitorHeaders);
   }
 
   return {
