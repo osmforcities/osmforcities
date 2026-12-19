@@ -20,7 +20,6 @@ import { auth } from "@/auth";
 import {
   AREA_DETAILS_LOOKUPS_PER_RUN,
   getAreaDetails,
-  refreshStoredAreaDetails,
   storeAreaLookups,
 } from "@/lib/area-details";
 import { AREA_INFO_TTL_DAYS } from "@/lib/constants";
@@ -356,7 +355,11 @@ describe("refreshStoredAreaDetails", () => {
   const lookedUp = () =>
     mockLookupAreas.mock.calls.map(([areaIds, locale]) => ({ areaIds, locale }));
 
-  beforeEach(() => {
+  let refreshStoredAreaDetails: typeof import("@/lib/area-details").refreshStoredAreaDetails;
+
+  beforeEach(async () => {
+    vi.resetModules();
+    ({ refreshStoredAreaDetails } = await import("@/lib/area-details"));
     vi.resetAllMocks();
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     mockLookupAreas.mockImplementation(async (areaIds) =>
