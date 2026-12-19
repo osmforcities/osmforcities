@@ -684,8 +684,11 @@
     "getInvolvedTitle": "Get Involved",
     "getInvolvedDescription": "Your feedback helps shape this project. Whether you have ideas for new features, found something that doesn't work quite right, or just want to share how you're using it, we'd love to hear from you.",
     "acknowledgmentsTitle": "Acknowledgments",
+    "iconsCredit": "Map icons come from <link>Pinhead</link>, a public domain icon set.",
     "privacyTitle": "Privacy",
-    "privacyDescription": "The <link>privacy policy</link> explains what data is collected and how to have it removed."
+    "privacyDescription": "The <link>privacy policy</link> explains what data is collected and how to have it removed.",
+    "trademarksTitle": "Trademarks",
+    "trademarksNotice": "OpenStreetMap and OSM are trademarks of the OpenStreetMap Foundation. OSM for Cities is an independent open-source project, not endorsed by or affiliated with the OpenStreetMap Foundation."
   },
   "PrivacyPage": {
     "title": "Privacy policy",

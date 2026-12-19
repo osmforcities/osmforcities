@@ -7,6 +7,7 @@ const DEV_SEED_URL = "https://developmentseed.org";
 const RUBEN_GITHUB_URL = "https://github.com/Rub21";
 const JUNIOR_GITHUB_URL = "https://github.com/yunica";
 const MARC_GITHUB_URL = "https://github.com/kamicut";
+const PINHEAD_URL = "https://pinhead.ink";
 
 export default function AboutContent() {
   const t = useTranslations("AboutPage");
@@ -51,12 +52,23 @@ export default function AboutContent() {
           </a>
         </li>
       </ul>
+      <p>
+        {t.rich("iconsCredit", {
+          link: (chunks) => (
+            <a href={PINHEAD_URL} target="_blank" rel="noopener noreferrer">
+              {chunks}
+            </a>
+          ),
+        })}
+      </p>
       <h2>{t("privacyTitle")}</h2>
       <p>
         {t.rich("privacyDescription", {
           link: (chunks) => <Link href="/privacy">{chunks}</Link>,
         })}
       </p>
+      <h2>{t("trademarksTitle")}</h2>
+      <p>{t("trademarksNotice")}</p>
     </MdxLayout>
   );
 }
