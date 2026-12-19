@@ -41,6 +41,9 @@ vi.mock("@/lib/tiler/client", async (importOriginal) => ({
   pingTiler: vi.fn(),
 }));
 import { pingTiler, tilerEnabled } from "@/lib/tiler/client";
+
+vi.mock("@/lib/area-details", () => ({ refreshStoredAreaDetails: vi.fn() }));
+import { refreshStoredAreaDetails } from "@/lib/area-details";
 import { submitTilesForDataset } from "@/lib/tiler/submit";
 
 import { Prisma } from "@prisma/client";
@@ -101,6 +104,7 @@ describe("POST /api/tasks/update-datasets", () => {
       tilesError: null,
     });
     vi.mocked(probeElementCount).mockResolvedValue(ELEMENT_COUNT);
+    vi.mocked(refreshStoredAreaDetails).mockResolvedValue({ lookups: 0, failed: 0, refreshed: 0 });
   });
 
   it("refreshes a dataset never attempted before the ones already attempted", async () => {
@@ -346,6 +350,16 @@ describe("POST /api/tasks/update-datasets", () => {
       stillPending: 0,
       errors: [],
     });
+  });
+
+  it("refreshes stored Area details on every run, tiler or not, and reports the counts", async () => {
+    vi.mocked(tilerEnabled).mockReturnValue(false);
+    vi.mocked(refreshStoredAreaDetails).mockResolvedValue({ lookups: 2, failed: 1, refreshed: 50 });
+
+    const body = await (await call()).json();
+
+    expect(refreshStoredAreaDetails).toHaveBeenCalledOnce();
+    expect(body.data.areaDetails).toEqual({ lookups: 2, failed: 1, refreshed: 50 });
   });
 
   it("returns 401 without the cron secret", async () => {

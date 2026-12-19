@@ -4,7 +4,11 @@ vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({
   prisma: { area: { findUnique: vi.fn(), findMany: vi.fn(), upsert: vi.fn() } },
 }));
-vi.mock("@/lib/nominatim", () => ({ getAreaDetailsById: vi.fn() }));
+vi.mock("@/lib/nominatim", () => ({
+  getAreaDetailsById: vi.fn(),
+  lookupAreas: vi.fn(),
+  LOOKUP_BATCH_SIZE: 50,
+}));
 vi.mock("@/lib/area-boundary", () => ({
   fetchOsmRelationData: vi.fn(),
   getAreaBoundary: vi.fn(),
@@ -12,10 +16,17 @@ vi.mock("@/lib/area-boundary", () => ({
 
 import { fetchOsmRelationData, getAreaBoundary } from "@/lib/area-boundary";
 import { auth } from "@/auth";
-import { getAreaDetails, storeAreaLookups } from "@/lib/area-details";
+import {
+  AREA_DETAILS_LOOKUPS_PER_RUN,
+  getAreaDetails,
+  refreshStoredAreaDetails,
+  storeAreaLookups,
+} from "@/lib/area-details";
 import { AREA_INFO_TTL_DAYS } from "@/lib/constants";
 import { prisma } from "@/lib/db";
-import { getAreaDetailsById } from "@/lib/nominatim";
+import { getAreaDetailsById, lookupAreas } from "@/lib/nominatim";
+import { AVAILABLE_LOCALES } from "@/i18n/constants";
+import { Prisma } from "@prisma/client";
 import type { Area } from "@/types/area";
 import { DAY_MS } from "@/lib/time";
 
@@ -326,7 +337,159 @@ describe("storeAreaLookups", () => {
   it("does not throw when the database is down", async () => {
     mockFindMany.mockRejectedValue(new Error("db down"));
 
-    await expect(storeAreaLookups([lisbonInPortuguese], "pt-BR")).resolves.toBeUndefined();
+    await expect(storeAreaLookups([lisbonInPortuguese], "pt-BR")).resolves.toEqual([]);
     expect(mockUpsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("refreshStoredAreaDetails", () => {
+  const mockLookupAreas = vi.mocked(lookupAreas);
+  const everyLocaleFresh = Object.fromEntries(
+    AVAILABLE_LOCALES.map((locale) => [locale, { storedAt: daysAgo(1), ...portugueseNames }])
+  );
+  const areaRow = (id: number, localized: object | null, datasets = 1) => ({
+    id,
+    details: localized && { newestLookup: lisbonInPortuguese, localized },
+    _count: { datasets },
+  });
+  const lookedUp = () =>
+    mockLookupAreas.mock.calls.map(([areaIds, locale]) => ({ areaIds, locale }));
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    mockLookupAreas.mockImplementation(async (areaIds) =>
+      areaIds.map((id) => ({ ...lisbonInPortuguese, id }))
+    );
+    mockFindMany.mockResolvedValueOnce([] as never);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function areaRows(rows: ReturnType<typeof areaRow>[]) {
+    mockFindMany.mockReset();
+    mockFindMany.mockResolvedValueOnce(rows as never).mockResolvedValue([] as never);
+  }
+
+  it("reads only Areas with a dataset or with no stored details", async () => {
+    await refreshStoredAreaDetails();
+
+    expect(mockFindMany.mock.calls[0][0]?.where).toEqual({
+      OR: [{ details: { equals: Prisma.AnyNull } }, { datasets: { some: {} } }],
+    });
+  });
+
+  it("looks up a locale whose details are older than the Area refresh period and stores the answer", async () => {
+    areaRows([
+      areaRow(LISBON, {
+        ...everyLocaleFresh,
+        "pt-BR": { storedAt: daysAgo(AREA_INFO_TTL_DAYS + 1), ...portugueseNames },
+      }),
+    ]);
+
+    const result = await refreshStoredAreaDetails();
+
+    expect(lookedUp()).toEqual([{ areaIds: [LISBON], locale: "pt-BR" }]);
+    expect(mockUpsert.mock.calls[0][0].update).toMatchObject({
+      details: { localized: { "pt-BR": { storedAt: NOW.toISOString() } } },
+    });
+    expect(result).toEqual({ lookups: 1, failed: 0, refreshed: 1 });
+  });
+
+  it("looks up the supported locales an Area with a dataset does not have yet, up to the lookup limit", async () => {
+    areaRows([areaRow(LISBON, { "pt-BR": everyLocaleFresh["pt-BR"] })]);
+
+    await refreshStoredAreaDetails();
+
+    const missing = AVAILABLE_LOCALES.filter((locale) => locale !== "pt-BR");
+    expect(lookedUp()).toEqual(
+      missing
+        .slice(0, AREA_DETAILS_LOOKUPS_PER_RUN)
+        .map((locale) => ({ areaIds: [LISBON], locale }))
+    );
+  });
+
+  it("does not look up an Area with no dataset and stored details", async () => {
+    areaRows([areaRow(LISBON, { "pt-BR": everyLocaleFresh["pt-BR"] }, 0)]);
+
+    const result = await refreshStoredAreaDetails();
+
+    expect(mockLookupAreas).not.toHaveBeenCalled();
+    expect(result).toEqual({ lookups: 0, failed: 0, refreshed: 0 });
+  });
+
+  it("looks up an Area with no stored details once, in the default locale, with or without a dataset", async () => {
+    areaRows([areaRow(LISBON, null, 0), areaRow(PORTO, null, 1)]);
+
+    await refreshStoredAreaDetails();
+
+    expect(lookedUp()).toEqual([
+      { areaIds: [LISBON, PORTO], locale: "en" },
+      { areaIds: [PORTO], locale: AVAILABLE_LOCALES[1] },
+    ]);
+  });
+
+  it("carries at most 50 Areas in one lookup, oldest details first", async () => {
+    const stale = (index: number) => ({
+      ...everyLocaleFresh,
+      en: { storedAt: daysAgo(AREA_INFO_TTL_DAYS + 1 + index), ...portugueseNames },
+    });
+    const rows = Array.from({ length: 120 }, (_, index) => areaRow(index + 1, stale(index)));
+    areaRows(rows);
+
+    await refreshStoredAreaDetails();
+
+    const oldestFirst = rows.map((row) => row.id).reverse();
+    expect(lookedUp()).toEqual([
+      { areaIds: oldestFirst.slice(0, 50), locale: "en" },
+      { areaIds: oldestFirst.slice(50, 100), locale: "en" },
+    ]);
+  });
+
+  it("stops at its lookup limit and leaves the rest for the next run", async () => {
+    areaRows([areaRow(LISBON, {})]);
+
+    const result = await refreshStoredAreaDetails();
+
+    expect(mockLookupAreas).toHaveBeenCalledTimes(AREA_DETAILS_LOOKUPS_PER_RUN);
+    expect(AREA_DETAILS_LOOKUPS_PER_RUN).toBeLessThan(AVAILABLE_LOCALES.length);
+    expect(result.lookups).toBe(AREA_DETAILS_LOOKUPS_PER_RUN);
+  });
+
+  it("stores nothing for a failed lookup, counts it and goes on with the next one", async () => {
+    areaRows([areaRow(LISBON, {})]);
+    mockLookupAreas.mockResolvedValueOnce(null);
+
+    const result = await refreshStoredAreaDetails();
+
+    expect(mockLookupAreas).toHaveBeenCalledTimes(AREA_DETAILS_LOOKUPS_PER_RUN);
+    expect(mockUpsert).toHaveBeenCalledTimes(AREA_DETAILS_LOOKUPS_PER_RUN - 1);
+    expect(result).toEqual({
+      lookups: AREA_DETAILS_LOOKUPS_PER_RUN,
+      failed: 1,
+      refreshed: 1,
+    });
+  });
+
+  it("counts as refreshed only the Areas whose details were written", async () => {
+    areaRows([areaRow(LISBON, null, 0), areaRow(PORTO, null, 0)]);
+    mockUpsert.mockResolvedValueOnce({} as never).mockRejectedValueOnce(new Error("db down"));
+
+    const result = await refreshStoredAreaDetails();
+
+    expect(result).toEqual({ lookups: 1, failed: 0, refreshed: 1 });
+  });
+
+  it("does not throw when the database is down", async () => {
+    mockFindMany.mockReset();
+    mockFindMany.mockRejectedValue(new Error("db down"));
+
+    await expect(refreshStoredAreaDetails()).resolves.toEqual({
+      lookups: 0,
+      failed: 0,
+      refreshed: 0,
+    });
   });
 });
