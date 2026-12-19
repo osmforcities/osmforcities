@@ -45,10 +45,12 @@ function EmptyPage({
   templateName,
   areaName,
   areaId,
+  signedOut,
 }: {
   templateName: string;
   areaName: string;
   areaId: number;
+  signedOut?: boolean;
 }) {
   const t = useTranslations("DatasetPage");
   return (
@@ -58,7 +60,7 @@ function EmptyPage({
       title={t("datasetInArea", { dataset: templateName, area: areaName })}
       lead={t("stateNoData")}
       description={t("emptyDescription")}
-      action={<NotifyWhenReadyButton offer="mapped" />}
+      action={<NotifyWhenReadyButton offer="mapped" signedOut={signedOut} />}
     />
   );
 }
@@ -77,7 +79,7 @@ type Story = StoryObj<typeof meta>;
 
 const notify = <NotifyWhenReadyButton />;
 
-/** Signed out on a featured page: nobody to save for, so no offer. */
+/** The counting stage on its own, with no offer below it. */
 export const CountingWarm: Story = {
   args: {
     templateName: "Buildings",
@@ -616,5 +618,27 @@ export const Empty: Story = {
     await expect(
       canvas.getByRole("button", { name: /Follow it and get an email if it gets mapped/ })
     ).toBeInTheDocument();
+  },
+};
+
+/** Signed out, the empty screen's offer leads to sign-in, then back to the dataset. */
+export const EmptySignedOut: Story = {
+  args: {
+    templateName: "Hospitals",
+    areaName: "Osasco",
+    areaId: 298470,
+    mood: "failed",
+  },
+  parameters: {
+    nextjs: { navigation: { pathname: "/en/area/298470/dataset/hospitals" } },
+  },
+  render: (args) => <EmptyPage {...args} signedOut />,
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: /Follow it and get an email if it gets mapped/ })
+    ).toHaveAttribute(
+      "href",
+      "/en/enter?returnTo=%2Fen%2Farea%2F298470%2Fdataset%2Fhospitals"
+    );
   },
 };

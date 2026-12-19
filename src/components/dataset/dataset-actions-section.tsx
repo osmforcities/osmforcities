@@ -77,6 +77,18 @@ export function DatasetActionsSection({
       ? { text: t("saveLimitReached"), title: t("saveLimitReached") }
       : { text: t("save"), title: t("saveTooltip") };
 
+  const downloadButton = {
+    className: "h-8 flex-1 text-sm",
+    variant: "outline",
+    "aria-label": t("downloadData"),
+  } as const;
+  const downloadLabel = (
+    <>
+      <Download className="h-4 w-4" />
+      {t("download")}
+    </>
+  );
+
   const handleToggleSave = async () => {
     try {
       if (isSaved) {
@@ -242,29 +254,17 @@ export function DatasetActionsSection({
           admin rows. */}
       <div className="flex gap-2">
         {signedOut && dataset.hasGeojson ? (
-          <Button
-            asChild
-            className="h-8 flex-1 text-sm"
-            variant="outline"
-            title={t("signInToDownload")}
-            aria-label={t("downloadData")}
-          >
-            <SignInLink>
-              <Download className="h-4 w-4" />
-              {t("download")}
-            </SignInLink>
+          <Button asChild {...downloadButton} title={t("signInToDownload")}>
+            <SignInLink>{downloadLabel}</SignInLink>
           </Button>
         ) : (
           <Button
+            {...downloadButton}
             onClick={() => downloadDataset(dataset)}
             disabled={!dataset.hasGeojson}
-            className="h-8 flex-1 text-sm"
-            variant="outline"
             title={t("downloadData")}
-            aria-label={t("downloadData")}
           >
-            <Download className="h-4 w-4" />
-            {t("download")}
+            {downloadLabel}
           </Button>
         )}
         <Button

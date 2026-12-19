@@ -256,6 +256,17 @@ async function AreaTemplateDatasetView({
     // count the view twice
     let row = withTilesState(result.dataset);
     let screen = datasetScreen(row);
+    const notify = (offer: "ready" | "available" | "mapped") =>
+      session?.user ? (
+        <SaveAndNotifyButton
+          datasetId={row.id}
+          saved={isSaved}
+          notify={notifyRequested}
+          offer={offer}
+        />
+      ) : (
+        <NotifyWhenReadyButton offer={offer} signedOut />
+      );
     if (screen !== "map" && screen !== "empty") {
       const isLaterSignedInVisit = signedIn && !result.wasCreated;
       if (isLaterSignedInVisit) {
@@ -265,17 +276,6 @@ async function AreaTemplateDatasetView({
       if (isCountScreen(screen)) {
         screen = (await resumeCountProbeIfDue(row)) ? "counting" : "countFailed";
       }
-      const notify = (offer: "ready" | "available") =>
-        session?.user ? (
-          <SaveAndNotifyButton
-            datasetId={row.id}
-            saved={isSaved}
-            notify={notifyRequested}
-            offer={offer}
-          />
-        ) : (
-          <NotifyWhenReadyButton offer={offer} signedOut />
-        );
       if (screen === "tooLarge") {
         return (
           <DatasetTooLargeState
@@ -344,17 +344,7 @@ async function AreaTemplateDatasetView({
             description={datasetT("emptyDescription")}
             action={
               // The mail is sent only by a bake, so no tiler means no offer.
-              tilerEnabled() &&
-              (session?.user ? (
-                <SaveAndNotifyButton
-                  datasetId={result.dataset.id}
-                  saved={isSaved}
-                  notify={notifyRequested}
-                  offer="mapped"
-                />
-              ) : (
-                <NotifyWhenReadyButton offer="mapped" signedOut />
-              ))
+              tilerEnabled() && notify("mapped")
             }
           />
         </>
