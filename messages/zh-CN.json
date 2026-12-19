@@ -677,14 +677,25 @@
   "AboutPage": {
     "metaTitle": "关于 - OSM for Cities",
     "metaDescription": "了解 OSM for Cities：每日更新的 OpenStreetMap 数据集",
-    "title": "关于本项目",
-    "description1": "<strong>OSM for Cities</strong>让你探索并关注 OpenStreetMap 的更新。OpenStreetMap 是由志愿者共同构建的免费、开放的世界地图。选择一个地点和一个主题即可创建自定义数据集，通过每日或每周的更新摘要关注它们，并查看贡献者活动和编辑频率。",
-    "projectDescription1": "OSM for Cities 的创建者和维护者是",
-    "projectDescription2": "。这是一项开放的实验，旨在以实用、易用的方式呈现 OSM 数据：它为城市而设计，但也足够灵活，可用作通用的 OSM 跟踪工具。",
-    "getInvolvedTitle": "参与其中",
-    "getInvolvedDescription": "你的反馈有助于塑造这个项目。无论你对新功能有想法，发现了不太正常的地方，还是只想分享你的使用方式，我们都很乐意听取你的意见。",
-    "acknowledgmentsTitle": "致谢",
-    "iconsCredit": "地图图标来自 <link>Pinhead</link>，这是一套公有领域的图标集。",
+    "title": "关于 OSM for Cities",
+    "intro": "<strong>OSM for Cities</strong> 是一项免费的开源服务，它把由志愿者共同构建的世界地图 <osm>OpenStreetMap</osm> 变成任意地点的数据集。选择一座城市和一个主题，例如自行车道、学校或饮用水。在地图上查看，下载数据，并在数据变化时收到电子邮件。",
+    "story": "它始于 2021 年，是 <vitor>Vitor George</vitor> 的一个业余项目。第一个版本把每座城市的 OpenStreetMap 数据历史保存在 git 中，让每次变化都留下记录。2025 年，它被重写为今天的服务。它至今仍由一个人公开地开发和运营。",
+    "principlesTitle": "对所有人免费",
+    "principlesIntro": "OSM for Cities 作为一项公共服务运营，而不是一门生意。服务器费用由维护者自行承担。",
+    "principles": {
+      "free": "没有广告，也没有付费方案。",
+      "openSource": "开源。任何人都可以<repo>阅读代码</repo>、改进代码或运行自己的副本。",
+      "openData": "开放数据。显示的所有内容都来自 OpenStreetMap，并保留<license>其开放许可</license>。"
+    },
+    "support": "目前还没有支持者计划，但已在计划之中。现在已可通过<contact>联系表单</contact>捐款。",
+    "creditsTitle": "谁让这一切成为可能",
+    "credits": {
+      "mappers": "在 <osm>OpenStreetMap</osm> 上绘制世界地图的志愿者。这里的每个数据集都是他们的成果。",
+      "earlyContributors": "早期贡献者 <junior>Junior Flores</junior>、<marc>Marc Farra</marc>、<ruben>Ruben Mendoza</ruben> 和 <lane>Lane Goodman</lane>，他们提供了反馈和设计想法。",
+      "devseed": "<devseed>Development Seed</devseed>，维护者的雇主，曾托管早期版本，并为其投入了一些工作时间。",
+      "projects": "本服务所依赖的开放项目背后的人们，例如 <overpass>Overpass API</overpass>、<nominatim>Nominatim</nominatim>、<maplibre>MapLibre</maplibre>、<openfreemap>OpenFreeMap</openfreemap>、<pmtiles>PMTiles</pmtiles> 和 <pinhead>Pinhead</pinhead>。",
+      "feedback": "所有<contact>发送反馈</contact>或报告问题的人。这些反馈决定了接下来要做什么。"
+    },
     "privacyTitle": "隐私",
     "privacyDescription": "<link>隐私政策</link>说明了收集哪些数据以及如何删除这些数据。",
     "trademarksTitle": "商标",

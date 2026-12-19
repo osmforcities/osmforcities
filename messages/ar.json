@@ -677,14 +677,25 @@
   "AboutPage": {
     "metaTitle": "حول - OSM for Cities",
     "metaDescription": "تعرّف على OSM for Cities - مجموعات بيانات من OpenStreetMap تُحدَّث يوميًا",
-    "title": "حول المشروع",
-    "description1": "يتيح لك <strong>OSM for Cities</strong> استكشاف تحديثات OpenStreetMap ومتابعتها، وهي خريطة العالم الحرة والمفتوحة التي يبنيها المتطوعون. أنشئ مجموعات بيانات مخصصة باختيار مكان وموضوع، وتابعها بملخصات تحديث يومية أو أسبوعية، واطّلع على نشاط المساهمين ووتيرة التعديل.",
-    "projectDescription1": "أنشأ مشروع OSM for Cities ويتولى صيانته",
-    "projectDescription2": ". وهو تجربة مفتوحة لإبراز بيانات OSM بطرق مفيدة وسهلة الوصول: صُمّم للمدن، لكنه مرن بما يكفي ليكون أداة عامة لتتبع OSM.",
-    "getInvolvedTitle": "شارك معنا",
-    "getInvolvedDescription": "تساعد ملاحظاتك في تشكيل هذا المشروع. سواء كانت لديك أفكار لميزات جديدة، أو وجدت شيئًا لا يعمل كما ينبغي، أو تريد فقط مشاركة طريقة استخدامك له، يسعدنا أن نسمع منك.",
-    "acknowledgmentsTitle": "شكر وتقدير",
-    "iconsCredit": "رموز الخريطة مأخوذة من <link>Pinhead</link>، وهي مجموعة رموز في الملك العام.",
+    "title": "حول OSM for Cities",
+    "intro": "<strong>OSM for Cities</strong> خدمة مجانية ومفتوحة المصدر تحوّل <osm>OpenStreetMap</osm>، خريطة العالم التي يبنيها المتطوعون، إلى مجموعات بيانات لأي مكان. اختر مدينة وموضوعًا، مثل مسارات الدراجات أو المدارس أو مياه الشرب. شاهده على الخريطة، ونزّله، وتلقَّ رسالة بالبريد الإلكتروني عند تغيّره.",
+    "story": "بدأ المشروع عام 2021 مشروعًا جانبيًا أنشأه <vitor>Vitor George</vitor>. كانت النسخة الأولى تحفظ سجل بيانات OpenStreetMap لكل مدينة في git، ليترك كل تغيير أثرًا. وفي عام 2025 أُعيدت كتابته ليصبح الخدمة التي هو عليها اليوم. وما زال يطوّره ويشغّله شخص واحد، بشكل علني.",
+    "principlesTitle": "مجاني للجميع",
+    "principlesIntro": "يُدار OSM for Cities بوصفه خدمة عامة، لا نشاطًا تجاريًا. يدفع المشرف على المشروع تكاليف الخوادم من ماله الخاص.",
+    "principles": {
+      "free": "لا إعلانات ولا خطط مدفوعة.",
+      "openSource": "مفتوح المصدر. يمكن لأي شخص <repo>قراءة الشيفرة</repo> أو تحسينها أو تشغيل نسخته الخاصة.",
+      "openData": "بيانات مفتوحة. كل ما يُعرض مصدره OpenStreetMap ويحتفظ <license>بترخيصه المفتوح</license>."
+    },
+    "support": "لا يوجد بعد برنامج للداعمين، لكنه ضمن الخطط. التبرعات مرحّب بها منذ الآن عبر <contact>نموذج التواصل</contact>.",
+    "creditsTitle": "من يجعل ذلك ممكنًا",
+    "credits": {
+      "mappers": "المتطوعون الذين يرسمون خريطة العالم في <osm>OpenStreetMap</osm>. كل مجموعة بيانات هنا من عملهم.",
+      "earlyContributors": "المساهمون الأوائل <junior>Junior Flores</junior> و<marc>Marc Farra</marc> و<ruben>Ruben Mendoza</ruben> و<lane>Lane Goodman</lane>، الذين شاركوا ملاحظاتهم وأفكارًا للتصميم.",
+      "devseed": "<devseed>Development Seed</devseed>، جهة عمل المشرف على المشروع، التي استضافت النسخ الأولى وخصّصت لها بعض وقت العمل.",
+      "projects": "القائمون على المشاريع المفتوحة التي تعتمد عليها هذه الخدمة، مثل <overpass>Overpass API</overpass> و<nominatim>Nominatim</nominatim> و<maplibre>MapLibre</maplibre> و<openfreemap>OpenFreeMap</openfreemap> و<pmtiles>PMTiles</pmtiles> و<pinhead>Pinhead</pinhead>.",
+      "feedback": "كل من <contact>يرسل ملاحظاته</contact> أو يبلّغ عن مشكلة. ذلك يحدد ما يُبنى لاحقًا."
+    },
     "privacyTitle": "الخصوصية",
     "privacyDescription": "توضّح <link>سياسة الخصوصية</link> البيانات التي تُجمع وكيفية طلب حذفها.",
     "trademarksTitle": "العلامات التجارية",

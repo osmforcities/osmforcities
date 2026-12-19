@@ -686,14 +686,25 @@
   "AboutPage": {
     "metaTitle": "Acerca de - OSM for Cities",
     "metaDescription": "Conoce OSM for Cities - Conjuntos de datos actualizados diariamente de OpenStreetMap",
-    "title": "Acerca del proyecto",
-    "description1": "<strong>OSM for Cities</strong> te permite explorar y seguir actualizaciones de OpenStreetMap, el mapa libre y abierto del mundo construido por voluntarios. Crea conjuntos de datos personalizados eligiendo un lugar y un tema, síguelos con resúmenes diarios o semanales y consulta la actividad de colaboradores y la frecuencia de ediciones.",
-    "projectDescription1": "OSM for Cities fue creado y es mantenido por",
-    "projectDescription2": ". Es un experimento abierto para presentar datos de OSM de maneras útiles y accesibles: diseñado para ciudades, pero lo bastante flexible como para funcionar como un rastreador genérico de OSM.",
-    "getInvolvedTitle": "Involúcrate",
-    "getInvolvedDescription": "Tu retroalimentación ayuda a dar forma a este proyecto. Ya sea una idea para nuevas funcionalidades, algo que no funciona bien o simplemente compartir cómo lo estás usando, nos encantaría saber de ti.",
-    "acknowledgmentsTitle": "Agradecimientos",
-    "iconsCredit": "Los íconos de mapa provienen de <link>Pinhead</link>, un conjunto de íconos de dominio público.",
+    "title": "Acerca de OSM for Cities",
+    "intro": "<strong>OSM for Cities</strong> es un servicio gratuito y de código abierto que convierte <osm>OpenStreetMap</osm>, el mapa del mundo construido por voluntarios, en conjuntos de datos para cualquier lugar. Elige una ciudad y un tema, como ciclovías, escuelas o agua potable. Míralo en un mapa, descárgalo y recibe un email cuando cambie.",
+    "story": "Comenzó en 2021 como un proyecto paralelo de <vitor>Vitor George</vitor>. La primera versión guardaba en git el historial de los datos de OpenStreetMap de cada ciudad, para que cada cambio dejara un registro. En 2025 se reescribió como el servicio que es hoy. Lo sigue desarrollando y operando una sola persona, de forma abierta.",
+    "principlesTitle": "Gratis para todos",
+    "principlesIntro": "OSM for Cities funciona como un servicio público, no como un negocio. El mantenedor paga los servidores de su bolsillo.",
+    "principles": {
+      "free": "Sin anuncios ni planes de pago.",
+      "openSource": "Código abierto. Cualquiera puede <repo>leer el código</repo>, mejorarlo o ejecutar su propia copia.",
+      "openData": "Datos abiertos. Todo lo que se muestra proviene de OpenStreetMap y conserva <license>su licencia abierta</license>."
+    },
+    "support": "Todavía no existe un programa de apoyo, pero está en los planes. Las donaciones ya son bienvenidas a través del <contact>formulario de contacto</contact>.",
+    "creditsTitle": "Quiénes lo hacen posible",
+    "credits": {
+      "mappers": "Los voluntarios que mapean el mundo en <osm>OpenStreetMap</osm>. Cada conjunto de datos aquí es obra suya.",
+      "earlyContributors": "Los primeros colaboradores <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> y <lane>Lane Goodman</lane>, que aportaron comentarios e ideas de diseño.",
+      "devseed": "<devseed>Development Seed</devseed>, el empleador del mantenedor, que alojó las primeras versiones y les dedicó algo de tiempo de trabajo.",
+      "projects": "Las personas detrás de los proyectos abiertos sobre los que funciona este servicio, como <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> y <pinhead>Pinhead</pinhead>.",
+      "feedback": "Todas las personas que <contact>envían comentarios</contact> o reportan un problema. Eso orienta lo que se construye después."
+    },
     "privacyTitle": "Privacidad",
     "privacyDescription": "La <link>política de privacidad</link> explica qué datos se recopilan y cómo pedir que se eliminen.",
     "trademarksTitle": "Marcas",

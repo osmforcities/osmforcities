@@ -677,14 +677,25 @@
   "AboutPage": {
     "metaTitle": "Über das Projekt - OSM for Cities",
     "metaDescription": "Erfahre mehr über OSM for Cities - täglich aktualisierte Datensätze aus OpenStreetMap",
-    "title": "Über das Projekt",
-    "description1": "<strong>OSM for Cities</strong> ist eine Plattform, um Aktualisierungen aus OpenStreetMap zu entdecken und zu verfolgen, einer freien, offenen Weltkarte, die von Freiwilligen erstellt wird. Erstelle eigene Datensätze, indem du einen Ort und ein Thema auswählst, folge ihnen mit täglichen oder wöchentlichen Zusammenfassungen und sieh dir die Aktivität der Mitwirkenden und die Bearbeitungshäufigkeit an.",
-    "projectDescription1": "OSM for Cities wurde entwickelt und wird gepflegt von",
-    "projectDescription2": ". Es ist ein offenes Experiment, OSM-Daten auf nützliche, zugängliche Weise aufzubereiten: für Städte konzipiert, aber flexibel genug, um als generischer OSM-Tracker zu dienen.",
-    "getInvolvedTitle": "Mach mit",
-    "getInvolvedDescription": "Dein Feedback hilft, dieses Projekt zu gestalten. Ob du Ideen für neue Funktionen hast, etwas gefunden hast, das nicht richtig funktioniert, oder einfach erzählen möchtest, wie du die Plattform nutzt, wir freuen uns, von dir zu hören.",
-    "acknowledgmentsTitle": "Danksagung",
-    "iconsCredit": "Die Kartensymbole stammen von <link>Pinhead</link>, einem gemeinfreien Symbolsatz.",
+    "title": "Über OSM for Cities",
+    "intro": "<strong>OSM for Cities</strong> ist ein kostenloser Open-Source-Dienst, der <osm>OpenStreetMap</osm>, die von Freiwilligen erstellte Weltkarte, in Datensätze für jeden Ort verwandelt. Wähle eine Stadt und ein Thema, zum Beispiel Radwege, Schulen oder Trinkwasser. Sieh es dir auf einer Karte an, lade es herunter und erhalte eine E-Mail, wenn sich etwas ändert.",
+    "story": "Es begann 2021 als Nebenprojekt von <vitor>Vitor George</vitor>. Die erste Version speicherte den Verlauf der OpenStreetMap-Daten jeder Stadt in Git, sodass jede Änderung eine Spur hinterließ. 2025 wurde es als der heutige Dienst neu geschrieben. Es wird weiterhin von einer einzigen Person offen entwickelt und betrieben.",
+    "principlesTitle": "Kostenlos für alle",
+    "principlesIntro": "OSM for Cities wird als öffentlicher Dienst betrieben, nicht als Geschäft. Der Maintainer bezahlt die Server aus eigener Tasche.",
+    "principles": {
+      "free": "Keine Werbung und keine kostenpflichtigen Tarife.",
+      "openSource": "Open Source. Jede Person kann <repo>den Code lesen</repo>, ihn verbessern oder eine eigene Kopie betreiben.",
+      "openData": "Offene Daten. Alles, was hier gezeigt wird, stammt aus OpenStreetMap und behält <license>seine offene Lizenz</license>."
+    },
+    "support": "Ein Unterstützerprogramm gibt es noch nicht, es ist aber geplant. Spenden sind schon jetzt über das <contact>Kontaktformular</contact> willkommen.",
+    "creditsTitle": "Wer das möglich macht",
+    "credits": {
+      "mappers": "Die Freiwilligen, die die Welt in <osm>OpenStreetMap</osm> kartieren. Jeder Datensatz hier ist ihre Arbeit.",
+      "earlyContributors": "Die frühen Mitwirkenden <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> und <lane>Lane Goodman</lane>, die Feedback und Designideen eingebracht haben.",
+      "devseed": "<devseed>Development Seed</devseed>, der Arbeitgeber des Maintainers, der die frühen Versionen gehostet und ihnen etwas Arbeitszeit gewidmet hat.",
+      "projects": "Die Menschen hinter den offenen Projekten, auf denen dieser Dienst aufbaut, zum Beispiel <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> und <pinhead>Pinhead</pinhead>.",
+      "feedback": "Alle, die <contact>Feedback senden</contact> oder ein Problem melden. Das bestimmt mit, was als Nächstes gebaut wird."
+    },
     "privacyTitle": "Datenschutz",
     "privacyDescription": "Die <link>Datenschutzerklärung</link> erklärt, welche Daten erhoben werden und wie du sie löschen lassen kannst.",
     "trademarksTitle": "Marken",
