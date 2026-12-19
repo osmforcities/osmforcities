@@ -112,7 +112,9 @@ test.describe("First visit to a dataset on the tiles-only lane", () => {
     });
 
     await expect(page.getByText("Too large to bake.")).toBeVisible();
-    await expect(page.getByRole("status")).toContainText(CONFIRMED);
+    await expect(page.getByRole("status")).toContainText(
+      "You'll get an email if it becomes available"
+    );
     expect(await readSave(datasetId)).toEqual({ notifyWhenReady: true });
   });
 
