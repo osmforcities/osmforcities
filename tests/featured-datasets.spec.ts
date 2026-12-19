@@ -175,7 +175,7 @@ test.describe.serial("Featured datasets", () => {
 
     try {
       await page.goto(FEATURED_PATH);
-      await page.getByRole("link", { name: "Sign in to follow" }).click();
+      await page.getByRole("link", { name: "Follow for email updates" }).click();
       await expect(page).toHaveURL(/\/en\/enter\?returnTo=/);
 
       await page.getByPlaceholder("Email").fill(user.email);

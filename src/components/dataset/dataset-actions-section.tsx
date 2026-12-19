@@ -184,7 +184,7 @@ export function DatasetActionsSection({
         >
           <SignInLink>
             <Mail className="h-4 w-4" />
-            {t("signInToSave")}
+            {t("save")}
           </SignInLink>
         </Button>
       ) : (
@@ -247,7 +247,7 @@ export function DatasetActionsSection({
             className="h-8 flex-1 text-sm"
             variant="outline"
             title={t("signInToDownload")}
-            aria-label={t("signInToDownload")}
+            aria-label={t("downloadData")}
           >
             <SignInLink>
               <Download className="h-4 w-4" />

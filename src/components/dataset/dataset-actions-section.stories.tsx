@@ -129,7 +129,7 @@ export const FollowingOffersUnfollowOnFocus: Story = {
 const RETURN_HREF =
   "/en/enter?returnTo=%2Fen%2Farea%2F62422%2Fdataset%2Fschools";
 
-/** Signed out: Follow and Download stay live and lead to sign-in, then back here. */
+/** Signed out: Follow and Download keep their labels and lead to sign-in, then back here. */
 export const SignedOut: Story = {
   args: {
     dataset: { ...dataset, hasGeojson: true, canSave: false, canRefresh: false },
@@ -138,12 +138,12 @@ export const SignedOut: Story = {
     nextjs: { navigation: { pathname: "/en/area/62422/dataset/schools" } },
   },
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("link", { name: "Sign in to follow" })
-    ).toHaveAttribute("href", RETURN_HREF);
-    const download = canvas.getByRole("link", { name: "Sign in to download" });
+    const follow = canvas.getByRole("link", { name: "Follow for email updates" });
+    await expect(follow).toHaveAttribute("href", RETURN_HREF);
+    await expect(follow).toHaveAttribute("title", "Sign in to follow");
+    const download = canvas.getByRole("link", { name: "Download Data" });
     await expect(download).toHaveAttribute("href", RETURN_HREF);
-    await expect(download).toHaveTextContent("Download");
+    await expect(download).toHaveAttribute("title", "Sign in to download");
     await expect(
       canvas.queryByRole("button", { name: /Follow|Download/ })
     ).not.toBeInTheDocument();
@@ -156,7 +156,7 @@ export const SignedOutWithoutDownload: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Download Data" })).toBeDisabled();
     await expect(
-      canvas.queryByRole("link", { name: "Sign in to download" })
+      canvas.queryByRole("link", { name: "Download Data" })
     ).not.toBeInTheDocument();
   },
 };
