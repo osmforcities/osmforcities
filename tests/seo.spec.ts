@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { PrismaClient } from "@prisma/client";
 import { AVAILABLE_LOCALES, LOCALES } from "../src/i18n/constants";
+import { cleanupTestAreas } from "./utils/auth";
+
+const SITEMAP_AREA_ID = 900_000_000 + Math.floor(Math.random() * 1_000_000);
 
 test.describe("SEO Implementation", () => {
   test.describe("English Locale (en)", () => {
@@ -124,11 +128,35 @@ test.describe("SEO Implementation", () => {
   });
 
   test.describe("sitemap.xml", () => {
-    test("should include public pages for all locales", async ({ request }) => {
-      const response = await request.get("/sitemap.xml");
+    // Seeded before any sitemap request: the server caches the sitemap for a day.
+    test.beforeAll(async () => {
+      const prisma = new PrismaClient();
+      try {
+        await prisma.area.create({ data: { id: SITEMAP_AREA_ID, name: "Test City" } });
+        await prisma.dataset.create({
+          data: {
+            areaId: SITEMAP_AREA_ID,
+            templateId: "bicycle-parking",
+            cityName: "Test City",
+            isFeatured: true,
+            dataCount: 3,
+          },
+        });
+      } finally {
+        await prisma.$disconnect();
+      }
+    });
+
+    test.afterAll(cleanupTestAreas);
+
+    test("the index names the static file, which lists public pages for all locales", async ({ request }) => {
+      const index = await (await request.get("/sitemap.xml")).text();
+      expect(index).toContain("<loc>https://osmforcities.org/sitemaps/static.xml</loc>");
+
+      const response = await request.get("/sitemaps/static.xml");
+      expect(response.headers()["content-type"]).toBe("application/xml");
       const text = await response.text();
 
-      // Should include home page for all locales (with or without trailing slash)
       expect(text).toContain("<loc>https://osmforcities.org/en/</loc>");
       expect(text).toContain("<loc>https://osmforcities.org/pt-BR/</loc>");
       expect(text).toContain("<loc>https://osmforcities.org/es/</loc>");
@@ -141,6 +169,20 @@ test.describe("SEO Implementation", () => {
       expect(text).toContain("<loc>https://osmforcities.org/fr/about</loc>");
 
       expect(text).toContain("<loc>https://osmforcities.org/en/privacy</loc>");
+    });
+
+    test("lists a featured dataset with features and its Area", async ({ request }) => {
+      const index = await (await request.get("/sitemap.xml")).text();
+      expect(index).toContain("<loc>https://osmforcities.org/sitemaps/areas-1.xml</loc>");
+      expect(index).toContain("<loc>https://osmforcities.org/sitemaps/datasets-1.xml</loc>");
+
+      const areas = await (await request.get("/sitemaps/areas-1.xml")).text();
+      expect(areas).toContain(`<loc>https://osmforcities.org/en/area/${SITEMAP_AREA_ID}</loc>`);
+
+      const datasets = await (await request.get("/sitemaps/datasets-1.xml")).text();
+      expect(datasets).toContain(
+        `<loc>https://osmforcities.org/en/area/${SITEMAP_AREA_ID}/dataset/bicycle-parking</loc>`
+      );
     });
   });
 
