@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Check, Mail, MailX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { SignInLink } from "@/components/sign-in-link";
 
 type NotifyWhenReadyButtonProps = {
   /** Records the request. Omitted until the notification backend exists. */
@@ -22,6 +23,8 @@ type NotifyWhenReadyButtonProps = {
   offer?: keyof typeof OFFER_SUB;
   /** Holds the button's place before the dataset exists to save. */
   disabled?: boolean;
+  /** Leads to sign-in instead, returning to this page. */
+  signedOut?: boolean;
 };
 
 // The map page's Save button in size and place. The label says what saving
@@ -62,6 +65,7 @@ export function NotifyWhenReadyButton({
   notify = true,
   offer = "ready",
   disabled = false,
+  signedOut = false,
 }: NotifyWhenReadyButtonProps) {
   const t = useTranslations("DatasetPage");
   const [confirmed, setConfirmed] = useState(saved);
@@ -86,6 +90,21 @@ export function NotifyWhenReadyButton({
       setSending(false);
     }
   };
+
+  const offerLabel = (
+    <IconLabel
+      icon={<Mail className="size-4 shrink-0" aria-hidden />}
+      label={t(OFFER_SUB[offer])}
+    />
+  );
+
+  if (signedOut) {
+    return (
+      <Button asChild className={SAVE} title={t("signInToSave")}>
+        <SignInLink>{offerLabel}</SignInLink>
+      </Button>
+    );
+  }
 
   if (confirmed) {
     return (
@@ -120,10 +139,7 @@ export function NotifyWhenReadyButton({
       disabled={sending || disabled}
       onClick={() => submit(onSave, true)}
     >
-      <IconLabel
-        icon={<Mail className="size-4 shrink-0" aria-hidden />}
-        label={t(OFFER_SUB[offer])}
-      />
+      {offerLabel}
     </Button>
   );
 }
