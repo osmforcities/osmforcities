@@ -10,6 +10,7 @@ import { DatasetInteractiveSection } from "@/components/dataset/dataset-interact
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
 import { SaveAndNotifyButton } from "@/components/dataset/save-and-notify-button";
 import { NotifyWhenReadyButton } from "@/components/dataset/notify-when-ready-button";
+import { WithFollowHint } from "@/components/dataset/follow-hint";
 import { tilerEnabled } from "@/lib/tiler/client";
 import { retryFailedBake } from "@/lib/tiler/submit";
 import {
@@ -347,16 +348,14 @@ async function AreaTemplateDatasetView({
             })}
             lead={datasetT("stateNoData")}
             description={
-              offersFollow && !isSaved
-                ? datasetT("withFollowHint", {
-                    text: emptyDescription,
-                    hint: datasetT("notifyHintMapped"),
-                  })
-                : emptyDescription
+              offersFollow ? (
+                <WithFollowHint text={emptyDescription} offer="mapped" />
+              ) : (
+                emptyDescription
+              )
             }
-            action={
-              offersFollow && notify("mapped")
-            }
+            action={offersFollow && notify("mapped")}
+            following={isSaved}
           />
         </>
       );

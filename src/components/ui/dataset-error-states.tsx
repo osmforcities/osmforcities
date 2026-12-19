@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/components/ui/link";
 import { PageShell } from "@/components/ui/page-shell";
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
+import { WithFollowHint } from "@/components/dataset/follow-hint";
 
 export function TemplateNotFoundError({
   templateId,
@@ -224,14 +225,14 @@ export function DatasetTooLargeState({
       summary={summary}
       lead={t("stateTooLarge")}
       description={
-        notify && !following
-          ? t("withFollowHint", {
-              text: t("tooLargeDescription"),
-              hint: t("notifyHintAvailable"),
-            })
-          : t("tooLargeDescription")
+        notify ? (
+          <WithFollowHint text={t("tooLargeDescription")} offer="available" />
+        ) : (
+          t("tooLargeDescription")
+        )
       }
       action={notify}
+      following={following}
     />
   );
 }

@@ -7,6 +7,7 @@ import { useFormatter, useNow, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { WithFollowHint } from "./follow-hint";
 import {
   COUNT_REQUEST_TIMEOUT_MS,
   TIMEOUT_VERDICT_TTL_MINUTES,
@@ -180,18 +181,25 @@ export function DatasetWaitPage({
                 )}
               </p>
               <p className="text-sm text-gray-600 tabular-nums">
-                {notify && !following
-                  ? t("withFollowHint", {
-                      text: stageNote,
-                      hint: t("notifyHintReady"),
-                    })
-                  : stageNote}
+                {notify ? (
+                  <WithFollowHint text={stageNote} offer="ready" />
+                ) : (
+                  stageNote
+                )}
               </p>
             </div>
           )
         }
-        description={failure?.description}
+        description={
+          failure &&
+          (notify ? (
+            <WithFollowHint text={failure.description} offer="ready" />
+          ) : (
+            failure.description
+          ))
+        }
         action={notify}
+        following={following}
       />
     </div>
   );

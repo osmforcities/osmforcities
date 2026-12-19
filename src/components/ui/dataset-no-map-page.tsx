@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { AreaBasemap } from "@/components/dataset/area-basemap";
+import { FollowingProvider } from "@/components/dataset/follow-hint";
 
 const LEAD_TONE = {
   neutral: "text-gray-900",
@@ -29,6 +30,8 @@ type DatasetNoMapPageProps = {
   tone?: keyof typeof LEAD_TONE;
   /** The save control, above the disabled rest of the map page's actions. */
   action?: ReactNode;
+  /** Followed on an earlier visit, so the text starts without its follow hint. */
+  following?: boolean;
 };
 
 /**
@@ -48,10 +51,12 @@ export function DatasetNoMapPage({
   description,
   tone = "neutral",
   action,
+  following = false,
 }: DatasetNoMapPageProps) {
   const t = useTranslations("DatasetPage");
   return (
     <div className="flex flex-col bg-gray-50 lg:h-[calc(100dvh_-_var(--nav-height))] lg:flex-row lg:overflow-hidden">
+      <FollowingProvider initial={following}>
       <aside className="flex flex-col border-b border-gray-200 bg-white px-6 py-4 lg:h-full lg:w-96 lg:flex-shrink-0 lg:border-b-0 lg:border-e">
         <div className="shrink-0">
           <Link
@@ -86,6 +91,7 @@ export function DatasetNoMapPage({
           </div>
         </div>
       </aside>
+      </FollowingProvider>
       <div className="h-[60vh] lg:h-full lg:flex-1">
         <AreaBasemap areaId={areaId} />
       </div>

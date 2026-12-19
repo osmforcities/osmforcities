@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, spyOn, waitFor } from "storybook/test";
+import { expect, fn, spyOn, waitFor } from "storybook/test";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { useTranslations } from "next-intl";
 import { DatasetWaitPage } from "./dataset-wait-page";
 import { NotifyWhenReadyButton } from "./notify-when-ready-button";
+import { WithFollowHint } from "./follow-hint";
 import { TemplateSummary } from "./template-summary";
 import { DatasetTimestamps } from "./dataset-timestamps";
 import type { Dataset } from "@/schemas/dataset";
@@ -59,10 +60,9 @@ function EmptyPage({
       categoryHref="/area/1/topics/mobility"
       title={t("datasetInArea", { dataset: templateName, area: areaName })}
       lead={t("stateNoData")}
-      description={t("withFollowHint", {
-        text: t("emptyDescription"),
-        hint: t("notifyHintMapped"),
-      })}
+      description={
+        <WithFollowHint text={t("emptyDescription")} offer="mapped" />
+      }
       action={<NotifyWhenReadyButton offer="mapped" signedOut={signedOut} />}
     />
   );
@@ -233,8 +233,30 @@ export const BakingQueued: Story = {
       canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
     await expect(
-      canvas.getByText(/Hit Follow to get notified when it's done\./)
+      canvas.getByText(/Hit Follow to get notified when it's ready\./)
     ).toBeInTheDocument();
+  },
+};
+
+/** The hint answers the button: gone once followed, back after Unfollow. */
+export const FollowTogglesHint: Story = {
+  args: {
+    ...BakingQueued.args,
+    notify: <NotifyWhenReadyButton onSave={fn()} onUnsave={fn()} />,
+  },
+  beforeEach: BakingQueued.beforeEach,
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByText("Waiting in line")).toBeInTheDocument();
+    await expect(canvas.getByText(/Hit Follow/)).toBeInTheDocument();
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Follow dataset by email" })
+    );
+    await expect(await canvas.findByRole("status")).toBeInTheDocument();
+    await expect(canvas.queryByText(/Hit Follow/)).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Unfollow" }));
+    await expect(await canvas.findByText(/Hit Follow/)).toBeInTheDocument();
   },
 };
 
@@ -459,7 +481,9 @@ export const FailedNotReady: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("Bake failed.")).toBeInTheDocument();
     await expect(
-      canvas.getByText("Open this page later to try again.")
+      canvas.getByText(
+        "Open this page later to try again. Hit Follow to get notified when it's ready."
+      )
     ).toBeInTheDocument();
     await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
     await expect(canvas.queryByText(/^Step /)).not.toBeInTheDocument();
