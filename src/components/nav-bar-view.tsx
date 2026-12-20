@@ -1,6 +1,5 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Home } from "lucide-react";
 import HamburgerMenu from "@/components/hamburger-menu";
 import NavSearch from "@/components/nav-search";
 
@@ -21,11 +20,10 @@ export function NavBarView({ isLoggedIn }: { isLoggedIn: boolean }) {
             className="flex items-center text-lg md:text-xl font-bold text-gray-900 transition-colors hover:text-gray-700"
             aria-label={t("brandName")}
           >
-            {/* Mobile: Home icon button */}
-            <div className="md:hidden p-3 rounded text-gray-600 hover:text-gray-900 hover:bg-olive-100 focus:outline-none focus:ring-2 focus:ring-olive-500 focus:ring-offset-2">
-              <Home size={28} />
-            </div>
-            {/* Desktop: Brand name */}
+            <span className="p-2.5 md:p-0 md:me-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static SVG, next/image adds nothing */}
+              <img src="/icon.svg" alt="" width={32} height={32} />
+            </span>
             <span className="hidden md:inline">{t("brandName")}</span>
           </Link>
 
