@@ -19,6 +19,8 @@ import { createLogger } from "@/lib/logger";
 
 const logger = createLogger("dataset-operations");
 
+type DatasetVisit = "signedIn" | "signedOut";
+
 export type DatasetCreationResult = {
   dataset: NonNullable<Awaited<ReturnType<typeof getDatasetWithDetails>>>;
   wasCreated: boolean;
@@ -28,7 +30,7 @@ export async function getOrCreateDataset(
   areaId: number,
   templateIdentifier: string,
   locale: string,
-  { signedIn }: { signedIn: boolean }
+  { visit }: { visit: DatasetVisit }
 ): Promise<DatasetCreationResult> {
   const template = await resolveTemplate(templateIdentifier);
   if (!template) {
@@ -46,12 +48,12 @@ export async function getOrCreateDataset(
   let dataset = await getDatasetWithDetails(areaId, template.id, locale);
 
   if (dataset) {
-    if (signedIn) void refreshAreaInfoIfStale(dataset.area);
+    if (visit === "signedIn") void refreshAreaInfoIfStale(dataset.area);
     return { dataset, wasCreated: false };
   }
 
-  // Signed-out visits never create; checked here since the page's existence check can race a deletion
-  if (!signedIn) {
+  // A signed-out page view never creates; the page's existence check can race a deletion
+  if (visit === "signedOut") {
     throw new Error(`Dataset not found: ${templateIdentifier}`);
   }
 
@@ -235,6 +237,7 @@ async function createDatasetWithArea(
         select: REFRESHABLE_AREA_SELECT,
       });
     } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Area not found:")) throw error;
       logger.error("Failed to fetch area data", { areaId, error });
       throw new Error(`Failed to fetch area data: ${areaId}`);
     }
