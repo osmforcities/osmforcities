@@ -1,7 +1,7 @@
 import { test, expect } from "./test-setup";
 import { PrismaClient } from "@prisma/client";
 
-// No spec stores this Area, so its Dataset page asks signed-out visitors to sign in
+// Deleted first so its Dataset page asks signed-out visitors to sign in
 const AREA_ID = 54321;
 const DATASET_PATH = `/pt-BR/area/${AREA_ID}/dataset/bicycle-parking`;
 
