@@ -16,6 +16,7 @@ export const ANALYTICS_EVENTS = {
   DATASET_UNFEATURED: "dataset_unfeatured",
   ANON_DATASET_CREATE: "anon_dataset_create",
   ANON_CREATE_CAPPED: "anon_create_capped",
+  ANON_CREATE_UNVERIFIED: "anon_create_unverified",
 
   // User events
   SIGN_UP: "sign_up",

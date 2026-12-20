@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { loadEnvConfig } from "@next/env";
 import { SECOND_MS, MINUTE_MS } from "./src/lib/time";
+import { HUMAN_CHECK_PASSES_SECRET_KEY, HUMAN_CHECK_PASSES_SITE_KEY } from "./tests/utils/human-check";
 
 // Same .env.test the servers load, so specs read secrets instead of copying them
 loadEnvConfig(process.cwd());
@@ -94,6 +95,8 @@ export default defineConfig({
         PUBLIC_DATASETS: "true",
         // public-datasets.spec ages every other row, then uses this one creation up
         ANON_DATASET_CREATE_PER_HOUR: "1",
+        TURNSTILE_SITE_KEY: HUMAN_CHECK_PASSES_SITE_KEY,
+        TURNSTILE_SECRET_KEY: HUMAN_CHECK_PASSES_SECRET_KEY,
         // next dev runs as development whatever NODE_ENV says, so sendEmail's
         // test no-op never applies: without this a map-ready mail throws
         EMAIL_DISABLE: "true",

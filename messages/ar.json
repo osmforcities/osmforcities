@@ -732,6 +732,7 @@
       "postmark": "يرسل <link>Postmark</link> روابط تسجيل الدخول والتقارير ورسائل جاهزية الخرائط، لذا يتلقى عنوان بريدك الإلكتروني.",
       "google": "تتلقى <link>Google Forms</link> ما ترسله عبر نموذج التواصل.",
       "openfreemap": "يوفّر <link>OpenFreeMap</link> الخريطة الأساسية. يحمّلها متصفحك مباشرة، لذا يرى OpenFreeMap عنوان IP الخاص بك.",
+      "turnstile": "يتحقق <link>Cloudflare Turnstile</link> من أنك إنسان قبل إنشاء خريطة لم ينشئها أحد بعد وأنت غير مسجّل الدخول. يحمّله متصفحك مباشرة، في تلك الصفحة فقط، لذا ترى Cloudflare عنوان IP الخاص بك وتفاصيل عن متصفحك.",
       "nominatim": "تجيب خدمة <link>Nominatim</link>، التي تديرها مؤسسة OpenStreetMap، على البحث عن الأماكن. يرسل OSM for Cities إليها ما تكتبه من خادمه الخاص، دون عنوان IP الخاص بك.",
       "wikimedia": "يوفّر <link>Wikimedia Commons</link> الأعلام في صفحات المناطق. يحمّلها متصفحك مباشرة، لذا ترى Wikimedia عنوان IP الخاص بك."
     },

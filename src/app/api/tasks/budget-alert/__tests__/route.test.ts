@@ -52,6 +52,8 @@ describe("/api/tasks/budget-alert", () => {
     vi.unstubAllEnvs();
     vi.stubEnv("CRON_ROUTE_SECRET", "test-secret");
     vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "2");
+    vi.stubEnv("TURNSTILE_SITE_KEY", "site-key");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret-key");
     mockUsers.mockResolvedValue(admins as never);
   });
 
@@ -111,4 +113,14 @@ describe("/api/tasks/budget-alert", () => {
       expect(mockSendEmail).not.toHaveBeenCalled();
     }
   );
+
+  it("sends no email without the human check keys, since signed-out visitors create nothing", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", undefined);
+    mockDatasets.mockResolvedValue(createdInHours(24, 5) as never);
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(200);
+    expect(mockSendEmail).not.toHaveBeenCalled();
+  });
 });

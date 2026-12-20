@@ -81,7 +81,11 @@ vi.mock("@/lib/area-refresh", async (importOriginal) => {
   };
 });
 
-import { CreationBudgetUsedUpError, getOrCreateDataset } from "@/lib/dataset-operations";
+import {
+  CreationBudgetUsedUpError,
+  HumanCheckFailedError,
+  getOrCreateDataset,
+} from "@/lib/dataset-operations";
 import { HOUR_MS } from "@/lib/time";
 import { refreshAreaInfoIfStale } from "@/lib/area-refresh";
 import { pulledGeojsonPath, tilerEnabled } from "@/lib/tiler/client";
@@ -368,13 +372,35 @@ describe("getOrCreateDataset — creation", () => {
 });
 
 describe("getOrCreateDataset — signed-out creation", () => {
-  const SIGNED_OUT_CREATE = { visit: "signedOutCreate" } as const;
+  const passesHumanCheck = vi.fn<() => Promise<boolean>>();
+  const SIGNED_OUT_CREATE = { visit: "signedOutCreate", passesHumanCheck } as const;
   const mockCount = vi.mocked(prisma.dataset.count);
 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "3");
+    vi.stubEnv("TURNSTILE_SITE_KEY", "site-key");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret-key");
     vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
+    passesHumanCheck.mockResolvedValue(true);
+  });
+
+  it("refuses a failed human check without creating", async () => {
+    mockCount.mockResolvedValueOnce(0);
+    passesHumanCheck.mockResolvedValueOnce(false);
+
+    await expect(
+      getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE)
+    ).rejects.toThrow(HumanCheckFailedError);
+
+    expect(prisma.area.findUnique).not.toHaveBeenCalled();
+    expect(prisma.dataset.create).not.toHaveBeenCalled();
+    expect(trackEventAfterRequest).toHaveBeenCalledTimes(1);
+    expect(trackEventAfterRequest).toHaveBeenCalledWith(
+      ANALYTICS_EVENTS.ANON_CREATE_UNVERIFIED,
+      "/datasets/create/unverified",
+      visitorHeaders
+    );
   });
 
   afterEach(() => {
@@ -444,7 +470,7 @@ describe("getOrCreateDataset — signed-out creation", () => {
     ["zero", "0"],
     ["unset", undefined],
     ["not a number", "many"],
-  ])("refuses with a budget that is %s", async (_, budget) => {
+  ])("refuses with a budget that is %s, without a human check", async (_, budget) => {
     vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", budget);
     mockCount.mockResolvedValueOnce(0);
 
@@ -453,7 +479,21 @@ describe("getOrCreateDataset — signed-out creation", () => {
     ).rejects.toThrow(CreationBudgetUsedUpError);
 
     expect(prisma.dataset.create).not.toHaveBeenCalled();
+    expect(passesHumanCheck).not.toHaveBeenCalled();
   });
+
+  it.each([["TURNSTILE_SITE_KEY"], ["TURNSTILE_SECRET_KEY"]])(
+    "refuses like a zero budget without %s",
+    async (key) => {
+      vi.stubEnv(key, undefined);
+
+      await expect(
+        getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE)
+      ).rejects.toThrow(CreationBudgetUsedUpError);
+
+      expect(passesHumanCheck).not.toHaveBeenCalled();
+    }
+  );
 
   it("returns an existing Dataset without counting the budget or sending a creation event", async () => {
     vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "0");
@@ -468,6 +508,7 @@ describe("getOrCreateDataset — signed-out creation", () => {
     );
     expect(trackEventAfterRequest).not.toHaveBeenCalled();
     expect(mockRefreshAreaInfoIfStale).not.toHaveBeenCalled();
+    expect(passesHumanCheck).not.toHaveBeenCalled();
   });
 
   it("returns the Dataset a concurrent visit created, with no creation event", async () => {

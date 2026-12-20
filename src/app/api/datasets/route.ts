@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
-import { CreationBudgetUsedUpError, getOrCreateDataset } from "@/lib/dataset-operations";
+import {
+  CreationBudgetUsedUpError,
+  HumanCheckFailedError,
+  getOrCreateDataset,
+} from "@/lib/dataset-operations";
+import { passesHumanCheck } from "@/lib/human-check";
 import { publicDatasetsEnabled } from "@/lib/public-datasets";
 import { isValidTemplateIdentifier } from "@/lib/template-resolver";
 import { routing } from "@/i18n/routing";
@@ -12,6 +17,7 @@ const logger = createLogger("api/datasets");
 const CreateDatasetSchema = z.object({
   areaId: z.number().int().positive(),
   templateId: z.string().refine(isValidTemplateIdentifier),
+  token: z.string().max(2048).optional(),
 });
 
 const NOT_FOUND_PREFIXES = [
@@ -28,7 +34,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
-  const { areaId, templateId } = parsed.data;
+  const { areaId, templateId, token } = parsed.data;
 
   const signedIn = !!(await auth())?.user;
   if (!signedIn && !publicDatasetsEnabled()) {
@@ -40,10 +46,15 @@ export async function POST(request: NextRequest) {
       areaId,
       templateId,
       routing.defaultLocale,
-      { visit: signedIn ? "signedIn" : "signedOutCreate" }
+      signedIn
+        ? { visit: "signedIn" }
+        : { visit: "signedOutCreate", passesHumanCheck: () => passesHumanCheck(token) }
     );
     return NextResponse.json({ id: dataset.id });
   } catch (error) {
+    if (error instanceof HumanCheckFailedError) {
+      return NextResponse.json({ error: "human_check_failed" }, { status: 403 });
+    }
     if (error instanceof CreationBudgetUsedUpError) {
       return NextResponse.json({ error: "creation_budget_used_up" }, { status: 429 });
     }

@@ -38,6 +38,8 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Creation budget**: How many Datasets may be created in one hour, by anyone, before signed-out visitors can create no more (`ANON_DATASET_CREATE_PER_HOUR`). Signed-in visitors are never refused. The analytics event `anon_create_capped` keeps its name. _Avoid:_ cap, quota, rate limit.
 
+**Human check**: The Cloudflare Turnstile check a signed-out visitor's browser passes before a Dataset is created for them (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`). An existing Dataset needs none. The analytics event `anon_create_unverified` records a refusal. _Avoid:_ captcha, bot check.
+
 **Over-cap dataset**: A Dataset above the cap. The app stores none of its features; map and stats come from the archive. _Avoid:_ large, heavy, big, metro (metro describes an Area, not a Dataset).
 
 **Tiles-only lane**: The path every Dataset takes: creation counts, then bakes, and every refresh bakes. The app never fetches the features itself. _Avoid:_ async lane, slow lane, large-dataset path.

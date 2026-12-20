@@ -16,6 +16,32 @@ const stubFetch = (answer: () => Promise<Response>) => {
   };
 };
 
+type HumanCheckOutcome = "passes" | "fails";
+
+const stubTurnstile = (outcome: HumanCheckOutcome) => {
+  window.turnstile = {
+    render: (_container, options) => {
+      queueMicrotask(() =>
+        outcome === "passes" ? options.callback("token-1") : options["error-callback"]()
+      );
+      return "widget-1";
+    },
+    remove: () => {},
+  };
+  return () => {
+    delete window.turnstile;
+  };
+};
+
+const stubCreate = (outcome: HumanCheckOutcome, answer: () => Promise<Response>) => {
+  const restoreTurnstile = stubTurnstile(outcome);
+  const restoreFetch = stubFetch(answer);
+  return () => {
+    restoreTurnstile();
+    restoreFetch();
+  };
+};
+
 const meta = {
   title: "Dataset/SignedOutDatasetCreate",
   component: SignedOutDatasetCreate,
@@ -23,6 +49,7 @@ const meta = {
   args: {
     areaId: 111968,
     templateId: "fire-hydrants",
+    humanCheckSiteKey: "site-key",
     waitPage: <div data-testid="dataset-counting-page" />,
     signInPage: <div data-testid="dataset-sign-in-page" />,
   },
@@ -32,12 +59,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Created: Story = {
-  beforeEach: () => stubFetch(async () => Response.json({ id: "ds-1" })),
+  beforeEach: () => stubCreate("passes", async () => Response.json({ id: "ds-1" })),
   play: async ({ canvas }) => {
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0]).toEqual({
       url: "/api/datasets",
-      body: { areaId: 111968, templateId: "fire-hydrants" },
+      body: { areaId: 111968, templateId: "fire-hydrants", token: "token-1" },
     });
     await expect(canvas.getByTestId("dataset-counting-page")).toBeInTheDocument();
     expect(canvas.queryByTestId("dataset-sign-in-page")).toBeNull();
@@ -46,7 +73,9 @@ export const Created: Story = {
 
 export const CreationBudgetUsedUp: Story = {
   beforeEach: () =>
-    stubFetch(async () => Response.json({ error: "creation_budget_used_up" }, { status: 429 })),
+    stubCreate("passes", async () =>
+      Response.json({ error: "creation_budget_used_up" }, { status: 429 })
+    ),
   play: async ({ canvas }) => {
     await expect(await canvas.findByTestId("dataset-sign-in-page")).toBeInTheDocument();
     expect(canvas.queryByTestId("dataset-counting-page")).toBeNull();
@@ -55,9 +84,50 @@ export const CreationBudgetUsedUp: Story = {
 
 export const RequestFailed: Story = {
   beforeEach: () =>
-    stubFetch(async () => {
+    stubCreate("passes", async () => {
       throw new TypeError("Failed to fetch");
     }),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByTestId("dataset-sign-in-page")).toBeInTheDocument();
+  },
+};
+
+const trackedEvents: unknown[] = [];
+
+export const HumanCheckFailed: Story = {
+  beforeEach: () => {
+    trackedEvents.length = 0;
+    window.umami = {
+      track: (eventOrFn) => {
+        trackedEvents.push(typeof eventOrFn === "function" ? eventOrFn({}) : eventOrFn);
+      },
+    };
+    const restore = stubCreate("fails", async () => Response.json({ id: "ds-1" }));
+    return () => {
+      restore();
+      delete window.umami;
+    };
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByTestId("dataset-sign-in-page")).toBeInTheDocument();
+    expect(requests).toEqual([]);
+    await waitFor(() =>
+      expect(trackedEvents).toEqual([
+        {
+          name: "anon_create_unverified",
+          url: "/datasets/create/unverified",
+          data: { inBrowser: true },
+        },
+      ])
+    );
+  },
+};
+
+export const HumanCheckRefusedByServer: Story = {
+  beforeEach: () =>
+    stubCreate("passes", async () =>
+      Response.json({ error: "human_check_failed" }, { status: 403 })
+    ),
   play: async ({ canvas }) => {
     await expect(await canvas.findByTestId("dataset-sign-in-page")).toBeInTheDocument();
   },
