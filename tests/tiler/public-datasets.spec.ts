@@ -81,6 +81,12 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     expect(html).toMatch(/<noscript>[\s\S]*Sign in to see the map[\s\S]*<\/noscript>/);
     expect(await prisma.dataset.count({ where })).toBe(0);
 
+    const createRequests: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST" && request.url().endsWith("/api/datasets")) {
+        createRequests.push(request.url());
+      }
+    });
     await page.goto(`/en/area/${AMSTERDAM}/dataset/${MISSING_TEMPLATE_ID}`);
     await page.evaluate(() => Object.assign(window, { notReloaded: true }));
     await expect(countingWaitPage(page)).toBeVisible();
@@ -102,6 +108,7 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     await expect(page.locator(DATASET_VIEW)).toBeVisible();
     expect(await page.evaluate(() => "notReloaded" in window)).toBe(true);
     await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
+    expect(createRequests).toHaveLength(1);
   });
 
   test("with a failing human check, a dataset that does not exist shows the sign-in page and is not created", async ({

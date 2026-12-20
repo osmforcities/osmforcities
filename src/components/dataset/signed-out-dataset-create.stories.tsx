@@ -1,3 +1,4 @@
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, waitFor } from "storybook/test";
 import { SignedOutDatasetCreate } from "./signed-out-dataset-create";
@@ -16,17 +17,25 @@ const stubFetch = (answer: () => Promise<Response>) => {
   };
 };
 
-type HumanCheckOutcome = "passes" | "fails";
+type HumanCheckOutcome = "passes" | "fails" | "pending";
+
+const pendingWidget: { answer?: (token: string) => void; removed: string[] } = { removed: [] };
 
 const stubTurnstile = (outcome: HumanCheckOutcome) => {
+  pendingWidget.answer = undefined;
+  pendingWidget.removed = [];
   window.turnstile = {
     render: (_container, options) => {
-      queueMicrotask(() =>
-        outcome === "passes" ? options.callback("token-1") : options["error-callback"]()
-      );
+      if (outcome === "pending") pendingWidget.answer = options.callback;
+      else
+        queueMicrotask(() =>
+          outcome === "passes" ? options.callback("token-1") : options["error-callback"]()
+        );
       return "widget-1";
     },
-    remove: () => {},
+    remove: (widgetId) => {
+      pendingWidget.removed.push(widgetId);
+    },
   };
   return () => {
     delete window.turnstile;
@@ -68,6 +77,33 @@ export const Created: Story = {
     });
     await expect(canvas.getByTestId("dataset-counting-page")).toBeInTheDocument();
     expect(canvas.queryByTestId("dataset-sign-in-page")).toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(requests).toHaveLength(1);
+  },
+};
+
+function LeavableCreate(props: ComponentProps<typeof SignedOutDatasetCreate>) {
+  const [left, setLeft] = useState(false);
+  if (left) return <p>{"Another page"}</p>;
+  return (
+    <>
+      <button onClick={() => setLeft(true)}>{"Leave"}</button>
+      <SignedOutDatasetCreate {...props} />
+    </>
+  );
+}
+
+export const LeftBeforeHumanCheckAnswers: Story = {
+  beforeEach: () => stubCreate("pending", async () => Response.json({ id: "ds-1" })),
+  render: (args) => <LeavableCreate {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    await waitFor(() => expect(pendingWidget.answer).toBeDefined());
+    await userEvent.click(canvas.getByRole("button", { name: "Leave" }));
+    await expect(canvas.getByText("Another page")).toBeInTheDocument();
+    expect(pendingWidget.removed).toEqual(["widget-1"]);
+    pendingWidget.answer!("token-1");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(requests).toEqual([]);
   },
 };
 

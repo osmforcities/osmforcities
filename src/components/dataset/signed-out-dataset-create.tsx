@@ -27,17 +27,23 @@ declare global {
   }
 }
 
+let turnstileLoad: Promise<Turnstile> | undefined;
+
 // Proxying or caching the script breaks it: https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/
 function loadTurnstile(): Promise<Turnstile> {
   if (window.turnstile) return Promise.resolve(window.turnstile);
-  return new Promise((resolve, reject) => {
+  turnstileLoad ??= new Promise<Turnstile>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = TURNSTILE_SCRIPT_URL;
     script.async = true;
     script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject());
     script.onerror = reject;
     document.head.append(script);
+  }).catch((error) => {
+    turnstileLoad = undefined;
+    throw error;
   });
+  return turnstileLoad;
 }
 
 type SignedOutDatasetCreateProps = {
@@ -58,12 +64,15 @@ export function SignedOutDatasetCreate({
 }: SignedOutDatasetCreateProps) {
   const router = useRouter();
   const [refusal, setRefusal] = useState<"humanCheck" | "request" | null>(null);
-  const sent = useRef(false);
   const humanCheckContainer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (sent.current) return;
-    sent.current = true;
+    let cancelled = false;
+    let removeWidget: (() => void) | undefined;
+
+    const refuse = (reason: "humanCheck" | "request") => {
+      if (!cancelled) setRefusal(reason);
+    };
 
     const create = (token: string) =>
       fetch("/api/datasets", {
@@ -72,29 +81,40 @@ export function SignedOutDatasetCreate({
         body: JSON.stringify({ areaId, templateId, token }),
       })
         .then((response) => {
+          if (cancelled) return;
           if (response.ok) router.refresh();
-          else setRefusal("request");
+          else refuse("request");
         })
-        .catch(() => setRefusal("request"));
+        .catch(() => refuse("request"));
 
     loadTurnstile()
       .then((turnstile) => {
+        if (cancelled) return;
         const widgetId = turnstile.render(humanCheckContainer.current!, {
           sitekey: humanCheckSiteKey,
           appearance: "interaction-only",
           callback: (token) => {
-            turnstile.remove(widgetId);
-            void create(token);
+            removeWidget?.();
+            if (!cancelled) void create(token);
           },
           "error-callback": failHumanCheck,
           "timeout-callback": failHumanCheck,
         });
-        function failHumanCheck() {
+        removeWidget = () => {
+          removeWidget = undefined;
           turnstile.remove(widgetId);
-          setRefusal("humanCheck");
+        };
+        function failHumanCheck() {
+          removeWidget?.();
+          refuse("humanCheck");
         }
       })
-      .catch(() => setRefusal("humanCheck"));
+      .catch(() => refuse("humanCheck"));
+
+    return () => {
+      cancelled = true;
+      removeWidget?.();
+    };
   }, [areaId, templateId, humanCheckSiteKey, router]);
 
   if (refusal === "humanCheck") {
