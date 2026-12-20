@@ -1,7 +1,12 @@
 import { datasetScreen, type ScreenRow } from "@/lib/dataset-screen";
 
-function publicDatasetsEnabled(): boolean {
+export function publicDatasetsEnabled(): boolean {
   return process.env.PUBLIC_DATASETS === "true";
+}
+
+export function signedOutCreatesPerHour(): number {
+  const budget = Number.parseInt(process.env.ANON_DATASET_CREATE_PER_HOUR ?? "", 10);
+  return Number.isNaN(budget) || budget < 0 ? 0 : budget;
 }
 
 export function showsDatasetSignedOut(existing: { isFeatured: boolean } | null): boolean {
