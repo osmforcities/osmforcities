@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { emailButton, emailParagraph, renderEmail } from "../email-layout";
+import { emailButton, emailListItem, emailParagraph, renderEmail } from "../email-layout";
 
 const url = "https://osmforcities.org/en/area/1/dataset/schools";
 
@@ -58,5 +58,42 @@ describe("renderEmail", () => {
 
     expect(html).toContain("Only in HTML.");
     expect(text).not.toContain("Only in HTML.");
+  });
+});
+
+describe("emailListItem", () => {
+  const row = (dir: "ltr" | "rtl") =>
+    emailListItem({
+      link: { url, action: "Open" },
+      iconUrl: "https://osmforcities.org/email-icons/schools.png",
+      title: "Schools",
+      subtitle: "Amsterdam",
+      stats: [{ iconUrl: "https://osmforcities.org/email-icons/glyph-features.png", text: "1,284 features" }],
+      warning: { iconUrl: "https://osmforcities.org/email-icons/glyph-alert.png", title: "Removed", body: "Gone." },
+      dir,
+    });
+
+  it("floats text and action as aligned tables so the action wraps under the stats on narrow screens", () => {
+    expect(row("ltr")).toMatch(/<table role="presentation" align="left"[^>]*>.*Schools.*1,284 features.*<\/table><table class="html-only" role="presentation" align="right"/);
+    expect(row("ltr")).not.toContain("@media");
+  });
+
+  it("puts each gap on the end side of the tile and icons, and the start side of the action, in LTR", () => {
+    const html = row("ltr");
+    expect(html).toContain('width="40" style="padding: 0 12px 0 0;"');
+    expect(html).toContain("vertical-align: -2px; margin: 0 6px 0 0;");
+    expect(html).toContain("vertical-align: -3px; margin: 0 6px 0 0;");
+    expect(html).toContain("border-left: 4px solid");
+    expect(html).toContain("padding: 4px 0 0 12px; white-space: nowrap;");
+  });
+
+  it("mirrors every gap and alignment in RTL", () => {
+    const html = row("rtl");
+    expect(html).toContain('width="40" style="padding: 0 0 0 12px;"');
+    expect(html).toContain("vertical-align: -2px; margin: 0 0 0 6px;");
+    expect(html).toContain("vertical-align: -3px; margin: 0 0 0 6px;");
+    expect(html).toContain("border-right: 4px solid");
+    expect(html).toContain("padding: 4px 12px 0 0; white-space: nowrap;");
+    expect(html).toMatch(/<table role="presentation" align="right".*<table class="html-only" role="presentation" align="left"/);
   });
 });
