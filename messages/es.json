@@ -661,6 +661,7 @@
     }
   },
   "Email": {
+    "brandName": "OSM for Cities",
     "magicLinkSubject": "Iniciar sesión en OSM for Cities",
     "magicLinkHeading": "Tu enlace para iniciar sesión",
     "magicLinkAction": "Iniciar sesión",

@@ -652,6 +652,7 @@
     }
   },
   "Email": {
+    "brandName": "OSM for Cities",
     "magicLinkSubject": "Anmeldung bei OSM for Cities",
     "magicLinkHeading": "Dein Anmeldelink",
     "magicLinkAction": "Anmelden",
