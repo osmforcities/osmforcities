@@ -92,6 +92,12 @@ describe("createsDatasetSignedOut", () => {
     expect(createsDatasetSignedOut(null)).toBe(true);
   });
 
+  it("flag on, no tiler: a Dataset that does not exist shows the sign-in page", () => {
+    vi.stubEnv("PUBLIC_DATASETS", "true");
+    vi.stubEnv("TILER_URL", undefined);
+    expect(createsDatasetSignedOut(null)).toBe(false);
+  });
+
   it("flag on: an existing Dataset is not created again", () => {
     vi.stubEnv("PUBLIC_DATASETS", "true");
     expect(createsDatasetSignedOut(notFeatured)).toBe(false);
