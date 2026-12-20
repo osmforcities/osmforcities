@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 import { auth } from "@/auth";
-import { CreationBudgetUsedUpError, getOrCreateDataset } from "@/lib/dataset-operations";
+import {
+  CreationBudgetUsedUpError,
+  HumanCheckFailedError,
+  getOrCreateDataset,
+} from "@/lib/dataset-operations";
 import { POST } from "../route";
 
 vi.mock("@/auth", () => ({
@@ -23,18 +27,34 @@ const post = (body: unknown) =>
     })
   );
 
-const request = { areaId: 271110, templateId: "playgrounds" };
+const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const request = { areaId: 271110, templateId: "playgrounds", token: "token-1" };
+const siteverify = vi.fn<typeof fetch>();
+
+const createAfterHumanCheck = async (...args: Parameters<typeof getOrCreateDataset>) => {
+  const options = args[3];
+  if (options.visit === "signedOutCreate" && !(await options.passesHumanCheck())) {
+    throw new HumanCheckFailedError();
+  }
+  return created(true);
+};
 const created = (wasCreated: boolean) =>
   ({ dataset: { id: "ds-1" }, wasCreated }) as Awaited<ReturnType<typeof getOrCreateDataset>>;
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("PUBLIC_DATASETS", "true");
-  mockGetOrCreate.mockResolvedValue(created(true));
+  vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "5");
+  vi.stubEnv("TURNSTILE_SITE_KEY", "site-key");
+  vi.stubEnv("TURNSTILE_SECRET_KEY", "secret-key");
+  vi.stubGlobal("fetch", siteverify);
+  siteverify.mockResolvedValue(Response.json({ success: true }));
+  mockGetOrCreate.mockImplementation(createAfterHumanCheck);
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 describe("POST /api/datasets", () => {
@@ -45,7 +65,61 @@ describe("POST /api/datasets", () => {
     expect(await response.json()).toEqual({ id: "ds-1" });
     expect(mockGetOrCreate).toHaveBeenCalledWith(271110, "playgrounds", "en", {
       visit: "signedOutCreate",
+      passesHumanCheck: expect.any(Function),
     });
+    expect(siteverify).toHaveBeenCalledTimes(1);
+    const [url, init] = siteverify.mock.calls[0]!;
+    expect(url).toBe(SITEVERIFY_URL);
+    expect(Object.fromEntries(init?.body as URLSearchParams)).toEqual({
+      secret: "secret-key",
+      response: "token-1",
+    });
+  });
+
+  it("refuses a signed-out caller without a token, without asking the provider", async () => {
+    const response = await post({ areaId: 271110, templateId: "playgrounds" });
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "human_check_failed" });
+    expect(siteverify).not.toHaveBeenCalled();
+  });
+
+  it("refuses a signed-out caller whose token the provider rejects", async () => {
+    siteverify.mockResolvedValueOnce(
+      Response.json({ success: false, "error-codes": ["invalid-input-response"] })
+    );
+
+    const response = await post(request);
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "human_check_failed" });
+  });
+
+  it("refuses a signed-out caller when the provider cannot be reached", async () => {
+    siteverify.mockRejectedValueOnce(new TypeError("fetch failed"));
+
+    expect((await post(request)).status).toBe(403);
+  });
+
+  it.each([["TURNSTILE_SITE_KEY"], ["TURNSTILE_SECRET_KEY"]])(
+    "refuses a signed-out caller without %s configured, without asking the provider",
+    async (key) => {
+      vi.stubEnv(key, undefined);
+
+      const response = await post(request);
+
+      expect(response.status).toBe(403);
+      expect(siteverify).not.toHaveBeenCalled();
+    }
+  );
+
+  it("returns an existing Dataset to a signed-out caller without a token", async () => {
+    mockGetOrCreate.mockResolvedValueOnce(created(false));
+
+    const response = await post({ areaId: 271110, templateId: "playgrounds" });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ id: "ds-1" });
   });
 
   it("refuses a signed-out caller once the budget is used up", async () => {
@@ -96,6 +170,7 @@ describe("POST /api/datasets", () => {
     ["a non-numeric Area", { ...request, areaId: "abc" }],
     ["a negative Area", { ...request, areaId: -1 }],
     ["an invalid Template id", { ...request, templateId: "../etc" }],
+    ["a token over 2048 characters", { ...request, token: "x".repeat(2049) }],
     ["no body fields", {}],
   ])("rejects %s", async (_, body) => {
     const response = await post(body);

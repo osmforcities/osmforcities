@@ -27,7 +27,16 @@ export class CreationBudgetUsedUpError extends Error {
   }
 }
 
-type DatasetVisit = "signedIn" | "signedOut" | "signedOutCreate";
+export class HumanCheckFailedError extends Error {
+  constructor() {
+    super("The human check refused a signed-out creation");
+  }
+}
+
+type DatasetVisitOptions =
+  | { visit: "signedIn" }
+  | { visit: "signedOut" }
+  | { visit: "signedOutCreate"; passesHumanCheck: () => Promise<boolean> };
 
 export type DatasetCreationResult = {
   dataset: NonNullable<Awaited<ReturnType<typeof getDatasetWithDetails>>>;
@@ -38,7 +47,7 @@ export async function getOrCreateDataset(
   areaId: number,
   templateIdentifier: string,
   locale: string,
-  { visit }: { visit: DatasetVisit }
+  options: DatasetVisitOptions
 ): Promise<DatasetCreationResult> {
   const template = await resolveTemplate(templateIdentifier);
   if (!template) {
@@ -56,12 +65,12 @@ export async function getOrCreateDataset(
   let dataset = await getDatasetWithDetails(areaId, template.id, locale);
 
   if (dataset) {
-    if (visit === "signedIn") void refreshAreaInfoIfStale(dataset.area);
+    if (options.visit === "signedIn") void refreshAreaInfoIfStale(dataset.area);
     return { dataset, wasCreated: false };
   }
 
   // A signed-out page view never creates; the page's existence check can race a deletion
-  if (visit === "signedOut") {
+  if (options.visit === "signedOut") {
     throw new Error(`Dataset not found: ${templateIdentifier}`);
   }
 
@@ -69,7 +78,7 @@ export async function getOrCreateDataset(
     throw new Error("New datasets need a tiler, and none is configured.");
   }
 
-  if (visit === "signedOutCreate") {
+  if (options.visit === "signedOutCreate") {
     if (!(await creationBudgetLeft())) {
       trackEventAfterRequest(
         ANALYTICS_EVENTS.ANON_CREATE_CAPPED,
@@ -77,6 +86,14 @@ export async function getOrCreateDataset(
         await headers()
       );
       throw new CreationBudgetUsedUpError();
+    }
+    if (!(await options.passesHumanCheck())) {
+      trackEventAfterRequest(
+        ANALYTICS_EVENTS.ANON_CREATE_UNVERIFIED,
+        "/datasets/create/unverified",
+        await headers()
+      );
+      throw new HumanCheckFailedError();
     }
     const area = await prisma.area.findUnique({
       where: { id: areaId },
