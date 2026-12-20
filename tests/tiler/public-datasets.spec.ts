@@ -6,12 +6,20 @@ import {
   setupAuthenticationWithLogin,
   TestUser,
 } from "../utils/auth";
-import { AMSTERDAM, mockTilerControl, openMappedDataset } from "../utils/tiler";
-import { DAY_MS } from "../../src/lib/time";
+import {
+  AMSTERDAM,
+  countingWaitPage,
+  mockTilerControl,
+  openMappedDataset,
+} from "../utils/tiler";
+import { DAY_MS, HOUR_MS } from "../../src/lib/time";
 
 // The :3100 server runs with PUBLIC_DATASETS on; featured-datasets.spec covers it off
 const TEMPLATE_ID = "atms";
 const MISSING_TEMPLATE_ID = "playgrounds";
+const OVER_BUDGET_TEMPLATE_ID = "drinking-water";
+const BUDGET_FILLER_TEMPLATE_ID = "post-boxes";
+const UNSTORED_AREA = 9_999_901;
 const FAILED_TEMPLATE_ID = "public-toilets";
 const SIGN_IN_LINK = { name: "Sign in to see the map" };
 const DATASET_VIEW = "[data-testid='dataset-sidebar-default']";
@@ -46,17 +54,83 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
   });
 
-  test("a dataset that does not exist shows the sign-in page and is not created", async ({
+  test("a dataset that does not exist shows the wait page, then the map without a reload", async ({
     page,
   }) => {
-    await page.goto(`/en/area/${AMSTERDAM}/dataset/${MISSING_TEMPLATE_ID}`);
+    // Every earlier creation counts against the budget of one
+    const anHourAgo = new Date(Date.now() - HOUR_MS);
+    await prisma.dataset.updateMany({
+      where: { createdAt: { gte: anHourAgo } },
+      data: { createdAt: new Date(anHourAgo.getTime() - HOUR_MS) },
+    });
+    const where = { areaId: AMSTERDAM, templateId: MISSING_TEMPLATE_ID };
 
-    await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
-    expect(
-      await prisma.dataset.count({
-        where: { areaId: AMSTERDAM, templateId: MISSING_TEMPLATE_ID },
+    const html = await (
+      await page.request.get(`/en/area/${AMSTERDAM}/dataset/${MISSING_TEMPLATE_ID}`)
+    ).text();
+    expect(html).toContain('data-testid="dataset-counting-page"');
+    expect(html).toContain("Playgrounds in Amsterdam");
+    expect(html).toMatch(/<noscript>[\s\S]*Sign in to see the map[\s\S]*<\/noscript>/);
+    expect(await prisma.dataset.count({ where })).toBe(0);
+
+    await page.goto(`/en/area/${AMSTERDAM}/dataset/${MISSING_TEMPLATE_ID}`);
+    await page.evaluate(() => Object.assign(window, { notReloaded: true }));
+    await expect(countingWaitPage(page)).toBeVisible();
+
+    let jobId: string | null = null;
+    await expect
+      .poll(async () => {
+        const row = await prisma.dataset.findFirst({
+          where: { ...where, tilesState: "pending" },
+          select: { tilesJobId: true },
+        });
+        jobId = row?.tilesJobId ?? null;
+        return jobId;
       })
-    ).toBe(0);
+      .toBeTruthy();
+    expect((await mockTilerControl(page, { jobId, state: "done" })).ok()).toBe(true);
+
+    await expect(page.locator(DATASET_VIEW)).toBeVisible();
+    expect(await page.evaluate(() => "notReloaded" in window)).toBe(true);
+    await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
+  });
+
+  test("a dataset in an Area that is not stored shows the Area sign-in page and sends no create request", async ({
+    page,
+  }) => {
+    const createRequests: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST" && request.url().endsWith("/api/datasets")) {
+        createRequests.push(request.url());
+      }
+    });
+
+    await page.goto(`/en/area/${UNSTORED_AREA}/dataset/${MISSING_TEMPLATE_ID}`);
+
+    await expect(page.getByRole("heading", { name: "Sign in to see this area" })).toBeVisible();
+    expect(createRequests).toEqual([]);
+    expect(await prisma.dataset.count({ where: { areaId: UNSTORED_AREA } })).toBe(0);
+  });
+
+  test("with the creation budget used up, a dataset that does not exist shows the sign-in page and is not created", async ({
+    page,
+  }) => {
+    const filler = await prisma.dataset.create({
+      data: { areaId: AMSTERDAM, templateId: BUDGET_FILLER_TEMPLATE_ID, cityName: "Amsterdam" },
+    });
+
+    try {
+      await page.goto(`/en/area/${AMSTERDAM}/dataset/${OVER_BUDGET_TEMPLATE_ID}`);
+
+      await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
+      expect(
+        await prisma.dataset.count({
+          where: { areaId: AMSTERDAM, templateId: OVER_BUDGET_TEMPLATE_ID },
+        })
+      ).toBe(0);
+    } finally {
+      await prisma.dataset.delete({ where: { id: filler.id } });
+    }
   });
 
   test("a dataset whose bake failed shows its failed screen and starts no new bake", async ({

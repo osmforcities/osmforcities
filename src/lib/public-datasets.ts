@@ -1,4 +1,5 @@
 import { datasetScreen, type ScreenRow } from "@/lib/dataset-screen";
+import { tilerEnabled } from "@/lib/tiler/client";
 
 export function publicDatasetsEnabled(): boolean {
   return process.env.PUBLIC_DATASETS === "true";
@@ -12,6 +13,10 @@ export function signedOutCreatesPerHour(): number {
 export function showsDatasetSignedOut(existing: { isFeatured: boolean } | null): boolean {
   if (!existing) return false;
   return existing.isFeatured || publicDatasetsEnabled();
+}
+
+export function createsDatasetSignedOut(existing: { isFeatured: boolean } | null): boolean {
+  return existing === null && publicDatasetsEnabled() && tilerEnabled() && signedOutCreatesPerHour() > 0;
 }
 
 export function isNoIndexDataset(existing: ScreenRow | null): boolean {
