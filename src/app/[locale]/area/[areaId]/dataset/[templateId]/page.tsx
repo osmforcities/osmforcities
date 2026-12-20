@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { DEFAULT_SEO, getLocalizedMetadata } from "@/lib/metadata";
-import { Suspense, cache, type ComponentProps } from "react";
+import { Suspense, cache, type ComponentProps, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
 import { getTranslations, getLocale } from "next-intl/server";
@@ -19,7 +19,11 @@ import {
   isWaitScreen,
   SCREEN_SELECT,
 } from "@/lib/dataset-screen";
-import { isNoIndexDataset, showsDatasetSignedOut } from "@/lib/public-datasets";
+import {
+  createsDatasetSignedOut,
+  isNoIndexDataset,
+  showsDatasetSignedOut,
+} from "@/lib/public-datasets";
 import { getOrCreateDataset } from "@/lib/dataset-operations";
 import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
@@ -47,6 +51,7 @@ import {
   DatasetTooLargeState,
 } from "@/components/ui/dataset-error-states";
 import { DatasetUpsellPage } from "@/components/dataset/dataset-upsell-page";
+import { SignedOutDatasetCreate } from "@/components/dataset/signed-out-dataset-create";
 import { getTemplateIcon } from "@/lib/category-icons";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
@@ -132,6 +137,17 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
   );
 
   const existing = await findActiveDatasetOnce(osmRelationId, template.id);
+  const countingWaitPage = (notify: ReactNode) => (
+    <DatasetWaitPage
+      mood="counting"
+      templateName={templateName}
+      areaName={areaName}
+      categoryHref={categoryHref}
+      summary={summary}
+      areaId={osmRelationId}
+      notify={notify}
+    />
+  );
 
   const view = (
     <AreaTemplateDatasetView
@@ -157,7 +173,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       return view;
     }
 
-    return (
+    const signInPage = (
       <>
         <TrackView
           event={ANALYTICS_EVENTS.DATASET_UPSELL_VIEW}
@@ -173,26 +189,29 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
         />
       </>
     );
+
+    if (createsDatasetSignedOut(existing)) {
+      return (
+        <SignedOutDatasetCreate
+          areaId={osmRelationId}
+          templateId={templateId}
+          signInPage={signInPage}
+          waitPage={countingWaitPage(<NotifyWhenReadyButton offer="ready" signedOut />)}
+        />
+      );
+    }
+
+    return signInPage;
   }
 
   const willStartCounting = !existing && tilerEnabled();
   return (
     <Suspense
       fallback={
-        willStartCounting ? (
-          <DatasetWaitPage
-            mood="counting"
-            templateName={templateName}
-            areaName={areaName}
-            categoryHref={categoryHref}
-            summary={summary}
-            areaId={osmRelationId}
-            // Disabled, it keeps the screen from shifting when the real one arrives
-            notify={<NotifyWhenReadyButton offer="ready" disabled />}
-          />
-        ) : (
-          fallbackPage
-        )
+        willStartCounting
+          ? // Disabled, it keeps the screen from shifting when the real one arrives
+            countingWaitPage(<NotifyWhenReadyButton offer="ready" disabled />)
+          : fallbackPage
       }
     >
       {view}
