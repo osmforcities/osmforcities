@@ -24,7 +24,7 @@ import {
   isNoIndexDataset,
   showsDatasetSignedOut,
 } from "@/lib/public-datasets";
-import { getOrCreateDataset } from "@/lib/dataset-operations";
+import { NotFoundError, getOrCreateDataset } from "@/lib/dataset-operations";
 import { humanCheckSiteKey } from "@/lib/human-check";
 import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
@@ -405,28 +405,18 @@ async function AreaTemplateDatasetView({
       </div>
     );
   } catch (error) {
-    if (error instanceof Error) {
-      if (error.message.startsWith("Template not found:")) {
-        return <TemplateNotFoundError templateId={templateId} />;
-      }
-
-      if (error.message.startsWith("Area not found:")) {
+    if (error instanceof NotFoundError) {
+      if (error.missing === "area") {
         return <AreaNotFoundError areaId={areaId.toString()} />;
       }
-
       // Signed-out view raced a dataset deactivation
-      if (error.message.startsWith("Dataset not found:")) {
+      if (error.missing === "dataset") {
         notFound();
       }
+      return <TemplateNotFoundError templateId={templateId} />;
+    }
 
-      if (error.message.includes("Template is not active:")) {
-        return <TemplateNotFoundError templateId={templateId} />;
-      }
-
-      if (error.message.includes("Template is deprecated:")) {
-        return <TemplateNotFoundError templateId={templateId} />;
-      }
-
+    if (error instanceof Error) {
       return (
         <DatasetCreationError
           areaName={undefined}

@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import {
   CreationBudgetUsedUpError,
   HumanCheckFailedError,
+  NotFoundError,
   getOrCreateDataset,
 } from "@/lib/dataset-operations";
 import { passesHumanCheck } from "@/lib/human-check";
@@ -19,13 +20,6 @@ const CreateDatasetSchema = z.object({
   templateId: z.string().refine(isValidTemplateIdentifier),
   token: z.string().max(2048).optional(),
 });
-
-const NOT_FOUND_PREFIXES = [
-  "Template not found:",
-  "Template is not active:",
-  "Template is deprecated:",
-  "Area not found:",
-];
 
 export async function POST(request: NextRequest) {
   const parsed = CreateDatasetSchema.safeParse(
@@ -58,8 +52,7 @@ export async function POST(request: NextRequest) {
     if (error instanceof CreationBudgetUsedUpError) {
       return NextResponse.json({ error: "creation_budget_used_up" }, { status: 429 });
     }
-    const message = error instanceof Error ? error.message : "";
-    if (NOT_FOUND_PREFIXES.some((prefix) => message.startsWith(prefix))) {
+    if (error instanceof NotFoundError) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     logger.error("Dataset creation failed", { areaId, templateId, error });

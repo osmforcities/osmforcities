@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import {
   CreationBudgetUsedUpError,
   HumanCheckFailedError,
+  NotFoundError,
   getOrCreateDataset,
 } from "@/lib/dataset-operations";
 import { POST } from "../route";
@@ -180,12 +181,10 @@ describe("POST /api/datasets", () => {
   });
 
   it.each([
-    ["Template not found: playgrounds"],
-    ["Template is not active: playgrounds"],
-    ["Template is deprecated: playgrounds"],
-    ["Area not found: 271110"],
-  ])("answers 404 on %s", async (message) => {
-    mockGetOrCreate.mockRejectedValueOnce(new Error(message));
+    ["template", "Template is deprecated: playgrounds"],
+    ["area", "Area not found: 271110"],
+  ] as const)("answers 404 on a missing %s", async (missing, message) => {
+    mockGetOrCreate.mockRejectedValueOnce(new NotFoundError(missing, message));
 
     expect((await post(request)).status).toBe(404);
   });

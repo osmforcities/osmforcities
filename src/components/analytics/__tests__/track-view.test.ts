@@ -31,7 +31,12 @@ describe("startTrackViewEvent", () => {
 
     startTrackViewEvent("my_event", {}, onFired);
 
-    expect(track).toHaveBeenCalledWith("my_event");
+    const arg = track.mock.calls[0][0] as Exclude<TrackArg, string>;
+    expect(arg({ hostname: "h", url: "/page" })).toEqual({
+      hostname: "h",
+      url: "/page",
+      name: "my_event",
+    });
     expect(onFired).toHaveBeenCalledTimes(1);
   });
 
@@ -78,7 +83,7 @@ describe("startTrackViewEvent", () => {
     stubWindow({ track });
     vi.advanceTimersByTime(RETRY_INTERVAL_MS);
 
-    expect(track).toHaveBeenCalledWith("my_event");
+    expect(track).toHaveBeenCalledTimes(1);
     expect(onFired).toHaveBeenCalledTimes(1);
   });
 
