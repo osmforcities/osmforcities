@@ -374,6 +374,8 @@ describe("getOrCreateDataset — signed-out creation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "3");
+    vi.stubEnv("TURNSTILE_SITE_KEY", "site-key");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret-key");
     vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
   });
 
@@ -458,6 +460,19 @@ describe("getOrCreateDataset — signed-out creation", () => {
 
     expect(prisma.dataset.create).not.toHaveBeenCalled();
   });
+
+  it.each([["TURNSTILE_SITE_KEY"], ["TURNSTILE_SECRET_KEY"]])(
+    "refuses like a zero budget without %s",
+    async (key) => {
+      vi.stubEnv(key, undefined);
+
+      await expect(
+        getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE)
+      ).rejects.toThrow(CreationBudgetUsedUpError);
+
+      expect(prisma.dataset.create).not.toHaveBeenCalled();
+    }
+  );
 
   it("returns an existing Dataset without counting the budget or sending a creation event", async () => {
     vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "0");

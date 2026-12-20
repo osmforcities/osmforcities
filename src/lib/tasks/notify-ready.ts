@@ -67,6 +67,7 @@ export async function notifyDatasetReady(
           );
           const { html, text } = renderEmail({
             locale,
+            brandName: t("brandName"),
             heading: t("mapReady", {
               template: escapeHtml(names.template),
               area: escapeHtml(names.area),

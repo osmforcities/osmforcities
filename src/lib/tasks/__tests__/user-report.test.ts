@@ -92,7 +92,7 @@ describe("user-report email generation", () => {
     expect(result?.emailContent.text.replace(/\s+/g, " ")).toContain(`Schools [${datasetUrl("en")}?utm_source=email`);
     expect(result?.emailContent.text).toContain("Sao Paulo");
     expect(result?.emailContent.text).toContain(
-      "Last edit Oct 16\n1,284 features\n7 mappers"
+      "Last edit Oct 16\n1.3K features\n7 mappers"
     );
   });
 
@@ -210,7 +210,7 @@ describe("user-report email generation", () => {
     expect(result?.emailContent.subject).toBe("1 conjunto de dados mudou na última semana");
     expect(result?.emailContent.text.replace(/\s+/g, " ")).toContain(`Escolas [${datasetUrl("pt-BR")}?utm_source=email`);
     expect(result?.emailContent.text).toContain("Última edição em 16 de out.");
-    expect(result?.emailContent.text).toContain("1.284 elementos\n7 mapeadores");
+    expect(result?.emailContent.text).toContain("1,3\u00a0mil elementos\n7 mapeadores");
   });
 
   it("uses the localized area name", async () => {
@@ -302,18 +302,19 @@ describe("user-report email generation", () => {
     );
   });
 
-  it("never splits a stat across lines", async () => {
+  it("lets stats wrap so a row fits a phone screen, keeping the date whole", async () => {
     mockPrisma.user.findFirst.mockResolvedValue(mockUser);
     mockPrisma.dataset.findMany.mockResolvedValue([mockDataset]);
 
     const { html } = (await generateNextUserReport())!.emailContent;
 
-    const stats = [...html.matchAll(/<div style="white-space: nowrap;">(.*?)<\/div>/g)];
+    const stats = [...html.matchAll(/<div>(<img.*?)<\/div>/g)];
     expect(stats.map((m) => m[1].replace(/<[^>]+>/g, "").trim())).toEqual([
       "Last edit Oct 16",
-      "1,284 features",
+      "1.3K features",
       "7 mappers",
     ]);
+    expect(html).toContain('<span style="white-space: nowrap;">Oct 16</span>');
   });
 
   it("escapes OSM-sourced names in the HTML body", async () => {

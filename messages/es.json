@@ -661,6 +661,7 @@
     }
   },
   "Email": {
+    "brandName": "OSM for Cities",
     "magicLinkSubject": "Iniciar sesión en OSM for Cities",
     "magicLinkHeading": "Tu enlace para iniciar sesión",
     "magicLinkAction": "Iniciar sesión",
@@ -673,8 +674,8 @@
     "mapReady": "El mapa de {template} en {area} está listo",
     "mapReadyAction": "Abrir el mapa",
     "reportLastEdit": "Última edición el {date}",
-    "reportFeatures": "{count, plural, one {# elemento} other {# elementos}}",
-    "reportMappers": "{count, plural, one {# mapeador} other {# mapeadores}}",
+    "reportFeatures": "{count, plural, one {{count, number, ::compact-short .#} elemento} other {{count, number, ::compact-short .#} elementos}}",
+    "reportMappers": "{count, plural, one {{count, number, ::compact-short .#} mapeador} other {{count, number, ::compact-short .#} mapeadores}}",
     "reportOpen": "Abrir",
     "reportMore": "{count, plural, one {Cambió # conjunto de datos más.} other {Cambiaron # conjuntos de datos más.}}",
     "reportGoToDashboard": "Ir a tu panel",
