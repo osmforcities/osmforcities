@@ -33,6 +33,15 @@ export class HumanCheckFailedError extends Error {
   }
 }
 
+export class NotFoundError extends Error {
+  constructor(
+    readonly missing: "template" | "area" | "dataset",
+    message: string
+  ) {
+    super(message);
+  }
+}
+
 type DatasetVisitOptions =
   | { visit: "signedIn" }
   | { visit: "signedOut" }
@@ -51,15 +60,15 @@ export async function getOrCreateDataset(
 ): Promise<DatasetCreationResult> {
   const template = await resolveTemplate(templateIdentifier);
   if (!template) {
-    throw new Error(`Template not found: ${templateIdentifier}`);
+    throw new NotFoundError("template", `Template not found: ${templateIdentifier}`);
   }
 
   if (!template.isActive) {
-    throw new Error(`Template is not active: ${templateIdentifier}`);
+    throw new NotFoundError("template", `Template is not active: ${templateIdentifier}`);
   }
 
   if (template.deprecatesAt) {
-    throw new Error(`Template is deprecated: ${templateIdentifier}`);
+    throw new NotFoundError("template", `Template is deprecated: ${templateIdentifier}`);
   }
 
   let dataset = await getDatasetWithDetails(areaId, template.id, locale);
@@ -71,7 +80,7 @@ export async function getOrCreateDataset(
 
   // A signed-out page view never creates; the page's existence check can race a deletion
   if (options.visit === "signedOut") {
-    throw new Error(`Dataset not found: ${templateIdentifier}`);
+    throw new NotFoundError("dataset", `Dataset not found: ${templateIdentifier}`);
   }
 
   if (!tilerEnabled()) {
@@ -99,7 +108,7 @@ export async function getOrCreateDataset(
       where: { id: areaId },
       select: REFRESHABLE_AREA_SELECT,
     });
-    if (!area) throw new Error(`Area not found: ${areaId}`);
+    if (!area) throw new NotFoundError("area", `Area not found: ${areaId}`);
     dataset = await createCountingDataset(area, template, locale, true);
     return { dataset, wasCreated: true };
   }
@@ -251,7 +260,7 @@ async function createDatasetWithArea(
       ]);
 
       if (!osmData && !areaDetails) {
-        throw new Error(`Area not found: ${areaId}`);
+        throw new NotFoundError("area", `Area not found: ${areaId}`);
       }
 
       // City OSM relations don't carry ISO3166 tags — Nominatim is the
@@ -289,7 +298,7 @@ async function createDatasetWithArea(
         select: REFRESHABLE_AREA_SELECT,
       });
     } catch (error) {
-      if (error instanceof Error && error.message.startsWith("Area not found:")) throw error;
+      if (error instanceof NotFoundError) throw error;
       logger.error("Failed to fetch area data", { areaId, error });
       throw new Error(`Failed to fetch area data: ${areaId}`);
     }

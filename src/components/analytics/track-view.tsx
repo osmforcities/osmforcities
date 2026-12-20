@@ -31,16 +31,12 @@ export function startTrackViewEvent(
 ): () => void {
   const fire = () => {
     if (!window.umami) return false;
-    if (url || data) {
-      window.umami.track((props) => ({
-        ...props,
-        name: event,
-        ...(url && { url }),
-        ...(data && { data }),
-      }));
-    } else {
-      window.umami.track(event);
-    }
+    window.umami.track((props) => ({
+      ...props,
+      name: event,
+      ...(url && { url }),
+      ...(data && { data }),
+    }));
     return true;
   };
 
