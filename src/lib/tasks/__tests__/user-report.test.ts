@@ -302,18 +302,19 @@ describe("user-report email generation", () => {
     );
   });
 
-  it("never splits a stat across lines", async () => {
+  it("lets stats wrap so a row fits a phone screen, keeping the date whole", async () => {
     mockPrisma.user.findFirst.mockResolvedValue(mockUser);
     mockPrisma.dataset.findMany.mockResolvedValue([mockDataset]);
 
     const { html } = (await generateNextUserReport())!.emailContent;
 
-    const stats = [...html.matchAll(/<div style="white-space: nowrap;">(.*?)<\/div>/g)];
+    const stats = [...html.matchAll(/<div>(<img.*?)<\/div>/g)];
     expect(stats.map((m) => m[1].replace(/<[^>]+>/g, "").trim())).toEqual([
       "Last edit Oct 16",
       "1,284 features",
       "7 mappers",
     ]);
+    expect(html).toContain('<span style="white-space: nowrap;">Oct 16</span>');
   });
 
   it("escapes OSM-sourced names in the HTML body", async () => {

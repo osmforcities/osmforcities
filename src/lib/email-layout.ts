@@ -87,7 +87,7 @@ function emailStats(stats: EmailStat[]): string {
   return stats
     .map(
       ({ iconUrl, text }) =>
-        `<div style="white-space: nowrap;"><img src="${iconUrl}" width="14" height="14" alt="" style="vertical-align: -2px; margin: 0 6px 0 0; border: 0;">${text}</div>`
+        `<div><img src="${iconUrl}" width="14" height="14" alt="" style="vertical-align: -2px; margin: 0 6px 0 0; border: 0;">${text}</div>`
     )
     .join("");
 }

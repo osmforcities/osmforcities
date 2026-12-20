@@ -90,7 +90,7 @@ async function generateEmailContent(
       const title = escapeHtml(ds.templateName);
       const stats = [
         ...(ds.lastChanged
-          ? [{ iconUrl: emailIconUrl("glyph-calendar"), text: t("reportLastEdit", { date: formatShortDate(ds.lastChanged) }) }]
+          ? [{ iconUrl: emailIconUrl("glyph-calendar"), text: t("reportLastEdit", { date: `<span style="white-space: nowrap;">${formatShortDate(ds.lastChanged)}</span>` }) }]
           : []),
         ...(ds.features > 0
           ? [{ iconUrl: emailIconUrl("glyph-features"), text: t("reportFeatures", { count: ds.features }) }]
