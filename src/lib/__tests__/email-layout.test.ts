@@ -19,6 +19,14 @@ describe("renderEmail", () => {
     expect(html).toContain("Rodapé.");
   });
 
+  it("shows the logo and name above the card, left out of plain text", () => {
+    const { html, text } = renderEmail({ locale: "en", heading: "Heading", body: "" });
+
+    expect(html).toMatch(/<img src="[^"]+\/email-logo\.png"[^>]*alt=""/);
+    expect(html).toContain(">OSM for Cities</span>");
+    expect(text).not.toContain("OSM for Cities");
+  });
+
   it("sets dir rtl and right alignment for a right-to-left locale", () => {
     const { html } = renderEmail({ locale: "ar", heading: "عنوان", body: emailParagraph("نص.") });
 

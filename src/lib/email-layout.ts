@@ -169,11 +169,16 @@ export function renderEmail({
   // Outlook ignores the logical `start` value.
   const align = dir === "rtl" ? "right" : "left";
   const footerHtml = footer.map((line) => emailParagraph(line, { muted: true })).join("");
+  // The name sits beside the logo so the sender still shows where images are blocked.
+  const brand = `<img src="${getEmailBaseUrl()}/email-logo.png" width="32" height="32" alt="" style="display: inline-block; vertical-align: middle; border: 0;"><span style="vertical-align: middle; margin-left: 8px; color: ${COLOR.text}; font-family: ${FONT}; font-size: 18px; font-weight: 700;">OSM for Cities</span>`;
 
   const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; background-color: ${COLOR.olive50};">
   <tr>
     <td align="center" style="padding: 32px 16px 64px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; max-width: 600px;">
+        <tr>
+          <td class="${SKIP_IN_PLAIN_TEXT}" align="center" dir="ltr" style="padding: 0 0 24px;">${brand}</td>
+        </tr>
         <tr>
           <td lang="${locale}" dir="${dir}" style="padding: 32px; background-color: ${COLOR.white}; border-radius: 8px; font-family: ${FONT}; text-align: ${align};">
             <h1 style="margin: 0 0 24px; color: ${COLOR.text}; font-size: 22px; line-height: 130%;">${heading}</h1>
