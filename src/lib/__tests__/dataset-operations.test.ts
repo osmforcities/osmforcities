@@ -393,15 +393,19 @@ describe("getOrCreateDataset — signed-out creation", () => {
 
   it("counts every Dataset created in the last hour", async () => {
     mockCount.mockResolvedValueOnce(0);
-    const before = Date.now();
+    const now = new Date("2026-06-01T12:00:00Z");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
 
-    await getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE);
+    try {
+      await getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE);
+    } finally {
+      vi.useRealTimers();
+    }
 
-    const where = mockCount.mock.calls[0]?.[0]?.where;
-    expect(where).toEqual({ createdAt: { gte: expect.any(Date) } });
-    const since = (where?.createdAt as { gte: Date }).gte.getTime();
-    expect(before - since).toBeGreaterThanOrEqual(HOUR_MS);
-    expect(before - since).toBeLessThan(HOUR_MS + 1000);
+    expect(mockCount.mock.calls[0]?.[0]?.where).toEqual({
+      createdAt: { gte: new Date(now.getTime() - HOUR_MS) },
+    });
   });
 
   it("sends dataset_create and anon_dataset_create", async () => {
