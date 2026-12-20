@@ -70,6 +70,7 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     ).text();
     expect(html).toContain('data-testid="dataset-counting-page"');
     expect(html).toContain("Playgrounds in Amsterdam");
+    expect(html).toMatch(/<noscript>[\s\S]*Sign in to see the map[\s\S]*<\/noscript>/);
     expect(await prisma.dataset.count({ where })).toBe(0);
 
     await page.goto(`/en/area/${AMSTERDAM}/dataset/${MISSING_TEMPLATE_ID}`);

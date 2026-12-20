@@ -36,5 +36,11 @@ export function SignedOutDatasetCreate({
       .catch(() => setRefused(true));
   }, [areaId, templateId, router]);
 
-  return refused ? signInPage : waitPage;
+  if (refused) return signInPage;
+  return (
+    <>
+      {waitPage}
+      <noscript>{signInPage}</noscript>
+    </>
+  );
 }
