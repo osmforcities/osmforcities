@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email";
 import { isMagicLinkRateLimited } from "@/lib/magic-link-rate-limit";
 import { LAST_EMAIL_COOKIE } from "@/lib/last-email-cookie";
 import { buildMagicLinkEmail } from "@/lib/magic-link-email";
+import { createUser, findUserByEmail } from "@/auth";
 
 vi.mock("@/auth", () => ({
   findUserByEmail: vi.fn().mockResolvedValue({ id: "user-1", language: "en" }),
@@ -128,4 +129,58 @@ describe("POST /api/auth/send-magic-link return path", () => {
       expect(link.searchParams.has("returnTo")).toBe(false);
     }
   );
+});
+
+describe("POST /api/auth/send-magic-link new user language", () => {
+  beforeEach(() => {
+    vi.mocked(isMagicLinkRateLimited).mockResolvedValue(false);
+    vi.mocked(sendEmail).mockResolvedValue(undefined as never);
+    vi.mocked(buildMagicLinkEmail).mockClear();
+    vi.mocked(createUser).mockClear();
+    vi.mocked(createUser).mockImplementation(
+      async (email, language) =>
+        ({ id: "new-user", email, language: language ?? "en" }) as never
+    );
+  });
+
+  const send = async (body: Record<string, unknown>, existing?: object) => {
+    vi.mocked(findUserByEmail).mockResolvedValueOnce((existing ?? null) as never);
+    await POST(
+      new NextRequest("http://localhost:3000/api/auth/send-magic-link", {
+        method: "POST",
+        body: JSON.stringify({ email: "user@example.com", ...body }),
+      })
+    );
+    return vi.mocked(buildMagicLinkEmail).mock.calls[0][0];
+  };
+
+  it("creates the user in the locale of the page that sent the form", async () => {
+    expect(await send({ locale: "de", returnTo: "/en/area/1" })).toBe("de");
+    expect(createUser).toHaveBeenCalledWith("user@example.com", "de");
+  });
+
+  it("falls back to the return path's locale", async () => {
+    expect(await send({ returnTo: "/pt-BR/area/1/dataset/bus-stops" })).toBe(
+      "pt-BR"
+    );
+    expect(createUser).toHaveBeenCalledWith("user@example.com", "pt-BR");
+  });
+
+  it.each([
+    {},
+    { locale: "xx" },
+    { locale: 42, returnTo: "/xx/area/1" },
+    { returnTo: "//evil.com/de" },
+  ])("falls back to en for %j", async (body) => {
+    expect(await send(body)).toBe("en");
+    expect(createUser).toHaveBeenCalledWith("user@example.com", "en");
+  });
+
+  it("keeps an existing user's language", async () => {
+    const existing = { id: "user-1", language: "fr" };
+    expect(await send({ locale: "de", returnTo: "/de/area/1" }, existing)).toBe(
+      "fr"
+    );
+    expect(createUser).not.toHaveBeenCalled();
+  });
 });

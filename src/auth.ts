@@ -7,6 +7,7 @@ import Credentials from "next-auth/providers/credentials";
 import { refreshTokenClaims } from "@/lib/auth-token";
 import { MAGIC_LINK_TOKEN_TTL_MS } from "@/lib/magic-link-ttl";
 import { isTestAuthEnabled } from "@/lib/test-auth";
+import type { Locale } from "@/i18n/routing";
 
 type DatabaseUser = {
   id: string;
@@ -112,11 +113,11 @@ const {
   },
 });
 
-export async function createUser(email: string, name?: string) {
+export async function createUser(email: string, language?: Locale) {
   return await prisma.user.create({
     data: {
       email,
-      name,
+      language,
       reportsEnabled: true,
       reportsFrequency: "DAILY",
     },
