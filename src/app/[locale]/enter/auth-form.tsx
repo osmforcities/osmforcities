@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { LAST_EMAIL_COOKIE } from "@/lib/last-email-cookie";
@@ -43,6 +43,7 @@ export default function AuthForm() {
   // Unticked by default: remembering the email needs the user's consent.
   const [remember, setRemember] = useState(false);
   const t = useTranslations("AuthForm");
+  const locale = useLocale();
 
   // After mount, not in useState: the page is statically rendered.
   useEffect(() => {
@@ -69,6 +70,7 @@ export default function AuthForm() {
         body: JSON.stringify({
           email,
           remember,
+          locale,
           returnTo: readReturnTo(),
         }),
       });
