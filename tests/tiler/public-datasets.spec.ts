@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { test, expect } from "../test-setup";
 import { PrismaClient } from "@prisma/client";
 import {
@@ -12,6 +13,7 @@ import {
   mockTilerControl,
   openMappedDataset,
 } from "../utils/tiler";
+import { HUMAN_CHECK_FAILS_SITE_KEY } from "../utils/human-check";
 import { DAY_MS, HOUR_MS } from "../../src/lib/time";
 
 // The :3100 server runs with PUBLIC_DATASETS on; featured-datasets.spec covers it off
@@ -21,8 +23,36 @@ const OVER_BUDGET_TEMPLATE_ID = "drinking-water";
 const BUDGET_FILLER_TEMPLATE_ID = "post-boxes";
 const UNSTORED_AREA = 9_999_901;
 const FAILED_TEMPLATE_ID = "public-toilets";
+const UNVERIFIED_TEMPLATE_ID = "bicycle-parking";
+const HUMAN_CHECK_SCRIPT = "script[src*='challenges.cloudflare.com']";
 const SIGN_IN_LINK = { name: "Sign in to see the map" };
 const DATASET_VIEW = "[data-testid='dataset-sidebar-default']";
+
+const trackCreateRequests = (page: Page) => {
+  const createRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/api/datasets")) {
+      createRequests.push(request.url());
+    }
+  });
+  return createRequests;
+};
+
+// Turnstile refuses to load when window.turnstile is already defined, so a setter cannot catch it
+const failHumanCheckInBrowser = (page: Page) =>
+  page.addInitScript((failingSiteKey) => {
+    document.addEventListener(
+      "load",
+      (event) => {
+        const turnstile = window.turnstile;
+        if (!(event.target instanceof HTMLScriptElement) || !turnstile) return;
+        const render = turnstile.render.bind(turnstile);
+        turnstile.render = (container, options) =>
+          render(container, { ...options, sitekey: failingSiteKey });
+      },
+      true
+    );
+  }, HUMAN_CHECK_FAILS_SITE_KEY);
 
 test.describe.serial("Signed-out visitors with public datasets on", () => {
   const prisma = new PrismaClient();
@@ -52,17 +82,22 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     expect((await archive).ok()).toBe(true);
     await expect(page.locator(DATASET_VIEW)).toBeVisible();
     await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
+    await expect(page.locator(HUMAN_CHECK_SCRIPT)).toHaveCount(0);
   });
 
-  test("a dataset that does not exist shows the wait page, then the map without a reload", async ({
-    page,
-  }) => {
-    // Every earlier creation counts against the budget of one
+  // Every earlier creation counts against the budget of one
+  const ageEarlierCreations = async () => {
     const anHourAgo = new Date(Date.now() - HOUR_MS);
     await prisma.dataset.updateMany({
       where: { createdAt: { gte: anHourAgo } },
       data: { createdAt: new Date(anHourAgo.getTime() - HOUR_MS) },
     });
+  };
+
+  test("a dataset that does not exist shows the wait page, then the map without a reload", async ({
+    page,
+  }) => {
+    await ageEarlierCreations();
     const where = { areaId: AMSTERDAM, templateId: MISSING_TEMPLATE_ID };
 
     const html = await (
@@ -73,9 +108,11 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     expect(html).toMatch(/<noscript>[\s\S]*Sign in to see the map[\s\S]*<\/noscript>/);
     expect(await prisma.dataset.count({ where })).toBe(0);
 
+    const createRequests = trackCreateRequests(page);
     await page.goto(`/en/area/${AMSTERDAM}/dataset/${MISSING_TEMPLATE_ID}`);
     await page.evaluate(() => Object.assign(window, { notReloaded: true }));
     await expect(countingWaitPage(page)).toBeVisible();
+    await expect(page.locator(HUMAN_CHECK_SCRIPT)).toHaveCount(1);
 
     let jobId: string | null = null;
     await expect
@@ -93,17 +130,29 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     await expect(page.locator(DATASET_VIEW)).toBeVisible();
     expect(await page.evaluate(() => "notReloaded" in window)).toBe(true);
     await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
+    expect(createRequests).toHaveLength(1);
+  });
+
+  test("with a failing human check, a dataset that does not exist shows the sign-in page and is not created", async ({
+    page,
+  }) => {
+    await ageEarlierCreations();
+    await failHumanCheckInBrowser(page);
+    const createRequests = trackCreateRequests(page);
+
+    await page.goto(`/en/area/${AMSTERDAM}/dataset/${UNVERIFIED_TEMPLATE_ID}`);
+
+    await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
+    expect(createRequests).toEqual([]);
+    expect(
+      await prisma.dataset.count({ where: { areaId: AMSTERDAM, templateId: UNVERIFIED_TEMPLATE_ID } })
+    ).toBe(0);
   });
 
   test("a dataset in an Area that is not stored shows the Area sign-in page and sends no create request", async ({
     page,
   }) => {
-    const createRequests: string[] = [];
-    page.on("request", (request) => {
-      if (request.method() === "POST" && request.url().endsWith("/api/datasets")) {
-        createRequests.push(request.url());
-      }
-    });
+    const createRequests = trackCreateRequests(page);
 
     await page.goto(`/en/area/${UNSTORED_AREA}/dataset/${MISSING_TEMPLATE_ID}`);
 

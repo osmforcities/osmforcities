@@ -25,6 +25,7 @@ import {
   showsDatasetSignedOut,
 } from "@/lib/public-datasets";
 import { getOrCreateDataset } from "@/lib/dataset-operations";
+import { humanCheckSiteKey } from "@/lib/human-check";
 import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
 import { getAreaDetails } from "@/lib/area-details";
@@ -190,11 +191,13 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       </>
     );
 
-    if (createsDatasetSignedOut(existing)) {
+    const siteKey = humanCheckSiteKey();
+    if (siteKey && createsDatasetSignedOut(existing)) {
       return (
         <SignedOutDatasetCreate
           areaId={osmRelationId}
           templateId={templateId}
+          humanCheckSiteKey={siteKey}
           signInPage={signInPage}
           waitPage={countingWaitPage(<NotifyWhenReadyButton offer="ready" signedOut />)}
         />
