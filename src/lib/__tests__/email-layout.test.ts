@@ -6,6 +6,7 @@ const url = "https://osmforcities.org/en/area/1/dataset/schools";
 describe("renderEmail", () => {
   it("wraps heading, body and footer in the card with lang and dir", () => {
     const { html } = renderEmail({
+      brandName: "OSM for Cities",
       locale: "pt-BR",
       heading: "Título",
       body: emailParagraph("Corpo."),
@@ -20,7 +21,7 @@ describe("renderEmail", () => {
   });
 
   it("shows the logo and name above the card, left out of plain text", () => {
-    const { html, text } = renderEmail({ locale: "en", heading: "Heading", body: "" });
+    const { html, text } = renderEmail({ locale: "en", brandName: "OSM for Cities", heading: "Heading", body: "" });
 
     expect(html).toMatch(/<img src="[^"]+\/email-logo\.png"[^>]*alt=""/);
     expect(html).toContain(">OSM for Cities</span>");
@@ -28,7 +29,7 @@ describe("renderEmail", () => {
   });
 
   it("sets dir rtl and right alignment for a right-to-left locale", () => {
-    const { html } = renderEmail({ locale: "ar", heading: "عنوان", body: emailParagraph("نص.") });
+    const { html } = renderEmail({ locale: "ar", brandName: "OSM for Cities", heading: "عنوان", body: emailParagraph("نص.") });
 
     expect(html).toContain('lang="ar" dir="rtl"');
     expect(html).toContain("text-align: right;");
@@ -36,6 +37,7 @@ describe("renderEmail", () => {
 
   it("prints a button as label and URL in plain text", () => {
     const { text } = renderEmail({
+      brandName: "OSM for Cities",
       locale: "en",
       heading: "Heading",
       body: emailButton(url, "Open the map"),
@@ -48,6 +50,7 @@ describe("renderEmail", () => {
 
   it("leaves skipInPlainText paragraphs out of plain text", () => {
     const { html, text } = renderEmail({
+      brandName: "OSM for Cities",
       locale: "en",
       heading: "Heading",
       body: emailParagraph("Only in HTML.", { skipInPlainText: true }),

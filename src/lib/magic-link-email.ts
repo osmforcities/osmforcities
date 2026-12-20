@@ -8,6 +8,7 @@ export async function buildMagicLinkEmail(locale: Locale, magicLink: string) {
 
   const { html, text } = renderEmail({
     locale,
+    brandName: t("brandName"),
     heading: t("magicLinkHeading"),
     body: [
       emailButton(href, t("magicLinkAction")),

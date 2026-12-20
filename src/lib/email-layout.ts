@@ -156,11 +156,13 @@ export function emailUrl(url: string): string {
  */
 export function renderEmail({
   locale,
+  brandName,
   heading,
   body,
   footer = [],
 }: {
   locale: Locale;
+  brandName: string;
   heading: string;
   body: string;
   footer?: string[];
@@ -170,7 +172,7 @@ export function renderEmail({
   const align = dir === "rtl" ? "right" : "left";
   const footerHtml = footer.map((line) => emailParagraph(line, { muted: true })).join("");
   // The name sits beside the logo so the sender still shows where images are blocked.
-  const brand = `<img src="${getEmailBaseUrl()}/email-logo.png" width="32" height="32" alt="" style="display: inline-block; vertical-align: middle; border: 0; border-radius: 7px; background-color: ${COLOR.olive500};"><span style="vertical-align: middle; margin-left: 8px; color: ${COLOR.text}; font-family: ${FONT}; font-size: 16px; font-weight: 600;">OSM for Cities</span>`;
+  const brand = `<img src="${getEmailBaseUrl()}/email-logo.png" width="32" height="32" alt="" style="display: inline-block; vertical-align: middle; border: 0; border-radius: 7px; background-color: ${COLOR.olive500};"><span style="vertical-align: middle; margin-left: 8px; color: ${COLOR.text}; font-family: ${FONT}; font-size: 16px; font-weight: 600;">${brandName}</span>`;
 
   const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; background-color: ${COLOR.olive50};">
   <tr>
