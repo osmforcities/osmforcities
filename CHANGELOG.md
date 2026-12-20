@@ -1,5 +1,80 @@
 # osmforcities
 
+## 2.4.0
+
+### Added
+
+- Public dataset maps, behind the `PUBLIC_DATASETS` setting (off by default): signed-out visitors see the map, the feature list and the info panel of every existing dataset, not only featured ones [#1004]
+- With `PUBLIC_DATASETS` on and an hourly creation budget set (`ANON_DATASET_CREATE_PER_HOUR`), opening a dataset that does not exist yet while signed out creates it: the wait page shows, then the map. A Cloudflare Turnstile human check runs first, with no puzzle in the normal case. When the budget is used up or the check fails, the sign-in page shows. Without a budget or the check's keys, signed-out visitors create nothing [#1027], [#1028], [#1046], [#1048], [#1049]
+- A daily email to admins when dataset creation reached the hourly budget in 3 or more of the last 24 hours [#1020]
+- Simplified Chinese (`zh-CN`): the interface and every template name and description. Place names of two Chinese characters can be searched [#986]
+- The sitemap is an index with paged files that list areas and datasets with data, in every language [#1014]
+- Dataset pages that show data carry a schema.org `Dataset` block, and their title, description, feature count, dates and tag stats can be read without JavaScript [#965]
+- Hovering or focusing a legend row fades every other feature on the map, so a class with few features is easy to find [#963]
+- A logo for OSM for Cities: in the navbar, the favicons, the app icons, the share image and above every email [#1019], [#1037], [#1039]
+
+### Changed
+
+- "Save" is now "Follow". The button reads "Follow dataset by email" and turns into "Unfollow" on hover and keyboard focus. Following a dataset turns report emails back on when they were off [#998], [#1009]
+- Signed out, the Follow, notify and download buttons lead to sign-in and back to the same dataset. Downloading GeoJSON needs an account [#1008]
+- The sign-in page for a dataset names the dataset and the area and shows the template description. Every dataset page title ends with "- OSM for Cities" [#996]
+- Signed-out page views read area details from the database only and no longer wait on Nominatim. Area search stores the areas it returns. An area with nothing stored shows a sign-in page to signed-out visitors [#1001]
+- Stored area details are refreshed on a schedule, in every supported language, and all Nominatim requests share one queue [#1005]
+- Signed-out dataset and area pages set no cookies. The `NEXT_LOCALE` cookie is gone: an address without a language follows the browser language, or the account language when signed in [#997]
+- Area search shows a Search button in the field for a term not searched before, in place of the "Search for" row. Enter or the button runs the search [#978]
+- The About page is rewritten: what the service does, how it is run and paid for, and what each credit is for. A Trademarks section says the project is not endorsed by or affiliated with the OpenStreetMap Foundation [#1019], [#1023]
+- The privacy page names Cloudflare Turnstile and lists the one language cookie that remains [#997], [#1047]
+- The GeoJSON download is a file copied from the tiler, no longer built in the web process. Needs overpass-pmtiler 0.1.5 or newer [#971]
+- Report emails show feature and mapper counts in compact form ("9.7K features") [#1041]
+- The dashboard and the admin dataset updates page load only the fields they show [#962], [#964]
+
+### Fixed
+
+- Deleting a user keeps the datasets they created [#959]
+- A dataset whose first map build failed is kept until the 30-day cleanup, so retries wait their turn and Follow works on the failed screen [#960]
+- A used, expired or broken sign-in link opens the sign-in page with a message, ready to request a new link [#961]
+- New users are created in the language of the page they signed in from, so the sign-in email and the page after sign-in keep that language [#1032]
+- Download file names keep accented and non-Latin area names (`Schools-Évora.geojson`, `Parks-Київ.geojson`) [#1006], [#1011]
+- An area that neither Overpass nor Nominatim knows shows "not found", not a creation failure [#1026]
+- The weekly report email fits phone screens without scrolling sideways, and its spacing is on the correct side in Arabic [#1043]
+
+[#959]: https://github.com/osmforcities/osmforcities/pull/959
+[#960]: https://github.com/osmforcities/osmforcities/pull/960
+[#961]: https://github.com/osmforcities/osmforcities/pull/961
+[#962]: https://github.com/osmforcities/osmforcities/pull/962
+[#963]: https://github.com/osmforcities/osmforcities/pull/963
+[#964]: https://github.com/osmforcities/osmforcities/pull/964
+[#965]: https://github.com/osmforcities/osmforcities/pull/965
+[#971]: https://github.com/osmforcities/osmforcities/pull/971
+[#978]: https://github.com/osmforcities/osmforcities/pull/978
+[#986]: https://github.com/osmforcities/osmforcities/pull/986
+[#996]: https://github.com/osmforcities/osmforcities/pull/996
+[#997]: https://github.com/osmforcities/osmforcities/pull/997
+[#998]: https://github.com/osmforcities/osmforcities/pull/998
+[#1001]: https://github.com/osmforcities/osmforcities/pull/1001
+[#1004]: https://github.com/osmforcities/osmforcities/pull/1004
+[#1005]: https://github.com/osmforcities/osmforcities/pull/1005
+[#1006]: https://github.com/osmforcities/osmforcities/pull/1006
+[#1008]: https://github.com/osmforcities/osmforcities/pull/1008
+[#1009]: https://github.com/osmforcities/osmforcities/pull/1009
+[#1011]: https://github.com/osmforcities/osmforcities/pull/1011
+[#1014]: https://github.com/osmforcities/osmforcities/pull/1014
+[#1019]: https://github.com/osmforcities/osmforcities/pull/1019
+[#1020]: https://github.com/osmforcities/osmforcities/pull/1020
+[#1023]: https://github.com/osmforcities/osmforcities/pull/1023
+[#1026]: https://github.com/osmforcities/osmforcities/pull/1026
+[#1027]: https://github.com/osmforcities/osmforcities/pull/1027
+[#1028]: https://github.com/osmforcities/osmforcities/pull/1028
+[#1032]: https://github.com/osmforcities/osmforcities/pull/1032
+[#1037]: https://github.com/osmforcities/osmforcities/pull/1037
+[#1039]: https://github.com/osmforcities/osmforcities/pull/1039
+[#1041]: https://github.com/osmforcities/osmforcities/pull/1041
+[#1043]: https://github.com/osmforcities/osmforcities/pull/1043
+[#1046]: https://github.com/osmforcities/osmforcities/pull/1046
+[#1047]: https://github.com/osmforcities/osmforcities/pull/1047
+[#1048]: https://github.com/osmforcities/osmforcities/pull/1048
+[#1049]: https://github.com/osmforcities/osmforcities/pull/1049
+
 ## 2.3.0
 
 ### Changed
