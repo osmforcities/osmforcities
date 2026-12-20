@@ -235,6 +235,7 @@ async function createDatasetWithArea(
         select: REFRESHABLE_AREA_SELECT,
       });
     } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Area not found:")) throw error;
       logger.error("Failed to fetch area data", { areaId, error });
       throw new Error(`Failed to fetch area data: ${areaId}`);
     }
