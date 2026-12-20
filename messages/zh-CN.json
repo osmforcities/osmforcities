@@ -732,6 +732,7 @@
       "postmark": "<link>Postmark</link>投递登录链接、报告和就绪通知电子邮件，因此会接收你的电子邮件地址。",
       "google": "<link>Google Forms</link>接收你通过联系表单发送的内容。",
       "openfreemap": "<link>OpenFreeMap</link>提供底图。你的浏览器直接加载底图，因此 OpenFreeMap 能看到你的 IP 地址。",
+      "turnstile": "在你未登录时创建一张尚无人创建的地图之前，<link>Cloudflare Turnstile</link>会确认你是真人。你的浏览器仅在该页面直接加载它，因此 Cloudflare 能看到你的 IP 地址和浏览器信息。",
       "nominatim": "<link>Nominatim</link>由 OpenStreetMap 基金会运营，负责响应地点搜索。OSM for Cities 从自己的服务器向其发送你输入的内容，不包含你的 IP 地址。",
       "wikimedia": "<link>Wikimedia Commons</link>提供区域页面上的旗帜。你的浏览器直接加载旗帜，因此 Wikimedia 能看到你的 IP 地址。"
     },

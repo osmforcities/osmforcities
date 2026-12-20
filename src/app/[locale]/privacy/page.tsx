@@ -20,7 +20,7 @@ import { getLocalizedMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
-const LAST_UPDATED = new Date(Date.UTC(2026, 11, 17, 12));
+const LAST_UPDATED = new Date(Date.UTC(2026, 11, 20, 12));
 
 const UMAMI_URL = "https://umami.is";
 
@@ -30,6 +30,7 @@ const RECIPIENTS = [
   ["postmark", "https://www.activecampaign.com/legal/privacy-policy"],
   ["google", "https://policies.google.com/privacy"],
   ["openfreemap", "https://openfreemap.org/privacy/"],
+  ["turnstile", "https://www.cloudflare.com/turnstile-privacy-policy/"],
   ["nominatim", "https://osmfoundation.org/wiki/Privacy_Policy"],
   ["wikimedia", "https://foundation.wikimedia.org/wiki/Policy:Privacy_policy"],
 ] as const;
