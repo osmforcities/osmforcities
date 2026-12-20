@@ -226,7 +226,7 @@ async function AreaTemplateDatasetView({
   const signedIn = !!session?.user;
   try {
     const result = await getOrCreateDataset(areaId, templateId, locale, {
-      signedIn,
+      visit: signedIn ? "signedIn" : "signedOut",
     });
 
     // Check if current user has saved this dataset, and total save count for quota UI
@@ -392,7 +392,7 @@ async function AreaTemplateDatasetView({
         return <AreaNotFoundError areaId={areaId.toString()} />;
       }
 
-      // Anonymous view raced a dataset deactivation (signedIn: false)
+      // Signed-out view raced a dataset deactivation
       if (error.message.startsWith("Dataset not found:")) {
         notFound();
       }

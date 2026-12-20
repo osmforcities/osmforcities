@@ -94,7 +94,7 @@ import { Prisma } from "@prisma/client";
 
 const mockDatasetFindFirst = vi.mocked(prisma.dataset.findFirst);
 const mockRefreshAreaInfoIfStale = vi.mocked(refreshAreaInfoIfStale);
-const SIGNED_IN = { signedIn: true };
+const SIGNED_IN = { visit: "signedIn" } as const;
 
 const existingDatasetRow = {
   id: "ds-1",
@@ -211,7 +211,7 @@ describe("getOrCreateDataset — area info refresh", () => {
     mockDatasetFindFirst.mockResolvedValueOnce(existingDatasetRow as never);
 
     const { dataset } = await getOrCreateDataset(1, "test-template", "en", {
-      signedIn: false,
+      visit: "signedOut",
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -227,7 +227,7 @@ describe("getOrCreateDataset — signed-out view of a missing dataset", () => {
 
   it("creates nothing and reads no Area", async () => {
     await expect(
-      getOrCreateDataset(1, "test-template", "en", { signedIn: false })
+      getOrCreateDataset(1, "test-template", "en", { visit: "signedOut" })
     ).rejects.toThrow("Dataset not found: test-template");
 
     expect(prisma.dataset.create).not.toHaveBeenCalled();
