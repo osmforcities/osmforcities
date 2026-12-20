@@ -128,6 +128,7 @@ async function generateEmailContent(
 
   const { html, text } = renderEmail({
     locale,
+    brandName: t("brandName"),
     heading: subject,
     body,
     footer: [t("generatedAt", { timestamp }), emailPreferencesLine(t, locale, "report")],

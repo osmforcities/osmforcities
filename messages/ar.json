@@ -652,6 +652,7 @@
     }
   },
   "Email": {
+    "brandName": "OSM for Cities",
     "magicLinkSubject": "تسجيل الدخول إلى OSM for Cities",
     "magicLinkHeading": "رابط تسجيل الدخول الخاص بك",
     "magicLinkAction": "تسجيل الدخول",
@@ -664,8 +665,8 @@
     "mapReady": "خريطة {template} في {area} جاهزة",
     "mapReadyAction": "فتح الخريطة",
     "reportLastEdit": "آخر تعديل {date}",
-    "reportFeatures": "{count, plural, zero {لا عناصر} one {# عنصر} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
-    "reportMappers": "{count, plural, zero {لا رسامي خرائط} one {# رسام خرائط} two {رساما خرائط} few {# رسامي خرائط} many {# رسام خرائط} other {# رسام خرائط}}",
+    "reportFeatures": "{count, plural, zero {لا عناصر} one {{count, number, ::compact-short .#} عنصر} two {عنصران} few {{count, number, ::compact-short .#} عناصر} many {{count, number, ::compact-short .#} عنصرًا} other {{count, number, ::compact-short .#} عنصر}}",
+    "reportMappers": "{count, plural, zero {لا رسامي خرائط} one {{count, number, ::compact-short .#} رسام خرائط} two {رساما خرائط} few {{count, number, ::compact-short .#} رسامي خرائط} many {{count, number, ::compact-short .#} رسام خرائط} other {{count, number, ::compact-short .#} رسام خرائط}}",
     "reportOpen": "فتح",
     "reportMore": "{count, plural, zero {لم تتغير مجموعات بيانات أخرى.} one {تغيّرت # مجموعة بيانات أخرى.} two {تغيّرت مجموعتا بيانات أخريان.} few {تغيّرت # مجموعات بيانات أخرى.} many {تغيّرت # مجموعة بيانات أخرى.} other {تغيّرت # مجموعة بيانات أخرى.}}",
     "reportGoToDashboard": "الانتقال إلى لوحة التحكم",
