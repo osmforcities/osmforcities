@@ -652,6 +652,7 @@
     }
   },
   "Email": {
+    "brandName": "OSM for Cities",
     "magicLinkSubject": "تسجيل الدخول إلى OSM for Cities",
     "magicLinkHeading": "رابط تسجيل الدخول الخاص بك",
     "magicLinkAction": "تسجيل الدخول",
