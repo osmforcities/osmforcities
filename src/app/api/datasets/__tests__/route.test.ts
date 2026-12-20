@@ -6,7 +6,6 @@ import {
   HumanCheckFailedError,
   getOrCreateDataset,
 } from "@/lib/dataset-operations";
-import { signedOutCreatesPerHour } from "@/lib/public-datasets";
 import { POST } from "../route";
 
 vi.mock("@/auth", () => ({
@@ -32,12 +31,10 @@ const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverif
 const request = { areaId: 271110, templateId: "playgrounds", token: "token-1" };
 const siteverify = vi.fn<typeof fetch>();
 
-// The refusals getOrCreateDataset makes before creating a Dataset that does not exist yet
-const createAfterChecks = async (...args: Parameters<typeof getOrCreateDataset>) => {
+const createAfterHumanCheck = async (...args: Parameters<typeof getOrCreateDataset>) => {
   const options = args[3];
-  if (options.visit === "signedOutCreate") {
-    if (signedOutCreatesPerHour() === 0) throw new CreationBudgetUsedUpError();
-    if (!(await options.passesHumanCheck())) throw new HumanCheckFailedError();
+  if (options.visit === "signedOutCreate" && !(await options.passesHumanCheck())) {
+    throw new HumanCheckFailedError();
   }
   return created(true);
 };
@@ -52,7 +49,7 @@ beforeEach(() => {
   vi.stubEnv("TURNSTILE_SECRET_KEY", "secret-key");
   vi.stubGlobal("fetch", siteverify);
   siteverify.mockResolvedValue(Response.json({ success: true }));
-  mockGetOrCreate.mockImplementation(createAfterChecks);
+  mockGetOrCreate.mockImplementation(createAfterHumanCheck);
 });
 
 afterEach(() => {
@@ -105,13 +102,13 @@ describe("POST /api/datasets", () => {
   });
 
   it.each([["TURNSTILE_SITE_KEY"], ["TURNSTILE_SECRET_KEY"]])(
-    "refuses a signed-out caller without %s configured, as with a zero budget",
+    "refuses a signed-out caller without %s configured, without asking the provider",
     async (key) => {
       vi.stubEnv(key, undefined);
 
       const response = await post(request);
 
-      expect(response.status).toBe(429);
+      expect(response.status).toBe(403);
       expect(siteverify).not.toHaveBeenCalled();
     }
   );

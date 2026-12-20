@@ -113,7 +113,7 @@ export function SignedOutDatasetCreate({
   return (
     <>
       {waitPage}
-      <div ref={humanCheckContainer} className="fixed inset-x-0 bottom-4 z-50 flex justify-center" />
+      <div ref={humanCheckContainer} className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center [&>*]:pointer-events-auto" />
       <noscript>{signInPage}</noscript>
     </>
   );
