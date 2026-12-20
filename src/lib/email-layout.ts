@@ -150,8 +150,7 @@ export function emailListItem({
     link ? `<a href="${link.url}" style="text-decoration: none;${style}">${html}</a>` : html;
   // The olive square shows where images are blocked (Outlook, many work clients).
   const tile = `<div style="width: 40px; height: 40px; background-color: ${COLOR.olive100}; border-radius: 8px;"><img src="${iconUrl}" width="40" height="40" alt="" style="display: block; border: 0; border-radius: 8px;"></div>`;
-  // Media queries are stripped by Gmail and Outlook, so text and action are
-  // aligned tables that float side by side and stack when the row is too narrow.
+  // Outlook desktop ignores media queries (https://www.caniemail.com/features/css-at-media/), so text and action are aligned tables that stack when narrow.
   const action = link
     ? `<table class="${SKIP_IN_PLAIN_TEXT}" role="presentation" align="${endSide(dir)}" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding: ${gap(dir, "start", 12, "4px")}; white-space: nowrap;"><a href="${link.url}" style="display: inline-block; padding: 6px 14px; border: 1px solid ${COLOR.olive500}; border-radius: 6px; color: ${COLOR.olive600}; font-size: 14px; font-weight: 600; line-height: 150%; text-decoration: none;">${link.action}</a></td></tr></table>`
     : "";
