@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import type { ScreenRow } from "../dataset-screen";
-import { isNoIndexDataset, showsDatasetSignedOut } from "../public-datasets";
+import { createsDatasetSignedOut, isNoIndexDataset, showsDatasetSignedOut } from "../public-datasets";
 
 beforeEach(() => {
   vi.stubEnv("TILER_URL", "http://127.0.0.1:8099");
@@ -70,5 +70,35 @@ describe("isNoIndexDataset", () => {
   it.each(FLAG_OFF_STATES)("flag %s: an empty Dataset is indexable", (_, flag) => {
     vi.stubEnv("PUBLIC_DATASETS", flag);
     expect(isNoIndexDataset(empty)).toBe(false);
+  });
+});
+
+describe("createsDatasetSignedOut", () => {
+  beforeEach(() => {
+    vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "5");
+  });
+
+  it.each([["zero", "0"], ["unset", undefined]])(
+    "flag on, creation budget %s: a Dataset that does not exist shows the sign-in page",
+    (_, budget) => {
+      vi.stubEnv("PUBLIC_DATASETS", "true");
+      vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", budget);
+      expect(createsDatasetSignedOut(null)).toBe(false);
+    }
+  );
+
+  it("flag on: a Dataset that does not exist is created from the browser", () => {
+    vi.stubEnv("PUBLIC_DATASETS", "true");
+    expect(createsDatasetSignedOut(null)).toBe(true);
+  });
+
+  it("flag on: an existing Dataset is not created again", () => {
+    vi.stubEnv("PUBLIC_DATASETS", "true");
+    expect(createsDatasetSignedOut(notFeatured)).toBe(false);
+  });
+
+  it.each(FLAG_OFF_STATES)("flag %s: a Dataset that does not exist is not created", (_, flag) => {
+    vi.stubEnv("PUBLIC_DATASETS", flag);
+    expect(createsDatasetSignedOut(null)).toBe(false);
   });
 });
