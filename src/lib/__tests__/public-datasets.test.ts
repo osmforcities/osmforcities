@@ -76,7 +76,18 @@ describe("isNoIndexDataset", () => {
 describe("createsDatasetSignedOut", () => {
   beforeEach(() => {
     vi.stubEnv("ANON_DATASET_CREATE_PER_HOUR", "5");
+    vi.stubEnv("TURNSTILE_SITE_KEY", "site-key");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "secret-key");
   });
+
+  it.each([["TURNSTILE_SITE_KEY"], ["TURNSTILE_SECRET_KEY"]])(
+    "flag on, %s unset: a Dataset that does not exist shows the sign-in page",
+    (key) => {
+      vi.stubEnv("PUBLIC_DATASETS", "true");
+      vi.stubEnv(key, undefined);
+      expect(createsDatasetSignedOut(null)).toBe(false);
+    }
+  );
 
   it.each([["zero", "0"], ["unset", undefined]])(
     "flag on, creation budget %s: a Dataset that does not exist shows the sign-in page",
