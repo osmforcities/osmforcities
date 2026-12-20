@@ -180,11 +180,8 @@ describe("POST /api/datasets", () => {
     expect(mockGetOrCreate).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["template", "Template is deprecated: playgrounds"],
-    ["area", "Area not found: 271110"],
-  ] as const)("answers 404 on a missing %s", async (missing, message) => {
-    mockGetOrCreate.mockRejectedValueOnce(new NotFoundError(missing, message));
+  it.each(["template", "area"] as const)("answers 404 on a missing %s", async (missing) => {
+    mockGetOrCreate.mockRejectedValueOnce(new NotFoundError(missing, ""));
 
     expect((await post(request)).status).toBe(404);
   });
