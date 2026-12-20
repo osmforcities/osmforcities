@@ -16,10 +16,18 @@ import { headers } from "next/headers";
 import { trackEventAfterRequest } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { createLogger } from "@/lib/logger";
+import { signedOutCreatesPerHour } from "@/lib/public-datasets";
+import { HOUR_MS } from "@/lib/time";
 
 const logger = createLogger("dataset-operations");
 
-type DatasetVisit = "signedIn" | "signedOut";
+export class CreationBudgetUsedUpError extends Error {
+  constructor() {
+    super("The creation budget for signed-out visitors is used up");
+  }
+}
+
+type DatasetVisit = "signedIn" | "signedOut" | "signedOutCreate";
 
 export type DatasetCreationResult = {
   dataset: NonNullable<Awaited<ReturnType<typeof getDatasetWithDetails>>>;
@@ -61,8 +69,27 @@ export async function getOrCreateDataset(
     throw new Error("New datasets need a tiler, and none is configured.");
   }
 
-  dataset = await createDatasetWithArea(areaId, template, locale);
+  const createdSignedOut = visit === "signedOutCreate";
+  if (createdSignedOut && !(await creationBudgetLeft())) {
+    trackEventAfterRequest(
+      ANALYTICS_EVENTS.ANON_CREATE_CAPPED,
+      "/datasets/create/budget-used-up",
+      await headers()
+    );
+    throw new CreationBudgetUsedUpError();
+  }
+
+  dataset = await createDatasetWithArea(areaId, template, locale, createdSignedOut);
   return { dataset, wasCreated: true };
+}
+
+async function creationBudgetLeft(): Promise<boolean> {
+  const budget = signedOutCreatesPerHour();
+  if (budget === 0) return false;
+  const createdLastHour = await prisma.dataset.count({
+    where: { createdAt: { gte: new Date(Date.now() - HOUR_MS) } },
+  });
+  return createdLastHour < budget;
 }
 
 // The detail-page shape, used by both the read and
@@ -180,12 +207,19 @@ async function hasStoredGeojson(id: string): Promise<boolean> {
 async function createDatasetWithArea(
   areaId: number,
   template: NonNullable<Awaited<ReturnType<typeof resolveTemplate>>>,
-  locale: string
+  locale: string,
+  createdSignedOut: boolean
 ) {
   let area = await prisma.area.findUnique({
     where: { id: areaId },
     select: REFRESHABLE_AREA_SELECT,
   });
+
+  // Signed-out creation calls no outside service for the Area: the page only offers it once Area details are stored
+  if (createdSignedOut) {
+    if (!area) throw new Error(`Area not found: ${areaId}`);
+    return createCountingDataset(area, template, locale, createdSignedOut);
+  }
 
   if (area) {
     area = await refreshAreaInfoIfStale(area);
@@ -243,13 +277,14 @@ async function createDatasetWithArea(
     }
   }
 
-  return createCountingDataset(area, template, locale);
+  return createCountingDataset(area, template, locale, createdSignedOut);
 }
 
 async function createCountingDataset(
   area: { id: number; name: string },
   template: NonNullable<Awaited<ReturnType<typeof resolveTemplate>>>,
-  locale: string
+  locale: string,
+  createdSignedOut: boolean
 ) {
   const claimedAt = new Date();
   let dataset;
@@ -277,11 +312,11 @@ async function createCountingDataset(
   }
 
   startCountProbe(dataset.id, claimedAt);
-  trackEventAfterRequest(
-    ANALYTICS_EVENTS.DATASET_CREATE,
-    `/datasets/${dataset.id}/create`,
-    await headers()
-  );
+  const visitorHeaders = await headers();
+  trackEventAfterRequest(ANALYTICS_EVENTS.DATASET_CREATE, `/datasets/${dataset.id}/create`, visitorHeaders);
+  if (createdSignedOut) {
+    trackEventAfterRequest(ANALYTICS_EVENTS.ANON_DATASET_CREATE, `/datasets/${dataset.id}/create`, visitorHeaders);
+  }
 
   return {
     ...dataset,
