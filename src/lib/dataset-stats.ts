@@ -1,6 +1,10 @@
 import { Dataset } from "@prisma/client";
 import type { FilterDimension } from "@/lib/filter-dimensions";
 import type { GeometryMix, TagCount } from "@/schemas/dataset";
+import { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS } from "@/lib/time";
+
+const MONTH_MS = 30 * DAY_MS;
+const YEAR_MS = 365 * DAY_MS;
 
 export type StoredDatasetStats = {
   editorsCount?: number;
@@ -73,15 +77,15 @@ export function formatRelativeTime(
   if (isNaN(date.getTime())) return "—";
 
   const diffMs = date.getTime() - Date.now();
-  const absSec = Math.abs(diffMs / 1000);
+  const absMs = Math.abs(diffMs);
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style });
 
-  if (absSec < 60) return rtf.format(Math.round(diffMs / 1000), "second");
-  if (absSec < 3600) return rtf.format(Math.round(diffMs / 60000), "minute");
-  if (absSec < 86400) return rtf.format(Math.round(diffMs / 3600000), "hour");
-  if (absSec < 2592000) return rtf.format(Math.round(diffMs / 86400000), "day");
-  if (absSec < 31536000) return rtf.format(Math.round(diffMs / 2592000000), "month");
-  return rtf.format(Math.round(diffMs / 31536000000), "year");
+  if (absMs < MINUTE_MS) return rtf.format(Math.round(diffMs / SECOND_MS), "second");
+  if (absMs < HOUR_MS) return rtf.format(Math.round(diffMs / MINUTE_MS), "minute");
+  if (absMs < DAY_MS) return rtf.format(Math.round(diffMs / HOUR_MS), "hour");
+  if (absMs < MONTH_MS) return rtf.format(Math.round(diffMs / DAY_MS), "day");
+  if (absMs < YEAR_MS) return rtf.format(Math.round(diffMs / MONTH_MS), "month");
+  return rtf.format(Math.round(diffMs / YEAR_MS), "year");
 }
 
 export function formatPct(pct: number, locale: string): string {

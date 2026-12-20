@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
-import { SearchBusyError, searchAreas } from "@/lib/nominatim-search";
+import { NominatimBusyError } from "@/lib/nominatim";
+import { searchAreas } from "@/lib/nominatim-search";
 import { GET } from "../route";
 
+vi.mock("@/lib/area-details", () => ({ storeAreaLookups: vi.fn() }));
 vi.mock("@/lib/nominatim-search", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/nominatim-search")>()),
   searchAreas: vi.fn(),
@@ -56,7 +58,7 @@ describe("GET /api/areas/search", () => {
   });
 
   it("answers 429 with Retry-After when the search queue is full", async () => {
-    mockSearchAreas.mockRejectedValue(new SearchBusyError(5500));
+    mockSearchAreas.mockRejectedValue(new NominatimBusyError(5500));
     const response = await get("q=Paris");
 
     expect(response.status).toBe(429);

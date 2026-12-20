@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { loadEnvConfig } from "@next/env";
+import { SECOND_MS, MINUTE_MS } from "./src/lib/time";
+import { HUMAN_CHECK_PASSES_SECRET_KEY, HUMAN_CHECK_PASSES_SITE_KEY } from "./tests/utils/human-check";
 
 // Same .env.test the servers load, so specs read secrets instead of copying them
 loadEnvConfig(process.cwd());
@@ -26,9 +28,9 @@ export default defineConfig({
   // workers delete each other's freshly-created test data. CI parallelism
   // comes from the shard matrix in .github/workflows/tests.yml instead.
   workers: 1,
-  timeout: 60 * 1000,
+  timeout: MINUTE_MS,
   expect: {
-    timeout: 30 * 1000,
+    timeout: 30 * SECOND_MS,
   },
   use: {
     trace: "on-first-retry",
@@ -60,12 +62,13 @@ export default defineConfig({
       command: "NODE_ENV=test ENABLE_TEST_AUTH=true pnpm dev",
       url: "http://localhost:3000",
       reuseExistingServer: true,
-      timeout: 120 * 1000,
+      timeout: 2 * MINUTE_MS,
       stdout: "pipe" as const,
       stderr: "pipe" as const,
       env: {
         OVERPASS_API_URL: "http://localhost:3000/api/mock-overpass",
         NOMINATIM_API_URL: "http://localhost:3000/api/mock-nominatim",
+        NOMINATIM_SEARCH_INTERVAL_MS: "0",
         TILER_URL: "http://localhost:3000/api/mock-tiler",
         TILES_DIR: "./data/tiles-test-chromium",
         EMAIL_DISABLE: "true",
@@ -77,17 +80,23 @@ export default defineConfig({
       url: "http://localhost:3100",
       // A running :3100 points at the mock tiler
       reuseExistingServer: !pmtilerSmoke,
-      timeout: 120 * 1000,
+      timeout: 2 * MINUTE_MS,
       stdout: "pipe" as const,
       stderr: "pipe" as const,
       env: {
         NEXT_DIST_DIR: ".next-tiler",
         OVERPASS_API_URL: "http://localhost:3100/api/mock-overpass",
         NOMINATIM_API_URL: "http://localhost:3100/api/mock-nominatim",
+        NOMINATIM_SEARCH_INTERVAL_MS: "0",
         TILER_URL: pmtilerSmoke
           ? `http://127.0.0.1:${PMTILER_SMOKE_PORT}`
           : "http://localhost:3100/api/mock-tiler",
         TILES_DIR: "./data/tiles-test", // data/ is gitignored
+        PUBLIC_DATASETS: "true",
+        // public-datasets.spec ages every other row, then uses this one creation up
+        ANON_DATASET_CREATE_PER_HOUR: "1",
+        TURNSTILE_SITE_KEY: HUMAN_CHECK_PASSES_SITE_KEY,
+        TURNSTILE_SECRET_KEY: HUMAN_CHECK_PASSES_SECRET_KEY,
         // next dev runs as development whatever NODE_ENV says, so sendEmail's
         // test no-op never applies: without this a map-ready mail throws
         EMAIL_DISABLE: "true",

@@ -17,7 +17,7 @@ import {
 // Not used by any other spec
 const TEMPLATE_ID = "post-boxes";
 const PAGE = `/en/area/${AMSTERDAM}/dataset/${TEMPLATE_ID}`;
-const CONFIRMED = /You'll get an email when the map is ready/;
+const CONFIRMED = /You'll get an email when it's ready/;
 
 test.describe("First visit to a dataset on the tiles-only lane", () => {
   const prisma = new PrismaClient();
@@ -47,7 +47,7 @@ test.describe("First visit to a dataset on the tiles-only lane", () => {
     const counting = countingWaitPage(page);
     await expect(counting).toContainText("Checking the data size");
     await counting
-      .getByRole("button", { name: /Save it and get an email when it's ready/ })
+      .getByRole("button", { name: "Follow dataset by email" })
       .click();
     await expect(page.getByRole("status")).toContainText(CONFIRMED);
 
@@ -112,7 +112,9 @@ test.describe("First visit to a dataset on the tiles-only lane", () => {
     });
 
     await expect(page.getByText("Too large to bake.")).toBeVisible();
-    await expect(page.getByRole("status")).toContainText(CONFIRMED);
+    await expect(page.getByRole("status")).toContainText(
+      "You'll get an email if it becomes available"
+    );
     expect(await readSave(datasetId)).toEqual({ notifyWhenReady: true });
   });
 

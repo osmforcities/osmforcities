@@ -15,6 +15,7 @@ import {
   OVER_CAP_COUNT,
   runCronCycle,
 } from "../utils/tiler";
+import { DAY_MS } from "../../src/lib/time";
 
 // Not used by any other spec
 const TEMPLATE_ID = "benches";
@@ -23,7 +24,7 @@ const REACTIVATION_SQL = readFileSync(
   "prisma/migrations/20261124120000_reactivate_size_capped_datasets/migration.sql",
   "utf8"
 );
-const TWO_MONTHS_MS = 60 * 24 * 60 * 60 * 1000;
+const TWO_MONTHS_MS = 60 * DAY_MS;
 
 test.describe("A dataset the app deactivated for being over its size cap", () => {
   const prisma = new PrismaClient();

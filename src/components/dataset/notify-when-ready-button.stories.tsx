@@ -22,7 +22,7 @@ export const Saving: Story = {
     await userEvent.click(canvas.getByRole("button"));
     await expect(args.onSave).toHaveBeenCalled();
     await expect(
-      await canvas.findByText("You'll get an email when the map is ready.")
+      await canvas.findByText("Following. You'll get an email when it's ready.")
     ).toBeInTheDocument();
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
   },
@@ -33,7 +33,7 @@ export const AlreadySaved: Story = {
   args: { saved: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("status")).toHaveTextContent(
-      /You'll get an email when the map is ready/
+      /You'll get an email when it's ready/
     );
   },
 };
@@ -42,7 +42,7 @@ export const AlreadySaved: Story = {
 export const SavedWithoutEmail: Story = {
   args: { saved: true, notify: false },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("status")).toHaveTextContent(/^Saved$/);
+    await expect(canvas.getByRole("status")).toHaveTextContent(/^Following$/);
   },
 };
 
@@ -50,18 +50,18 @@ export const SavedWithoutEmail: Story = {
 export const SavedThenUnsave: Story = {
   args: { saved: true, onSave: fn(), onUnsave: fn() },
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Unsave" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Unfollow" }));
     await expect(args.onUnsave).toHaveBeenCalled();
     await expect(
       await canvas.findByRole("button", {
-        name: /Save it and get an email when it's ready/,
+        name: "Follow dataset by email",
       })
     ).toBeInTheDocument();
     await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
   },
 };
 
-/** A failed unsave keeps the confirmation so Unsave can be pressed again. */
+/** A failed unfollow keeps the confirmation so Unfollow can be pressed again. */
 export const UnsaveFails: Story = {
   args: {
     saved: true,
@@ -70,30 +70,28 @@ export const UnsaveFails: Story = {
     }),
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Unsave" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Unfollow" }));
     await expect(canvas.getByRole("status")).toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Unsave" })).toBeEnabled();
+    await expect(canvas.getByRole("button", { name: "Unfollow" })).toBeEnabled();
   },
 };
 
-/** A too-large dataset may never bake, so the offer says "if". */
+/** A too-large dataset may never bake, so the confirmation says "if". */
 export const IfAvailable: Story = {
-  args: { offer: "available", onSave: fn() },
+  args: { offer: "available", saved: true },
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("button", {
-        name: /Save it and get an email if it becomes available/,
-      })
-    ).toBeInTheDocument();
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Following. You'll get an email if it becomes available."
+    );
   },
 };
 
-/** On a phone the long offer wraps centred, and its first line stays beside the icon. */
-export const IfAvailableOnPhone: Story = {
-  args: { offer: "available", onSave: fn() },
+/** In a narrow column the label wraps centred, and its first line stays beside the icon. */
+export const WrapsInNarrowColumn: Story = {
+  args: { onSave: fn() },
   decorators: [
     (Story) => (
-      <div style={{ width: 335 }}>
+      <div style={{ width: 160 }}>
         <Story />
       </div>
     ),
@@ -114,13 +112,13 @@ export const IfAvailableOnPhone: Story = {
   },
 };
 
-/** An empty dataset may stay empty forever, so this offer says "if" too. */
+/** An empty dataset may stay empty forever, so this confirmation says "if" too. */
 export const IfMapped: Story = {
-  args: { offer: "mapped", onSave: fn() },
+  args: { offer: "mapped", saved: true },
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("button", { name: /Save it and get an email if it gets mapped/ })
-    ).toBeInTheDocument();
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "Following. You'll get an email if it gets mapped."
+    );
   },
 };
 
@@ -129,7 +127,7 @@ export const BeforeDatasetExists: Story = {
   args: { disabled: true, onSave: fn() },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("button", { name: /Save it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeDisabled();
   },
 };
@@ -144,5 +142,21 @@ export const SaveFails: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button"));
     await expect(canvas.getByRole("button")).toBeEnabled();
+  },
+};
+
+/** Signed out, the offer stays and leads to sign-in, then back to the same dataset. */
+export const SignedOut: Story = {
+  args: { signedOut: true, offer: "available" },
+  parameters: {
+    nextjs: { navigation: { pathname: "/en/area/1543125/dataset/buildings" } },
+  },
+  play: async ({ canvas }) => {
+    const offer = canvas.getByRole("link", { name: "Follow dataset by email" });
+    await expect(offer).toHaveAttribute(
+      "href",
+      "/en/enter?returnTo=%2Fen%2Farea%2F1543125%2Fdataset%2Fbuildings"
+    );
+    await expect(offer).toHaveAttribute("title", "Sign in to follow by email");
   },
 };

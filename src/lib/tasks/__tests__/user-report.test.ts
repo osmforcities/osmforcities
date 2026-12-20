@@ -21,6 +21,7 @@ import {
 } from "../user-report";
 import { prisma } from "@/lib/db";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
+import { HOUR_MS, DAY_MS } from "@/lib/time";
 
 const mockPrisma = prisma as unknown as {
   user: {
@@ -91,7 +92,7 @@ describe("user-report email generation", () => {
     expect(result?.emailContent.text.replace(/\s+/g, " ")).toContain(`Schools [${datasetUrl("en")}?utm_source=email`);
     expect(result?.emailContent.text).toContain("Sao Paulo");
     expect(result?.emailContent.text).toContain(
-      "Last edit Oct 16\n1,284 features\n7 mappers"
+      "Last edit Oct 16\n1.3K features\n7 mappers"
     );
   });
 
@@ -209,7 +210,7 @@ describe("user-report email generation", () => {
     expect(result?.emailContent.subject).toBe("1 conjunto de dados mudou na última semana");
     expect(result?.emailContent.text.replace(/\s+/g, " ")).toContain(`Escolas [${datasetUrl("pt-BR")}?utm_source=email`);
     expect(result?.emailContent.text).toContain("Última edição em 16 de out.");
-    expect(result?.emailContent.text).toContain("1.284 elementos\n7 mapeadores");
+    expect(result?.emailContent.text).toContain("1,3\u00a0mil elementos\n7 mapeadores");
   });
 
   it("uses the localized area name", async () => {
@@ -301,18 +302,19 @@ describe("user-report email generation", () => {
     );
   });
 
-  it("never splits a stat across lines", async () => {
+  it("lets stats wrap so a row fits a phone screen, keeping the date whole", async () => {
     mockPrisma.user.findFirst.mockResolvedValue(mockUser);
     mockPrisma.dataset.findMany.mockResolvedValue([mockDataset]);
 
     const { html } = (await generateNextUserReport())!.emailContent;
 
-    const stats = [...html.matchAll(/<div style="white-space: nowrap;">(.*?)<\/div>/g)];
+    const stats = [...html.matchAll(/<div>(<img.*?)<\/div>/g)];
     expect(stats.map((m) => m[1].replace(/<[^>]+>/g, "").trim())).toEqual([
       "Last edit Oct 16",
-      "1,284 features",
+      "1.3K features",
       "7 mappers",
     ]);
+    expect(html).toContain('<span style="white-space: nowrap;">Oct 16</span>');
   });
 
   it("escapes OSM-sourced names in the HTML body", async () => {
@@ -418,7 +420,7 @@ describe("user-report email generation", () => {
       const result = await generateNextUserReport();
 
       expect(result?.emailContent.html).toContain("This dataset will be deleted after November 10, 2026.");
-      expect(result?.emailContent.subject).toBe("1 saved dataset will be deleted");
+      expect(result?.emailContent.subject).toBe("1 dataset you follow will be deleted");
       expect(result?.reportData.latestChangeDate).toBeNull();
     });
 
@@ -527,7 +529,7 @@ describe("deadlock scenario", () => {
     cityName: "Sao Paulo",
     area: { name: "Sao Paulo", names: {} },
     stats: {
-      mostRecentElement: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
+      mostRecentElement: new Date(Date.now() - 12 * HOUR_MS).toISOString(),
     },
     template: {
       name: "schools",
@@ -543,7 +545,7 @@ describe("deadlock scenario", () => {
     mockPrisma.user.findFirst.mockResolvedValue(userWithWatches);
     const oldDataset = {
       ...mockDatasetWithChanges,
-      stats: { mostRecentElement: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString() },
+      stats: { mostRecentElement: new Date(Date.now() - 48 * HOUR_MS).toISOString() },
     };
     mockPrisma.dataset.findMany.mockResolvedValue([oldDataset]);
     mockPrisma.user.update.mockResolvedValue(userWithWatches);
@@ -565,7 +567,7 @@ describe("deadlock scenario", () => {
     mockPrisma.user.findFirst.mockResolvedValueOnce(userWithWatches);
     const oldDataset = {
       ...mockDatasetWithChanges,
-      stats: { mostRecentElement: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString() },
+      stats: { mostRecentElement: new Date(Date.now() - 48 * HOUR_MS).toISOString() },
     };
     mockPrisma.dataset.findMany.mockResolvedValueOnce([oldDataset]);
     mockPrisma.user.update.mockResolvedValue(userWithWatches);
@@ -593,7 +595,7 @@ describe("deadlock scenario", () => {
 
     const user23hAgo = {
       ...userWithWatches,
-      lastReportSent: new Date(Date.now() - 23 * 60 * 60 * 1000),
+      lastReportSent: new Date(Date.now() - 23 * HOUR_MS),
     };
     mockPrisma.user.findFirst.mockResolvedValue(user23hAgo);
     mockPrisma.dataset.findMany.mockResolvedValue([mockDatasetWithChanges]);
@@ -609,7 +611,7 @@ describe("deadlock scenario", () => {
     const weeklyUser = {
       ...userWithWatches,
       reportsFrequency: "WEEKLY" as const,
-      lastReportSent: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
+      lastReportSent: new Date(Date.now() - 6 * DAY_MS),
     };
     mockPrisma.user.findFirst.mockResolvedValue(weeklyUser);
     mockPrisma.dataset.findMany.mockResolvedValue([mockDatasetWithChanges]);
@@ -678,7 +680,7 @@ describe("report status tracking helpers", () => {
         templateId: "template-schools",
         cityName: "Sao Paulo",
         area: { name: "Sao Paulo", names: {} },
-        stats: { mostRecentElement: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString() },
+        stats: { mostRecentElement: new Date(Date.now() - 12 * HOUR_MS).toISOString() },
         template: {
           name: "schools",
           description: "Schools and education",

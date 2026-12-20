@@ -12,7 +12,7 @@
     "about": "Sobre",
     "myDatasets": "Meus Conjuntos de Dados",
     "public": "Público",
-    "saved": "Salvos",
+    "saved": "Seguindo",
     "templates": "Modelos",
     "users": "Usuários",
     "preferences": "Preferências",
@@ -32,8 +32,8 @@
     "welcomeBack": "Bem-vindo de volta, {name}",
     "welcomeBackGeneric": "Bem-vindo de volta",
     "manageDatasetsSubtitle": "Gerencie seus conjuntos de dados e explore a plataforma",
-    "saved": "Salvos",
-    "savedAriaLabel": "Salvos - Ver conjuntos de dados que você salvou",
+    "saved": "Seguindo",
+    "savedAriaLabel": "Seguindo, conjuntos de dados que você segue",
     "explore": "Explorar",
     "templates": "Modelos",
     "users": "Usuários",
@@ -48,15 +48,15 @@
     "datasets": "Conjuntos de dados:",
     "viewAllTemplates": "Ver Todos os Modelos",
     "viewAllUsers": "Ver Todos os Usuários",
-    "noSavedDatasetsTitle": "Você ainda não salvou nenhum conjunto de dados",
+    "noSavedDatasetsTitle": "Você ainda não segue nenhum conjunto de dados",
     "noSavedDatasetsDescription": "Pesquise acima para começar.",
-    "savedDatasetsGridLabel": "Conjuntos de dados salvos",
-    "saveCount": "{count, plural, =1 {# salvo} other {# salvos}}",
-    "saveCountAriaLabel": "{used, number} de {limit, number} conjuntos de dados salvos",
-    "savedLabel": "{used, number}/{limit, number} salvos",
+    "savedDatasetsGridLabel": "Conjuntos de dados que você segue",
+    "saveCount": "{count, plural, =1 {# seguidor} other {# seguidores}}",
+    "saveCountAriaLabel": "Seguindo {used, number} de {limit, number} conjuntos de dados",
+    "savedLabel": "{used, number}/{limit, number} seguidos",
     "limitReachedSuffix": "— limite atingido",
-    "quotaInfoTooltip": "Você pode salvar até {limit, number} conjuntos de dados. Remova um do seu painel para liberar espaço.",
-    "quotaInfoButtonLabel": "O que significa o limite de salvos?",
+    "quotaInfoTooltip": "Você pode seguir até {limit, number} conjuntos de dados. Deixe de seguir um pelo seu painel para liberar espaço.",
+    "quotaInfoButtonLabel": "O que significa o limite de conjuntos seguidos?",
     "active": "Ativo",
     "inactive": "Inativo",
     "tilesProcessing": "Gerando tiles",
@@ -75,7 +75,7 @@
     "public": "Público",
     "private": "Privado",
     "dataCount": "Contagem de dados: {count, number}",
-    "saves": "Salvos",
+    "saves": "Seguidores",
     "view": "Ver",
     "deactivate": "Desativar",
     "activate": "Ativar",
@@ -84,7 +84,7 @@
     "delete": "Excluir",
     "deleting": "Excluindo...",
     "by": "por",
-    "cannotDeleteTooltip": "Não é possível excluir conjunto de dados com {count, plural, =0 {nenhum salvo} one {# salvo} other {# salvos}}. Torne-o privado primeiro ou peça aos usuários para remover dos salvos.",
+    "cannotDeleteTooltip": "Não é possível excluir conjunto de dados com {count, plural, =0 {nenhum seguidor} one {# seguidor} other {# seguidores}}. Torne-o privado primeiro ou peça aos seguidores para deixarem de segui-lo.",
     "in": "em",
     "colon": ":",
     "openParen": "(",
@@ -107,10 +107,10 @@
     "lastChecked": "Última Verificação:"
   },
   "Watched": {
-    "metaTitle": "Salvos - OSM for Cities",
-    "metaDescription": "Conjuntos de dados que você salvou",
-    "title": "Salvos",
-    "emptyMessage": "Você ainda não salvou nenhum conjunto de dados.",
+    "metaTitle": "Seguindo - OSM for Cities",
+    "metaDescription": "Conjuntos de dados que você segue",
+    "title": "Seguindo",
+    "emptyMessage": "Você ainda não segue nenhum conjunto de dados.",
     "emptyActionText": "Explorar Conjuntos de Dados Públicos"
   },
   "EnterPage": {
@@ -132,19 +132,23 @@
     "tilesStageCountingCold": "Ainda verificando, área grande",
     "tilesNoteCounting": "Contando quantos elementos há nesta área.",
     "datasetInArea": "{dataset} em {area}",
+    "metaDescription": "{dataset} em {area}, em um mapa feito com dados do OpenStreetMap. {description}",
     "stateBakeFailed": "Falha na geração.",
     "stateTooLarge": "Grande demais para gerar.",
     "stateNoData": "Ainda sem dados.",
     "stateCountFailed": "Falha ao contar os elementos.",
-    "notifySub": "Salvar e receber e-mail quando ficar pronto",
-    "notifySubIfAvailable": "Salvar e receber e-mail se ficar disponível",
-    "notifySubIfMapped": "Salvar e receber e-mail se for mapeado",
-    "savedTitle": "Salvo",
-    "notifyConfirmedSub": "Você receberá um e-mail quando ficar pronto.",
+    "notifyHintReady": "Clique em Seguir para ser avisado quando ficar pronto.",
+    "notifyHintMapped": "Siga para ser avisado se for mapeado.",
+    "notifyHintAvailable": "Siga para ser avisado se ficar disponível.",
+    "withFollowHint": "{text} {hint}",
+    "savedTitle": "Seguindo",
+    "notifyConfirmedSub": "Seguindo. Você receberá um e-mail quando ficar pronto.",
+    "notifyConfirmedIfAvailable": "Seguindo. Você receberá um e-mail se ficar disponível.",
+    "notifyConfirmedIfMapped": "Seguindo. Você receberá um e-mail se for mapeado.",
     "tilesFailedDescription": "Abra esta página mais tarde para tentar de novo.",
     "countFailedDescription": "Tente novamente em até {minutes, plural, one {# minuto} other {# minutos}}.",
     "backToHome": "Voltar ao Início",
-    "emptyDescription": "Podem não existir aqui, ou ninguém os mapeou ainda no OpenStreetMap.",
+    "emptyDescription": "Talvez não haja nada para mapear aqui, ou ninguém mapeou ainda.",
     "tooLargeDescription": "Este conjunto de dados excede a capacidade atual do servidor, o que é esperado em grandes regiões metropolitanas ou com geometrias muito detalhadas.",
     "categoryFacetLabel": "Categoria: {category}. Ver todos os conjuntos de dados de {category} em {area}.",
     "categoryUncategorized": "Outros",
@@ -204,13 +208,14 @@
     "rebuildQueued": "Atualização na fila",
     "refreshTitle": "Sincronize com os dados mais recentes do OpenStreetMap",
     "refreshInactiveTitle": "Apenas conjuntos de dados ativos podem ser sincronizados",
-    "save": "Salvar",
-    "signInToSave": "Entre para salvar",
-    "unsave": "Remover",
-    "saveTooltip": "Salvar para visitar depois",
-    "unsaveTooltip": "Remover dos salvos",
-    "saveLimitReached": "Limite de salvos atingido",
-    "saveLimitMessage": "Você pode salvar até {limit, number} conjuntos de dados. Remova um pelo seu painel primeiro. <link>Ir para o painel</link>.",
+    "save": "Seguir conjunto de dados por e-mail",
+    "signInToSave": "Entre para seguir por e-mail",
+    "signInToDownload": "Entre para baixar",
+    "unsave": "Deixar de seguir",
+    "saveTooltip": "Receba um e-mail quando estes dados mudarem",
+    "unsaveTooltip": "Parar de receber e-mails sobre estes dados",
+    "saveLimitReached": "Limite para seguir atingido",
+    "saveLimitMessage": "Você pode seguir até {limit, number} conjuntos de dados. Deixe de seguir um pelo seu painel primeiro. <link>Ir para o painel</link>.",
     "featured": "Destacado",
     "featuredTooltip": "Este é um conjunto de dados em destaque",
     "feature": "Destacar",
@@ -226,12 +231,14 @@
     "tooManyRequests": "Muitas solicitações de login para este email. Tente novamente mais tarde.",
     "invalidEmail": "Informe um endereço de email válido.",
     "genericError": "Algo deu errado. Tente novamente.",
+    "linkInvalid": "Este link de acesso é inválido ou expirou. Informe seu email para receber um novo.",
+    "linkFailed": "Não foi possível entrar com este link. Informe seu email para receber um novo.",
     "rememberEmail": "Lembrar meu email neste dispositivo, o que <link>usa um cookie</link>",
     "emailPlaceholder": "Email",
     "sending": "Enviando...",
     "continue": "Continuar",
     "emailIcon": "📧",
-    "signInNotice": "Este site não usa senhas. Vamos enviar um link mágico para o seu email para você entrar. Fora isso, só enviamos emails sobre os conjuntos de dados que você salvar, e você pode desativar isso em Preferências."
+    "signInNotice": "Este site não usa senhas. Vamos enviar um link mágico para o seu email para você entrar. Fora isso, só enviamos emails sobre os conjuntos de dados que você seguir, e você pode desativar isso em Preferências."
   },
   "AreaPage": {
     "osmId": "ID OSM",
@@ -249,7 +256,7 @@
     "sections": {
       "featured": "Destaques",
       "largest": "Maiores conjuntos de dados",
-      "mostSaved": "Mais Salvos",
+      "mostSaved": "Mais seguidos",
       "mostContributors": "Mais Contribuidores",
       "recentlyEdited": "Editados Recentemente"
     },
@@ -267,6 +274,11 @@
     "noSearchResults": "Nenhum conjunto de dados corresponde a \"{query}\"",
     "noSearchResultsHint": "Tente outra palavra ou confira a ortografia.",
     "clearSearch": "Limpar busca"
+  },
+  "AreaSignIn": {
+    "title": "Entre para ver esta área",
+    "description": "Mapeado pela comunidade OpenStreetMap.",
+    "continueWithEmail": "Continuar com email"
   },
   "AreaFacts": {
     "capitalCity": "Capital",
@@ -293,7 +305,8 @@
     "searchHint": "Escolha uma área e depois busque os conjuntos de dados dela.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitante} other {{count, number, ::compact-short .#} habitantes}}",
     "clearSearch": "Limpar pesquisa",
-    "searchFor": "Buscar <strong>{term}</strong>"
+    "searchButton": "Buscar",
+    "pressEnterToSearch": "Pressione Enter para buscar."
   },
   "AddressTypes": {
     "city": "Cidade",
@@ -380,10 +393,10 @@
     "language": "Idioma",
     "languageDescription": "Usado em todo o site e nos e-mails que você recebe.",
     "emails": "E-mails",
-    "emailsDescription": "Receba um e-mail quando um mapa que você pediu estiver pronto, e um relatório das mudanças nos seus conjuntos de dados salvos."
+    "emailsDescription": "Receba um e-mail quando um mapa que você pediu estiver pronto, e um relatório das mudanças nos conjuntos de dados que você segue."
   },
   "PreferencesForm": {
-    "enableEmails": "Me envie e-mails sobre meus conjuntos de dados salvos",
+    "enableEmails": "Me envie e-mails sobre os conjuntos de dados que eu sigo",
     "reportFrequency": "Frequência do relatório",
     "daily": "Diário",
     "weekly": "Semanal",
@@ -406,7 +419,7 @@
     "edit": "Editar",
     "editUser": "Editar {email}",
     "ownAdminLocked": "Você não pode remover seu próprio acesso de admin.",
-    "saveLimit": "Limite de salvos",
+    "saveLimit": "Limite de conjuntos seguidos",
     "saveLimitDefault": "Padrão {limit, number}",
     "saveLimitHint": "Deixe vazio para usar o padrão de {limit, number}.",
     "updateUser": "Atualizar usuário",
@@ -648,6 +661,7 @@
     }
   },
   "Email": {
+    "brandName": "OSM for Cities",
     "magicLinkSubject": "Entrar no OSM for Cities",
     "magicLinkHeading": "Seu link de acesso",
     "magicLinkAction": "Entrar",
@@ -660,12 +674,12 @@
     "mapReady": "O mapa de {template} em {area} está pronto",
     "mapReadyAction": "Abrir o mapa",
     "reportLastEdit": "Última edição em {date}",
-    "reportFeatures": "{count, plural, one {# elemento} other {# elementos}}",
-    "reportMappers": "{count, plural, one {# mapeador} other {# mapeadores}}",
+    "reportFeatures": "{count, plural, one {{count, number, ::compact-short .#} elemento} other {{count, number, ::compact-short .#} elementos}}",
+    "reportMappers": "{count, plural, one {{count, number, ::compact-short .#} mapeador} other {{count, number, ::compact-short .#} mapeadores}}",
     "reportOpen": "Abrir",
     "reportMore": "{count, plural, one {Mais # conjunto de dados mudou.} other {Mais # conjuntos de dados mudaram.}}",
     "reportGoToDashboard": "Ir para o seu painel",
-    "reportSubjectRetiring": "{count, plural, one {# conjunto de dados salvo será excluído} other {# conjuntos de dados salvos serão excluídos}}",
+    "reportSubjectRetiring": "{count, plural, one {# conjunto de dados que você segue será excluído} other {# conjuntos de dados que você segue serão excluídos}}",
     "reportRetiredTitle": "Removido do catálogo",
     "reportRetiredBody": "{template} não faz mais parte do catálogo e a página não está mais disponível. {date, select, soon {Este conjunto de dados será excluído em breve.} other {Este conjunto de dados será excluído após {date}.}}",
     "reportReplacedBody": "{template} não faz mais parte do catálogo. Use {replacement} no lugar. {date, select, soon {Este conjunto de dados será excluído em breve.} other {Este conjunto de dados será excluído após {date}.}}"
@@ -673,15 +687,29 @@
   "AboutPage": {
     "metaTitle": "Sobre - OSM for Cities",
     "metaDescription": "Saiba mais sobre OSM for Cities - Conjuntos de dados atualizados diariamente do OpenStreetMap",
-    "title": "Sobre o projeto",
-    "description1": "<strong>OSM for Cities</strong> permite explorar e acompanhar atualizações do OpenStreetMap, o mapa livre e aberto do mundo construído por voluntários. Crie conjuntos de dados personalizados escolhendo um lugar e um tema, acompanhe com resumos diários ou semanais e veja a atividade dos colaboradores e a frequência de edições.",
-    "projectDescription1": "OSM for Cities foi criado e é mantido por",
-    "projectDescription2": ". É um experimento aberto em apresentar dados do OSM de maneiras úteis e acessíveis: projetado para cidades, mas flexível o suficiente para funcionar como um rastreador genérico do OSM.",
-    "getInvolvedTitle": "Participe",
-    "getInvolvedDescription": "Seu feedback ajuda a moldar este projeto. Seja uma ideia para novos recursos, algo que não funciona bem ou apenas compartilhar como você está usando, adoraríamos ouvir de você.",
-    "acknowledgmentsTitle": "Agradecimentos",
+    "title": "Sobre o OSM for Cities",
+    "intro": "<strong>OSM for Cities</strong> é um serviço gratuito e de código aberto que transforma o <osm>OpenStreetMap</osm>, o mapa do mundo construído por voluntários, em conjuntos de dados para qualquer lugar. Escolha uma área e o que procurar, como ciclovias, escolas ou água potável. Veja no mapa, baixe os dados e receba um email quando algo mudar.",
+    "story": "Começou em 2021 como um projeto paralelo de <vitor>Vitor George</vitor>. A primeira versão guardava o histórico dos dados do OpenStreetMap de cada cidade em git, para que toda mudança deixasse um registro. Em 2025, foi reescrito como o serviço que é hoje. Continua sendo desenvolvido e mantido por uma só pessoa, de forma aberta.",
+    "principlesTitle": "Gratuito para todos",
+    "principlesIntro": "O OSM for Cities funciona como um serviço público, não como um negócio. O mantenedor paga os servidores do próprio bolso.",
+    "principles": {
+      "free": "Sem anúncios nem planos pagos.",
+      "openSource": "Código aberto. Qualquer pessoa pode <repo>ler o código</repo>, melhorá-lo ou rodar a própria cópia.",
+      "openData": "Dados abertos. Tudo o que aparece vem do OpenStreetMap e mantém <license>a licença aberta dele</license>."
+    },
+    "support": "Ainda não existe um programa de apoiadores, mas ele está nos planos. Doações já são bem-vindas pelo <contact>formulário de contato</contact>.",
+    "creditsTitle": "Quem torna isso possível",
+    "credits": {
+      "mappers": "Os voluntários que mapeiam o mundo no <osm>OpenStreetMap</osm>. Cada conjunto de dados aqui é trabalho deles.",
+      "earlyContributors": "Os primeiros colaboradores <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> e <lane>Lane Goodman</lane>, que contribuíram com código, feedback e ideias de design.",
+      "devseed": "<devseed>Development Seed</devseed>, empregadora do mantenedor, que hospedou as primeiras versões e cedeu algum tempo de trabalho a elas.",
+      "projects": "As pessoas por trás dos projetos abertos que este serviço usa, como <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> e <pinhead>Pinhead</pinhead>.",
+      "feedback": "Todas as pessoas que <contact>enviam feedback</contact> ou relatam um problema. Isso orienta o que será feito em seguida."
+    },
     "privacyTitle": "Privacidade",
-    "privacyDescription": "A <link>política de privacidade</link> explica quais dados são coletados e como pedir a remoção deles."
+    "privacyDescription": "A <link>política de privacidade</link> explica quais dados são coletados e como pedir a remoção deles.",
+    "trademarksTitle": "Marcas",
+    "trademarksNotice": "OpenStreetMap e OSM são marcas da OpenStreetMap Foundation. O OSM for Cities é um projeto independente de código aberto, sem endosso da OpenStreetMap Foundation nem afiliação com ela."
   },
   "PrivacyPage": {
     "title": "Política de privacidade",
@@ -691,10 +719,10 @@
     "controller": "O OSM for Cities é mantido por <maintainer>Vitor George</maintainer>, responsável pelos seus dados.",
     "collectedTitle": "O que é coletado e por quê",
     "collected": {
-      "account": "Dados da conta: seu endereço de email, nome, idioma, preferências de relatório, conjuntos de dados salvos e os conjuntos de dados que você cria. Necessários para prestar o serviço (Artigo 6(1)(b) do RGPD).",
+      "account": "Dados da conta: seu endereço de email, nome, idioma, preferências de relatório, os conjuntos de dados que você segue e os conjuntos de dados que você cria. Necessários para prestar o serviço (Artigo 6(1)(b) do RGPD).",
       "reports": "Emails que você pede: os relatórios diários ou semanais que você escolhe receber, e um email único quando o mapa de um conjunto de dados fica pronto. Necessários para prestar o serviço (Artigo 6(1)(b)).",
       "session": "Cookie de sessão: mantém você conectado por 30 dias. Necessário para prestar o serviço (Artigo 6(1)(b)).",
-      "language": "Cookies de idioma: lembram o idioma que você escolheu. Um dura até você fechar o navegador, o outro um ano. Necessários para prestar o serviço (Artigo 6(1)(b)).",
+      "language": "Cookie de idioma: lembra o idioma que você escolheu por um ano. Necessário para prestar o serviço (Artigo 6(1)(b)).",
       "lastEmail": "Cookie do email lembrado: criado só quando você marca “Lembrar meu email neste dispositivo” ao entrar. Dura 90 dias a partir do seu último pedido de acesso com a opção marcada. Um pedido de acesso com a opção desmarcada o remove. Baseado no seu consentimento (Artigo 6(1)(a)).",
       "logs": "Dados de conexão: seu endereço IP e navegador aparecem nos logs do servidor, assim como os endereços para os quais o site envia emails. Usados para segurança e para encontrar erros, um interesse legítimo (Artigo 6(1)(f)).",
       "usage": "Estatísticas de uso: o <umami>Umami</umami> registra visualizações de página e eventos anônimos, com uma localização aproximada (país, região, cidade) obtida a partir do seu endereço IP. Ele não usa cookies e não guarda o endereço IP. Usado para entender como o site é usado, um interesse legítimo (Artigo 6(1)(f))."
@@ -714,6 +742,7 @@
       "postmark": "O <link>Postmark</link> entrega os links de acesso, os relatórios e os emails de aviso de mapa pronto, então recebe seu endereço de email.",
       "google": "O <link>Google Forms</link> recebe o que você envia pelo formulário de contato.",
       "openfreemap": "O <link>OpenFreeMap</link> fornece o mapa de fundo. Seu navegador o carrega diretamente, então o OpenFreeMap vê seu endereço IP.",
+      "turnstile": "O <link>Cloudflare Turnstile</link> confere se você é uma pessoa antes de o OSM for Cities criar, sem login, um mapa que ninguém criou ainda. Seu navegador o carrega diretamente, só na página que cria esse mapa, então a Cloudflare vê seu endereço IP e dados do seu navegador.",
       "nominatim": "O <link>Nominatim</link>, mantido pela OpenStreetMap Foundation, responde à busca de lugares. O OSM for Cities envia a ele o que você digita a partir do próprio servidor, sem o seu endereço IP.",
       "wikimedia": "O <link>Wikimedia Commons</link> fornece as bandeiras nas páginas de área. Seu navegador as carrega diretamente, então a Wikimedia vê seu endereço IP."
     },
@@ -751,10 +780,10 @@
     "chooseDifferentTemplate": "Escolher Modelo Diferente"
   },
   "DatasetUpsell": {
-    "accountRequired": "Entre para ver",
-    "signInToBrowse": "Explore o mapa de <strong>{dataset} em {area}</strong>, feito pela comunidade OpenStreetMap.",
-    "continueWithEmail": "Continuar com email",
-    "back": "Voltar"
+    "signInToView": "Entre para ver o mapa",
+    "mapCredit": "Mapeado pela comunidade OpenStreetMap.",
+    "describedMapCredit": "{description}. Mapeado pela comunidade OpenStreetMap.",
+    "browseArea": "Ver outros conjuntos de dados em {area}"
   },
   "ExplorePage": {
     "metaTitle": "Explorar — OSM for Cities",
@@ -769,12 +798,12 @@
       "features": "Elementos",
       "contributors": "Contribuidores",
       "lastEdited": "Última edição",
-      "saves": "Salvos"
+      "saves": "Seguidores"
     },
     "sections": {
       "featured": "Destacados",
       "largest": "Maiores conjuntos de dados",
-      "mostSaved": "Mais Salvos",
+      "mostSaved": "Mais seguidos",
       "mostContributors": "Mais contribuidores",
       "recentlyEdited": "Editados recentemente"
     }
@@ -789,8 +818,7 @@
       "description": "OSM for Cities torna dados do OpenStreetMap acessíveis. Navegue por 200+ categorias e baixe dados de cidades."
     },
     "dataset": {
-      "title": "{template} em {area} - OSM for Cities",
-      "description": "Conjunto de dados {description} para {area}"
+      "title": "{template} em {area} - OSM for Cities"
     },
     "area": {
       "title": "{area} - Conjuntos de Dados - OSM for Cities",

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import NavSearch from "./nav-search";
 import { toAreaSearchResult, type AreaSearchResult } from "@/lib/area-search";
 import { NominatimSearchResponseSchema } from "@/schemas/nominatim";
@@ -70,6 +70,9 @@ let requests: URL[] = [];
 
 const isCacheOnly = (url: URL) => url.searchParams.get("cached") === "1";
 
+const cacheChecked = () =>
+  waitFor(() => expect(requests.some(isCacheOnly)).toBe(true), { timeout: 8000 });
+
 function stubAreaSearch({ cached, busyOnce = false, failSearchOnce = false }: AreaSearchStub) {
   return () => {
     const realFetch = globalThis.fetch;
@@ -114,16 +117,17 @@ export const TypingServedFromCache: Story = {
   },
 };
 
-/** A term not searched yet offers a search. Enter runs it. */
+/** A term not searched yet opens no dropdown: the field offers a Search button. Enter runs it. */
 export const TypingNotCachedThenEnter: Story = {
   beforeEach: stubAreaSearch({ cached: null }),
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
     await userEvent.keyboard("paris");
     const body = within(canvasElement.ownerDocument.body);
-    await expect(
-      await body.findByRole("option", { name: 'Search for paris' }, { timeout: 8000 })
-    ).toBeVisible();
+    await cacheChecked();
+    await expect(canvas.getByRole("button", { name: "Search" })).toBeVisible();
+    await expect(canvas.getByText("Press Enter to search.")).toBeInTheDocument();
+    await expect(body.queryByRole("listbox")).toBeNull();
     await expect(requests.every(isCacheOnly)).toBe(true);
 
     await userEvent.keyboard("{Enter}");
@@ -135,20 +139,35 @@ export const TypingNotCachedThenEnter: Story = {
   },
 };
 
-/** Picking the search row runs the search too. */
-export const ClickSearchRow: Story = {
+/** Two Chinese characters are enough to search, one is not. */
+export const TwoChineseCharactersSearch: Story = {
+  beforeEach: stubAreaSearch({ cached: null }),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
+    await userEvent.keyboard("巴");
+    await expect(canvas.queryByRole("button", { name: "Search" })).toBeNull();
+    await userEvent.keyboard("黎");
+    await cacheChecked();
+    await expect(canvas.getByRole("button", { name: "Search" })).toBeVisible();
+  },
+};
+
+/** The Search button runs the search and leaves focus in the input. */
+export const ClickSearchButton: Story = {
   beforeEach: stubAreaSearch({ cached: null }),
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
-    await userEvent.keyboard("paris");
+    await userEvent.keyboard("pa");
+    await expect(canvas.queryByRole("button", { name: "Search" })).toBeNull();
+    await userEvent.keyboard("ris");
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(
-      await body.findByRole("option", { name: 'Search for paris' }, { timeout: 8000 })
-    );
+    await cacheChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Search" }));
     await expect(
       await body.findByRole("option", { name: /Paris/ }, { timeout: 8000 })
     ).toBeVisible();
     await expect(canvas.getByRole("combobox")).toHaveValue("paris");
+    await expect(canvas.getByRole("combobox")).toHaveFocus();
   },
 };
 
@@ -159,7 +178,7 @@ export const RetypingAfterSearchReadsCache: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
     await userEvent.keyboard("paris");
     const body = within(canvasElement.ownerDocument.body);
-    await body.findByRole("option", { name: 'Search for paris' }, { timeout: 8000 });
+    await cacheChecked();
     await userEvent.keyboard("{Enter}");
     await body.findByRole("option", { name: /Paris/ }, { timeout: 8000 });
 
@@ -167,7 +186,6 @@ export const RetypingAfterSearchReadsCache: Story = {
     await expect(
       await body.findByRole("option", { name: /Paris/ }, { timeout: 8000 })
     ).toBeVisible();
-    await expect(body.queryByRole("option", { name: 'Search for paris' })).toBeNull();
     await expect(requests.filter((url) => !isCacheOnly(url))).toHaveLength(1);
   },
 };
@@ -175,14 +193,11 @@ export const RetypingAfterSearchReadsCache: Story = {
 /** A busy search waits for the server's Retry-After and tries once more. */
 export const BusyRetriesOnce: Story = {
   beforeEach: stubAreaSearch({ cached: null, busyOnce: true }),
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
     await userEvent.keyboard("paris");
-    const body = within(canvasElement.ownerDocument.body);
-    await expect(
-      await body.findByRole("option", { name: 'Search for paris' }, { timeout: 8000 })
-    ).toBeVisible();
-    await expect(requests).toHaveLength(2);
+    await waitFor(() => expect(requests).toHaveLength(2), { timeout: 8000 });
+    await expect(canvas.getByRole("button", { name: "Search" })).toBeVisible();
   },
 };
 
@@ -193,7 +208,7 @@ export const EnterRetriesFailedSearch: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Search areas" }));
     await userEvent.keyboard("paris");
     const body = within(canvasElement.ownerDocument.body);
-    await body.findByRole("option", { name: 'Search for paris' }, { timeout: 8000 });
+    await cacheChecked();
     await userEvent.keyboard("{Enter}");
     await body.findByText("Search failed, please try again.", { selector: "p" }, { timeout: 8000 });
 

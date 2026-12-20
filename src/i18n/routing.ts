@@ -5,6 +5,8 @@ export const routing = defineRouting({
   locales: AVAILABLE_LOCALES,
 
   defaultLocale: DEFAULT_LOCALE,
+
+  localeCookie: false,
 });
 
 export type Locale = (typeof routing.locales)[number];

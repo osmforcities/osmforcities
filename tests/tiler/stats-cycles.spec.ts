@@ -13,13 +13,12 @@ import {
   OVER_CAP_COUNT,
   runCronCycle,
   waitPastJobSecond,
+  MORE_THAN_A_DAY_MS,
 } from "../utils/tiler";
 import fixtureStats from "../../src/lib/mocks/tiler/stats.json";
 
 const TEMPLATE_ID = "luggage-lockers";
 const PAGE = `/en/area/${AMSTERDAM}/dataset/${TEMPLATE_ID}`;
-// Past the daily refresh cadence, so the next tick refreshes the dataset
-const MORE_THAN_A_DAY_MS = 25 * 60 * 60 * 1000;
 
 type Bake = {
   features: number;

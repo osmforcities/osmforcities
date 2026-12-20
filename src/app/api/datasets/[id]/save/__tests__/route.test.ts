@@ -14,14 +14,14 @@ vi.mock("@/lib/umami", () => ({
 }));
 
 const tx = {
-  datasetSave: { count: vi.fn(), create: vi.fn() },
-  user: { findUnique: vi.fn() },
+  datasetSave: { count: vi.fn(), create: vi.fn(), update: vi.fn() },
+  user: { findUnique: vi.fn(), updateMany: vi.fn() },
 };
 
 vi.mock("@/lib/db", () => ({
   prisma: {
     dataset: { findUnique: vi.fn() },
-    datasetSave: { findUnique: vi.fn(), update: vi.fn() },
+    datasetSave: { findUnique: vi.fn() },
     $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
   },
 }));
@@ -54,7 +54,7 @@ beforeEach(() => {
   tx.datasetSave.count.mockResolvedValue(0);
   tx.datasetSave.create.mockResolvedValue(save);
   tx.user.findUnique.mockResolvedValue({ saveLimit: null });
-  vi.mocked(prisma.datasetSave.update).mockResolvedValue(save as never);
+  tx.datasetSave.update.mockResolvedValue(save);
 });
 
 afterEach(() => {
@@ -86,7 +86,7 @@ describe("POST /api/datasets/[id]/save", () => {
     const res = await post({ notifyWhenReady: true });
 
     expect(res.status).toBe(200);
-    expect(prisma.datasetSave.update).toHaveBeenCalledWith({
+    expect(tx.datasetSave.update).toHaveBeenCalledWith({
       where: { id: "s1" },
       data: { notifyWhenReady: true },
     });
@@ -126,7 +126,7 @@ describe("POST /api/datasets/[id]/save", () => {
     const res = await post({ notifyWhenReady: true });
 
     expect(res.status).toBe(200);
-    expect(prisma.datasetSave.update).not.toHaveBeenCalled();
+    expect(tx.datasetSave.update).not.toHaveBeenCalled();
     expect(tx.datasetSave.create).not.toHaveBeenCalled();
   });
 
@@ -136,7 +136,7 @@ describe("POST /api/datasets/[id]/save", () => {
     const res = await post({ datasetId: "ds-1" });
 
     expect(res.status).toBe(400);
-    expect(prisma.datasetSave.update).not.toHaveBeenCalled();
+    expect(tx.datasetSave.update).not.toHaveBeenCalled();
   });
 
   it("a malformed flag is a 400, not a 500", async () => {
@@ -167,5 +167,56 @@ describe("POST /api/datasets/[id]/save", () => {
     const full = await post();
     expect(full.status).toBe(403);
     expect(await full.json()).toEqual({ error: "save_limit_reached", limit: 30 });
+  });
+});
+
+describe("Following turns report emails on", () => {
+  const reportsOn = {
+    where: { id: "u1", reportsEnabled: false },
+    data: { reportsEnabled: true, lastReportSent: expect.any(Date) },
+  };
+
+  it("a new follow turns them on and holds the next report a full period", async () => {
+    const res = await post();
+
+    expect(res.status).toBe(200);
+    expect(tx.user.updateMany).toHaveBeenCalledWith(reportsOn);
+  });
+
+  it("asking for the ready email on an existing follow turns them on", async () => {
+    vi.mocked(prisma.datasetSave.findUnique).mockResolvedValue(save as never);
+
+    const res = await post({ notifyWhenReady: true });
+
+    expect(res.status).toBe(200);
+    expect(tx.user.updateMany).toHaveBeenCalledWith(reportsOn);
+  });
+
+  it("asking for the ready email once the map is ready leaves them alone", async () => {
+    vi.mocked(prisma.dataset.findUnique).mockResolvedValue(archiveServed as never);
+    vi.mocked(prisma.datasetSave.findUnique).mockResolvedValue(save as never);
+
+    const res = await post({ notifyWhenReady: true });
+
+    expect(res.status).toBe(200);
+    expect(tx.user.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("a follow refused by the limit leaves them alone", async () => {
+    tx.datasetSave.count.mockResolvedValue(MAX_SAVES_PER_USER);
+
+    const res = await post();
+
+    expect(res.status).toBe(403);
+    expect(tx.user.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("a repeated follow leaves them alone", async () => {
+    vi.mocked(prisma.datasetSave.findUnique).mockResolvedValue(save as never);
+
+    const res = await post();
+
+    expect(res.status).toBe(400);
+    expect(tx.user.updateMany).not.toHaveBeenCalled();
   });
 });

@@ -11,7 +11,7 @@
     "about": "À propos",
     "myDatasets": "Mes jeux de données",
     "public": "Publics",
-    "saved": "Enregistrés",
+    "saved": "Suivis",
     "templates": "Modèles",
     "users": "Utilisateurs",
     "preferences": "Préférences",
@@ -32,8 +32,8 @@
     "welcomeBack": "Bon retour, {name}",
     "welcomeBackGeneric": "Bon retour",
     "manageDatasetsSubtitle": "Gérez vos jeux de données et explorez la plateforme",
-    "saved": "Enregistrés",
-    "savedAriaLabel": "Enregistrés - Voir les jeux de données que vous avez enregistrés",
+    "saved": "Suivis",
+    "savedAriaLabel": "Suivis, les jeux de données que vous suivez",
     "explore": "Explorer",
     "templates": "Modèles",
     "users": "Utilisateurs",
@@ -48,15 +48,15 @@
     "datasets": "Jeux de données :",
     "viewAllTemplates": "Voir tous les modèles",
     "viewAllUsers": "Voir tous les utilisateurs",
-    "noSavedDatasetsTitle": "Aucun jeu de données enregistré pour l'instant",
+    "noSavedDatasetsTitle": "Vous ne suivez encore aucun jeu de données",
     "noSavedDatasetsDescription": "Recherchez ci-dessus pour commencer.",
-    "savedDatasetsGridLabel": "Jeux de données enregistrés",
-    "saveCount": "{count, plural, one {# enregistrement} other {# enregistrements}}",
-    "saveCountAriaLabel": "{used, number} jeux de données enregistrés sur {limit, number}",
-    "savedLabel": "{used, number}/{limit, number} enregistrés",
+    "savedDatasetsGridLabel": "Jeux de données que vous suivez",
+    "saveCount": "{count, plural, one {Suivi par # personne} other {Suivi par # personnes}}",
+    "saveCountAriaLabel": "{used, number} jeux de données suivis sur {limit, number}",
+    "savedLabel": "{used, number}/{limit, number} suivis",
     "limitReachedSuffix": "— limite atteinte",
-    "quotaInfoTooltip": "Vous pouvez enregistrer jusqu'à {limit, number} jeux de données. Retirez-en un depuis votre tableau de bord pour libérer une place.",
-    "quotaInfoButtonLabel": "Que signifie la limite d'enregistrement ?",
+    "quotaInfoTooltip": "Vous pouvez suivre jusqu'à {limit, number} jeux de données. Arrêtez d'en suivre un depuis votre tableau de bord pour libérer une place.",
+    "quotaInfoButtonLabel": "Que signifie la limite de suivi ?",
     "active": "Actif",
     "inactive": "Inactif",
     "tilesProcessing": "Tuiles en cours",
@@ -75,7 +75,7 @@
     "public": "Public",
     "private": "Privé",
     "dataCount": "Nombre de données : {count, number}",
-    "saves": "Enregistrements",
+    "saves": "Suivi par",
     "view": "Voir",
     "deactivate": "Désactiver",
     "activate": "Activer",
@@ -84,7 +84,7 @@
     "delete": "Supprimer",
     "deleting": "Suppression...",
     "by": "par",
-    "cannotDeleteTooltip": "Impossible de supprimer un jeu de données avec {count, plural, =0 {aucun enregistrement} one {# enregistrement} other {# enregistrements}}. Rendez-le d'abord privé ou demandez aux personnes concernées de le retirer de leurs enregistrements.",
+    "cannotDeleteTooltip": "Impossible de supprimer un jeu de données suivi par {count, plural, =0 {personne} one {# personne} other {# personnes}}. Rendez-le d'abord privé ou demandez à ces personnes de ne plus le suivre.",
     "in": "dans",
     "colon": ":",
     "openParen": "(",
@@ -107,10 +107,10 @@
     "lastChecked": "Dernière vérification :"
   },
   "Watched": {
-    "metaTitle": "Enregistrés - OSM for Cities",
-    "metaDescription": "Jeux de données que vous avez enregistrés",
-    "title": "Enregistrés",
-    "emptyMessage": "Vous n'avez pas encore enregistré de jeu de données.",
+    "metaTitle": "Suivis - OSM for Cities",
+    "metaDescription": "Jeux de données que vous suivez",
+    "title": "Suivis",
+    "emptyMessage": "Vous ne suivez encore aucun jeu de données.",
     "emptyActionText": "Parcourir les jeux de données publics"
   },
   "EnterPage": {
@@ -132,19 +132,23 @@
     "tilesStageCountingCold": "Vérification en cours, grande zone",
     "tilesNoteCounting": "Comptage des éléments présents dans cette zone.",
     "datasetInArea": "{dataset} à {area}",
+    "metaDescription": "{dataset} à {area}, sur une carte réalisée avec les données d'OpenStreetMap. {description}",
     "stateBakeFailed": "Échec de la génération.",
     "stateTooLarge": "Trop volumineux pour être généré.",
     "stateNoData": "Pas encore de données.",
     "stateCountFailed": "Le comptage des éléments a échoué.",
-    "notifySub": "Enregistrer et être prévenu quand ce sera prêt",
-    "notifySubIfAvailable": "Enregistrer et être prévenu s'il est disponible",
-    "notifySubIfMapped": "Enregistrer et être prévenu s'il est cartographié",
-    "savedTitle": "Enregistré",
-    "notifyConfirmedSub": "Un e-mail vous préviendra quand ce sera prêt.",
+    "notifyHintReady": "Cliquez sur Suivre pour être prévenu quand ce sera prêt.",
+    "notifyHintMapped": "Suivez-le pour être prévenu s'il est cartographié.",
+    "notifyHintAvailable": "Suivez-le pour être prévenu s'il devient disponible.",
+    "withFollowHint": "{text} {hint}",
+    "savedTitle": "Suivi",
+    "notifyConfirmedSub": "Suivi. Vous recevrez un e-mail quand ce sera prêt.",
+    "notifyConfirmedIfAvailable": "Suivi. Vous recevrez un e-mail s'il devient disponible.",
+    "notifyConfirmedIfMapped": "Suivi. Vous recevrez un e-mail s'il est cartographié.",
     "tilesFailedDescription": "Rouvrez cette page plus tard pour réessayer.",
     "countFailedDescription": "Réessayez d'ici {minutes, plural, one {# minute} other {# minutes}} au plus.",
     "backToHome": "Retour à l'accueil",
-    "emptyDescription": "Ils n'existent peut-être pas ici, ou personne ne les a encore cartographiés dans OpenStreetMap.",
+    "emptyDescription": "Il n'y a peut-être rien à cartographier ici, ou personne ne l'a encore fait.",
     "tooLargeDescription": "Ce jeu de données dépasse la capacité actuelle du serveur, ce qui est attendu pour les grandes métropoles ou les géométries très détaillées.",
     "categoryFacetLabel": "Catégorie : {category}. Voir tous les jeux de données {category} dans {area}.",
     "categoryUncategorized": "Autre",
@@ -204,13 +208,14 @@
     "rebuildQueued": "Mise à jour en file d’attente",
     "refreshTitle": "Synchroniser avec les dernières données OpenStreetMap",
     "refreshInactiveTitle": "Seuls les jeux de données actifs peuvent être synchronisés",
-    "save": "Enregistrer",
-    "signInToSave": "Connectez-vous pour enregistrer",
-    "unsave": "Retirer",
-    "saveTooltip": "Enregistrer pour y revenir plus tard",
-    "unsaveTooltip": "Retirer des enregistrés",
-    "saveLimitReached": "Limite d'enregistrement atteinte",
-    "saveLimitMessage": "Vous pouvez enregistrer jusqu'à {limit, number} jeux de données. Retirez-en d'abord un depuis votre tableau de bord. <link>Aller au tableau de bord</link>.",
+    "save": "Suivre le jeu de données par e-mail",
+    "signInToSave": "Connectez-vous pour suivre par e-mail",
+    "signInToDownload": "Connectez-vous pour télécharger",
+    "unsave": "Ne plus suivre",
+    "saveTooltip": "Recevez un e-mail quand ces données changent",
+    "unsaveTooltip": "Ne plus recevoir d'e-mails sur ces données",
+    "saveLimitReached": "Limite de suivi atteinte",
+    "saveLimitMessage": "Vous pouvez suivre jusqu'à {limit, number} jeux de données. Arrêtez d'abord d'en suivre un depuis votre tableau de bord. <link>Aller au tableau de bord</link>.",
     "featured": "En vedette",
     "featuredTooltip": "Ceci est un jeu de données en vedette",
     "feature": "Mettre en vedette",
@@ -226,12 +231,14 @@
     "tooManyRequests": "Trop de demandes de connexion pour cette adresse. Réessayez plus tard.",
     "invalidEmail": "Saisissez une adresse e-mail valide.",
     "genericError": "Une erreur s'est produite. Réessayez.",
+    "linkInvalid": "Ce lien de connexion est invalide ou a expiré. Saisissez votre e-mail pour en recevoir un nouveau.",
+    "linkFailed": "La connexion avec ce lien a échoué. Saisissez votre e-mail pour en recevoir un nouveau.",
     "rememberEmail": "Se souvenir de mon adresse sur cet appareil, ce qui <link>utilise un cookie</link>",
     "emailPlaceholder": "E-mail",
     "sending": "Envoi...",
     "continue": "Continuer",
     "emailIcon": "📧",
-    "signInNotice": "Ce site n'utilise pas de mots de passe. Nous vous enverrons un lien magique par e-mail pour vous connecter. En dehors de cela, nous ne vous écrivons qu'au sujet des jeux de données que vous enregistrez, et vous pouvez le désactiver dans les Préférences."
+    "signInNotice": "Ce site n'utilise pas de mots de passe. Nous vous enverrons un lien magique par e-mail pour vous connecter. En dehors de cela, nous ne vous écrivons qu'au sujet des jeux de données que vous suivez, et vous pouvez le désactiver dans les Préférences."
   },
   "AreaPage": {
     "osmId": "ID OSM",
@@ -249,7 +256,7 @@
     "sections": {
       "featured": "En vedette",
       "largest": "Plus grands jeux de données",
-      "mostSaved": "Les plus enregistrés",
+      "mostSaved": "Les plus suivis",
       "mostContributors": "Le plus de contributeurs",
       "recentlyEdited": "Modifiés récemment"
     },
@@ -267,6 +274,11 @@
     "noSearchResults": "Aucun jeu de données ne correspond à « {query} »",
     "noSearchResultsHint": "Essayez un autre mot ou vérifiez l’orthographe.",
     "clearSearch": "Effacer la recherche"
+  },
+  "AreaSignIn": {
+    "title": "Connectez-vous pour voir cette zone",
+    "description": "Cartographié par la communauté OpenStreetMap.",
+    "continueWithEmail": "Continuer avec l'e-mail"
   },
   "AreaFacts": {
     "capitalCity": "Capitale",
@@ -293,7 +305,8 @@
     "searchHint": "Choisissez d’abord une zone, puis cherchez ses jeux de données.",
     "population": "{count, plural, one {{count, number, ::compact-short .#} habitant} other {{count, number, ::compact-short .#} habitants}}",
     "clearSearch": "Effacer la recherche",
-    "searchFor": "Rechercher <strong>{term}</strong>"
+    "searchButton": "Rechercher",
+    "pressEnterToSearch": "Appuyez sur Entrée pour rechercher."
   },
   "AddressTypes": {
     "city": "Grande ville",
@@ -380,10 +393,10 @@
     "language": "Langue",
     "languageDescription": "Utilisée sur tout le site et dans les e-mails que vous recevez.",
     "emails": "E-mails",
-    "emailsDescription": "Recevez un e-mail quand une carte que vous avez demandée est prête, et un rapport des modifications apportées à vos jeux de données enregistrés."
+    "emailsDescription": "Recevez un e-mail quand une carte que vous avez demandée est prête, et un rapport des modifications apportées aux jeux de données que vous suivez."
   },
   "PreferencesForm": {
-    "enableEmails": "M'envoyer des e-mails sur mes jeux de données enregistrés",
+    "enableEmails": "M'envoyer des e-mails sur les jeux de données que je suis",
     "reportFrequency": "Fréquence du rapport",
     "daily": "Quotidien",
     "weekly": "Hebdomadaire",
@@ -406,7 +419,7 @@
     "edit": "Modifier",
     "editUser": "Modifier {email}",
     "ownAdminLocked": "Vous ne pouvez pas retirer votre propre accès admin.",
-    "saveLimit": "Limite d'enregistrement",
+    "saveLimit": "Limite de suivi",
     "saveLimitDefault": "Par défaut {limit, number}",
     "saveLimitHint": "Laissez vide pour utiliser la valeur par défaut de {limit, number}.",
     "updateUser": "Mettre à jour l'utilisateur",
@@ -639,6 +652,7 @@
     }
   },
   "Email": {
+    "brandName": "OSM for Cities",
     "magicLinkSubject": "Connexion à OSM for Cities",
     "magicLinkHeading": "Votre lien de connexion",
     "magicLinkAction": "Se connecter",
@@ -651,12 +665,12 @@
     "mapReady": "La carte « {template} » à {area} est prête",
     "mapReadyAction": "Ouvrir la carte",
     "reportLastEdit": "Dernière modification le {date}",
-    "reportFeatures": "{count, plural, one {# élément} other {# éléments}}",
-    "reportMappers": "{count, plural, one {# cartographe} other {# cartographes}}",
+    "reportFeatures": "{count, plural, one {{count, number, ::compact-short .#} élément} other {{count, number, ::compact-short .#} éléments}}",
+    "reportMappers": "{count, plural, one {{count, number, ::compact-short .#} cartographe} other {{count, number, ::compact-short .#} cartographes}}",
     "reportOpen": "Ouvrir",
     "reportMore": "{count, plural, one {# autre jeu de données a changé.} other {# autres jeux de données ont changé.}}",
     "reportGoToDashboard": "Aller à votre tableau de bord",
-    "reportSubjectRetiring": "{count, plural, one {# jeu de données enregistré sera supprimé} other {# jeux de données enregistrés seront supprimés}}",
+    "reportSubjectRetiring": "{count, plural, one {# jeu de données que vous suivez sera supprimé} other {# jeux de données que vous suivez seront supprimés}}",
     "reportRetiredTitle": "Retiré du catalogue",
     "reportRetiredBody": "{template} ne fait plus partie du catalogue et sa page n’est plus disponible. {date, select, soon {Ce jeu de données sera bientôt supprimé.} other {Ce jeu de données sera supprimé après le {date}.}}",
     "reportReplacedBody": "{template} ne fait plus partie du catalogue. Utilisez plutôt {replacement}. {date, select, soon {Ce jeu de données sera bientôt supprimé.} other {Ce jeu de données sera supprimé après le {date}.}}"
@@ -664,15 +678,29 @@
   "AboutPage": {
     "metaTitle": "À propos - OSM for Cities",
     "metaDescription": "Découvrez OSM for Cities - des jeux de données OpenStreetMap mis à jour quotidiennement",
-    "title": "À propos du projet",
-    "description1": "<strong>OSM for Cities</strong> est une plateforme pour explorer et suivre les mises à jour d'OpenStreetMap, une carte du monde libre et ouverte construite par des bénévoles. Créez des jeux de données personnalisés en choisissant un lieu et un thème, suivez-les avec des résumés quotidiens ou hebdomadaires et consultez l'activité des contributeurs et la fréquence des modifications.",
-    "projectDescription1": "OSM for Cities a été créé et est maintenu par",
-    "projectDescription2": ". C'est une expérimentation ouverte pour rendre les données OSM utiles et accessibles, conçue pour les villes, mais suffisamment flexible pour servir de suivi OSM générique.",
-    "getInvolvedTitle": "Participer",
-    "getInvolvedDescription": "Vos retours contribuent à façonner ce projet. Que vous ayez des idées de nouvelles fonctionnalités, trouvé quelque chose qui ne fonctionne pas tout à fait, ou simplement envie de partager la façon dont vous l'utilisez, nous serions ravis de vous lire.",
-    "acknowledgmentsTitle": "Remerciements",
+    "title": "À propos d’OSM for Cities",
+    "intro": "<strong>OSM for Cities</strong> est un service gratuit et open source qui transforme <osm>OpenStreetMap</osm>, la carte du monde construite par des bénévoles, en jeux de données pour n’importe quel lieu. Choisissez une zone et ce que vous cherchez, comme les pistes cyclables, les écoles ou l’eau potable. Affichez-le sur une carte, téléchargez-le et recevez un e-mail quand il change.",
+    "story": "Tout a commencé en 2021 comme un projet personnel de <vitor>Vitor George</vitor>. La première version conservait dans git l’historique des données OpenStreetMap de chaque ville, afin que chaque modification laisse une trace. En 2025, il a été réécrit pour devenir le service actuel. Il est toujours développé et géré par une seule personne, de manière ouverte.",
+    "principlesTitle": "Gratuit pour tout le monde",
+    "principlesIntro": "OSM for Cities est géré comme un service public, pas comme une entreprise. Le mainteneur paie les serveurs de sa poche.",
+    "principles": {
+      "free": "Ni publicité ni offre payante.",
+      "openSource": "Open source. Tout le monde peut <repo>lire le code</repo>, l’améliorer ou en faire fonctionner sa propre copie.",
+      "openData": "Données ouvertes. Tout ce qui est affiché provient d’OpenStreetMap et conserve <license>sa licence ouverte</license>."
+    },
+    "support": "Il n’existe pas encore de programme de soutien, mais il est prévu. Les dons sont déjà les bienvenus via le <contact>formulaire de contact</contact>.",
+    "creditsTitle": "Qui rend cela possible",
+    "credits": {
+      "mappers": "Les bénévoles qui cartographient le monde dans <osm>OpenStreetMap</osm>. Chaque jeu de données ici est leur travail.",
+      "earlyContributors": "Les premiers contributeurs <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> et <lane>Lane Goodman</lane>, qui ont partagé du code, leurs retours et des idées de design.",
+      "devseed": "<devseed>Development Seed</devseed>, l’employeur du mainteneur, qui a hébergé les premières versions et leur a consacré un peu de temps de travail.",
+      "projects": "Les personnes à l’origine des projets ouverts sur lesquels ce service repose, comme <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> et <pinhead>Pinhead</pinhead>.",
+      "feedback": "Toutes les personnes qui <contact>envoient des retours</contact> ou signalent un problème. Cela oriente la suite du développement."
+    },
     "privacyTitle": "Confidentialité",
-    "privacyDescription": "La <link>politique de confidentialité</link> explique quelles données sont collectées et comment les faire supprimer."
+    "privacyDescription": "La <link>politique de confidentialité</link> explique quelles données sont collectées et comment les faire supprimer.",
+    "trademarksTitle": "Marques",
+    "trademarksNotice": "OpenStreetMap et OSM sont des marques de l’OpenStreetMap Foundation. OSM for Cities est un projet open source indépendant, ni approuvé par l’OpenStreetMap Foundation ni affilié à celle-ci."
   },
   "PrivacyPage": {
     "title": "Politique de confidentialité",
@@ -682,10 +710,10 @@
     "controller": "OSM for Cities est géré par <maintainer>Vitor George</maintainer>, son mainteneur, qui est responsable de vos données.",
     "collectedTitle": "Ce qui est collecté et pourquoi",
     "collected": {
-      "account": "Données du compte : votre adresse e-mail, votre nom, votre langue, vos préférences de rapport, vos jeux de données enregistrés et les jeux de données que vous créez. Nécessaires pour fournir le service (article 6(1)(b) du RGPD).",
+      "account": "Données du compte : votre adresse e-mail, votre nom, votre langue, vos préférences de rapport, les jeux de données que vous suivez et les jeux de données que vous créez. Nécessaires pour fournir le service (article 6(1)(b) du RGPD).",
       "reports": "E-mails que vous demandez : les rapports quotidiens ou hebdomadaires que vous choisissez de recevoir, et un e-mail unique quand la carte d’un jeu de données est prête. Nécessaires pour fournir le service (article 6(1)(b)).",
       "session": "Cookie de session : vous garde connecté pendant 30 jours. Nécessaire pour fournir le service (article 6(1)(b)).",
-      "language": "Cookies de langue : mémorisent la langue choisie. L’un dure jusqu’à la fermeture du navigateur, l’autre un an. Nécessaires pour fournir le service (article 6(1)(b)).",
+      "language": "Cookie de langue : mémorise la langue choisie pendant un an. Nécessaire pour fournir le service (article 6(1)(b)).",
       "lastEmail": "Cookie de l’adresse mémorisée : créé uniquement si vous cochez « Se souvenir de mon adresse sur cet appareil » à la connexion. Il dure 90 jours à partir de votre dernière demande de connexion avec la case cochée. Une demande de connexion avec la case décochée le supprime. Fondé sur votre consentement (article 6(1)(a)).",
       "logs": "Données de connexion : votre adresse IP et votre navigateur apparaissent dans les journaux du serveur, tout comme les adresses auxquelles le site envoie des e-mails. Utilisées pour la sécurité et pour trouver des bugs, un intérêt légitime (article 6(1)(f)).",
       "usage": "Statistiques d’utilisation : <umami>Umami</umami> enregistre des pages vues et des événements anonymes, avec une localisation approximative (pays, région, ville) déduite de votre adresse IP. Il ne dépose aucun cookie et ne conserve pas l’adresse IP. Utilisé pour comprendre comment le site est utilisé, un intérêt légitime (article 6(1)(f))."
@@ -705,6 +733,7 @@
       "postmark": "<link>Postmark</link> envoie les liens de connexion, les rapports et les e-mails signalant qu’une carte est prête, et reçoit donc votre adresse e-mail.",
       "google": "<link>Google Forms</link> reçoit ce que vous envoyez via le formulaire de contact.",
       "openfreemap": "<link>OpenFreeMap</link> fournit le fond de carte. Votre navigateur le charge directement, donc OpenFreeMap voit votre adresse IP.",
+      "turnstile": "<link>Cloudflare Turnstile</link> vérifie que vous êtes une personne avant qu’OSM for Cities crée, sans connexion, une carte que personne n’a encore créée. Votre navigateur le charge directement, uniquement sur la page qui crée cette carte, donc Cloudflare voit votre adresse IP et des informations sur votre navigateur.",
       "nominatim": "<link>Nominatim</link>, géré par l’OpenStreetMap Foundation, répond à la recherche de lieux. OSM for Cities lui envoie ce que vous tapez depuis son propre serveur, sans votre adresse IP.",
       "wikimedia": "<link>Wikimedia Commons</link> fournit les drapeaux des pages de zone. Votre navigateur les charge directement, donc Wikimedia voit votre adresse IP."
     },
@@ -742,10 +771,10 @@
     "chooseDifferentTemplate": "Choisir un autre modèle"
   },
   "DatasetUpsell": {
-    "accountRequired": "Connectez-vous pour voir",
-    "signInToBrowse": "Explorez la carte de <strong>{dataset} dans {area}</strong>, réalisée par la communauté OpenStreetMap.",
-    "continueWithEmail": "Continuer avec l'e-mail",
-    "back": "Retour"
+    "signInToView": "Connectez-vous pour voir la carte",
+    "mapCredit": "Cartographié par la communauté OpenStreetMap.",
+    "describedMapCredit": "{description}. Cartographié par la communauté OpenStreetMap.",
+    "browseArea": "Parcourir d'autres jeux de données à {area}"
   },
   "ExplorePage": {
     "metaTitle": "Explorer — OSM for Cities",
@@ -760,12 +789,12 @@
       "features": "Éléments",
       "contributors": "Contributeurs",
       "lastEdited": "Dernière modification",
-      "saves": "Enregistrements"
+      "saves": "Suivi par"
     },
     "sections": {
       "featured": "En vedette",
       "largest": "Plus grands jeux de données",
-      "mostSaved": "Les plus enregistrés",
+      "mostSaved": "Les plus suivis",
       "mostContributors": "Le plus de contributeurs",
       "recentlyEdited": "Modifiés récemment"
     }
@@ -780,8 +809,7 @@
       "description": "OSM for Cities rend les données OpenStreetMap accessibles. Parcourez plus de 200 catégories et téléchargez des données urbaines."
     },
     "dataset": {
-      "title": "{template} dans {area} - OSM for Cities",
-      "description": "Jeu de données {description} pour {area}"
+      "title": "{template} à {area} - OSM for Cities"
     },
     "area": {
       "title": "{area} - Jeux de données - OSM for Cities",

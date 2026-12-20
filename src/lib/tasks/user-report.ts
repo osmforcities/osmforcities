@@ -7,6 +7,7 @@ import { escapeHtml, getEmailBaseUrl, getEmailT, type Locale } from "@/lib/email
 import {
   emailButton,
   emailList,
+  emailDirection,
   emailListItem,
   emailParagraph,
   emailPreferencesLine,
@@ -15,6 +16,7 @@ import {
   EMAIL_REMOVED_TEMPLATE_ICON,
   renderEmail,
 } from "@/lib/email-layout";
+import { DAY_MS } from "@/lib/time";
 
 /** Email with subject line, HTML body, and plain text fallback. */
 export interface EmailContent {
@@ -60,6 +62,7 @@ async function generateEmailContent(
       : t("reportSubjectRetiring", { count: datasets.length });
 
   const now = new Date();
+  const dir = emailDirection(locale);
   const thisYear = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
   const otherYear = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const formatShortDate = (date: Date) =>
@@ -89,7 +92,7 @@ async function generateEmailContent(
       const title = escapeHtml(ds.templateName);
       const stats = [
         ...(ds.lastChanged
-          ? [{ iconUrl: emailIconUrl("glyph-calendar"), text: t("reportLastEdit", { date: formatShortDate(ds.lastChanged) }) }]
+          ? [{ iconUrl: emailIconUrl("glyph-calendar"), text: t("reportLastEdit", { date: `<span style="white-space: nowrap;">${formatShortDate(ds.lastChanged)}</span>` }) }]
           : []),
         ...(ds.features > 0
           ? [{ iconUrl: emailIconUrl("glyph-features"), text: t("reportFeatures", { count: ds.features }) }]
@@ -109,6 +112,7 @@ async function generateEmailContent(
         subtitle: escapeHtml(ds.areaName),
         stats,
         warning: retiredWarning(ds, title),
+        dir,
       });
     });
 
@@ -127,6 +131,7 @@ async function generateEmailContent(
 
   const { html, text } = renderEmail({
     locale,
+    brandName: t("brandName"),
     heading: subject,
     body,
     footer: [t("generatedAt", { timestamp }), emailPreferencesLine(t, locale, "report")],
@@ -160,7 +165,7 @@ export async function generateNextUserReport(): Promise<{
             { reportsFrequency: "DAILY" },
             {
               lastReportSent: {
-                lt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+                lt: new Date(Date.now() - DAY_MS),
               },
             },
           ],
@@ -170,7 +175,7 @@ export async function generateNextUserReport(): Promise<{
             { reportsFrequency: "WEEKLY" },
             {
               lastReportSent: {
-                lt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+                lt: new Date(Date.now() - 7 * DAY_MS),
               },
             },
           ],
@@ -191,7 +196,7 @@ export async function generateNextUserReport(): Promise<{
 
   const userLocale = (user.language || "en") as Locale;
   const since = new Date(
-    Date.now() - (user.reportsFrequency === "DAILY" ? 24 : 7 * 24) * 60 * 60 * 1000
+    Date.now() - (user.reportsFrequency === "DAILY" ? DAY_MS : 7 * DAY_MS)
   );
 
   const recentDatasets = await prisma.dataset.findMany({

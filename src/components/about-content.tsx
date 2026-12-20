@@ -1,12 +1,51 @@
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import MdxLayout from "@/components/mdx-layout";
-import { VITOR_GITHUB_URL } from "@/lib/constants";
+import {
+  CONTACT_FORM_URL,
+  GITHUB_REPO_URL,
+  VITOR_GITHUB_URL,
+} from "@/lib/constants";
 import { Link } from "@/i18n/navigation";
 
-const DEV_SEED_URL = "https://developmentseed.org";
-const RUBEN_GITHUB_URL = "https://github.com/Rub21";
-const JUNIOR_GITHUB_URL = "https://github.com/yunica";
-const MARC_GITHUB_URL = "https://github.com/kamicut";
+const LINKS = {
+  vitor: VITOR_GITHUB_URL,
+  repo: GITHUB_REPO_URL,
+  contact: CONTACT_FORM_URL,
+  license: "https://www.openstreetmap.org/copyright",
+  osm: "https://www.openstreetmap.org",
+  ruben: "https://github.com/Rub21",
+  junior: "https://github.com/yunica",
+  marc: "https://github.com/kamicut",
+  lane: "https://github.com/LanesGood",
+  devseed: "https://developmentseed.org",
+  overpass: "https://overpass-api.de",
+  nominatim: "https://nominatim.org",
+  maplibre: "https://maplibre.org",
+  openfreemap: "https://openfreemap.org",
+  pmtiles: "https://docs.protomaps.com/pmtiles/",
+  pinhead: "https://pinhead.ink",
+};
+
+const links = Object.fromEntries(
+  Object.entries(LINKS).map(([tag, href]) => [
+    tag,
+    (chunks: ReactNode) => (
+      <a href={href} target="_blank" rel="noopener noreferrer">
+        {chunks}
+      </a>
+    ),
+  ]),
+) as Record<keyof typeof LINKS, (chunks: ReactNode) => ReactNode>;
+
+const PRINCIPLES = ["free", "openSource", "openData"] as const;
+const CREDITS = [
+  "mappers",
+  "earlyContributors",
+  "devseed",
+  "projects",
+  "feedback",
+] as const;
 
 export default function AboutContent() {
   const t = useTranslations("AboutPage");
@@ -15,41 +54,25 @@ export default function AboutContent() {
     <MdxLayout>
       <h1>{t("title")}</h1>
       <p>
-        {t.rich("description1", {
+        {t.rich("intro", {
+          ...links,
           strong: (chunks) => <strong>{chunks}</strong>,
         })}
       </p>
-      <p>
-        {t("projectDescription1")}{" "}
-        <a href={VITOR_GITHUB_URL} target="_blank" rel="noopener noreferrer">
-          Vitor George
-        </a>
-        {t("projectDescription2")}
-      </p>
-      <h2>{t("getInvolvedTitle")}</h2>
-      <p>{t("getInvolvedDescription")}</p>
-      <h2>{t("acknowledgmentsTitle")}</h2>
+      <p>{t.rich("story", links)}</p>
+      <h2>{t("principlesTitle")}</h2>
+      <p>{t("principlesIntro")}</p>
       <ul>
-        <li>
-          <a href={DEV_SEED_URL} target="_blank" rel="noopener noreferrer">
-            Development Seed
-          </a>
-        </li>
-        <li>
-          <a href={JUNIOR_GITHUB_URL} target="_blank" rel="noopener noreferrer">
-            Junior Flores
-          </a>
-        </li>
-        <li>
-          <a href={MARC_GITHUB_URL} target="_blank" rel="noopener noreferrer">
-            Marc Farra
-          </a>
-        </li>
-        <li>
-          <a href={RUBEN_GITHUB_URL} target="_blank" rel="noopener noreferrer">
-            Ruben Mendoza
-          </a>
-        </li>
+        {PRINCIPLES.map((key) => (
+          <li key={key}>{t.rich(`principles.${key}`, links)}</li>
+        ))}
+      </ul>
+      <p>{t.rich("support", links)}</p>
+      <h2>{t("creditsTitle")}</h2>
+      <ul>
+        {CREDITS.map((key) => (
+          <li key={key}>{t.rich(`credits.${key}`, links)}</li>
+        ))}
       </ul>
       <h2>{t("privacyTitle")}</h2>
       <p>
@@ -57,6 +80,8 @@ export default function AboutContent() {
           link: (chunks) => <Link href="/privacy">{chunks}</Link>,
         })}
       </p>
+      <h2>{t("trademarksTitle")}</h2>
+      <p>{t("trademarksNotice")}</p>
     </MdxLayout>
   );
 }

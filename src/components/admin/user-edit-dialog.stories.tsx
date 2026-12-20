@@ -41,7 +41,7 @@ export const PromotesAndSetsLimit: Story = {
     const dialog = await openDialog(canvas, userEvent);
     await expect(dialog.getByRole("heading", { name: "Edit importer@example.com" })).toBeInTheDocument();
     await userEvent.click(dialog.getByRole("checkbox", { name: "Admin" }));
-    await userEvent.type(dialog.getByLabelText("Save limit"), "30");
+    await userEvent.type(dialog.getByLabelText("Follow limit"), "30");
     await userEvent.click(dialog.getByRole("button", { name: "Update user" }));
     await expect(fetchMock).toHaveBeenCalledWith("/api/users/u2", expect.objectContaining({ method: "PATCH" }));
     await expect(sentBody()).toEqual({ isAdmin: true, saveLimit: 30 });
@@ -53,7 +53,7 @@ export const ClearingLimitSendsNull: Story = {
   beforeEach: () => stubFetch(200),
   play: async ({ canvas, userEvent }) => {
     const dialog = await openDialog(canvas, userEvent);
-    await userEvent.clear(dialog.getByLabelText("Save limit"));
+    await userEvent.clear(dialog.getByLabelText("Follow limit"));
     await userEvent.click(dialog.getByRole("button", { name: "Update user" }));
     await expect(sentBody()).toEqual({ isAdmin: false, saveLimit: null });
   },

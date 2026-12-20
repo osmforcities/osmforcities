@@ -143,6 +143,7 @@ The application includes a task-based API accessible at `/api/tasks`. Each task 
 
 - **send-user-reports**: Sends dataset status reports to users who haven't received one in the last 24 hours
 - **update-datasets**: Refreshes datasets that are due and reconciles pending bakes
+- **budget-alert**: Emails every admin when new Datasets reached `ANON_DATASET_CREATE_PER_HOUR` in 3 or more of the last 24 hours. Run it once a day: it keeps no state, so each run can send
 
 ### Usage
 
@@ -194,6 +195,10 @@ We welcome improvements to our documentation! If you notice something is missing
 2. If you are documenting a new feature, please create a new file in `docs/features/`.
 3. Keep the language clear and concise.
 4. Submit a pull request with your changes.
+
+## Trademarks
+
+OpenStreetMap and OSM are trademarks of the OpenStreetMap Foundation. OSM for Cities is an independent open-source project, not endorsed by or affiliated with the OpenStreetMap Foundation.
 
 ## License
 

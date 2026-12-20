@@ -16,9 +16,9 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Category**: A grouping of Templates under a Topic, such as Bicycle under Mobility. A Template belongs to exactly one, or directly to a Topic. _Avoid:_ tag, type.
 
-**Catalog**: The full set of Templates, Categories and Topics, defined in `prisma/templates.yml` and `prisma/templates.i18n.yml`. _Avoid:_ cataloged, for a saved or featured Dataset (say saved or featured).
+**Catalog**: The full set of Templates, Categories and Topics, defined in `prisma/templates.yml` and `prisma/templates.i18n.yml`. _Avoid:_ cataloged, for a followed or featured Dataset (say followed or featured).
 
-**Dataset**: One Template applied to one Area: its features, stats and map. The thing people open, save and share. _Avoid:_ monitor, layer, snapshot.
+**Dataset**: One Template applied to one Area: its features, stats and map. The thing people open, follow and share. _Avoid:_ monitor, layer, snapshot.
 
 **Feature**: One OpenStreetMap object (node, way or relation) in a Dataset: a bench, a bus stop, a building. _Avoid:_ resource, item, record.
 
@@ -26,7 +26,7 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Stats**: The numbers derived from a snapshot: feature counts, geometry mix, edit recency, mappers, tag coverage. _Avoid:_ metrics, analytics.
 
-**Save**: A person's follow relationship to a Dataset. Saved datasets appear on the dashboard and in report emails. _Avoid:_ watch, subscribe, follow, bookmark.
+**Follow**: A person's relationship to a Dataset that sends them report emails when its data changes. Followed datasets appear on the dashboard. Code names it save (`DatasetSave`, `savedBy`) and, in places, watch, until #320; the analytics events `dataset_save` and `dataset_unsave` keep their names ([ADR 0005](adr/0005-follow-is-the-user-facing-term.md)). _Avoid:_ save, watch, subscribe, bookmark (in UI copy and docs).
 
 ## Size
 
@@ -35,6 +35,10 @@ One meaning per word. When two words exist for the same thing, the first wins an
 **Verdict**: The remembered timeout of a count probe that failed even on raised budgets. For 30 minutes the next bake goes to the tiler without asking the same expensive question again. _Avoid:_ cache, size check result.
 
 **Cap**: The estimated size above which the app stores none of a Dataset's features and a bake gets raised Overpass budgets. _Avoid:_ limit, threshold, max size.
+
+**Creation budget**: How many Datasets may be created in one hour, by anyone, before signed-out visitors can create no more (`ANON_DATASET_CREATE_PER_HOUR`). Signed-in visitors are never refused. The analytics event `anon_create_capped` keeps its name. _Avoid:_ cap, quota, rate limit.
+
+**Human check**: The Cloudflare Turnstile check a signed-out visitor's browser passes before a Dataset is created for them (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`). An existing Dataset needs none. The analytics event `anon_create_unverified` records a refusal. _Avoid:_ captcha, bot check.
 
 **Over-cap dataset**: A Dataset above the cap. The app stores none of its features; map and stats come from the archive. _Avoid:_ large, heavy, big, metro (metro describes an Area, not a Dataset).
 
@@ -52,13 +56,11 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Tiles state**: The app's view of a Dataset's latest bake: counting (the count probe runs, no bake yet), pending, done, or failed. _Avoid:_ job state, bake status (the tiler's stages are finer than this).
 
-**Reconcile**: Checking on a pending bake and pulling the finished archive and stats into the app. _Avoid:_ poll, sync, pull.
+**Reconcile**: Checking on a pending bake and pulling the finished archive, stats and, under the cap, the download GeoJSON into the app. _Avoid:_ poll, sync, pull.
 
 **Rebuild**: A bake for a Dataset that already has a served archive, triggered by the scheduled refresh or an admin. _Avoid:_ refresh (the act that requests it), re-bake.
 
 **Backfill**: The one-time bake of every existing Dataset before the map switches to archives for everyone. _Avoid:_ migration, catch-up.
-
-**Feature fill**: Storing an under-cap Dataset's features from the tiler's output so the download keeps working. _Avoid:_ backfill (taken, see above), geojson fill.
 
 **Local density**: How many points, or polygons, sit in the same cell of about 500 m as a typical one, per km2. The map uses it to pick a sparse or dense look ([ADR 0003](adr/0003-map-looks-read-local-density.md)). _Avoid:_ crowding (that is `cellOverlap`), point density.
 
@@ -68,4 +70,4 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Wait page**: The full page between opening a Dataset for the first time and seeing its map. Four moods: counting, baking, failed, count failed (the count probe hit an error other than a timeout). _Avoid:_ loading state, skeleton, processing panel.
 
-**Ready notification**: A one-time email asked for on a dataset with no map yet, sent once when a bake with features lands, never for a failure. Asking is saving with the flag set; unsaving cancels it. _Avoid:_ alert, subscription, report (reports are the recurring saved-dataset emails).
+**Ready notification**: A one-time email asked for on a dataset with no map yet, sent once when a bake with features lands, never for a failure. Asking is following with the flag set; unfollowing cancels it. _Avoid:_ alert, subscription, report (reports are the recurring emails about followed datasets).

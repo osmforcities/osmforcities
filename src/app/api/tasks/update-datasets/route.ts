@@ -6,13 +6,16 @@ import { countProbeColumns } from "@/lib/dataset-count-probe";
 import { submitTilesForDataset } from "@/lib/tiler/submit";
 import { pollPendingTileJobs } from "@/lib/tiler/poll";
 import { pingTiler, tilerEnabled } from "@/lib/tiler/client";
-import { dueForRefreshWhere, NOT_TOO_LARGE } from "@/lib/dataset-retry";
+import { dueForRefreshWhere } from "@/lib/dataset-retry";
 import {
   CATALOG_FILTER,
   UNCATALOGED_FILTER,
 } from "@/lib/dataset-catalog-filter";
 import { createLogger } from "@/lib/logger";
+import { cronSecretError } from "@/lib/cron-auth";
 import { withTilesState } from "@/schemas/dataset";
+import { DAY_MS } from "@/lib/time";
+import { refreshStoredAreaDetails } from "@/lib/area-details";
 
 const log = createLogger("update-datasets");
 const tilerLog = createLogger("tiler");
@@ -21,31 +24,20 @@ const tilerLog = createLogger("tiler");
 // to save; deleted rows are recreated on the next visit (#482).
 const CLEANUP_GRACE_DAYS = 30;
 
-// Kept: bake or probe in flight, empty, too-large (its week-long wait)
+// Kept: bake or probe in flight, empty, failed (a visit retries it on its wait)
 const NO_MAP_WHERE: Prisma.DatasetWhereInput = {
   tilesServedJobId: null,
-  AND: [NOT_TOO_LARGE],
-  OR: [{ tilesState: "failed" }, { tilesState: null, dataCount: { gt: 0 } }],
+  tilesState: null,
+  dataCount: { gt: 0 },
 };
 
 type FailureKind = "claim" | "count_probe" | "submit";
-
-// Deactivated rows never serve their geojson again — drop the payload. A sweep
-// (rather than nulling at deactivation time) also heals rows deactivated
-// before this existed.
-async function clearGeojsonOfDeactivatedDatasets(): Promise<number> {
-  const swept = await prisma.dataset.updateMany({
-    where: { isActive: false, geojson: { not: Prisma.AnyNull } },
-    data: { geojson: Prisma.JsonNull },
-  });
-  return swept.count;
-}
 
 async function deleteUnattendedDatasets(
   tilerConfigured: boolean
 ): Promise<number> {
   const graceCutoff = new Date(
-    Date.now() - CLEANUP_GRACE_DAYS * 24 * 60 * 60 * 1000
+    Date.now() - CLEANUP_GRACE_DAYS * DAY_MS
   );
   const unattended: Prisma.DatasetWhereInput = {
     ...UNCATALOGED_FILTER,
@@ -74,29 +66,8 @@ async function deleteUnattendedDatasets(
 }
 
 export async function POST(req: NextRequest) {
-  const authHeader = req.headers.get("authorization");
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return NextResponse.json(
-      { error: "Missing or invalid authorization header" },
-      { status: 401 }
-    );
-  }
-
-  const token = authHeader.substring(7);
-  const expectedSecret = process.env.CRON_ROUTE_SECRET;
-
-  if (!expectedSecret) {
-    log.error("CRON_ROUTE_SECRET environment variable not set");
-    return NextResponse.json(
-      { error: "Server configuration error" },
-      { status: 500 }
-    );
-  }
-
-  if (token !== expectedSecret) {
-    return NextResponse.json({ error: "Invalid secret" }, { status: 401 });
-  }
+  const authError = cronSecretError(req);
+  if (authError) return authError;
 
   try {
     const limit = parseInt(process.env.DATASET_UPDATE_LIMIT ?? "1");
@@ -227,8 +198,9 @@ export async function POST(req: NextRequest) {
 
     const tiles = await pollPendingTileJobs();
 
-    const geojsonCleared = await clearGeojsonOfDeactivatedDatasets();
     const deleted = await deleteUnattendedDatasets(tilerConfigured);
+
+    const areaDetails = await refreshStoredAreaDetails();
 
     return NextResponse.json({
       success: true,
@@ -240,7 +212,8 @@ export async function POST(req: NextRequest) {
         tilerUnreachable,
         ...results,
         tiles,
-        cleanup: { deleted, geojsonCleared },
+        cleanup: { deleted },
+        areaDetails,
       },
     });
   } catch (error) {

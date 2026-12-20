@@ -68,6 +68,26 @@ export function emailParagraph(
   return `<p${skipClass} style="${options.muted ? MUTED : PARAGRAPH}">${html}</p>`;
 }
 
+type TextDirection = "ltr" | "rtl";
+
+export function emailDirection(locale: Locale): TextDirection {
+  return isRTL(locale) ? "rtl" : "ltr";
+}
+
+// Email clients ignore logical properties like padding-inline-end.
+function gap(dir: TextDirection, side: "start" | "end", px: number, top = "0"): string {
+  const onRight = (side === "end") === (dir === "ltr");
+  return onRight ? `${top} ${px}px 0 0` : `${top} 0 0 ${px}px`;
+}
+
+function startSide(dir: TextDirection): "left" | "right" {
+  return dir === "rtl" ? "right" : "left";
+}
+
+function endSide(dir: TextDirection): "left" | "right" {
+  return dir === "rtl" ? "left" : "right";
+}
+
 interface EmailStat {
   iconUrl: string;
   text: string;
@@ -79,15 +99,15 @@ interface EmailWarning {
   body: string;
 }
 
-function emailWarning({ iconUrl, title, body }: EmailWarning): string {
-  return `<div style="margin: 12px 0 0; padding: 10px 12px; border-left: 4px solid ${COLOR.yellow500}; border-radius: 4px; background-color: ${COLOR.yellow100}; color: ${COLOR.yellow700}; font-size: 14px; line-height: 150%;"><img src="${iconUrl}" width="16" height="16" alt="" style="vertical-align: -3px; margin: 0 6px 0 0; border: 0;"><strong>${title}</strong><br>${body}</div>`;
+function emailWarning({ iconUrl, title, body }: EmailWarning, dir: TextDirection): string {
+  return `<div style="margin: 12px 0 0; padding: 10px 12px; border-${startSide(dir)}: 4px solid ${COLOR.yellow500}; border-radius: 4px; background-color: ${COLOR.yellow100}; color: ${COLOR.yellow700}; font-size: 14px; line-height: 150%;"><img src="${iconUrl}" width="16" height="16" alt="" style="vertical-align: -3px; margin: ${gap(dir, "end", 6)}; border: 0;"><strong>${title}</strong><br>${body}</div>`;
 }
 
-function emailStats(stats: EmailStat[]): string {
+function emailStats(stats: EmailStat[], dir: TextDirection): string {
   return stats
     .map(
       ({ iconUrl, text }) =>
-        `<div style="white-space: nowrap;"><img src="${iconUrl}" width="14" height="14" alt="" style="vertical-align: -2px; margin: 0 6px 0 0; border: 0;">${text}</div>`
+        `<div><img src="${iconUrl}" width="14" height="14" alt="" style="vertical-align: -2px; margin: ${gap(dir, "end", 6)}; border: 0;">${text}</div>`
     )
     .join("");
 }
@@ -116,6 +136,7 @@ export function emailListItem({
   subtitle,
   stats,
   warning,
+  dir,
 }: {
   link?: { url: string; action: string };
   iconUrl: string;
@@ -123,21 +144,22 @@ export function emailListItem({
   subtitle: string;
   stats: EmailStat[];
   warning?: EmailWarning;
+  dir: TextDirection;
 }): string {
   const linked = (html: string, style = "") =>
     link ? `<a href="${link.url}" style="text-decoration: none;${style}">${html}</a>` : html;
   // The olive square shows where images are blocked (Outlook, many work clients).
   const tile = `<div style="width: 40px; height: 40px; background-color: ${COLOR.olive100}; border-radius: 8px;"><img src="${iconUrl}" width="40" height="40" alt="" style="display: block; border: 0; border-radius: 8px;"></div>`;
-  const actionCell = link
-    ? `<td class="${SKIP_IN_PLAIN_TEXT}" valign="top" width="1" style="padding: 0 0 0 12px; white-space: nowrap;"><a href="${link.url}" style="display: inline-block; padding: 6px 14px; border: 1px solid ${COLOR.olive500}; border-radius: 6px; color: ${COLOR.olive600}; font-size: 14px; font-weight: 600; line-height: 150%; text-decoration: none;">${link.action}</a></td>`
+  // Outlook desktop ignores media queries (https://www.caniemail.com/features/css-at-media/), so text and action are aligned tables that stack when narrow.
+  const action = link
+    ? `<table class="${SKIP_IN_PLAIN_TEXT}" role="presentation" align="${endSide(dir)}" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding: ${gap(dir, "start", 12, "4px")}; white-space: nowrap;"><a href="${link.url}" style="display: inline-block; padding: 6px 14px; border: 1px solid ${COLOR.olive500}; border-radius: 6px; color: ${COLOR.olive600}; font-size: 14px; font-weight: 600; line-height: 150%; text-decoration: none;">${link.action}</a></td></tr></table>`
     : "";
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
   <tr>
-    <td class="${SKIP_IN_PLAIN_TEXT}" valign="top" width="40" style="padding: 0 12px 0 0;">${tile}</td>
-    <td valign="top" style="font-size: 16px; line-height: 150%; color: ${COLOR.text};">${linked(`<strong>${title}</strong>`, ` color: ${COLOR.text};`)}<br><span style="color: ${COLOR.muted};">${subtitle}</span><div style="margin: 4px 0 0; color: ${COLOR.muted}; font-size: 14px; line-height: 160%;">${emailStats(stats)}</div></td>
-    ${actionCell}
+    <td class="${SKIP_IN_PLAIN_TEXT}" valign="top" width="40" style="padding: ${gap(dir, "end", 12)};">${tile}</td>
+    <td valign="top"><table role="presentation" align="${startSide(dir)}" cellpadding="0" cellspacing="0" border="0"><tr><td style="font-size: 16px; line-height: 150%; color: ${COLOR.text};">${linked(`<strong>${title}</strong>`, ` color: ${COLOR.text};`)}<br><span style="color: ${COLOR.muted};">${subtitle}</span><div style="margin: 4px 0 0; color: ${COLOR.muted}; font-size: 14px; line-height: 160%;">${emailStats(stats, dir)}</div></td></tr></table>${action}</td>
   </tr>
-</table>${warning ? emailWarning(warning) : ""}`;
+</table>${warning ? emailWarning(warning, dir) : ""}`;
 }
 
 export function emailPreferencesLine(t: EmailTranslator, locale: Locale, campaign: EmailCampaign): string {
@@ -156,27 +178,34 @@ export function emailUrl(url: string): string {
  */
 export function renderEmail({
   locale,
+  brandName,
   heading,
   body,
   footer = [],
 }: {
   locale: Locale;
+  brandName: string;
   heading: string;
   body: string;
   footer?: string[];
 }): { html: string; text: string } {
-  const dir = isRTL(locale) ? "rtl" : "ltr";
+  const dir = emailDirection(locale);
   // Outlook ignores the logical `start` value.
-  const align = dir === "rtl" ? "right" : "left";
+  const align = startSide(dir);
   const footerHtml = footer.map((line) => emailParagraph(line, { muted: true })).join("");
+  // The name sits beside the logo so the sender still shows where images are blocked.
+  const brand = `<img src="${getEmailBaseUrl()}/email-logo.png" width="32" height="32" alt="" style="display: inline-block; vertical-align: middle; border: 0; border-radius: 7px; background-color: ${COLOR.olive500};"><span style="vertical-align: middle; margin-left: 8px; color: ${COLOR.text}; font-family: ${FONT}; font-size: 16px; font-weight: 600;">${brandName}</span>`;
 
   const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; background-color: ${COLOR.olive50};">
   <tr>
     <td align="center" style="padding: 32px 16px 64px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; max-width: 600px;">
         <tr>
+          <td class="${SKIP_IN_PLAIN_TEXT}" align="center" dir="ltr" style="padding: 0 0 24px;">${brand}</td>
+        </tr>
+        <tr>
           <td lang="${locale}" dir="${dir}" style="padding: 32px; background-color: ${COLOR.white}; border-radius: 8px; font-family: ${FONT}; text-align: ${align};">
-            <h1 style="margin: 0 0 24px; color: ${COLOR.text}; font-size: 22px; line-height: 130%;">${heading}</h1>
+            <h1 style="margin: 0 0 24px; color: ${COLOR.text}; font-size: 26px; line-height: 130%;">${heading}</h1>
             ${body}
             ${footerHtml}
           </td>

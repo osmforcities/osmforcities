@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { STALE_THRESHOLD_MS, isFleetHealthy } from "../dataset-health";
+import { HOUR_MS } from "@/lib/time";
 
 const NOW = new Date("2026-07-31T12:00:00Z").getTime();
-const hoursAgo = (h: number) => new Date(NOW - h * 60 * 60 * 1000);
+const hoursAgo = (h: number) => new Date(NOW - h * HOUR_MS);
 
 describe("isFleetHealthy", () => {
   it("is healthy when the reference is within the cadence window", () => {
@@ -22,6 +23,6 @@ describe("isFleetHealthy", () => {
   });
 
   it("uses a 30h (24h interval + 6h grace) window", () => {
-    expect(STALE_THRESHOLD_MS).toBe(30 * 60 * 60 * 1000);
+    expect(STALE_THRESHOLD_MS).toBe(30 * HOUR_MS);
   });
 });

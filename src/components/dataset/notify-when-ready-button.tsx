@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { BookmarkCheck, Check, Mail } from "lucide-react";
+import { Check, Mail, MailX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { SignInLink } from "@/components/sign-in-link";
+import { useSetFollowing } from "./follow-hint";
 
 type NotifyWhenReadyButtonProps = {
   /** Records the request. Omitted until the notification backend exists. */
@@ -17,11 +19,13 @@ type NotifyWhenReadyButtonProps = {
   /**
    * What the email is conditional on. "ready" is a bake in flight. The other
    * two may never happen (a too-large dataset bakes only if the data shrinks,
-   * an empty one only if someone maps it), so their sublines say "if".
+   * an empty one only if someone maps it), so their confirmations say "if".
    */
-  offer?: keyof typeof OFFER_SUB;
+  offer?: keyof typeof CONFIRMED;
   /** Holds the button's place before the dataset exists to save. */
   disabled?: boolean;
+  /** Leads to sign-in instead, returning to this page. */
+  signedOut?: boolean;
 };
 
 // The map page's Save button in size and place. The label says what saving
@@ -33,10 +37,10 @@ const SAVE = "h-auto min-h-8 w-full px-6 py-1.5 text-sm whitespace-normal";
 const keepEmailWhole = (text: string) =>
   text.replace(/\b(e)-(mail)/gi, "$1\u2011$2");
 
-const OFFER_SUB = {
-  ready: "notifySub",
-  available: "notifySubIfAvailable",
-  mapped: "notifySubIfMapped",
+const CONFIRMED = {
+  ready: "notifyConfirmedSub",
+  available: "notifyConfirmedIfAvailable",
+  mapped: "notifyConfirmedIfMapped",
 } as const;
 
 function IconLabel({ icon, label }: { icon: ReactNode; label: string }) {
@@ -62,12 +66,14 @@ export function NotifyWhenReadyButton({
   notify = true,
   offer = "ready",
   disabled = false,
+  signedOut = false,
 }: NotifyWhenReadyButtonProps) {
   const t = useTranslations("DatasetPage");
   const [confirmed, setConfirmed] = useState(saved);
   // Any press from here on asks for the email.
   const [notifying, setNotifying] = useState(notify);
   const [sending, setSending] = useState(false);
+  const setFollowing = useSetFollowing();
 
   const submit = async (
     request: (() => Promise<void> | void) | undefined,
@@ -77,6 +83,7 @@ export function NotifyWhenReadyButton({
     try {
       await request?.();
       setConfirmed(confirmedAfter);
+      setFollowing?.(confirmedAfter);
       setNotifying(true);
     } catch {
       // Keep the current state so the same control can simply be pressed
@@ -87,6 +94,21 @@ export function NotifyWhenReadyButton({
     }
   };
 
+  const offerLabel = (
+    <IconLabel
+      icon={<Mail className="size-4 shrink-0" aria-hidden />}
+      label={t("save")}
+    />
+  );
+
+  if (signedOut) {
+    return (
+      <Button asChild className={SAVE} title={t("signInToSave")}>
+        <SignInLink>{offerLabel}</SignInLink>
+      </Button>
+    );
+  }
+
   if (confirmed) {
     return (
       <div className="flex w-full flex-col gap-2">
@@ -96,7 +118,9 @@ export function NotifyWhenReadyButton({
         >
           <IconLabel
             icon={<Check className="size-4 shrink-0" aria-hidden />}
-            label={notifying ? t("notifyConfirmedSub") : t("savedTitle")}
+            label={
+              notifying ? t(CONFIRMED[offer]) : t("savedTitle")
+            }
           />
         </p>
         {onUnsave && (
@@ -106,7 +130,7 @@ export function NotifyWhenReadyButton({
             disabled={sending}
             onClick={() => submit(onUnsave, false)}
           >
-            <BookmarkCheck className="h-4 w-4" />
+            <MailX className="h-4 w-4" />
             {t("unsave")}
           </Button>
         )}
@@ -120,10 +144,7 @@ export function NotifyWhenReadyButton({
       disabled={sending || disabled}
       onClick={() => submit(onSave, true)}
     >
-      <IconLabel
-        icon={<Mail className="size-4 shrink-0" aria-hidden />}
-        label={t(OFFER_SUB[offer])}
-      />
+      {offerLabel}
     </Button>
   );
 }

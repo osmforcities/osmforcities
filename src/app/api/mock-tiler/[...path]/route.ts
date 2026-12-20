@@ -55,7 +55,7 @@ export async function GET(_request: NextRequest, { params }: Context) {
   if (!file) return NextResponse.json(job);
   const stats = state.stats.get(id);
   if (file === "stats.json" && stats) return NextResponse.json(stats);
-  if (!["output.pmtiles", "stats.json", "data.ndjson"].includes(file)) {
+  if (!["output.pmtiles", "stats.json", "data.geojson"].includes(file)) {
     return notFound();
   }
   return new NextResponse(await readFile(path.join(FIXTURES, file)));

@@ -318,8 +318,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
 
     await page.goto(getLocalizedPath("/dashboard"));
 
-    // Check for save count
-    await expect(page.getByText("1 save")).toBeVisible();
+    await expect(page.getByText("1 follower")).toBeVisible();
   });
 
   test("should be responsive on different screen sizes", async ({ page }) => {

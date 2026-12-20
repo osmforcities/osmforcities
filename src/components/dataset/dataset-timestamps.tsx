@@ -18,6 +18,7 @@ type PillTimes = {
   value: string;
   relative: string | null;
   exact: string | null;
+  iso: string | null;
 };
 
 const PILL_CLASS =
@@ -44,6 +45,7 @@ function formatPillTimes(source: Timestamp, locale: string): PillTimes {
     value: formatRelativeTime(source, locale, "narrow"),
     relative: date ? formatRelativeTime(source, locale, "long") : null,
     exact: date ? formatExactDate(date, locale) : null,
+    iso: date ? date.toISOString() : null,
   };
 }
 
@@ -108,6 +110,7 @@ function TimestampPill({
   value,
   relative,
   exact,
+  iso,
   note,
 }: PillTimes & {
   icon: LucideIcon;
@@ -125,13 +128,15 @@ function TimestampPill({
       <span className="sr-only" suppressHydrationWarning>
         {description}
       </span>
-      <span
+      <time
         className="font-medium text-gray-700"
+        dateTime={iso ?? undefined}
+        title={exact ?? undefined}
         aria-hidden
         suppressHydrationWarning
       >
         {value}
-      </span>
+      </time>
     </>
   );
 

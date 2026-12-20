@@ -6,8 +6,9 @@ import { Link } from "@/components/ui/link";
 import {
   Download,
   RefreshCw,
-  Bookmark,
-  BookmarkCheck,
+  Mail,
+  MailCheck,
+  MailX,
   Share2,
   Check,
   Star,
@@ -15,6 +16,7 @@ import {
 import type { Dataset } from "@/schemas/dataset";
 import { useDatasetDownload } from "@/hooks/useDatasetDownload";
 import { useDatasetActions } from "@/hooks/useDatasetActions";
+import { SignInLink } from "@/components/sign-in-link";
 import { useEffect, useRef, useState } from "react";
 
 type DatasetActionsSectionProps = {
@@ -23,6 +25,9 @@ type DatasetActionsSectionProps = {
   saveLimit?: number;
   onRefreshed?: (lastChecked: Date) => void;
 };
+
+const UNFOLLOW_TINT =
+  "data-unfollow-armed:hover:border-red-300 data-unfollow-armed:hover:bg-red-100 data-unfollow-armed:hover:text-red-700 data-unfollow-armed:focus-visible:border-red-300 data-unfollow-armed:focus-visible:bg-red-100 data-unfollow-armed:focus-visible:text-red-700 data-unfollow-armed:focus-visible:ring-red-500 dark:data-unfollow-armed:hover:border-red-800 dark:data-unfollow-armed:hover:bg-red-950 dark:data-unfollow-armed:hover:text-red-300 dark:data-unfollow-armed:focus-visible:border-red-800 dark:data-unfollow-armed:focus-visible:bg-red-950 dark:data-unfollow-armed:focus-visible:text-red-300";
 
 export function DatasetActionsSection({
   dataset,
@@ -36,6 +41,7 @@ export function DatasetActionsSection({
     useDatasetActions();
 
   const [isSaved, setIsSaved] = useState(dataset.isSaved || false);
+  const [unfollowArmed, setUnfollowArmed] = useState(true);
   const [saveCount, setSaveCount] = useState(savedCount);
   const [isRefreshing, setIsRefreshing] = useState(false);
   // Derived from the prop: router.refresh() keeps client state, so a seeded flag would miss the bake landing.
@@ -61,17 +67,27 @@ export function DatasetActionsSection({
   const atLimit =
     !isSaved && saveLimit !== undefined && saveCount >= saveLimit;
 
+  // undefined means the producer predates the field: treated as signed in
+  const signedOut = dataset.canSave === false;
+
   // One save-button state drives label and tooltip so they cannot drift.
-  // canSave === false: signed-out visitor on a public featured page
-  // (undefined means the producer predates the field — allowed)
-  const saveLabel =
-    dataset.canSave === false
-      ? { text: t("signInToSave"), title: t("signInToSave") }
-      : isSaved
-        ? { text: t("unsave"), title: t("unsaveTooltip") }
-        : atLimit
-          ? { text: t("saveLimitReached"), title: t("saveLimitReached") }
-          : { text: t("save"), title: t("saveTooltip") };
+  const saveLabel = isSaved
+    ? { text: t("savedTitle"), title: t("unsaveTooltip") }
+    : atLimit
+      ? { text: t("saveLimitReached"), title: t("saveLimitReached") }
+      : { text: t("save"), title: t("saveTooltip") };
+
+  const downloadButton = {
+    className: "h-8 flex-1 text-sm",
+    variant: "outline",
+    "aria-label": t("downloadData"),
+  } as const;
+  const downloadLabel = (
+    <>
+      <Download className="h-4 w-4" />
+      {t("download")}
+    </>
+  );
 
   const handleToggleSave = async () => {
     try {
@@ -87,6 +103,7 @@ export function DatasetActionsSection({
         const result = await saveDataset(dataset.id);
         if (result.success) {
           setIsSaved(true);
+          setUnfollowArmed(false);
           setSaveCount((c) => c + 1);
         } else if (result.error === "save_limit_reached") {
           setSaveCount(saveLimit ?? saveCount);
@@ -170,22 +187,52 @@ export function DatasetActionsSection({
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {statusMessage}
       </div>
-      {/* Primary CTA — Save. Filled to invite use; switches to outline once done. */}
-      <Button
-        onClick={handleToggleSave}
-        disabled={isLoading || atLimit || dataset.canSave === false}
-        className="h-8 w-full text-sm"
-        variant={isSaved ? "outline" : "default"}
-        title={saveLabel.title}
-        data-testid={isSaved ? "dataset-unsave-button" : "dataset-save-button"}
-      >
-        {isSaved ? (
-          <BookmarkCheck className="h-4 w-4" />
-        ) : (
-          <Bookmark className="h-4 w-4" />
-        )}
-        {saveLabel.text}
-      </Button>
+      {signedOut ? (
+        <Button
+          asChild
+          className="h-8 w-full text-sm"
+          title={t("signInToSave")}
+          data-testid="dataset-save-button"
+        >
+          <SignInLink>
+            <Mail className="h-4 w-4" />
+            {t("save")}
+          </SignInLink>
+        </Button>
+      ) : (
+        <Button
+          onClick={handleToggleSave}
+          onMouseLeave={() => setUnfollowArmed(true)}
+          onFocus={() => setUnfollowArmed(true)}
+          data-unfollow-armed={isSaved && unfollowArmed ? "" : undefined}
+          disabled={isLoading || atLimit}
+          className={`group h-8 w-full text-sm ${UNFOLLOW_TINT}`}
+          variant={isSaved ? "outline" : "default"}
+          title={saveLabel.title}
+          data-testid={isSaved ? "dataset-unsave-button" : "dataset-save-button"}
+        >
+          {isSaved ? (
+            <>
+              <span className="contents group-data-unfollow-armed:group-hover:hidden group-data-unfollow-armed:group-focus-visible:hidden">
+                <MailCheck className="h-4 w-4" />
+                {saveLabel.text}
+              </span>
+              <span
+                data-testid="unfollow-hint"
+                className="hidden group-data-unfollow-armed:group-hover:contents group-data-unfollow-armed:group-focus-visible:contents"
+              >
+                <MailX className="h-4 w-4" />
+                {t("unsave")}
+              </span>
+            </>
+          ) : (
+            <>
+              <Mail className="h-4 w-4" />
+              {saveLabel.text}
+            </>
+          )}
+        </Button>
+      )}
       {atLimit && saveLimit !== undefined && (
         <p
           role="alert"
@@ -206,17 +253,20 @@ export function DatasetActionsSection({
       {/* Secondary toolbar — labelled icon actions, mirroring the primary and
           admin rows. */}
       <div className="flex gap-2">
-        <Button
-          onClick={() => downloadDataset(dataset)}
-          disabled={!dataset.hasGeojson}
-          className="h-8 flex-1 text-sm"
-          variant="outline"
-          title={t("downloadData")}
-          aria-label={t("downloadData")}
-        >
-          <Download className="h-4 w-4" />
-          {t("download")}
-        </Button>
+        {signedOut && dataset.hasGeojson ? (
+          <Button asChild {...downloadButton} title={t("signInToDownload")}>
+            <SignInLink>{downloadLabel}</SignInLink>
+          </Button>
+        ) : (
+          <Button
+            {...downloadButton}
+            onClick={() => downloadDataset(dataset)}
+            disabled={!dataset.hasGeojson}
+            title={t("downloadData")}
+          >
+            {downloadLabel}
+          </Button>
+        )}
         <Button
           onClick={handleShare}
           className="h-8 flex-1 text-sm"

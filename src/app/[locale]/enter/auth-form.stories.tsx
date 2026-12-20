@@ -75,7 +75,7 @@ export const EmptyWithoutCookie: Story = {
     await userEvent.type(input, 'new@example.com');
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     await expect(await canvas.findByText('Check your email')).toBeInTheDocument();
-    await expect(sentBody()).toEqual({ email: 'new@example.com', remember: false });
+    await expect(sentBody()).toEqual({ email: 'new@example.com', remember: false, locale: 'en' });
   },
 };
 
@@ -89,7 +89,7 @@ export const OptInToRemember: Story = {
     await userEvent.click(canvas.getByLabelText(REMEMBER_LABEL));
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     await expect(await canvas.findByText('Check your email')).toBeInTheDocument();
-    await expect(sentBody()).toEqual({ email: 'new@example.com', remember: true });
+    await expect(sentBody()).toEqual({ email: 'new@example.com', remember: true, locale: 'en' });
   },
 };
 
@@ -125,7 +125,49 @@ export const SendsReturnPath: Story = {
     await expect(sentBody()).toEqual({
       email: 'new@example.com',
       remember: false,
+      locale: 'en',
       returnTo: '/en/area/271110/dataset/drinking-water',
     });
+  },
+};
+
+const withErrorParam = (code: string) => () => {
+  setCookie('returning+user@example.com');
+  const original = window.location.href;
+  const url = new URL(original);
+  url.searchParams.set('error', code);
+  window.history.replaceState(null, '', url);
+  return () => {
+    clearCookie();
+    window.history.replaceState(null, '', original);
+  };
+};
+
+export const ExplainsExpiredLink: Story = {
+  beforeEach: withErrorParam('invalid-or-expired-token'),
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(
+        'This sign-in link is invalid or has expired. Enter your email to get a new one.',
+      ),
+    ).toBeInTheDocument();
+    await expect(canvas.getByDisplayValue('returning+user@example.com')).toBeInTheDocument();
+  },
+};
+
+export const ExplainsFailedLink: Story = {
+  beforeEach: withErrorParam('verification-failed'),
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText('Sign-in with this link failed. Enter your email to get a new one.'),
+    ).toBeInTheDocument();
+  },
+};
+
+export const IgnoresUnknownError: Story = {
+  beforeEach: withErrorParam('something-else'),
+  play: async ({ canvas }) => {
+    await canvas.findByDisplayValue('returning+user@example.com');
+    await expect(canvas.queryByText(/sign-in link|this link failed/)).not.toBeInTheDocument();
   },
 };

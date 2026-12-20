@@ -10,14 +10,33 @@ import {
 } from "@/lib/area-refresh";
 import { mergeAreaNames, toStoredNames } from "@/lib/area-name";
 import { Prisma } from "@prisma/client";
-import { tilerEnabled } from "@/lib/tiler/client";
+import { pulledGeojsonPath, tilerEnabled } from "@/lib/tiler/client";
 import { startCountProbe } from "@/lib/dataset-count-probe";
 import { headers } from "next/headers";
 import { trackEventAfterRequest } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { createLogger } from "@/lib/logger";
+import { signedOutCreatesPerHour } from "@/lib/public-datasets";
+import { HOUR_MS } from "@/lib/time";
 
 const logger = createLogger("dataset-operations");
+
+export class CreationBudgetUsedUpError extends Error {
+  constructor() {
+    super("The creation budget for signed-out visitors is used up");
+  }
+}
+
+export class HumanCheckFailedError extends Error {
+  constructor() {
+    super("The human check refused a signed-out creation");
+  }
+}
+
+type DatasetVisitOptions =
+  | { visit: "signedIn" }
+  | { visit: "signedOut" }
+  | { visit: "signedOutCreate"; passesHumanCheck: () => Promise<boolean> };
 
 export type DatasetCreationResult = {
   dataset: NonNullable<Awaited<ReturnType<typeof getDatasetWithDetails>>>;
@@ -28,7 +47,7 @@ export async function getOrCreateDataset(
   areaId: number,
   templateIdentifier: string,
   locale: string,
-  options?: { allowCreate?: boolean }
+  options: DatasetVisitOptions
 ): Promise<DatasetCreationResult> {
   const template = await resolveTemplate(templateIdentifier);
   if (!template) {
@@ -46,14 +65,12 @@ export async function getOrCreateDataset(
   let dataset = await getDatasetWithDetails(areaId, template.id, locale);
 
   if (dataset) {
-    void refreshAreaInfoIfStale(dataset.area);
+    if (options.visit === "signedIn") void refreshAreaInfoIfStale(dataset.area);
     return { dataset, wasCreated: false };
   }
 
-  // Anonymous visits (public featured pages) must never create datasets,
-  // even if the row disappears between the page's featured check and this
-  // fetch — the invariant is enforced here, where creation happens
-  if (options?.allowCreate === false) {
+  // A signed-out page view never creates; the page's existence check can race a deletion
+  if (options.visit === "signedOut") {
     throw new Error(`Dataset not found: ${templateIdentifier}`);
   }
 
@@ -61,8 +78,43 @@ export async function getOrCreateDataset(
     throw new Error("New datasets need a tiler, and none is configured.");
   }
 
+  if (options.visit === "signedOutCreate") {
+    if (!(await creationBudgetLeft())) {
+      trackEventAfterRequest(
+        ANALYTICS_EVENTS.ANON_CREATE_CAPPED,
+        "/datasets/create/budget-used-up",
+        await headers()
+      );
+      throw new CreationBudgetUsedUpError();
+    }
+    if (!(await options.passesHumanCheck())) {
+      trackEventAfterRequest(
+        ANALYTICS_EVENTS.ANON_CREATE_UNVERIFIED,
+        "/datasets/create/unverified",
+        await headers()
+      );
+      throw new HumanCheckFailedError();
+    }
+    const area = await prisma.area.findUnique({
+      where: { id: areaId },
+      select: REFRESHABLE_AREA_SELECT,
+    });
+    if (!area) throw new Error(`Area not found: ${areaId}`);
+    dataset = await createCountingDataset(area, template, locale, true);
+    return { dataset, wasCreated: true };
+  }
+
   dataset = await createDatasetWithArea(areaId, template, locale);
   return { dataset, wasCreated: true };
+}
+
+async function creationBudgetLeft(): Promise<boolean> {
+  const budget = signedOutCreatesPerHour();
+  if (budget === 0) return false;
+  const createdLastHour = await prisma.dataset.count({
+    where: { createdAt: { gte: new Date(Date.now() - HOUR_MS) } },
+  });
+  return createdLastHour < budget;
 }
 
 // The detail-page shape, used by both the read and
@@ -162,7 +214,9 @@ export async function getDatasetWithDetails(areaId: number, templateId: string, 
 
   return {
     ...dataset,
-    hasGeojson: await hasStoredGeojson(dataset.id),
+    hasGeojson:
+      (await pulledGeojsonPath(dataset.tilesServedJobId)) !== null ||
+      (await hasStoredGeojson(dataset.id)),
     template: resolvedTemplate,
   };
 }
@@ -235,18 +289,20 @@ async function createDatasetWithArea(
         select: REFRESHABLE_AREA_SELECT,
       });
     } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Area not found:")) throw error;
       logger.error("Failed to fetch area data", { areaId, error });
       throw new Error(`Failed to fetch area data: ${areaId}`);
     }
   }
 
-  return createCountingDataset(area, template, locale);
+  return createCountingDataset(area, template, locale, false);
 }
 
 async function createCountingDataset(
   area: { id: number; name: string },
   template: NonNullable<Awaited<ReturnType<typeof resolveTemplate>>>,
-  locale: string
+  locale: string,
+  createdSignedOut: boolean
 ) {
   const claimedAt = new Date();
   let dataset;
@@ -274,11 +330,11 @@ async function createCountingDataset(
   }
 
   startCountProbe(dataset.id, claimedAt);
-  trackEventAfterRequest(
-    ANALYTICS_EVENTS.DATASET_CREATE,
-    `/datasets/${dataset.id}/create`,
-    await headers()
-  );
+  const visitorHeaders = await headers();
+  trackEventAfterRequest(ANALYTICS_EVENTS.DATASET_CREATE, `/datasets/${dataset.id}/create`, visitorHeaders);
+  if (createdSignedOut) {
+    trackEventAfterRequest(ANALYTICS_EVENTS.ANON_DATASET_CREATE, `/datasets/${dataset.id}/create`, visitorHeaders);
+  }
 
   return {
     ...dataset,

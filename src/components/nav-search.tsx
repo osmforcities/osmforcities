@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useContext } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import {
   Button,
   ComboBox,
+  ComboBoxStateContext,
   Input,
   ListBox,
   ListBoxItem,
@@ -15,11 +16,12 @@ import { Search, X } from "lucide-react";
 import { useAreaSearch } from "@/hooks/useAreaSearch";
 import type { AreaSearchResult as AreaSearchResultData } from "@/lib/area-search";
 import { AreaSearchResult } from "@/components/area-search-result";
+import { isSearchableTerm, minSearchChars } from "@/lib/search-term";
 
 type SearchResultItem = AreaSearchResultData | SpecialSearchItem;
 
 type SpecialSearchItem = {
-  id: "no-results" | "error" | "loading" | "need-more-chars" | "search";
+  id: "no-results" | "error" | "loading";
   name: string;
   displayName: "";
   osmType: "";
@@ -31,12 +33,8 @@ type SpecialSearchItem = {
   country: undefined;
 };
 
-const MIN_SEARCH_CHARS = 3;
 const NO_AREAS: AreaSearchResultData[] = [];
 
-/**
- * Creates a special search item with the given id and name
- */
 const createSpecialSearchItem = (
   id: SpecialSearchItem["id"],
   name: string
@@ -53,6 +51,21 @@ const createSpecialSearchItem = (
   country: undefined,
 });
 
+// React Aria's ComboBox opens its menu only on input changes, so rows that arrive later stay hidden.
+function OpenMenuOnNewRows({ rows }: { rows: SearchResultItem[] }) {
+  const state = useContext(ComboBoxStateContext);
+  const openedFor = useRef<SearchResultItem[] | null>(null);
+
+  useEffect(() => {
+    if (rows.length === 0) openedFor.current = null;
+    if (!state || rows.length === 0 || openedFor.current === rows) return;
+    openedFor.current = rows;
+    if (!state.isOpen) state.open(null, "manual");
+  }, [rows, state]);
+
+  return null;
+}
+
 function NavSearch() {
   const t = useTranslations("NavSearch");
   const locale = useLocale();
@@ -67,13 +80,12 @@ function NavSearch() {
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const term = inputValue.trim();
 
-  // Debounce the search term with 500ms delay
   useEffect(() => {
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
     }
 
-    if (term.length >= MIN_SEARCH_CHARS) {
+    if (isSearchableTerm(term)) {
       searchTimeoutRef.current = setTimeout(() => {
         setDebouncedSearchTerm(term);
       }, 500);
@@ -93,14 +105,14 @@ function NavSearch() {
     searchTerm: debouncedSearchTerm,
     language: locale,
     cacheOnly,
-    enabled: debouncedSearchTerm.length >= MIN_SEARCH_CHARS,
+    enabled: isSearchableTerm(debouncedSearchTerm),
   });
   const areas = data ?? NO_AREAS;
-  const notSearchedYet =
-    data === null && term.length >= MIN_SEARCH_CHARS && !isLoading;
+  const isSearching = isLoading && !cacheOnly;
+  const canSearch = isSearchableTerm(term);
 
   const submitSearch = () => {
-    if (term.length < MIN_SEARCH_CHARS) return;
+    if (!canSearch) return;
     if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
     setDebouncedSearchTerm(term);
     setSubmittedTerm(term);
@@ -108,51 +120,31 @@ function NavSearch() {
   };
 
   const searchResults = useMemo((): SearchResultItem[] => {
-    // Show "need more chars" message when input is 1-2 characters
-    if (term.length > 0 && term.length < MIN_SEARCH_CHARS) {
-      const charsNeeded = MIN_SEARCH_CHARS - term.length;
-      return [
-        createSpecialSearchItem(
-          "need-more-chars",
-          t("typeMoreChars", { count: charsNeeded } as Parameters<typeof t>[1])
-        ),
-      ];
+    if (!isSearchableTerm(term)) return [];
+    if (isSearching) {
+      return [createSpecialSearchItem("loading", t("searching"))];
     }
-
-    // Don't show dropdown for empty input
-    if (term.length === 0) return [];
-
-    // Show loading state when:
-    // 1. Input is >= 3 chars but debounced search hasn't triggered yet (debounce period)
-    // 2. API is actually loading
-    if (
-      (term.length >= MIN_SEARCH_CHARS &&
-        debouncedSearchTerm.length < MIN_SEARCH_CHARS) ||
-      isLoading
-    ) {
-      return [
-        createSpecialSearchItem("loading", t("searching") || "Searching..."),
-      ];
-    }
-
-    // Show error state
-    if (error) {
-      return [createSpecialSearchItem("error", t("searchFailed"))];
-    }
-
-    if (notSearchedYet) {
-      return [
-        createSpecialSearchItem("search", term),
-      ];
-    }
-
-    // Show no results when we have a valid search but no results
+    if (error) return [createSpecialSearchItem("error", t("searchFailed"))];
+    if (data == null || debouncedSearchTerm !== term) return [];
     if (areas.length === 0) {
       return [createSpecialSearchItem("no-results", t("noAreasFound"))];
     }
-
     return areas;
-  }, [term, debouncedSearchTerm, areas, isLoading, error, notSearchedYet, t]);
+  }, [term, debouncedSearchTerm, data, areas, isSearching, error, t]);
+
+  const announcement = (() => {
+    if (term.length === 0) return "";
+    if (!canSearch) {
+      return t("typeMoreChars", {
+        count: minSearchChars(term) - term.length,
+      } as Parameters<typeof t>[1]);
+    }
+    if (isSearching) return t("searching");
+    if (error) return t("searchFailed");
+    if (searchResults.length === 0) return t("pressEnterToSearch");
+    if (areas.length === 0) return t("noAreasFound");
+    return t("areasFound", { count: areas.length });
+  })();
 
   const handleInputChange = (value: string) => {
     if (value.trim() !== submittedTerm) setSubmittedTerm("");
@@ -160,10 +152,6 @@ function NavSearch() {
   };
 
   const handleSelectionChange = (selectedKey: React.Key | null) => {
-    if (selectedKey === "search") {
-      submitSearch();
-      return;
-    }
     const selectedArea = areas.find(
       (area) => area.id.toString() === selectedKey
     );
@@ -218,24 +206,8 @@ function NavSearch() {
 
   return (
     <div className="absolute inset-0 z-10 flex flex-col justify-center bg-white px-3 md:static md:flex-1 md:px-0">
-      {/* Screen reader announcements for search state changes */}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {term.length > 0 &&
-          term.length < MIN_SEARCH_CHARS &&
-          t("typeMoreChars", {
-            count: MIN_SEARCH_CHARS - term.length,
-          } as Parameters<typeof t>[1])}
-        {isLoading && t("searching")}
-        {error && t("searchFailed")}
-        {areas.length > 0 && t("areasFound", { count: areas.length })}
-        {notSearchedYet &&
-          t.markup("searchFor", { term, strong: (chunks) => chunks })}
-        {!notSearchedYet &&
-          areas.length === 0 &&
-          term.length >= MIN_SEARCH_CHARS &&
-          !isLoading &&
-          !error &&
-          t("noAreasFound")}
+        {announcement}
       </div>
 
       <ComboBox
@@ -244,16 +216,17 @@ function NavSearch() {
         onInputChange={handleInputChange}
         selectedKey={null}
         onSelectionChange={handleSelectionChange}
-        allowsEmptyCollection
         menuTrigger="input"
         className="relative"
       >
+        <OpenMenuOnNewRows rows={searchResults} />
         <div className="relative flex rounded border border-border focus-within:border-olive-500 focus-within:ring-2 focus-within:ring-olive-500/20">
           <Input
             placeholder={t("searchPlaceholder")}
             aria-label={t("searchPlaceholder")}
             data-testid="nav-search-input"
             autoFocus
+            enterKeyHint="search"
             onKeyDown={handleKeyDown}
             onBlur={(event) => {
               const stillInside = event.currentTarget.parentElement?.contains(
@@ -262,13 +235,23 @@ function NavSearch() {
               if (inputValue === "" && !stillInside) collapse();
             }}
             className={`w-full px-3 py-1.5 text-sm border-0 rounded-s focus:outline-none bg-white transition-all duration-150 ${
-              term.length > 0 && term.length < MIN_SEARCH_CHARS
-                ? "text-gray-500"
-                : term.length >= MIN_SEARCH_CHARS
-                ? "text-gray-900"
-                : ""
+              canSearch ? "text-gray-900" : "text-gray-500"
             }`}
           />
+          {canSearch && (
+            // A React Aria Button here would become the combobox menu trigger.
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={submitSearch}
+              tabIndex={-1}
+              aria-label={t("searchButton")}
+              className="my-1 flex shrink-0 items-center gap-1 rounded bg-olive-600 px-2 text-xs font-semibold text-white transition-colors hover:bg-olive-700 md:px-2.5"
+            >
+              <Search className="h-4 w-4 md:h-3.5 md:w-3.5" aria-hidden />
+              <span className="hidden md:inline">{t("searchButton")}</span>
+            </button>
+          )}
           <Button
             className="px-2 py-1.5 border-0 rounded-e bg-white hover:bg-olive-100 focus:outline-none transition-all duration-150"
             onPress={collapseToTrigger}
@@ -279,81 +262,54 @@ function NavSearch() {
           </Button>
         </div>
 
-        {term.length > 0 && (
-          <Popover
-            className="mt-1 bg-white border border-gray-200 rounded-[4px] shadow-xl z-50 max-h-80 overflow-y-auto"
-            style={{ width: "var(--trigger-width)" }}
-          >
-            <ListBox className="outline-none py-2">
-              {(item: SearchResultItem) => {
-                if (item.id === "no-results" || item.id === "error") {
-                  return (
-                    <ListBoxItem
-                      key={item.id}
-                      id={item.id}
-                      textValue={item.name}
-                      className="px-4 py-2.5 text-sm text-gray-500"
-                    >
-                      <p>{item.name}</p>
-                      {item.id === "no-results" && (
-                        <p className="mt-0.5 text-xs">{t("searchHint")}</p>
-                      )}
-                    </ListBoxItem>
-                  );
-                }
-
-                if (item.id === "search") {
-                  return (
-                    <ListBoxItem
-                      key={item.id}
-                      id={item.id}
-                      textValue={inputValue}
-                      className="flex cursor-pointer items-center px-4 py-2.5 text-sm text-gray-900 data-[focused]:bg-olive-100 data-[hovered]:bg-olive-100"
-                    >
-                      <Search className="me-2 h-4 w-4 text-gray-500" aria-hidden />
-                      <span>
-                        {t.rich("searchFor", {
-                          term,
-                          strong: (chunks) => <strong className="font-semibold">{chunks}</strong>,
-                        })}
-                      </span>
-                    </ListBoxItem>
-                  );
-                }
-
-                if (item.id === "loading") {
-                  return (
-                    <ListBoxItem
-                      key={item.id}
-                      id={item.id}
-                      className="px-4 py-2.5 text-sm text-gray-500 flex items-center"
-                    >
-                      <div className="animate-spin h-4 w-4 border-2 border-gray-400 border-t-transparent rounded-full me-2" />
-                      {item.name}
-                    </ListBoxItem>
-                  );
-                }
-
+        <Popover
+          className="mt-1 bg-white border border-gray-200 rounded-[4px] shadow-xl z-50 max-h-80 overflow-y-auto"
+          style={{ width: "var(--trigger-width)" }}
+        >
+          <ListBox className="outline-none py-2">
+            {(item: SearchResultItem) => {
+              if (item.id === "no-results" || item.id === "error") {
                 return (
                   <ListBoxItem
-                    key={item.id.toString()}
-                    id={item.id.toString()}
+                    key={item.id}
+                    id={item.id}
                     textValue={item.name}
-                    className="px-4 py-3 cursor-pointer transition-all duration-150 ease-in-out data-[hovered]:bg-olive-100 data-[hovered]:shadow-sm data-[focused]:bg-olive-100 data-[focused]:outline-none data-[selected]:bg-olive-200 data-[selected]:shadow-md data-[selected]:font-semibold"
+                    className="px-4 py-2.5 text-sm text-gray-500"
                   >
-                    {typeof item.id === "number" ? (
-                      <AreaSearchResult area={item as AreaSearchResultData} />
-                    ) : (
-                      <p className="font-medium text-sm text-gray-900 truncate">
-                        {item.name}
-                      </p>
+                    <p>{item.name}</p>
+                    {item.id === "no-results" && (
+                      <p className="mt-0.5 text-xs">{t("searchHint")}</p>
                     )}
                   </ListBoxItem>
                 );
-              }}
-            </ListBox>
-          </Popover>
-        )}
+              }
+
+              if (item.id === "loading") {
+                return (
+                  <ListBoxItem
+                    key={item.id}
+                    id={item.id}
+                    className="px-4 py-2.5 text-sm text-gray-500 flex items-center"
+                  >
+                    <div className="animate-spin h-4 w-4 border-2 border-gray-400 border-t-transparent rounded-full me-2" />
+                    {item.name}
+                  </ListBoxItem>
+                );
+              }
+
+              return (
+                <ListBoxItem
+                  key={item.id.toString()}
+                  id={item.id.toString()}
+                  textValue={item.name}
+                  className="px-4 py-3 cursor-pointer transition-all duration-150 ease-in-out data-[hovered]:bg-olive-100 data-[hovered]:shadow-sm data-[focused]:bg-olive-100 data-[focused]:outline-none data-[selected]:bg-olive-200 data-[selected]:shadow-md data-[selected]:font-semibold"
+                >
+                  <AreaSearchResult area={item as AreaSearchResultData} />
+                </ListBoxItem>
+              );
+            }}
+          </ListBox>
+        </Popover>
       </ComboBox>
     </div>
   );

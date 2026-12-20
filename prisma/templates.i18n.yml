@@ -8,6 +8,7 @@ templates:
       fr: Stationnement vélo
       de: Fahrradabstellanlagen
       ar: مواقف الدراجات الهوائية
+      zh-CN: 自行车停车处
     desc:
       en: Racks, stands and shelters for parking bicycles
       pt: Paraciclos, bicicletários e abrigos para bicicletas
@@ -15,6 +16,7 @@ templates:
       fr: Arceaux, râteliers et abris pour garer les vélos
       de: Fahrradständer, Bügel und überdachte Abstellplätze
       ar: حوامل ومظلات لركن الدراجات الهوائية
+      zh-CN: 停放自行车的车架、车桩和车棚
   bicycle-rental:
     name:
       en: Bicycle rental
@@ -23,6 +25,7 @@ templates:
       fr: Location de vélos
       de: Fahrradverleih
       ar: تأجير الدراجات
+      zh-CN: 自行车出租点
     desc:
       en: Bike sharing stations and bicycle rental shops
       pt: Estações de bicicletas compartilhadas e locadoras
@@ -30,6 +33,7 @@ templates:
       fr: Stations de vélos en libre-service et loueurs de vélos
       de: Leihradstationen und Fahrradverleihe
       ar: محطات مشاركة الدراجات ومحلات تأجيرها
+      zh-CN: 共享单车站点和自行车出租店
   bicycle-shop:
     name:
       en: Bicycle shop
@@ -38,6 +42,7 @@ templates:
       fr: Magasins de vélos
       de: Fahrradläden
       ar: متاجر الدراجات الهوائية
+      zh-CN: 自行车店
     desc:
       en: Shops that sell and repair bicycles and accessories
       pt: Lojas que vendem e consertam bicicletas e acessórios
@@ -45,6 +50,7 @@ templates:
       fr: Boutiques qui vendent et réparent vélos et accessoires
       de: Läden für Verkauf und Reparatur von Fahrrädern und Zubehör
       ar: متاجر تبيع الدراجات وملحقاتها وتصلحها
+      zh-CN: 出售和维修自行车及配件的商店
   markets:
     name:
       en: Markets
@@ -53,6 +59,7 @@ templates:
       fr: Marchés
       de: Märkte
       ar: الأسواق
+      zh-CN: 市场
     desc:
       en: Public marketplaces
       pt: Mercados e feiras públicas
@@ -60,6 +67,7 @@ templates:
       fr: Marchés publics
       de: Öffentliche Marktplätze
       ar: ساحات الأسواق العامة
+      zh-CN: 公共集市和市场
   public-transit:
     name:
       en: Public transit
@@ -68,6 +76,7 @@ templates:
       fr: Transports en commun
       de: Öffentlicher Verkehr
       ar: النقل العام
+      zh-CN: 公共交通
     desc:
       en: Stops, stations, subway entrances and platforms
       pt: Paradas, estações, acessos ao metrô e plataformas
@@ -75,6 +84,7 @@ templates:
       fr: Arrêts, gares, entrées de métro et quais
       de: Haltestellen, Bahnhöfe, U-Bahn-Eingänge und Bahnsteige
       ar: مواقف ومحطات ومداخل مترو الأنفاق ومنصات الانتظار
+      zh-CN: 公交站、车站、地铁出入口和站台
   bus-stops:
     name:
       en: Bus stops
@@ -83,6 +93,7 @@ templates:
       fr: Arrêts de bus
       de: Bushaltestellen
       ar: مواقف الحافلات
+      zh-CN: 公交站
     desc:
       en: Roadside stops where buses pick up passengers
       pt: Locais onde os ônibus param para embarque de passageiros
@@ -90,6 +101,7 @@ templates:
       fr: Points où les bus s'arrêtent pour prendre des voyageurs
       de: Orte, an denen Busse halten und Fahrgäste einsteigen
       ar: مواقف على جانب الطريق يصعد منها الركاب إلى الحافلات
+      zh-CN: 公交车在路边上下客的站点
   ev-charging:
     name:
       en: EV charging
@@ -98,6 +110,7 @@ templates:
       fr: Recharge de véhicules électriques
       de: E-Ladestationen
       ar: شحن المركبات الكهربائية
+      zh-CN: 充电站
     desc:
       en: Charging points for electric cars and bikes
       pt: Pontos de recarga para carros e bicicletas elétricas
@@ -105,6 +118,7 @@ templates:
       fr: Bornes de recharge pour voitures et vélos électriques
       de: Ladepunkte für Elektroautos und E-Bikes
       ar: نقاط شحن للسيارات والدراجات الكهربائية
+      zh-CN: 电动汽车和电动自行车的充电点
   railway-stations:
     name:
       en: Railway stations
@@ -113,6 +127,7 @@ templates:
       fr: Gares ferroviaires
       de: Bahnhöfe
       ar: محطات القطارات
+      zh-CN: 列车站
     desc:
       en: Train and metro stations where passengers board
       pt: Estações de trem e metrô onde os passageiros embarcam
@@ -120,6 +135,7 @@ templates:
       fr: Gares et stations de métro où montent les voyageurs
       de: Bahn- und U-Bahn-Stationen für den Fahrgastverkehr
       ar: محطات القطار والمترو التي يصعد منها الركاب
+      zh-CN: 乘客上车的火车站和地铁站
   tram-stops:
     name:
       en: Tram stops
@@ -128,6 +144,7 @@ templates:
       fr: Arrêts de tramway
       de: Straßenbahnhaltestellen
       ar: مواقف الترام
+      zh-CN: 有轨电车站
     desc:
       en: Points along tram lines where trams stop for passengers
       pt: Paradas de bonde e VLT para embarque de passageiros
@@ -135,6 +152,7 @@ templates:
       fr: Arrêts où le tramway prend des voyageurs
       de: Punkte an Straßenbahnlinien, an denen die Bahnen halten
       ar: نقاط على خطوط الترام يتوقف فيها لنقل الركاب
+      zh-CN: 有轨电车沿线停靠上下客的站点
   subway-entrances:
     name:
       en: Subway entrances
@@ -143,6 +161,7 @@ templates:
       fr: Entrées de métro
       de: U-Bahn-Eingänge
       ar: مداخل مترو الأنفاق
+      zh-CN: 地铁出入口
     desc:
       en: Stairs and lifts from the street into subway stations
       pt: Escadas e elevadores da rua até as estações de metrô
@@ -150,6 +169,7 @@ templates:
       fr: Escaliers et ascenseurs de la rue vers le métro
       de: Treppen und Aufzüge von der Straße zur U-Bahn
       ar: سلالم ومصاعد من الشارع إلى محطات مترو الأنفاق
+      zh-CN: 从街面进入地铁站的楼梯和电梯
   transit-platforms:
     name:
       en: Transit platforms
@@ -158,6 +178,7 @@ templates:
       fr: Quais de transport en commun
       de: Bahn- und Bussteige
       ar: منصات انتظار النقل العام
+      zh-CN: 公共交通站台
     desc:
       en: Where passengers wait for buses, trams and trains
       pt: Onde os passageiros esperam ônibus, bondes e trens
@@ -165,6 +186,7 @@ templates:
       fr: Où les voyageurs attendent bus, tramways et trains
       de: Wo Fahrgäste auf Bus, Straßenbahn und Zug warten
       ar: أماكن انتظار الركاب للحافلات والترام والقطارات
+      zh-CN: 乘客等候公交车、有轨电车和列车的地方
   ferry-terminals:
     name:
       en: Ferry terminals
@@ -173,6 +195,7 @@ templates:
       fr: Terminaux de ferry
       de: Fähranleger
       ar: محطات العبارات
+      zh-CN: 轮渡码头
     desc:
       en: Docks where passengers and vehicles board ferries
       pt: Locais de embarque de passageiros e veículos em balsas
@@ -180,6 +203,7 @@ templates:
       fr: Quais où passagers et véhicules montent à bord des ferries
       de: Anleger, an denen Fahrgäste und Fahrzeuge an Bord gehen
       ar: أرصفة يصعد منها الركاب والمركبات إلى العبارات
+      zh-CN: 乘客和车辆登上渡轮的码头
   taxi-ranks:
     name:
       en: Taxi ranks
@@ -188,6 +212,7 @@ templates:
       fr: Stations de taxi
       de: Taxistände
       ar: مواقف سيارات الأجرة
+      zh-CN: 出租车停车处
     desc:
       en: Places where taxis wait for passengers
       pt: Locais onde os táxis aguardam passageiros
@@ -195,6 +220,7 @@ templates:
       fr: Emplacements où les taxis attendent les clients
       de: Plätze, an denen Taxis auf Fahrgäste warten
       ar: أماكن تنتظر فيها سيارات الأجرة الركاب
+      zh-CN: 出租车候客的地点
   parking:
     name:
       en: Parking
@@ -203,6 +229,7 @@ templates:
       fr: Parkings
       de: Parkplätze
       ar: مواقف السيارات
+      zh-CN: 停车场
     desc:
       en: Car parks, parking garages and individual parking spaces
       pt: Estacionamentos abertos, garagens e vagas individuais
@@ -210,6 +237,7 @@ templates:
       fr: Parkings en surface ou couverts et places individuelles
       de: Offene Parkflächen, Parkhäuser und einzelne Stellplätze
       ar: مواقف ومرائب السيارات وأماكن الركن الفردية
+      zh-CN: 停车场、停车楼和单个停车位
   rail-tracks:
     name:
       en: Rail tracks
@@ -218,6 +246,7 @@ templates:
       fr: Voies ferrées
       de: Gleise
       ar: مسارات السكك الحديدية
+      zh-CN: 铁路轨道
     desc:
       en: Tram, subway, light rail and mainline railway tracks
       pt: Trilhos de bonde, metrô, VLT e ferrovias
@@ -225,6 +254,7 @@ templates:
       fr: Voies de tramway, métro, métro léger et chemin de fer
       de: Straßenbahn-, U-Bahn-, Stadtbahn- und Eisenbahngleise
       ar: مسارات الترام والمترو والقطار الخفيف والسكك الرئيسية
+      zh-CN: 有轨电车、地铁、轻轨和干线铁路轨道
   busways:
     name:
       en: Busways
@@ -233,6 +263,7 @@ templates:
       fr: Voies de bus en site propre
       de: Bustrassen
       ar: ممرات الحافلات المخصصة
+      zh-CN: 公交专用道
     desc:
       en: Dedicated bus rapid transit corridors
       pt: Corredores exclusivos de ônibus (BRT)
@@ -240,6 +271,7 @@ templates:
       fr: Voies réservées aux bus à haut niveau de service (BHNS)
       de: Eigene Trassen für Schnellbusverkehr (BRT)
       ar: ممرات منفصلة لخدمة الحافلات السريعة
+      zh-CN: 快速公交专用通道
   bus-lanes:
     name:
       en: Bus lanes
@@ -248,6 +280,7 @@ templates:
       fr: Couloirs de bus
       de: Busspuren
       ar: حارات الحافلات
+      zh-CN: 公交车道
     desc:
       en: On-street exclusive bus lanes
       pt: Faixas exclusivas de ônibus na via
@@ -255,6 +288,7 @@ templates:
       fr: Voies réservées aux bus sur chaussée
       de: Reservierte Busspuren im Straßenraum
       ar: حارات في الشارع مخصصة للحافلات فقط
+      zh-CN: 道路上的公交专用车道
   atms:
     name:
       en: Atms
@@ -263,6 +297,7 @@ templates:
       fr: Distributeurs automatiques de billets
       de: Geldautomaten
       ar: أجهزة الصراف الآلي
+      zh-CN: 自动取款机
     desc:
       en: Self-service machines for withdrawing cash
       pt: Terminais de autoatendimento para sacar dinheiro
@@ -270,6 +305,7 @@ templates:
       fr: Appareils en libre-service pour retirer de l'argent
       de: Selbstbedienungsautomaten zum Abheben von Bargeld
       ar: أجهزة خدمة ذاتية لسحب النقود
+      zh-CN: 自助取现金的机器
   banks:
     name:
       en: Banks
@@ -278,6 +314,7 @@ templates:
       fr: Banques
       de: Banken
       ar: البنوك
+      zh-CN: 银行
     desc:
       en: Bank branches for deposits and loans
       pt: Agências bancárias para depósitos e empréstimos
@@ -285,6 +322,7 @@ templates:
       fr: Agences bancaires pour dépôts et prêts
       de: Bankfilialen für Einlagen und Kredite
       ar: فروع بنوك للإيداع والقروض
+      zh-CN: 办理存款和贷款的银行网点
   public-toilets:
     name:
       en: Public toilets
@@ -293,6 +331,7 @@ templates:
       fr: Toilettes publiques
       de: Öffentliche Toiletten
       ar: دورات المياه العامة
+      zh-CN: 公共厕所
     desc:
       en: Toilets open to the public, free or paid
       pt: Banheiros abertos ao público, gratuitos ou pagos
@@ -300,6 +339,7 @@ templates:
       fr: Toilettes accessibles au public, gratuites ou payantes
       de: Allgemein zugängliche WCs, kostenlos oder gegen Gebühr
       ar: دورات مياه مفتوحة للعموم، مجانية أو مدفوعة
+      zh-CN: 向公众开放的厕所，免费或收费
   drinking-water:
     name:
       en: Drinking water
@@ -308,6 +348,7 @@ templates:
       fr: Eau potable
       de: Trinkwasser
       ar: مياه الشرب
+      zh-CN: 饮水处
     desc:
       en: Public taps and drinking fountains with water safe to drink
       pt: Torneiras públicas e bebedouros com água própria para beber
@@ -315,6 +356,7 @@ templates:
       fr: Robinets publics et fontaines où boire une eau potable
       de: Öffentliche Zapfstellen und Trinkbrunnen mit Trinkwasser
       ar: صنابير ونوافير عامة بمياه صالحة للشرب
+      zh-CN: 提供安全饮用水的公共水龙头和饮水机
   post-offices:
     name:
       en: Post offices
@@ -323,6 +365,7 @@ templates:
       fr: Bureaux de poste
       de: Postfilialen
       ar: مكاتب البريد
+      zh-CN: 邮局
     desc:
       en: Offices where letters and parcels are sent or collected
       pt: Agências onde se enviam e retiram cartas e encomendas
@@ -330,6 +373,7 @@ templates:
       fr: Guichets où envoyer et retirer lettres et colis
       de: Filialen zum Versenden und Abholen von Briefen und Paketen
       ar: مكاتب لإرسال الرسائل والطرود واستلامها
+      zh-CN: 寄送或领取信件和包裹的网点
   parcel-lockers:
     name:
       en: Parcel lockers
@@ -338,6 +382,7 @@ templates:
       fr: Consignes à colis
       de: Paketstationen
       ar: صناديق استلام الطرود
+      zh-CN: 快递柜
     desc:
       en: Self-service machines for picking up and sending parcels
       pt: Armários automáticos para retirar e enviar encomendas
@@ -345,6 +390,7 @@ templates:
       fr: Automates en libre-service pour retirer et envoyer des colis
       de: Automaten zum Abholen und Versenden von Paketen
       ar: أجهزة خدمة ذاتية لاستلام الطرود وإرسالها
+      zh-CN: 自助取寄包裹的机器
   shower:
     name:
       en: Showers
@@ -353,6 +399,7 @@ templates:
       fr: Douches publiques
       de: Duschen
       ar: مرافق الاستحمام العامة
+      zh-CN: 淋浴间
     desc:
       en: Showers open to the public, as at beaches and pools
       pt: Chuveiros de uso público, como em praias e piscinas
@@ -360,6 +407,7 @@ templates:
       fr: Douches en accès public, comme sur les plages et piscines
       de: Öffentlich nutzbare Duschen, etwa an Stränden und Bädern
       ar: مرافق استحمام مفتوحة للعموم، كما في الشواطئ والمسابح
+      zh-CN: 向公众开放的淋浴，如海滩和泳池边
   public-bookcase:
     name:
       en: Public bookcases
@@ -368,6 +416,7 @@ templates:
       fr: Boîtes à livres
       de: Öffentliche Bücherschränke
       ar: خزائن الكتب العامة
+      zh-CN: 公共书架
     desc:
       en: Street shelves with books to take or leave for free
       pt: Móveis na rua com livros para pegar e deixar de graça
@@ -375,6 +424,7 @@ templates:
       fr: Meubles de rue où prendre et déposer des livres gratuitement
       de: Möbel im Freien zum kostenlosen Tauschen von Büchern
       ar: رفوف في الشارع لأخذ الكتب أو تركها مجانا
+      zh-CN: 街头免费取书或放书的书架
   luggage-lockers:
     name:
       en: Luggage lockers
@@ -383,6 +433,7 @@ templates:
       fr: Consignes à bagages
       de: Gepäckschließfächer
       ar: خزائن الأمتعة
+      zh-CN: 行李柜
     desc:
       en: Lockers where travelers can store bags and suitcases
       pt: Armários onde viajantes guardam malas e bolsas
@@ -390,6 +441,7 @@ templates:
       fr: Casiers où les voyageurs déposent valises et sacs
       de: Fächer, in denen Reisende Koffer und Taschen aufbewahren
       ar: خزائن يحفظ فيها المسافرون الحقائب والأمتعة
+      zh-CN: 旅客存放包和行李箱的储物柜
   post-boxes:
     name:
       en: Post boxes
@@ -398,6 +450,7 @@ templates:
       fr: Boîtes aux lettres
       de: Briefkästen
       ar: صناديق البريد
+      zh-CN: 邮件投递箱
     desc:
       en: Boxes for dropping off outgoing letters and mail
       pt: Caixas para depositar cartas e correspondências a enviar
@@ -405,6 +458,7 @@ templates:
       fr: Boîtes pour déposer le courrier à expédier
       de: Kästen zum Einwerfen von Briefen und Postsendungen
       ar: صناديق لإيداع الرسائل والبريد الصادر
+      zh-CN: 投寄信件和邮件的邮箱
   give-box:
     name:
       en: Give boxes
@@ -413,6 +467,7 @@ templates:
       fr: Boîtes à dons
       de: Giveboxen
       ar: صناديق المشاركة المجانية
+      zh-CN: 闲置物品交换屋
     desc:
       en: Small spots to leave and take all kinds of items for free
       pt: Locais para deixar e pegar objetos variados de graça
@@ -420,6 +475,7 @@ templates:
       fr: Lieux où déposer et prendre gratuitement des objets variés
       de: Orte zum kostenlosen Abgeben und Mitnehmen von Dingen
       ar: أماكن صغيرة لترك الأغراض وأخذها مجانا
+      zh-CN: 免费放下和取走各种物品的小站点
   hospitals:
     name:
       en: Hospitals
@@ -428,6 +484,7 @@ templates:
       fr: Hôpitaux
       de: Krankenhäuser
       ar: المستشفيات
+      zh-CN: 医院
     desc:
       en: Facilities with beds for inpatient medical care
       pt: Estabelecimentos com leitos para internação e tratamento
@@ -435,6 +492,7 @@ templates:
       fr: Établissements avec lits pour l'hospitalisation
       de: Einrichtungen mit Betten für die stationäre Behandlung
       ar: منشآت بأسرة لتقديم الرعاية الطبية الداخلية
+      zh-CN: 设有病床、提供住院治疗的医疗机构
   clinics:
     name:
       en: Clinics
@@ -443,6 +501,7 @@ templates:
       fr: Cliniques
       de: Medizinische Versorgungszentren
       ar: المراكز الطبية
+      zh-CN: 诊所
     desc:
       en: Outpatient centres with several doctors
       pt: Centros de atendimento ambulatorial com vários médicos
@@ -450,6 +509,7 @@ templates:
       fr: Centres de soins ambulatoires avec plusieurs médecins
       de: Ambulante Einrichtungen mit mehreren Ärzten
       ar: مراكز رعاية خارجية تضم عدة أطباء
+      zh-CN: 有多名医生的门诊中心
   doctors:
     name:
       en: Doctors
@@ -458,6 +518,7 @@ templates:
       fr: Médecins
       de: Arztpraxen
       ar: الأطباء
+      zh-CN: 医生诊室
     desc:
       en: Practices where one or a few doctors see patients
       pt: Consultórios onde médicos atendem pacientes
@@ -465,6 +526,7 @@ templates:
       fr: Cabinets où des médecins reçoivent des patients
       de: Praxen, in denen Ärzte Patienten behandeln
       ar: عيادات يعاين فيها طبيب واحد أو بضعة أطباء المرضى
+      zh-CN: 一名或几名医生接诊的诊室
   dentists:
     name:
       en: Dentists
@@ -473,6 +535,7 @@ templates:
       fr: Dentistes
       de: Zahnarztpraxen
       ar: أطباء الأسنان
+      zh-CN: 牙科诊所
     desc:
       en: Dental practices for teeth and oral care
       pt: Consultórios odontológicos para cuidar dos dentes e da boca
@@ -480,6 +543,7 @@ templates:
       fr: Cabinets dentaires pour les soins des dents et de la bouche
       de: Praxen für Zahnbehandlung und Mundgesundheit
       ar: عيادات لعلاج الأسنان وصحة الفم
+      zh-CN: 牙齿和口腔护理诊所
   pharmacies:
     name:
       en: Pharmacies
@@ -488,6 +552,7 @@ templates:
       fr: Pharmacies
       de: Apotheken
       ar: الصيدليات
+      zh-CN: 药房
     desc:
       en: Shops where pharmacists sell medicines
       pt: Lojas onde farmacêuticos vendem medicamentos
@@ -495,6 +560,7 @@ templates:
       fr: Commerces où des pharmaciens vendent des médicaments
       de: Geschäfte, in denen Apotheker Arzneimittel verkaufen
       ar: محلات يبيع فيها الصيادلة الأدوية
+      zh-CN: 由药剂师销售药品的商店
   health-post:
     name:
       en: Health post
@@ -503,6 +569,7 @@ templates:
       fr: Poste de santé
       de: Gesundheitsposten
       ar: النقاط الصحية
+      zh-CN: 卫生站
     desc:
       en: Small basic care facilities, often without a doctor
       pt: Pequenas unidades de atendimento básico, muitas sem médico
@@ -510,6 +577,7 @@ templates:
       fr: Petites structures de soins de base, souvent sans médecin
       de: Kleine Einrichtungen für Grundversorgung, oft ohne Arzt
       ar: مرافق صغيرة للرعاية الأساسية، غالبا بلا طبيب
+      zh-CN: 提供基本医疗的小型站点，常无医生
   nursing-home:
     name:
       en: Nursing home
@@ -518,6 +586,7 @@ templates:
       fr: Maison de retraite
       de: Pflegeheime
       ar: دور التمريض
+      zh-CN: 养老院
     desc:
       en: Residential homes with nursing care for older people
       pt: Residências com cuidados de enfermagem para idosos
@@ -525,6 +594,7 @@ templates:
       fr: Résidences avec soins infirmiers pour personnes âgées
       de: Wohnheime mit Pflege für ältere Menschen
       ar: دور إقامة مع رعاية تمريضية لكبار السن
+      zh-CN: 为老年人提供护理的居住机构
   veterinary:
     name:
       en: Veterinary
@@ -533,6 +603,7 @@ templates:
       fr: Vétérinaires
       de: Tierarztpraxen
       ar: العيادات البيطرية
+      zh-CN: 动物医院
     desc:
       en: Clinics and practices that treat animals
       pt: Clínicas e consultórios que tratam animais
@@ -540,6 +611,7 @@ templates:
       fr: Cliniques et cabinets qui soignent les animaux
       de: Kliniken und Praxen für die Behandlung von Tieren
       ar: عيادات ومراكز لعلاج الحيوانات
+      zh-CN: 为动物治病的诊所和医院
   opticians:
     name:
       en: Opticians
@@ -548,6 +620,7 @@ templates:
       fr: Opticiens
       de: Optiker
       ar: متاجر النظارات
+      zh-CN: 眼镜店
     desc:
       en: Shops selling glasses and contact lenses
       pt: Lojas que vendem óculos e lentes de contato
@@ -555,6 +628,7 @@ templates:
       fr: Magasins de lunettes et de lentilles de contact
       de: Geschäfte für Brillen und Kontaktlinsen
       ar: متاجر تبيع النظارات والعدسات اللاصقة
+      zh-CN: 出售眼镜和隐形眼镜的商店
   medical-laboratories:
     name:
       en: Medical laboratories
@@ -563,6 +637,7 @@ templates:
       fr: Laboratoires médicaux
       de: Medizinische Labore
       ar: المختبرات الطبية
+      zh-CN: 医学实验室
     desc:
       en: Labs that test blood, urine and other samples
       pt: Laboratórios de exames de sangue, urina e outras amostras
@@ -570,6 +645,7 @@ templates:
       fr: Analyses de sang, d'urine et d'autres prélèvements
       de: Labore für Blut-, Urin- und andere Probenanalysen
       ar: مختبرات لتحليل الدم والبول وعينات أخرى
+      zh-CN: 检测血液、尿液等样本的实验室
   psychotherapists:
     name:
       en: Psychotherapists
@@ -578,6 +654,7 @@ templates:
       fr: Psychothérapeutes
       de: Psychotherapiepraxen
       ar: المعالجون النفسيون
+      zh-CN: 心理咨询
     desc:
       en: Practices of psychotherapists and clinical psychologists
       pt: Consultórios de psicoterapia e psicologia clínica
@@ -585,6 +662,7 @@ templates:
       fr: Cabinets de psychothérapie et de psychologie clinique
       de: Praxen für Psychotherapie und klinische Psychologie
       ar: عيادات المعالجين النفسيين وعلماء النفس السريريين
+      zh-CN: 心理治疗师和临床心理学家的诊室
   physiotherapists:
     name:
       en: Physiotherapists
@@ -593,6 +671,7 @@ templates:
       fr: Kinésithérapeutes
       de: Physiotherapiepraxen
       ar: أخصائيو العلاج الطبيعي
+      zh-CN: 物理治疗师
     desc:
       en: Practices treating injuries, pain and limited movement
       pt: Clínicas para tratar lesões, dores e mobilidade
@@ -600,6 +679,7 @@ templates:
       fr: Cabinets pour traiter blessures, douleurs et mobilité
       de: Praxen für Verletzungen, Schmerzen und Beweglichkeit
       ar: عيادات لعلاج الإصابات والألم وضعف الحركة
+      zh-CN: 治疗损伤、疼痛和活动受限的诊室
   optometrists:
     name:
       en: Optometrists
@@ -608,6 +688,7 @@ templates:
       fr: Optométristes
       de: Optometristen
       ar: أخصائيو البصريات
+      zh-CN: 验光师
     desc:
       en: Practices that test eyesight and prescribe lenses
       pt: Consultórios que examinam a visão e prescrevem lentes
@@ -615,6 +696,7 @@ templates:
       fr: Cabinets qui examinent la vue et prescrivent des verres
       de: Praxen für Sehtests und die Verordnung von Sehhilfen
       ar: عيادات لفحص النظر ووصف العدسات
+      zh-CN: 检查视力并开具镜片处方的诊室
   podiatrists:
     name:
       en: Podiatrists
@@ -623,6 +705,7 @@ templates:
       fr: Podologues
       de: Podologiepraxen
       ar: أطباء الأقدام
+      zh-CN: 足病诊所
     desc:
       en: Practices treating foot and ankle problems
       pt: Consultórios para tratar problemas nos pés e tornozelos
@@ -630,6 +713,7 @@ templates:
       fr: Cabinets de soins des pieds et des chevilles
       de: Praxen für Fuß- und Sprunggelenkbeschwerden
       ar: عيادات لعلاج مشاكل القدم والكاحل
+      zh-CN: 治疗足部和踝部问题的诊所
   rehabilitation-centres:
     name:
       en: Rehabilitation centres
@@ -638,6 +722,7 @@ templates:
       fr: Centres de réadaptation
       de: Rehazentren
       ar: مراكز إعادة التأهيل
+      zh-CN: 康复设施
     desc:
       en: Centres for recovery after illness, injury or addiction
       pt: Centros de recuperação após doença, lesão ou dependência
@@ -645,6 +730,7 @@ templates:
       fr: Rétablissement après maladie, blessure ou addiction
       de: Zentren für Genesung nach Krankheit, Verletzung oder Sucht
       ar: مراكز للتعافي بعد المرض أو الإصابة أو الإدمان
+      zh-CN: 疾病、受伤或成瘾后的康复中心
   counselling-services:
     name:
       en: Counselling services
@@ -653,6 +739,7 @@ templates:
       fr: Services de conseil
       de: Beratungsstellen
       ar: خدمات الاستشارات الصحية
+      zh-CN: 卫生保健咨询
     desc:
       en: Health advice on nutrition, addiction and more
       pt: Orientação em saúde sobre alimentação, dependências e mais
@@ -660,6 +747,7 @@ templates:
       fr: Conseil en santé sur la nutrition, les addictions et plus
       de: Gesundheitsberatung zu Ernährung, Sucht und mehr
       ar: استشارات صحية في التغذية والإدمان وغيرها
+      zh-CN: 营养、成瘾等方面的健康咨询
   speech-therapists:
     name:
       en: Speech therapists
@@ -668,6 +756,7 @@ templates:
       fr: Orthophonistes
       de: Logopädiepraxen
       ar: معالجو النطق
+      zh-CN: 语言治疗师
     desc:
       en: Therapy for speech, voice, swallowing and hearing
       pt: Tratamento da fala, voz, deglutição e audição
@@ -675,6 +764,7 @@ templates:
       fr: Rééducation de la parole, voix, déglutition et audition
       de: Therapie bei Sprach-, Stimm-, Schluck- und Hörstörungen
       ar: علاج النطق والصوت والبلع والسمع
+      zh-CN: 言语、嗓音、吞咽和听力治疗
   occupational-therapists:
     name:
       en: Occupational therapists
@@ -683,6 +773,7 @@ templates:
       fr: Ergothérapeutes
       de: Ergotherapiepraxen
       ar: أخصائيو العلاج الوظيفي
+      zh-CN: 作业治疗师
     desc:
       en: Therapy to regain independence in daily life
       pt: Terapia para recuperar autonomia no dia a dia
@@ -690,6 +781,7 @@ templates:
       fr: Rééducation pour retrouver l'autonomie au quotidien
       de: Therapie für mehr Selbstständigkeit im Alltag
       ar: علاج لاستعادة الاستقلالية في الحياة اليومية
+      zh-CN: 帮助恢复日常生活自理能力的治疗
   alternative-medicine:
     name:
       en: Alternative medicine
@@ -698,6 +790,7 @@ templates:
       fr: Médecine alternative
       de: Alternativmedizin
       ar: الطب البديل
+      zh-CN: 替代医学
     desc:
       en: Acupuncture, chiropractic, naturopathy and similar
       pt: Acupuntura, quiropraxia, naturopatia e similares
@@ -705,6 +798,7 @@ templates:
       fr: Acupuncture, chiropraxie, naturopathie et autres
       de: Akupunktur, Chiropraktik, Naturheilkunde und Ähnliches
       ar: الوخز بالإبر وتقويم العمود الفقري والعلاج بالطبيعة وغيرها
+      zh-CN: 针灸、整脊、自然疗法等
   blood-donation:
     name:
       en: Blood donation
@@ -713,6 +807,7 @@ templates:
       fr: Don du sang
       de: Blutspendedienste
       ar: التبرع بالدم
+      zh-CN: 献血中心
     desc:
       en: Centres where people donate blood or plasma
       pt: Locais para doar sangue ou plasma
@@ -720,6 +815,7 @@ templates:
       fr: Lieux où donner son sang ou son plasma
       de: Orte, an denen man Blut oder Plasma spenden kann
       ar: مراكز يتبرع فيها الناس بالدم أو البلازما
+      zh-CN: 献血或献血浆的中心
   dialysis-centres:
     name:
       en: Dialysis centres
@@ -728,6 +824,7 @@ templates:
       fr: Centres de dialyse
       de: Dialysezentren
       ar: مراكز غسيل الكلى
+      zh-CN: 透析中心
     desc:
       en: Centres treating kidney failure with dialysis
       pt: Tratamento da insuficiência renal com diálise
@@ -735,6 +832,7 @@ templates:
       fr: Traitement de l'insuffisance rénale par dialyse
       de: Zentren für Dialyse bei Nierenversagen
       ar: مراكز لعلاج الفشل الكلوي بالغسيل الكلوي
+      zh-CN: 用透析治疗肾衰竭的中心
   midwives:
     name:
       en: Midwives
@@ -743,6 +841,7 @@ templates:
       fr: Sages-femmes
       de: Hebammen
       ar: القابلات
+      zh-CN: 助产士
     desc:
       en: Midwife care for pregnancy, birth and after birth
       pt: Atendimento de parteiras na gestação, parto e pós-parto
@@ -750,6 +849,7 @@ templates:
       fr: Suivi de la grossesse, de l'accouchement et du post-partum
       de: Hebammenpraxen für Schwangerschaft, Geburt und Wochenbett
       ar: رعاية القابلات للحمل والولادة وما بعدها
+      zh-CN: 孕期、分娩和产后的助产护理
   schools:
     name:
       en: Schools
@@ -758,6 +858,7 @@ templates:
       fr: Écoles
       de: Schulen
       ar: المدارس
+      zh-CN: 学校
     desc:
       en: Primary and secondary schools
       pt: Escolas de ensino fundamental e médio
@@ -765,6 +866,7 @@ templates:
       fr: Écoles élémentaires et secondaires
       de: Grund- und weiterführende Schulen
       ar: المدارس الابتدائية والثانوية
+      zh-CN: 小学和中学
   universities:
     name:
       en: Universities
@@ -773,6 +875,7 @@ templates:
       fr: Universités
       de: Universitäten
       ar: الجامعات
+      zh-CN: 大学
     desc:
       en: Higher education and academic research
       pt: Ensino superior e pesquisa acadêmica
@@ -780,6 +883,7 @@ templates:
       fr: Enseignement supérieur et recherche universitaire
       de: Hochschulbildung und akademische Forschung
       ar: التعليم العالي والبحث الأكاديمي
+      zh-CN: 高等教育和学术研究
   libraries:
     name:
       en: Libraries
@@ -788,6 +892,7 @@ templates:
       fr: Bibliothèques
       de: Bibliotheken
       ar: المكتبات العامة
+      zh-CN: 图书馆
     desc:
       en: Places to read and borrow books
       pt: Locais para ler e pegar livros emprestados
@@ -795,6 +900,7 @@ templates:
       fr: Lieux pour lire et emprunter des livres
       de: Orte zum Lesen und Ausleihen von Büchern
       ar: أماكن لقراءة الكتب واستعارتها
+      zh-CN: 阅读和借阅图书的地方
   kindergarten:
     name:
       en: Kindergarten
@@ -803,6 +909,7 @@ templates:
       fr: Écoles maternelles
       de: Kindergärten
       ar: رياض الأطفال
+      zh-CN: 幼儿园
     desc:
       en: Early education for children before school age
       pt: Educação infantil antes da idade escolar
@@ -810,6 +917,7 @@ templates:
       fr: Éducation des enfants avant l'âge scolaire
       de: Frühe Bildung für Kinder vor dem Schulalter
       ar: تعليم مبكر للأطفال قبل سن المدرسة
+      zh-CN: 学龄前儿童的早期教育
   college:
     name:
       en: College
@@ -818,6 +926,7 @@ templates:
       fr: Établissements d'enseignement supérieur
       de: Berufs- und Fachschulen
       ar: الكليات والمعاهد
+      zh-CN: 学院
     desc:
       en: Post-secondary education outside universities
       pt: Ensino pós-médio fora das universidades
@@ -825,6 +934,7 @@ templates:
       fr: Enseignement post-secondaire hors universités
       de: Bildung nach der Schule, außerhalb von Universitäten
       ar: تعليم ما بعد الثانوي خارج الجامعات
+      zh-CN: 大学以外的高等教育机构
   childcare:
     name:
       en: Childcare
@@ -833,6 +943,7 @@ templates:
       fr: Crèches
       de: Kinderbetreuung
       ar: رعاية الأطفال
+      zh-CN: 托儿所
     desc:
       en: Daycare, nurseries and after-school care for children
       pt: Creches, berçários e cuidado infantil após a escola
@@ -840,6 +951,7 @@ templates:
       fr: Garderies, crèches et accueil périscolaire des enfants
       de: Krippen, Horte und Tagespflege für Kinder
       ar: حضانات ورعاية نهارية وبعد المدرسة للأطفال
+      zh-CN: 日托、托儿和课后托管服务
   driving-school:
     name:
       en: Driving schools
@@ -848,6 +960,7 @@ templates:
       fr: Auto-écoles
       de: Fahrschulen
       ar: مدارس تعليم القيادة
+      zh-CN: 驾培机构
     desc:
       en: Schools where people learn to drive motor vehicles
       pt: Escolas onde se aprende a dirigir veículos motorizados
@@ -855,6 +968,7 @@ templates:
       fr: Écoles où l'on apprend à conduire un véhicule à moteur
       de: Schulen, in denen man das Fahren von Kraftfahrzeugen lernt
       ar: مدارس يتعلم فيها الناس قيادة المركبات
+      zh-CN: 学习驾驶机动车的学校
   music-school:
     name:
       en: Music schools
@@ -863,6 +977,7 @@ templates:
       fr: Écoles de musique
       de: Musikschulen
       ar: مدارس الموسيقى
+      zh-CN: 音乐学校
     desc:
       en: Schools and conservatories teaching music
       pt: Escolas e conservatórios de ensino de música
@@ -870,6 +985,7 @@ templates:
       fr: Écoles et conservatoires d'enseignement musical
       de: Schulen und Konservatorien für Musikunterricht
       ar: مدارس ومعاهد لتعليم الموسيقى
+      zh-CN: 教授音乐的学校和音乐学院
   language-school:
     name:
       en: Language schools
@@ -878,6 +994,7 @@ templates:
       fr: Écoles de langues
       de: Sprachschulen
       ar: مدارس اللغات
+      zh-CN: 语言学校
     desc:
       en: Schools where people study foreign languages
       pt: Escolas onde se estudam línguas estrangeiras
@@ -885,6 +1002,7 @@ templates:
       fr: Écoles où l'on étudie des langues étrangères
       de: Schulen, an denen man Fremdsprachen lernt
       ar: مدارس لدراسة اللغات الأجنبية
+      zh-CN: 学习外语的学校
   research-institute:
     name:
       en: Research institutes
@@ -893,6 +1011,7 @@ templates:
       fr: Instituts de recherche
       de: Forschungsinstitute
       ar: معاهد البحوث
+      zh-CN: 研究所
     desc:
       en: Institutes and labs dedicated to research
       pt: Institutos e laboratórios dedicados à pesquisa
@@ -900,6 +1019,7 @@ templates:
       fr: Instituts et laboratoires dédiés à la recherche
       de: Institute und Labore, die Forschung betreiben
       ar: معاهد ومختبرات مخصصة للبحث العلمي
+      zh-CN: 专门从事研究的机构和实验室
   hotels:
     name:
       en: Hotels
@@ -908,6 +1028,7 @@ templates:
       fr: Hôtels
       de: Hotels
       ar: الفنادق
+      zh-CN: 酒店
     desc:
       en: Establishments that rent rooms to guests
       pt: Estabelecimentos que alugam quartos a hóspedes
@@ -915,6 +1036,7 @@ templates:
       fr: Établissements qui louent des chambres à des clients
       de: Betriebe, die Gästen Zimmer vermieten
       ar: منشآت تؤجر الغرف للنزلاء
+      zh-CN: 向客人出租客房的住宿场所
   motels:
     name:
       en: Motels
@@ -923,6 +1045,7 @@ templates:
       fr: Motels
       de: Motels
       ar: الموتيلات
+      zh-CN: 汽车旅馆
     # tourism=motel spans two regional meanings (roadside motor lodge vs the Brazilian/
     # Latin American short-stay motel); keep the description neutral across locales.
     desc:
@@ -932,6 +1055,7 @@ templates:
       fr: Hébergement de courte durée
       de: Unterkünfte für Kurzaufenthalte
       ar: أماكن إقامة لفترات قصيرة
+      zh-CN: 短期住宿
   attractions:
     name:
       en: Attractions
@@ -940,6 +1064,7 @@ templates:
       fr: Attractions
       de: Sehenswürdigkeiten
       ar: المعالم السياحية
+      zh-CN: 旅游名胜
     desc:
       en: Sights and purpose-built places that draw tourists
       pt: Pontos turísticos e locais criados para atrair visitantes
@@ -947,6 +1072,7 @@ templates:
       fr: Sites d'intérêt et lieux conçus pour attirer les touristes
       de: Touristische Ziele und eigens für Besucher gebaute Anlagen
       ar: معالم وأماكن معدة لجذب السياح
+      zh-CN: 吸引游客的景点和专门建造的场所
   viewpoints:
     name:
       en: Viewpoints
@@ -955,6 +1081,7 @@ templates:
       fr: Points de vue
       de: Aussichtspunkte
       ar: نقاط المشاهدة
+      zh-CN: 观景点
     desc:
       en: Spots, often high up, with a wide view of the surroundings
       pt: Locais, muitas vezes elevados, com ampla vista da paisagem
@@ -962,6 +1089,7 @@ templates:
       fr: Lieux souvent en hauteur offrant une large vue alentour
       de: Oft erhöhte Orte mit weitem Blick auf die Umgebung
       ar: مواقع مرتفعة غالبا تطل على مشهد واسع للمحيط
+      zh-CN: 可俯瞰周边景色的地点，常在高处
   campsites:
     name:
       en: Campsites
@@ -970,6 +1098,7 @@ templates:
       fr: Campings
       de: Campingplätze
       ar: أماكن التخييم
+      zh-CN: 宿营场地
     desc:
       en: Grounds where people camp overnight, in tents or vehicles
       pt: Terrenos para acampar à noite, em barracas ou veículos
@@ -977,6 +1106,7 @@ templates:
       fr: Terrains où l'on campe la nuit, en tente ou en véhicule
       de: Gelände zum Zelten oder Übernachten im Fahrzeug
       ar: أراض للتخييم ليلا في الخيام أو المركبات
+      zh-CN: 可搭帐篷或在车内过夜的营地
   alpine-huts:
     name:
       en: Alpine huts
@@ -985,6 +1115,7 @@ templates:
       fr: Refuges alpins
       de: Alpenhütten
       ar: الأكواخ الجبلية
+      zh-CN: 高山小屋
     desc:
       en: Staffed mountain huts offering beds and meals
       pt: Cabanas de montanha com funcionários, camas e refeições
@@ -992,6 +1123,7 @@ templates:
       fr: Cabanes de montagne gardées, avec couchage et repas
       de: Bewirtschaftete Berghütten mit Schlafplätzen und Essen
       ar: أكواخ جبلية مزودة بطاقم تقدم أسرة ووجبات
+      zh-CN: 有人值守、提供床位和餐食的山间小屋
   caravan-sites:
     name:
       en: Caravan sites
@@ -1000,6 +1132,7 @@ templates:
       fr: Aires pour camping-cars
       de: Wohnmobilstellplätze
       ar: مواقف عربات التخييم
+      zh-CN: 房车营地
     desc:
       en: Parking-style sites where motorhomes can stay overnight
       pt: Locais com vagas onde motorhomes podem pernoitar
@@ -1007,6 +1140,7 @@ templates:
       fr: Emplacements où les camping-cars peuvent passer la nuit
       de: Stellflächen, auf denen Wohnmobile über Nacht stehen
       ar: مواقع شبيهة بالمواقف تبيت فيها المنازل المتنقلة ليلا
+      zh-CN: 房车可过夜停留的停车式营地
   wilderness-huts:
     name:
       en: Wilderness huts
@@ -1015,6 +1149,7 @@ templates:
       fr: Refuges non gardés
       de: Unbewirtschaftete Hütten
       ar: أكواخ البرية
+      zh-CN: 野外住宿小屋
     desc:
       en: Remote unstaffed shelters with a place to sleep
       pt: Cabanas remotas sem funcionários, com lugar para dormir
@@ -1022,6 +1157,7 @@ templates:
       fr: Abris isolés, sans gardien, où l'on peut dormir
       de: Abgelegene Unterstände ohne Personal zum Übernachten
       ar: ملاجئ نائية بلا طاقم فيها مكان للنوم
+      zh-CN: 偏远无人值守、可睡觉的避难小屋
   chalets:
     name:
       en: Chalets
@@ -1030,6 +1166,7 @@ templates:
       fr: Chalets
       de: Ferienhäuser
       ar: الشاليهات
+      zh-CN: 度假屋
     desc:
       en: Self-catering holiday cottages with kitchen and bathroom
       pt: Casas de temporada com cozinha e banheiro próprios
@@ -1037,6 +1174,7 @@ templates:
       fr: Logements de vacances avec cuisine et salle de bain
       de: Eigenständige Unterkünfte für Urlauber mit Küche und Bad
       ar: بيوت عطلات مستقلة بمطبخ وحمام
+      zh-CN: 带厨房和卫生间的自助度假小屋
   cinemas:
     name:
       en: Cinemas
@@ -1045,6 +1183,7 @@ templates:
       fr: Cinémas
       de: Kinos
       ar: دور السينما
+      zh-CN: 电影院
     desc:
       en: Movie theaters and other venues showing films
       pt: Salas de cinema e outros locais que exibem filmes
@@ -1052,6 +1191,7 @@ templates:
       fr: Salles et autres lieux de projection de films
       de: Filmtheater und andere Orte, an denen Filme laufen
       ar: صالات لعرض الأفلام السينمائية وأماكن مماثلة
+      zh-CN: 电影院及其他放映电影的场所
   monuments:
     name:
       en: Monuments
@@ -1060,6 +1200,7 @@ templates:
       fr: Monuments
       de: Denkmäler
       ar: الصروح التذكارية
+      zh-CN: 纪念碑
     desc:
       en: Large structures in honor of people or events
       pt: Grandes estruturas em homenagem a pessoas ou eventos
@@ -1067,6 +1208,7 @@ templates:
       fr: Grands ouvrages en hommage à des personnes ou événements
       de: Große Bauwerke zu Ehren von Personen oder Ereignissen
       ar: منشآت كبيرة تخليدا لأشخاص أو أحداث
+      zh-CN: 纪念人物或事件的大型建筑物
   arts-centre:
     name:
       en: Arts centre
@@ -1075,6 +1217,7 @@ templates:
       fr: Centre culturel
       de: Kulturzentren
       ar: مراكز الفنون
+      zh-CN: 艺术中心
     desc:
       en: Venues hosting a variety of arts and cultural activities
       pt: Espaços com atividades artísticas e culturais variadas
@@ -1082,6 +1225,7 @@ templates:
       fr: Lieux d'activités artistiques et culturelles variées
       de: Orte für vielfältige künstlerische und kulturelle Angebote
       ar: أماكن تستضيف أنشطة فنية وثقافية متنوعة
+      zh-CN: 举办各类艺术和文化活动的场所
   gallery:
     name:
       en: Gallery
@@ -1090,6 +1234,7 @@ templates:
       fr: Galerie
       de: Galerien
       ar: صالات العرض الفنية
+      zh-CN: 美术馆
     desc:
       en: Spaces exhibiting paintings, photos and other visual art
       pt: Espaços que expõem pinturas, fotos e outras artes visuais
@@ -1097,6 +1242,7 @@ templates:
       fr: Lieux exposant peintures, photos et autres arts visuels
       de: Räume für Malerei, Fotografie und andere bildende Kunst
       ar: أماكن تعرض اللوحات والصور والفنون البصرية
+      zh-CN: 展出绘画、摄影等视觉艺术的空间
   memorials:
     name:
       en: Memorials
@@ -1105,6 +1251,7 @@ templates:
       fr: Mémoriaux
       de: Gedenkstätten
       ar: النصب التذكارية
+      zh-CN: 纪念物
     desc:
       en: Plaques, busts and statues remembering people or events
       pt: Placas, bustos e estátuas em memória de pessoas ou eventos
@@ -1112,6 +1259,7 @@ templates:
       fr: Plaques, bustes et statues en mémoire de personnes ou faits
       de: Gedenktafeln, Büsten, Statuen zu Personen oder Ereignissen
       ar: لوحات وتماثيل نصفية وتماثيل تخلد أشخاصا أو أحداثا
+      zh-CN: 纪念人物或事件的铭牌、胸像和雕像
   artwork:
     name:
       en: Public art
@@ -1120,6 +1268,7 @@ templates:
       fr: Art public
       de: Kunst im öffentlichen Raum
       ar: الفن العام
+      zh-CN: 公共艺术品
     desc:
       en: Murals, sculptures and installations in public spaces
       pt: Murais, esculturas e instalações em espaços públicos
@@ -1127,6 +1276,7 @@ templates:
       fr: Fresques, sculptures et installations dans l'espace public
       de: Wandbilder, Skulpturen, Installationen an öffentlichen Orten
       ar: جداريات ومنحوتات وأعمال تركيبية في الأماكن العامة
+      zh-CN: 公共空间中的壁画、雕塑和装置
   heritage-sites:
     name:
       en: Protected heritage
@@ -1135,6 +1285,7 @@ templates:
       fr: Patrimoine protégé
       de: Geschütztes Kulturerbe
       ar: التراث المحمي
+      zh-CN: 文物保护单位
     desc:
       en: Buildings and places on an official heritage list
       pt: Imóveis e lugares em uma lista oficial de patrimônio
@@ -1142,6 +1293,7 @@ templates:
       fr: Bâtiments et lieux d'une liste officielle du patrimoine
       de: Gebäude und Orte auf einer amtlichen Denkmalliste
       ar: مبان وأماكن مدرجة في قائمة تراث رسمية
+      zh-CN: 列入官方遗产名录的建筑和地点
   archaeological-sites:
     name:
       en: Archaeological sites
@@ -1150,6 +1302,7 @@ templates:
       fr: Sites archéologiques
       de: Archäologische Stätten
       ar: المواقع الأثرية
+      zh-CN: 考古地点
     desc:
       en: Places that preserve traces of past human activity
       pt: Lugares que preservam vestígios da atividade humana passada
@@ -1157,6 +1310,7 @@ templates:
       fr: Lieux qui conservent des traces d'activité humaine passée
       de: Orte mit erhaltenen Spuren früherer menschlicher Tätigkeit
       ar: أماكن تحفظ آثار النشاط البشري في الماضي
+      zh-CN: 保存人类过往活动遗迹的地点
   ruins:
     name:
       en: Ruins
@@ -1165,6 +1319,7 @@ templates:
       fr: Ruines
       de: Ruinen
       ar: الأطلال
+      zh-CN: 废墟
     desc:
       en: Remains of buildings partly or fully fallen into decay
       pt: Restos de construções parcial ou totalmente deterioradas
@@ -1172,6 +1327,7 @@ templates:
       fr: Restes de bâtiments partiellement ou totalement délabrés
       de: Reste teilweise oder ganz verfallener Bauwerke
       ar: بقايا مبان تهدمت جزئيا أو كليا
+      zh-CN: 部分或完全倒塌的建筑遗存
   castles:
     name:
       en: Castles
@@ -1180,6 +1336,7 @@ templates:
       fr: Châteaux
       de: Burgen und Schlösser
       ar: القلاع والقصور
+      zh-CN: 城堡
     desc:
       en: Palaces, fortresses, manor houses and stately homes
       pt: Palácios, fortalezas, solares e casas senhoriais
@@ -1187,6 +1344,7 @@ templates:
       fr: Palais, forteresses, manoirs et demeures seigneuriales
       de: Paläste, Festungen, Herrenhäuser und Landsitze
       ar: قصور وحصون وقصور ريفية ومنازل فخمة
+      zh-CN: 宫殿、要塞、庄园和府邸
   museums:
     name:
       en: Museums
@@ -1195,6 +1353,7 @@ templates:
       fr: Musées
       de: Museen
       ar: المتاحف
+      zh-CN: 博物馆
     desc:
       en: Museums of art, history, science and more
       pt: Museus de arte, história, ciência e mais
@@ -1202,6 +1361,7 @@ templates:
       fr: Musées d'art, d'histoire, de sciences et plus
       de: Museen für Kunst, Geschichte, Wissenschaft und mehr
       ar: متاحف الفن والتاريخ والعلوم وغيرها
+      zh-CN: 艺术、历史、科学等各类博物馆
   theatres:
     name:
       en: Theatres
@@ -1210,6 +1370,7 @@ templates:
       fr: Théâtres
       de: Theater
       ar: المسارح
+      zh-CN: 剧院
     desc:
       en: Venues for live plays, musicals and concerts
       pt: Espaços para peças, musicais e concertos ao vivo
@@ -1217,6 +1378,7 @@ templates:
       fr: Salles pour pièces, comédies musicales et concerts
       de: Bühnen für Schauspiel, Musicals und Konzerte
       ar: أماكن للعروض المسرحية الحية والمسرحيات الموسيقية والحفلات
+      zh-CN: 上演话剧、音乐剧和音乐会的场所
   social-facility:
     name:
       en: Social facility
@@ -1225,6 +1387,7 @@ templates:
       fr: Établissements d'action sociale
       de: Soziale Einrichtungen
       ar: المرافق الاجتماعية
+      zh-CN: 福利院
     desc:
       en: Shelters, group homes, food banks and other social services
       pt: Abrigos, casas-lar, bancos de alimentos e outra ajuda social
@@ -1232,6 +1395,7 @@ templates:
       fr: Foyers, hébergements, banques alimentaires et autres aides
       de: Unterkünfte, Wohngruppen, Tafeln und andere Sozialdienste
       ar: ملاجئ ودور رعاية جماعية وبنوك طعام وخدمات اجتماعية أخرى
+      zh-CN: 庇护所、集体之家、食物银行等社会服务
   community-centre:
     name:
       en: Community centre
@@ -1240,6 +1404,7 @@ templates:
       fr: Centre communautaire
       de: Gemeindezentren
       ar: المراكز المجتمعية
+      zh-CN: 社区活动中心
     desc:
       en: Halls for local events, celebrations and group activities
       pt: Espaços para eventos locais, festas e atividades em grupo
@@ -1247,6 +1412,7 @@ templates:
       fr: Salles pour fêtes, événements locaux et activités de groupe
       de: Häuser für lokale Feste, Treffen und Gruppenangebote
       ar: قاعات للفعاليات المحلية والاحتفالات والأنشطة الجماعية
+      zh-CN: 举办本地活动、庆典和集体活动的场所
   town-halls:
     name:
       en: Town halls
@@ -1255,6 +1421,7 @@ templates:
       fr: Mairies
       de: Rathäuser
       ar: مباني البلدية
+      zh-CN: 地方政府
     desc:
       en: City and town halls where the local government sits
       pt: Prefeituras e sedes do governo municipal
@@ -1262,6 +1429,7 @@ templates:
       fr: Mairies et hôtels de ville, sièges du gouvernement local
       de: Rathäuser und Sitze der Gemeindeverwaltung
       ar: مقار البلديات حيث تعمل الحكومة المحلية
+      zh-CN: 地方政府所在的市政厅和镇政府
   senior-centers:
     name:
       en: Senior centers
@@ -1270,6 +1438,7 @@ templates:
       fr: Centres pour personnes âgées
       de: Seniorenzentren
       ar: مراكز كبار السن
+      zh-CN: 老年服务设施
     desc:
       en: Day centers, group housing and social support for seniors
       pt: Centros-dia, moradias coletivas e apoio social a idosos
@@ -1277,6 +1446,7 @@ templates:
       fr: Accueils de jour, foyers et soutien social pour aînés
       de: Tagesstätten, Wohngruppen und soziale Hilfen für Ältere
       ar: مراكز نهارية وسكن جماعي ودعم اجتماعي لكبار السن
+      zh-CN: 为老人提供日间照护、集体住房和社会支持
   government-office:
     name:
       en: Government office
@@ -1285,6 +1455,7 @@ templates:
       fr: Administrations publiques
       de: Behörden
       ar: المكاتب الحكومية
+      zh-CN: 政府机关
     desc:
       en: Offices of national, regional and local public agencies
       pt: Escritórios de órgãos públicos nacionais, regionais e locais
@@ -1292,6 +1463,7 @@ templates:
       fr: Bureaux des services publics nationaux, régionaux et locaux
       de: Dienststellen staatlicher, regionaler und lokaler Verwaltung
       ar: مكاتب الهيئات العامة الوطنية والإقليمية والمحلية
+      zh-CN: 国家、地区和地方公共机构的办公场所
   courts:
     name:
       en: Courts
@@ -1300,6 +1472,7 @@ templates:
       fr: Tribunaux
       de: Gerichte
       ar: المحاكم
+      zh-CN: 法院
     desc:
       en: Buildings where judges hear cases and administer justice
       pt: Prédios onde juízes julgam casos e aplicam a justiça
@@ -1307,6 +1480,7 @@ templates:
       fr: Lieux où des juges examinent les affaires et rendent justice
       de: Gebäude, in denen Richter verhandeln und Recht sprechen
       ar: مبان ينظر فيها القضاة في القضايا ويقيمون العدل
+      zh-CN: 法官审理案件、执行司法的建筑
   police-stations:
     name:
       en: Police stations
@@ -1315,6 +1489,7 @@ templates:
       fr: Commissariats
       de: Polizeiwachen
       ar: مراكز الشرطة
+      zh-CN: 警察局
     desc:
       en: Offices where officers serve the public and start patrols
       pt: Unidades onde policiais atendem o público e saem em patrulha
@@ -1322,6 +1497,7 @@ templates:
       fr: Locaux où la police reçoit le public et part en patrouille
       de: Anlaufstellen der Polizei für Bürger und Basis für Streifen
       ar: مقار يخدم فيها عناصر الشرطة الجمهور وتنطلق منها الدوريات
+      zh-CN: 警察服务公众和出发巡逻的场所
   prisons:
     name:
       en: Prisons
@@ -1330,6 +1506,7 @@ templates:
       fr: Prisons
       de: Gefängnisse
       ar: السجون
+      zh-CN: 监狱
     desc:
       en: Facilities holding people awaiting trial or convicted
       pt: Locais com presos à espera de julgamento ou já condenados
@@ -1337,6 +1514,7 @@ templates:
       fr: Lieux de détention avant procès ou après condamnation
       de: Anstalten für Untersuchungshaft und verurteilte Häftlinge
       ar: منشآت تحتجز الموقوفين بانتظار المحاكمة أو المدانين
+      zh-CN: 关押待审或已定罪人员的场所
   fire-stations:
     name:
       en: Fire stations
@@ -1345,6 +1523,7 @@ templates:
       fr: Casernes de pompiers
       de: Feuerwachen
       ar: محطات الإطفاء
+      zh-CN: 消防站
     desc:
       en: Bases of fire brigades, with their trucks and equipment
       pt: Quartéis dos bombeiros, com viaturas e equipamentos
@@ -1352,6 +1531,7 @@ templates:
       fr: Bases des sapeurs-pompiers, avec véhicules et matériel
       de: Standorte der Feuerwehr mit Fahrzeugen und Ausrüstung
       ar: مقار فرق الإطفاء بشاحناتها ومعداتها
+      zh-CN: 消防队驻地，存放消防车和装备
   ambulance-stations:
     name:
       en: Ambulance stations
@@ -1360,6 +1540,7 @@ templates:
       fr: Bases d'ambulances
       de: Rettungswachen
       ar: محطات الإسعاف
+      zh-CN: 救护站
     desc:
       en: Bases housing ambulances, crews and medical equipment
       pt: Bases com ambulâncias, equipes e equipamento médico
@@ -1367,6 +1548,7 @@ templates:
       fr: Bases abritant ambulances, équipages et matériel médical
       de: Standorte mit Rettungswagen, Personal und Medizintechnik
       ar: مقار تضم سيارات الإسعاف وطواقمها والمعدات الطبية
+      zh-CN: 驻有救护车、人员和医疗设备的基地
   emergency-phones:
     name:
       en: Emergency phones
@@ -1375,6 +1557,7 @@ templates:
       fr: Téléphones d'urgence
       de: Notruftelefone
       ar: هواتف الطوارئ
+      zh-CN: 应急电话
     desc:
       en: Phones anyone can use to call emergency services
       pt: Telefones que qualquer pessoa pode usar para pedir socorro
@@ -1382,6 +1565,7 @@ templates:
       fr: Téléphones que chacun peut utiliser pour appeler les secours
       de: Telefone, über die jeder einen Notruf absetzen kann
       ar: هواتف يمكن لأي شخص استخدامها للاتصال بخدمات الطوارئ
+      zh-CN: 任何人都可用来呼叫急救服务的电话
   fire-hydrants:
     name:
       en: Fire hydrants
@@ -1390,6 +1574,7 @@ templates:
       fr: Bouches d'incendie
       de: Hydranten
       ar: صنابير الإطفاء
+      zh-CN: 消防栓
     desc:
       en: Pillar or underground outlets firefighters connect hoses to
       pt: Colunas ou bocas no chão onde os bombeiros ligam mangueiras
@@ -1397,6 +1582,7 @@ templates:
       fr: Poteaux et bouches où les pompiers branchent leurs tuyaux
       de: Über- und Unterflurhydranten für die Schläuche der Feuerwehr
       ar: مخارج قائمة أو أرضية يوصل بها رجال الإطفاء الخراطيم
+      zh-CN: 供消防员接水带的地上或地下取水口
   defibrillators:
     name:
       en: Defibrillators
@@ -1405,6 +1591,7 @@ templates:
       fr: Défibrillateurs
       de: Defibrillatoren
       ar: أجهزة إزالة الرجفان
+      zh-CN: 除颤器
     desc:
       en: Public access defibrillators (AEDs)
       pt: Desfibriladores de acesso público (DEAs)
@@ -1412,6 +1599,7 @@ templates:
       fr: Défibrillateurs en accès public (DAE)
       de: Öffentlich zugängliche Defibrillatoren (AED)
       ar: أجهزة صدمات كهربائية للقلب متاحة للعموم
+      zh-CN: 公共场所的自动体外除颤器
   assembly-points:
     name:
       en: Emergency assembly points
@@ -1420,6 +1608,7 @@ templates:
       fr: Points de rassemblement d'urgence
       de: Notfallsammelstellen
       ar: نقاط التجمع في حالات الطوارئ
+      zh-CN: 紧急疏散集合点
     desc:
       en: Safe places where people gather during an evacuation
       pt: Locais seguros onde pessoas se reúnem durante evacuações
@@ -1427,6 +1616,7 @@ templates:
       fr: Lieux sûrs où l'on se rassemble lors d'une évacuation
       de: Sichere Orte, an denen man sich bei Evakuierungen sammelt
       ar: أماكن آمنة يتجمع فيها الناس أثناء الإخلاء
+      zh-CN: 疏散时人员集合的安全地点
   sirens:
     name:
       en: Warning sirens
@@ -1435,6 +1625,7 @@ templates:
       fr: Sirènes d'alerte
       de: Warnsirenen
       ar: صفارات الإنذار
+      zh-CN: 警报器
     desc:
       en: Sirens that warn the public of disasters, air raids or fires
       pt: Sirenes que avisam de desastres, ataques aéreos ou incêndios
@@ -1442,6 +1633,7 @@ templates:
       fr: Sirènes annonçant catastrophes, raids aériens ou incendies
       de: Sirenen für Katastrophen-, Luftangriffs- oder Feueralarm
       ar: صفارات تنذر الناس بالكوارث أو الغارات الجوية أو الحرائق
+      zh-CN: 提醒公众防范灾害、空袭或火灾的警报器
   firefighting-water-sources:
     name:
       en: Firefighting water sources
@@ -1450,6 +1642,7 @@ templates:
       fr: Points d'eau incendie
       de: Löschwasserentnahmestellen
       ar: مصادر مياه الإطفاء
+      zh-CN: 消防水源
     desc:
       en: Tanks, ponds and suction points firefighters draw water from
       pt: Tanques, lagos e pontos de captação para bombeiros
@@ -1457,6 +1650,7 @@ templates:
       fr: Réservoirs, bassins et points d'aspiration des pompiers
       de: Löschwasserbehälter, Löschteiche und Saugstellen
       ar: خزانات وبرك ونقاط سحب يستمد منها رجال الإطفاء المياه
+      zh-CN: 供消防员取水的水箱、水池和吸水点
   emergency-shelters:
     name:
       en: Emergency shelters
@@ -1465,6 +1659,7 @@ templates:
       fr: Abris d'urgence
       de: Notunterkünfte
       ar: ملاجئ الطوارئ
+      zh-CN: 应急避难场所
     desc:
       en: Buildings designated to house the displaced after a disaster
       pt: Edifícios designados para abrigar desalojados após desastres
@@ -1472,6 +1667,7 @@ templates:
       fr: Bâtiments prévus pour loger les sinistrés d'une catastrophe
       de: Ausgewiesene Gebäude für Betroffene nach einer Katastrophe
       ar: مبان مخصصة لإيواء النازحين بعد الكوارث
+      zh-CN: 灾后安置受灾人员的指定建筑
   waterfall:
     name:
       en: Waterfall
@@ -1480,6 +1676,7 @@ templates:
       fr: Cascades
       de: Wasserfälle
       ar: الشلالات
+      zh-CN: 瀑布
     desc:
       en: Places where a river or stream drops over a steep edge
       pt: Pontos onde um rio ou córrego despenca de um desnível
@@ -1487,6 +1684,7 @@ templates:
       fr: Endroits où un cours d'eau chute d'une paroi abrupte
       de: Stellen, an denen ein Fluss oder Bach über eine Stufe fällt
       ar: أماكن ينحدر فيها نهر أو جدول من حافة شديدة الانحدار
+      zh-CN: 河流或溪水从陡坎跌落的地方
   dam:
     name:
       en: Dam
@@ -1495,6 +1693,7 @@ templates:
       fr: Barrages
       de: Staudämme
       ar: السدود
+      zh-CN: 水坝
     desc:
       en: Barriers built across rivers to hold back and control water
       pt: Barreiras construídas em rios para represar e regular a água
@@ -1502,6 +1701,7 @@ templates:
       fr: Ouvrages en travers d'un cours d'eau pour retenir l'eau
       de: Bauwerke quer zu Flüssen, die Wasser stauen und regeln
       ar: حواجز تبنى عبر الأنهار لحجز المياه والتحكم فيها
+      zh-CN: 横跨河流、用于拦蓄和调节水流的坝
   recycling:
     name:
       en: Recycling
@@ -1510,6 +1710,7 @@ templates:
       fr: Recyclage
       de: Recycling
       ar: إعادة التدوير
+      zh-CN: 资源回收设施
     desc:
       en: Containers and centers that collect recyclable materials
       pt: Contêineres e ecopontos que recebem materiais recicláveis
@@ -1517,6 +1718,7 @@ templates:
       fr: Conteneurs et centres de collecte des matériaux recyclables
       de: Container und Wertstoffhöfe für recycelbare Materialien
       ar: حاويات ومراكز لجمع المواد القابلة لإعادة التدوير
+      zh-CN: 收集可回收物的回收箱和回收站
   waste-disposal:
     name:
       en: Waste disposal
@@ -1525,6 +1727,7 @@ templates:
       fr: Élimination des déchets
       de: Müllcontainer
       ar: حاويات النفايات
+      zh-CN: 大型垃圾箱
     desc:
       en: Large bins and dumpsters for household trash
       pt: Contêineres grandes para lixo doméstico
@@ -1532,6 +1735,7 @@ templates:
       fr: Grands bacs et conteneurs pour les ordures ménagères
       de: Große Abfallbehälter für Haushaltsmüll
       ar: صناديق وحاويات كبيرة للنفايات المنزلية
+      zh-CN: 收集生活垃圾的大型垃圾箱
   waste-basket:
     name:
       en: Waste baskets
@@ -1540,6 +1744,7 @@ templates:
       fr: Poubelles
       de: Abfalleimer
       ar: سلال المهملات
+      zh-CN: 垃圾桶
     desc:
       en: Small street bins for passers-by to drop litter
       pt: Cestos pequenos na rua para quem passa jogar lixo
@@ -1547,6 +1752,7 @@ templates:
       fr: Petits bacs de rue où les passants jettent leurs déchets
       de: Kleine Behälter am Straßenrand für den Abfall von Passanten
       ar: صناديق صغيرة في الشوارع يلقي فيها المارة القمامة
+      zh-CN: 供路人丢弃垃圾的街边小垃圾桶
   bottle-return:
     name:
       en: Bottle return machines
@@ -1555,6 +1761,7 @@ templates:
       fr: Machines de consigne de bouteilles
       de: Leergutautomaten
       ar: آلات إرجاع الزجاجات
+      zh-CN: 退瓶机
     desc:
       en: Reverse vending machines that refund bottle deposits
       pt: Máquinas que devolvem o valor de garrafas retornáveis
@@ -1562,6 +1769,7 @@ templates:
       fr: Automates qui remboursent la consigne des bouteilles
       de: Automaten, die Pfandflaschen annehmen und Pfand erstatten
       ar: آلات بيع عكسية تعيد مبلغ التأمين على الزجاجات
+      zh-CN: 退还瓶子押金的自动回收机
   benches:
     name:
       en: Benches
@@ -1570,6 +1778,7 @@ templates:
       fr: Bancs
       de: Sitzbänke
       ar: المقاعد العامة
+      zh-CN: 长椅
     desc:
       en: Seats in public places for one or more people
       pt: Assentos em locais públicos para uma ou mais pessoas
@@ -1577,6 +1786,7 @@ templates:
       fr: Sièges dans l'espace public pour une ou plusieurs personnes
       de: Öffentliche Sitzplätze für eine oder mehrere Personen
       ar: مقاعد في الأماكن العامة لشخص أو أكثر
+      zh-CN: 公共场所供一人或多人坐的座椅
   telephones:
     name:
       en: Telephones
@@ -1585,6 +1795,7 @@ templates:
       fr: Téléphones publics
       de: Telefone
       ar: الهواتف العامة
+      zh-CN: 公用电话
     desc:
       en: Pay phones and phone booths on streets and in public places
       pt: Orelhões e cabines telefônicas em ruas e locais públicos
@@ -1592,6 +1803,7 @@ templates:
       fr: Cabines et postes payants dans les rues et lieux publics
       de: Münztelefone und Telefonzellen auf Straßen und Plätzen
       ar: هواتف عمومية وأكشاك هاتف في الشوارع والأماكن العامة
+      zh-CN: 街头和公共场所的投币电话和电话亭
   supermarkets:
     name:
       en: Supermarkets
@@ -1600,6 +1812,7 @@ templates:
       fr: Supermarchés
       de: Supermärkte
       ar: محلات السوبر ماركت
+      zh-CN: 超市
     desc:
       en: Large stores selling groceries, fresh food and other goods
       pt: Lojas grandes de alimentos, produtos frescos e outros itens
@@ -1607,6 +1820,7 @@ templates:
       fr: Grandes surfaces d'épicerie, de frais et d'autres articles
       de: Große Läden für Lebensmittel, Frischwaren und andere Waren
       ar: متاجر كبيرة تبيع البقالة والأطعمة الطازجة وسلعا أخرى
+      zh-CN: 出售食品杂货、生鲜等商品的大型商店
   bakeries:
     name:
       en: Bakeries
@@ -1615,6 +1829,7 @@ templates:
       fr: Boulangeries
       de: Bäckereien
       ar: المخابز
+      zh-CN: 烘焙店
     desc:
       en: Shops selling bread, cakes and other baked goods
       pt: Lojas de pães, bolos e outros produtos de forno
@@ -1622,6 +1837,7 @@ templates:
       fr: Commerces de pain, gâteaux et autres produits cuits au four
       de: Geschäfte für Brot, Kuchen und andere Backwaren
       ar: محلات تبيع الخبز والكعك والمخبوزات الأخرى
+      zh-CN: 出售面包、蛋糕等烘焙食品的商店
   convenience:
     name:
       en: Convenience
@@ -1630,6 +1846,7 @@ templates:
       fr: Supérettes
       de: Nachbarschaftsläden
       ar: البقالات
+      zh-CN: 便利店
     desc:
       en: Small local shops selling food and everyday products
       pt: Pequenas lojas de bairro com alimentos e itens do dia a dia
@@ -1637,6 +1854,7 @@ templates:
       fr: Petits commerces de quartier, épicerie et produits courants
       de: Kleine Läden im Viertel für Lebensmittel und Alltagsbedarf
       ar: محلات محلية صغيرة تبيع الأطعمة والمنتجات اليومية
+      zh-CN: 出售食品和日用品的小型社区商店
   butchers:
     name:
       en: Butchers
@@ -1645,6 +1863,7 @@ templates:
       fr: Boucheries
       de: Metzgereien
       ar: محلات الجزارة
+      zh-CN: 肉店
     desc:
       en: Shops selling meat and meat products
       pt: Lojas que vendem carnes e derivados
@@ -1652,6 +1871,7 @@ templates:
       fr: Commerces vendant de la viande et de la charcuterie
       de: Geschäfte für Fleisch und Wurstwaren
       ar: محلات تبيع اللحوم ومنتجاتها
+      zh-CN: 出售肉类和肉制品的商店
   greengrocers:
     name:
       en: Greengrocers
@@ -1660,6 +1880,7 @@ templates:
       fr: Primeurs
       de: Obst- und Gemüseläden
       ar: محلات الخضار والفواكه
+      zh-CN: 果蔬店
     desc:
       en: Shops selling fresh fruit and vegetables
       pt: Lojas que vendem frutas, verduras e legumes frescos
@@ -1667,6 +1888,7 @@ templates:
       fr: Commerces vendant des fruits et légumes frais
       de: Läden, die frisches Obst und Gemüse verkaufen
       ar: محلات تبيع الفواكه والخضروات الطازجة
+      zh-CN: 出售新鲜水果和蔬菜的商店
   department-stores:
     name:
       en: Department stores
@@ -1675,6 +1897,7 @@ templates:
       fr: Grands magasins
       de: Kaufhäuser
       ar: المتاجر متعددة الأقسام
+      zh-CN: 百货商场
     desc:
       en: Large stores with departments for clothing and other goods
       pt: Lojas grandes com seções de roupas e outros produtos
@@ -1682,6 +1905,7 @@ templates:
       fr: Vastes magasins avec rayons de vêtements et autres articles
       de: Große Geschäfte mit Abteilungen für Kleidung und mehr
       ar: متاجر كبيرة بأقسام للملابس وسلع أخرى
+      zh-CN: 设有服装等各类商品部门的大型商店
   shopping-malls:
     name:
       en: Shopping malls
@@ -1690,6 +1914,7 @@ templates:
       fr: Centres commerciaux
       de: Einkaufszentren
       ar: المراكز التجارية
+      zh-CN: 购物中心
     desc:
       en: Groups of shops, usually in a single building
       pt: Conjuntos de lojas, geralmente em um único prédio
@@ -1697,6 +1922,7 @@ templates:
       fr: Ensembles de boutiques, souvent dans un même bâtiment
       de: Gruppen von Geschäften, meist in einem einzigen Gebäude
       ar: مجموعات من المتاجر، غالبا في مبنى واحد
+      zh-CN: 商店聚集之处，通常在同一栋建筑内
   clothes:
     name:
       en: Clothes
@@ -1705,6 +1931,7 @@ templates:
       fr: Magasins de vêtements
       de: Bekleidungsgeschäfte
       ar: محلات الملابس
+      zh-CN: 服装店
     desc:
       en: Shops and boutiques that mainly sell clothing
       pt: Lojas e butiques que vendem principalmente roupas
@@ -1712,6 +1939,7 @@ templates:
       fr: Magasins et boutiques qui vendent surtout des vêtements
       de: Läden und Boutiquen, die vor allem Kleidung verkaufen
       ar: متاجر وبوتيكات تبيع الملابس أساسا
+      zh-CN: 主要出售服装的商店和精品店
   chemist:
     name:
       en: Drugstores
@@ -1720,6 +1948,7 @@ templates:
       fr: Drogueries
       de: Drogerien
       ar: متاجر النظافة الشخصية والتجميل
+      zh-CN: 药妆店
     desc:
       en: Shops for personal hygiene, cosmetics and cleaning products
       pt: Lojas de higiene pessoal, cosméticos e produtos de limpeza
@@ -1727,6 +1956,7 @@ templates:
       fr: Boutiques d'hygiène, cosmétiques et produits d'entretien
       de: Geschäfte für Hygiene, Kosmetik und Reinigungsmittel
       ar: محلات منتجات العناية الشخصية والتجميل والتنظيف
+      zh-CN: 出售个人护理、化妆品和清洁用品的商店
   fuel:
     name:
       en: Fuel
@@ -1735,6 +1965,7 @@ templates:
       fr: Stations-service
       de: Tankstellen
       ar: محطات الوقود
+      zh-CN: 加油站
     desc:
       en: Stations selling fuel for cars and other vehicles
       pt: Postos que vendem gasolina, etanol e diesel
@@ -1742,6 +1973,7 @@ templates:
       fr: Stations qui vendent du carburant pour les véhicules
       de: Stationen für Benzin, Diesel und andere Kraftstoffe
       ar: محطات تبيع الوقود للسيارات والمركبات الأخرى
+      zh-CN: 为汽车和其他车辆出售燃料的站点
   hardware:
     name:
       en: Hardware
@@ -1750,6 +1982,7 @@ templates:
       fr: Quincailleries
       de: Eisenwarenläden
       ar: محلات الخردوات
+      zh-CN: 五金店
     desc:
       en: Shops selling tools, screws, nails and other small parts
       pt: Lojas de ferramentas, parafusos, pregos e pequenas peças
@@ -1757,6 +1990,7 @@ templates:
       fr: Commerces d'outils, vis, clous et autres petites pièces
       de: Geschäfte für Werkzeug, Schrauben, Nägel und Kleinteile
       ar: محلات تبيع العدد والبراغي والمسامير وقطعا صغيرة أخرى
+      zh-CN: 出售工具、螺丝、钉子等小零件的商店
   diy:
     name:
       en: Diy
@@ -1765,6 +1999,7 @@ templates:
       fr: Magasins de bricolage
       de: Baumärkte
       ar: متاجر لوازم صيانة المنازل
+      zh-CN: 家装建材店
     desc:
       en: Large stores with materials and tools for home improvement
       pt: Lojas grandes de materiais e ferramentas para reformas
@@ -1772,6 +2007,7 @@ templates:
       fr: Grandes surfaces de matériaux et outils pour la maison
       de: Große Geschäfte mit Material und Werkzeug für Heimwerker
       ar: متاجر كبيرة لمواد وأدوات تحسين المنزل
+      zh-CN: 出售家装材料和工具的大型商店
   furniture:
     name:
       en: Furniture
@@ -1780,6 +2016,7 @@ templates:
       fr: Meubles
       de: Möbelhäuser
       ar: محلات الأثاث
+      zh-CN: 家具店
     desc:
       en: Shops selling sofas, tables, chairs and other furniture
       pt: Lojas de sofás, mesas, cadeiras e outros móveis
@@ -1787,6 +2024,7 @@ templates:
       fr: Magasins de canapés, tables, chaises et autres meubles
       de: Geschäfte für Sofas, Tische, Stühle und andere Möbel
       ar: محلات تبيع الأرائك والطاولات والكراسي وأثاثا آخر
+      zh-CN: 出售沙发、桌椅等家具的商店
   electronics:
     name:
       en: Electronics
@@ -1795,6 +2033,7 @@ templates:
       fr: Électronique
       de: Elektronikgeschäfte
       ar: محلات الإلكترونيات
+      zh-CN: 电器店
     desc:
       en: Shops selling TVs, audio equipment and home appliances
       pt: Lojas de TVs, aparelhos de som e eletrodomésticos
@@ -1802,6 +2041,7 @@ templates:
       fr: Magasins de téléviseurs, matériel audio et électroménager
       de: Geschäfte für Fernseher, Audiogeräte und Haushaltsgeräte
       ar: محلات تبيع أجهزة التلفاز والصوتيات والأجهزة المنزلية
+      zh-CN: 出售电视、音响和家用电器的商店
   mobile-phone:
     name:
       en: Mobile phone
@@ -1810,6 +2050,7 @@ templates:
       fr: Téléphones mobiles
       de: Handyläden
       ar: محلات الهواتف المحمولة
+      zh-CN: 手机店
     desc:
       en: Shops that mainly sell phones and their accessories
       pt: Lojas que vendem principalmente celulares e acessórios
@@ -1817,6 +2058,7 @@ templates:
       fr: Boutiques vendant surtout des téléphones et accessoires
       de: Läden vor allem für Handys und Zubehör
       ar: محلات تبيع الهواتف وملحقاتها أساسا
+      zh-CN: 主要销售手机及配件的商店
   shoes:
     name:
       en: Shoes
@@ -1825,6 +2067,7 @@ templates:
       fr: Chaussures
       de: Schuhgeschäfte
       ar: متاجر الأحذية
+      zh-CN: 鞋店
     desc:
       en: Shops selling boots, sandals, sneakers and other footwear
       pt: Lojas de botas, sandálias, tênis e outros calçados
@@ -1832,6 +2075,7 @@ templates:
       fr: Magasins de bottes, sandales, baskets et autres chaussures
       de: Geschäfte für Stiefel, Sandalen, Sneaker und andere Schuhe
       ar: محلات تبيع الجزم والصنادل والأحذية الرياضية وغيرها
+      zh-CN: 销售靴子、凉鞋、运动鞋等鞋类的商店
   jewelry:
     name:
       en: Jewelry
@@ -1840,6 +2084,7 @@ templates:
       fr: Bijouteries
       de: Juweliere
       ar: محلات المجوهرات
+      zh-CN: 珠宝店
     desc:
       en: Shops selling rings, necklaces, earrings and watches
       pt: Lojas de anéis, colares, brincos e relógios
@@ -1847,6 +2092,7 @@ templates:
       fr: Boutiques de bagues, colliers, boucles d'oreilles et montres
       de: Geschäfte für Ringe, Ketten, Ohrringe und Uhren
       ar: محلات تبيع الخواتم والقلائد والأقراط والساعات
+      zh-CN: 销售戒指、项链、耳环和手表的商店
   restaurants:
     name:
       en: Restaurants
@@ -1855,6 +2101,7 @@ templates:
       fr: Restaurants
       de: Restaurants
       ar: المطاعم
+      zh-CN: 餐馆
     desc:
       en: Sit-down places that serve meals
       pt: Lugares para sentar e fazer refeições
@@ -1862,6 +2109,7 @@ templates:
       fr: Lieux où l'on s'attable pour prendre un repas
       de: Lokale, in denen man sich zum Essen hinsetzt
       ar: أماكن للجلوس وتناول الوجبات
+      zh-CN: 提供座位和正餐的餐饮场所
   cafes:
     name:
       en: Cafes
@@ -1870,6 +2118,7 @@ templates:
       fr: Cafés
       de: Cafés
       ar: المقاهي
+      zh-CN: 咖啡馆
     desc:
       en: Coffee shops and places for drinks and light meals
       pt: Cafeterias e lugares para bebidas e lanches leves
@@ -1877,6 +2126,7 @@ templates:
       fr: Cafés et lieux pour boire un verre ou manger léger
       de: Cafés für Getränke und kleine Speisen
       ar: محلات قهوة وأماكن للمشروبات والوجبات الخفيفة
+      zh-CN: 供应咖啡、饮品和简餐的店
   fast-food:
     name:
       en: Fast food
@@ -1885,6 +2135,7 @@ templates:
       fr: Restauration rapide
       de: Schnellimbisse
       ar: الوجبات السريعة
+      zh-CN: 快餐店
     desc:
       en: Quick-service places to eat in or take away
       pt: Lanchonetes de serviço rápido para comer no local ou levar
@@ -1892,6 +2143,7 @@ templates:
       fr: Restauration rapide sur place ou à emporter
       de: Schnellimbisse zum Essen vor Ort oder zum Mitnehmen
       ar: مطاعم خدمة سريعة لتناول الطعام في المكان أو أخذه
+      zh-CN: 可堂食或外带的快速餐饮店
   bars:
     name:
       en: Bars
@@ -1900,6 +2152,7 @@ templates:
       fr: Bars
       de: Bars
       ar: الحانات
+      zh-CN: 酒吧
     desc:
       en: Lively places for alcoholic drinks, mostly standing
       pt: Locais animados para bebidas alcoólicas, geralmente em pé
@@ -1907,6 +2160,7 @@ templates:
       fr: Lieux animés pour boire de l'alcool, surtout debout
       de: Lebhafte Lokale für alkoholische Getränke, meist im Stehen
       ar: أماكن حيوية لتناول المشروبات الكحولية، غالبا وقوفا
+      zh-CN: 气氛热闹、多为站饮的酒水场所
   pubs:
     name:
       en: Pubs
@@ -1915,6 +2169,7 @@ templates:
       fr: Pubs
       de: Kneipen
       ar: الحانات التقليدية
+      zh-CN: 清吧
     desc:
       en: Traditional places for drinks and food, with table seating
       pt: Locais tradicionais de bebida e comida, com mesas
@@ -1922,6 +2177,7 @@ templates:
       fr: Lieux traditionnels pour boire et manger, avec des tables
       de: Traditionelle Lokale für Getränke und Essen, mit Tischen
       ar: أماكن تقليدية للمشروبات والطعام مع طاولات للجلوس
+      zh-CN: 设有桌椅、供应酒水和食物的传统酒馆
   ice-cream:
     name:
       en: Ice cream
@@ -1930,6 +2186,7 @@ templates:
       fr: Marchands de glaces
       de: Eisdielen
       ar: محلات المثلجات
+      zh-CN: 冰淇淋店
     desc:
       en: Shops selling ice cream or frozen yogurt over the counter
       pt: Lojas que vendem sorvete ou iogurte gelado no balcão
@@ -1937,6 +2194,7 @@ templates:
       fr: Boutiques vendant glaces ou yaourts glacés au comptoir
       de: Läden, die Eis oder Frozen Yogurt an der Theke verkaufen
       ar: محلات تبيع المثلجات أو الزبادي المجمد مباشرة للزبائن
+      zh-CN: 柜台销售冰淇淋或冻酸奶的店
   food-court:
     name:
       en: Food courts
@@ -1945,6 +2203,7 @@ templates:
       fr: Aires de restauration
       de: Food-Courts
       ar: قاعات الطعام
+      zh-CN: 美食广场
     desc:
       en: Tables shared by several self-service food counters
       pt: Mesas comuns a vários balcões de autoatendimento
@@ -1952,6 +2211,7 @@ templates:
       fr: Tables partagées par plusieurs comptoirs en libre-service
       de: Gemeinsame Tische mehrerer Selbstbedienungs-Imbisse
       ar: طاولات مشتركة بين عدة أكشاك طعام بالخدمة الذاتية
+      zh-CN: 多个自助餐饮柜台共用餐桌的区域
   food-vending:
     name:
       en: Food & drink vending
@@ -1960,6 +2220,7 @@ templates:
       fr: Distributeurs de nourriture et boissons
       de: Essens- und Getränkeautomaten
       ar: آلات بيع الطعام والمشروبات
+      zh-CN: 食品饮料售货机
     desc:
       en: Machines that sell drinks, coffee, sweets and other food
       pt: Máquinas que vendem bebidas, café, doces e outros alimentos
@@ -1967,6 +2228,7 @@ templates:
       fr: Machines vendant boissons, café, friandises et autres en-cas
       de: Automaten für Getränke, Kaffee, Süßes und anderes Essen
       ar: آلات تبيع المشروبات والقهوة والحلويات وأطعمة أخرى
+      zh-CN: 销售饮料、咖啡、糖果等食品的机器
   parks:
     name:
       en: Parks
@@ -1975,6 +2237,7 @@ templates:
       fr: Parcs
       de: Parks
       ar: المنتزهات
+      zh-CN: 公园
     desc:
       en: Green spaces, usually public, for recreation and relaxation
       pt: Áreas verdes, em geral públicas, para lazer e descanso
@@ -1982,6 +2245,7 @@ templates:
       fr: Espaces verts, souvent publics, pour la détente
       de: Meist öffentliche Grünflächen zur Erholung
       ar: مساحات خضراء عامة غالبا للترفيه والاسترخاء
+      zh-CN: 供休闲放松的绿地，通常对公众开放
   playgrounds:
     name:
       en: Playgrounds
@@ -1990,6 +2254,7 @@ templates:
       fr: Aires de jeux
       de: Spielplätze
       ar: ساحات ألعاب الأطفال
+      zh-CN: 儿童游乐场
     desc:
       en: Areas with swings, slides and other equipment for children
       pt: Áreas com balanços, escorregadores e outros brinquedos
@@ -1997,6 +2262,7 @@ templates:
       fr: Espaces avec balançoires, toboggans et autres jeux d'enfants
       de: Flächen mit Schaukeln, Rutschen und anderen Spielgeräten
       ar: مناطق بأراجيح ومزالق وألعاب أخرى للأطفال
+      zh-CN: 设有秋千、滑梯等儿童游乐设施的场地
   gardens:
     name:
       en: Gardens
@@ -2005,6 +2271,7 @@ templates:
       fr: Jardins
       de: Gärten
       ar: الحدائق
+      zh-CN: 花园
     desc:
       en: Planted areas of flowers and plants, decorative or botanical
       pt: Áreas com flores e plantas, ornamentais ou botânicas
@@ -2012,6 +2279,7 @@ templates:
       fr: Espaces plantés de fleurs, décoratifs ou botaniques
       de: Angelegte Flächen mit Blumen und Pflanzen, auch botanisch
       ar: مساحات مزروعة بالزهور والنباتات، تزيينية أو نباتية
+      zh-CN: 种植花卉植物的观赏或植物园区
   fitness-centers:
     name:
       en: Fitness centers
@@ -2020,6 +2288,7 @@ templates:
       fr: Salles de sport
       de: Fitnessstudios
       ar: مراكز اللياقة البدنية
+      zh-CN: 健身房
     desc:
       en: Gyms with exercise machines, fitness classes or both
       pt: Espaços com aparelhos de musculação, aulas ou ambos
@@ -2027,6 +2296,7 @@ templates:
       fr: Lieux avec appareils de musculation, cours ou les deux
       de: Studios mit Trainingsgeräten, Kursen oder beidem
       ar: صالات بأجهزة رياضية أو حصص لياقة أو كليهما
+      zh-CN: 提供健身器械、健身课程或两者兼有的场所
   swimming-pools:
     name:
       en: Swimming pools
@@ -2035,6 +2305,7 @@ templates:
       fr: Piscines
       de: Schwimmbecken
       ar: أحواض السباحة
+      zh-CN: 游泳池
     desc:
       en: Water basins of indoor and outdoor pools
       pt: Tanques de água de piscinas cobertas e ao ar livre
@@ -2042,6 +2313,7 @@ templates:
       fr: Bassins des piscines couvertes et en plein air
       de: Wasserflächen von Becken in Hallen und im Freien
       ar: أحواض المسابح الداخلية والخارجية
+      zh-CN: 室内和室外泳池的水池
   sports-centres:
     name:
       en: Sports centres
@@ -2050,6 +2322,7 @@ templates:
       fr: Centres sportifs
       de: Sportzentren
       ar: المراكز الرياضية
+      zh-CN: 体育中心
     desc:
       en: Venues with facilities for one or more sports
       pt: Centros esportivos com instalações para um ou mais esportes
@@ -2057,6 +2330,7 @@ templates:
       fr: Complexes sportifs équipés pour un ou plusieurs sports
       de: Sportzentren mit Anlagen für eine oder mehrere Sportarten
       ar: منشآت تضم مرافق لرياضة واحدة أو أكثر
+      zh-CN: 设有一项或多项运动设施的场馆
   stadiums:
     name:
       en: Stadiums
@@ -2065,6 +2339,7 @@ templates:
       fr: Stades
       de: Stadien
       ar: الاستادات الرياضية
+      zh-CN: 体育场
     desc:
       en: Large venues with stands for watching sports and events
       pt: Grandes arenas com arquibancadas para esportes e eventos
@@ -2072,6 +2347,7 @@ templates:
       fr: Grandes enceintes avec tribunes pour sport et événements
       de: Große Arenen mit Tribünen für Sport und Veranstaltungen
       ar: منشآت كبيرة بمدرجات لمشاهدة الرياضة والفعاليات
+      zh-CN: 设有看台、用于观看体育赛事和活动的大型场馆
   pitches:
     name:
       en: Pitches
@@ -2080,6 +2356,7 @@ templates:
       fr: Terrains de sport
       de: Sportplätze
       ar: الملاعب الرياضية
+      zh-CN: 运动场地
     desc:
       en: Marked fields and courts for playing sports
       pt: Campos e quadras demarcados para a prática de esportes
@@ -2087,6 +2364,7 @@ templates:
       fr: Terrains et courts délimités pour la pratique du sport
       de: Markierte Spielfelder und Plätze für den Sport
       ar: ميادين وملاعب مخططة لممارسة الرياضة
+      zh-CN: 划有界线的运动场和球场
   golf-courses:
     name:
       en: Golf courses
@@ -2095,6 +2373,7 @@ templates:
       fr: Terrains de golf
       de: Golfplätze
       ar: ملاعب الغولف
+      zh-CN: 高尔夫球场
     desc:
       en: Grounds with a series of holes for playing golf
       pt: Áreas com uma sequência de buracos para jogar golfe
@@ -2102,6 +2381,7 @@ templates:
       fr: Parcours composés d'une série de trous pour le golf
       de: Anlagen mit einer Reihe von Löchern zum Golfspielen
       ar: أراض تضم سلسلة من الحفر للعب الغولف
+      zh-CN: 设有一系列球洞的高尔夫场地
   tracks:
     name:
       en: Tracks
@@ -2110,6 +2390,7 @@ templates:
       fr: Pistes d'athlétisme
       de: Lauf- und Rennbahnen
       ar: مضامير السباق
+      zh-CN: 赛道
     desc:
       en: Running, cycling and racing tracks
       pt: Pistas de corrida, ciclismo e automobilismo
@@ -2117,6 +2398,7 @@ templates:
       fr: Pistes d'athlétisme, de cyclisme et de course
       de: Lauf-, Rad- und Rennbahnen
       ar: مضامير للجري وركوب الدراجات والسباق
+      zh-CN: 跑步、自行车和竞速赛道
   fitness-stations:
     name:
       en: Fitness stations
@@ -2125,6 +2407,7 @@ templates:
       fr: Aires de fitness
       de: Fitnessstationen
       ar: محطات اللياقة الخارجية
+      zh-CN: 户外健身区
     desc:
       en: Outdoor exercise equipment such as pull-up bars and benches
       pt: Equipamentos de exercício ao ar livre, como barras e bancos
@@ -2132,6 +2415,7 @@ templates:
       fr: Équipements d'exercice en plein air, comme barres et bancs
       de: Trainingsgeräte im Freien, etwa Klimmzugstangen und Bänke
       ar: معدات تمارين في الهواء الطلق مثل قضبان العقلة والمقاعد
+      zh-CN: 单杠、长凳等户外健身器材
   ice-rinks:
     name:
       en: Ice rinks
@@ -2140,6 +2424,7 @@ templates:
       fr: Patinoires
       de: Eisbahnen
       ar: حلبات التزلج على الجليد
+      zh-CN: 滑冰场
     desc:
       en: Artificial ice surfaces for skating or ice hockey
       pt: Superfícies de gelo artificial para patinação ou hóquei
@@ -2147,6 +2432,7 @@ templates:
       fr: Surfaces de glace artificielle pour le patinage ou le hockey
       de: Künstliche Eisflächen zum Schlittschuhlaufen oder Eishockey
       ar: أسطح جليدية صناعية للتزلج أو هوكي الجليد
+      zh-CN: 用于滑冰或冰球的人造冰面
   nature-reserves:
     name:
       en: Nature reserves
@@ -2155,6 +2441,7 @@ templates:
       fr: Réserves naturelles
       de: Naturschutzgebiete
       ar: المحميات الطبيعية
+      zh-CN: 自然保护区
     desc:
       en: Protected areas for wildlife, plants or geological features
       pt: Áreas protegidas para conservar fauna, flora ou geologia
@@ -2162,6 +2449,7 @@ templates:
       fr: Zones protégées pour leur faune, leur flore ou leur géologie
       de: Geschützte Flächen für Tiere, Pflanzen oder Geologie
       ar: مناطق محمية للحياة البرية أو النباتات أو المعالم الجيولوجية
+      zh-CN: 保护野生动植物或地质景观的区域
   marinas:
     name:
       en: Marinas
@@ -2170,6 +2458,7 @@ templates:
       fr: Ports de plaisance
       de: Jachthäfen
       ar: مراسي اليخوت
+      zh-CN: 游艇码头
     desc:
       en: Moorings and docks for yachts and small boats
       pt: Atracadouros e píeres para iates e barcos pequenos
@@ -2177,6 +2466,7 @@ templates:
       fr: Amarrages et pontons pour yachts et petits bateaux
       de: Liegeplätze und Stege für Jachten und kleine Boote
       ar: مراس وأرصفة لليخوت والقوارب الصغيرة
+      zh-CN: 供游艇和小船停泊的泊位和码头
   dog-parks:
     name:
       en: Dog parks
@@ -2185,6 +2475,7 @@ templates:
       fr: Parcs canins
       de: Hundewiesen
       ar: حدائق الكلاب
+      zh-CN: 狗公园
     desc:
       en: Areas, fenced or not, where dogs may run off the leash
       pt: Áreas, cercadas ou não, onde cães podem correr soltos
@@ -2192,6 +2483,7 @@ templates:
       fr: Espaces, clôturés ou non, où les chiens courent sans laisse
       de: Flächen, eingezäunt oder nicht, für Hunde ohne Leine
       ar: مناطق، مسيجة أو لا، تجري فيها الكلاب دون مقود
+      zh-CN: 可让狗不系绳奔跑的区域，有无围栏均可
   trees:
     name:
       en: Trees
@@ -2200,6 +2492,7 @@ templates:
       fr: Arbres
       de: Bäume
       ar: الأشجار
+      zh-CN: 树木
     desc:
       en: Single trees, tree rows and tree groups
       pt: Árvores isoladas, fileiras e grupos de árvores
@@ -2207,6 +2500,7 @@ templates:
       fr: Arbres isolés, alignements et bosquets
       de: Einzelbäume, Baumreihen und Baumgruppen
       ar: أشجار منفردة وصفوف ومجموعات أشجار
+      zh-CN: 单棵树、树列和树丛
   managed-green:
     name:
       en: Managed green
@@ -2215,6 +2509,7 @@ templates:
       fr: Espaces verts aménagés
       de: Gepflegte Grünflächen
       ar: المساحات الخضراء المنظمة
+      zh-CN: 人工绿地
     desc:
       en: Parks, gardens and orchards
       pt: Parques, jardins e pomares
@@ -2222,6 +2517,7 @@ templates:
       fr: Parcs, jardins et vergers
       de: Parks, Gärten und Obstplantagen
       ar: منتزهات وحدائق وبساتين
+      zh-CN: 公园、花园和果园
   natural-vegetation:
     name:
       en: Natural vegetation
@@ -2230,6 +2526,7 @@ templates:
       fr: Végétation naturelle
       de: Natürliche Vegetation
       ar: الغطاء النباتي الطبيعي
+      zh-CN: 自然植被
     desc:
       en: Woods, managed forests and grasslands
       pt: Bosques, florestas manejadas e campos naturais
@@ -2237,6 +2534,7 @@ templates:
       fr: Bois, forêts exploitées et prairies naturelles
       de: Wälder, Forstflächen und Grasland
       ar: أحراج وغابات مدارة وأراض عشبية
+      zh-CN: 树林、人工林和草原
   forests:
     name:
       en: Forests
@@ -2245,6 +2543,7 @@ templates:
       fr: Forêts
       de: Forstflächen
       ar: الغابات المدارة
+      zh-CN: 人工林
     desc:
       en: Land managed for trees, such as timber plantations
       pt: Áreas de uso florestal, como plantações para madeira
@@ -2252,6 +2551,7 @@ templates:
       fr: Terrains à usage forestier, comme les plantations de bois
       de: Forstwirtschaftlich genutzte Flächen wie Holzplantagen
       ar: أراض تدار لزراعة الأشجار، مثل مزارع الأخشاب
+      zh-CN: 用于林业经营的土地，如木材种植林
   woods:
     name:
       en: Woods
@@ -2260,6 +2560,7 @@ templates:
       fr: Bois
       de: Wälder
       ar: الأحراج
+      zh-CN: 自然树林
     desc:
       en: Tree-covered land, natural or not managed for timber
       pt: Áreas com árvores, naturais ou sem exploração de madeira
@@ -2267,6 +2568,7 @@ templates:
       fr: Terrains boisés, naturels ou non exploités pour le bois
       de: Baumbestandene Flächen, natürlich oder ohne Forstnutzung
       ar: أراض مغطاة بالأشجار، طبيعية أو غير مدارة للأخشاب
+      zh-CN: 树木覆盖的土地，天然或非木材经营
   orchards:
     name:
       en: Orchards
@@ -2275,6 +2577,7 @@ templates:
       fr: Vergers
       de: Obstplantagen
       ar: البساتين
+      zh-CN: 果园
     desc:
       en: Trees or shrubs planted to produce food, such as fruit
       pt: Árvores ou arbustos plantados para produzir alimentos
@@ -2282,6 +2585,7 @@ templates:
       fr: Arbres ou arbustes plantés pour produire de la nourriture
       de: Gepflanzte Bäume oder Sträucher zur Nahrungserzeugung
       ar: أشجار أو شجيرات تزرع لإنتاج الغذاء مثل الفاكهة
+      zh-CN: 种植果树等产出食物的树木或灌木的土地
   grasslands:
     name:
       en: Grasslands
@@ -2290,6 +2594,7 @@ templates:
       fr: Prairies naturelles
       de: Grasland
       ar: الأراضي العشبية
+      zh-CN: 草原
     desc:
       en: Natural open land where grasses and herbs dominate
       pt: Áreas abertas naturais onde predominam capins e ervas
@@ -2297,6 +2602,7 @@ templates:
       fr: Espaces ouverts naturels dominés par les herbes
       de: Natürliche offene Flächen, auf denen Gräser vorherrschen
       ar: أراض مفتوحة طبيعية تغلب عليها الحشائش والأعشاب
+      zh-CN: 以草本植物为主的天然开阔地
   wetlands:
     name:
       en: Wetlands
@@ -2305,6 +2611,7 @@ templates:
       fr: Zones humides
       de: Feuchtgebiete
       ar: الأراضي الرطبة
+      zh-CN: 湿地
     desc:
       en: Marshes, swamps, bogs and other waterlogged land
       pt: Brejos, pântanos, turfeiras e outras áreas alagadas
@@ -2312,6 +2619,7 @@ templates:
       fr: Marais, tourbières et autres terres gorgées d'eau
       de: Sümpfe, Moore, Marschen und andere nasse Flächen
       ar: مستنقعات وسبخات وأراض أخرى مشبعة بالمياه
+      zh-CN: 沼泽、泥沼等积水土地
   beaches:
     name:
       en: Beaches
@@ -2320,6 +2628,7 @@ templates:
       fr: Plages
       de: Strände
       ar: الشواطئ
+      zh-CN: 沙滩
     desc:
       en: Shores made of sand, pebbles or other loose material
       pt: Faixas de areia, seixos ou outro material solto
@@ -2327,6 +2636,7 @@ templates:
       fr: Rivages de sable, de galets ou d'autres matériaux meubles
       de: Ufer aus Sand, Kies oder anderem lockerem Material
       ar: سواحل من الرمل أو الحصى أو مواد مفككة أخرى
+      zh-CN: 由沙子、卵石等松散物质构成的岸边
   peaks:
     name:
       en: Peaks
@@ -2335,6 +2645,7 @@ templates:
       fr: Sommets
       de: Gipfel
       ar: القمم الجبلية
+      zh-CN: 山峰
     desc:
       en: Summits of hills and mountains
       pt: Topos de morros e montanhas
@@ -2342,6 +2653,7 @@ templates:
       fr: Points culminants des collines et des montagnes
       de: Höchste Punkte von Hügeln und Bergen
       ar: قمم التلال والجبال
+      zh-CN: 丘陵和山的顶峰
   cliffs:
     name:
       en: Cliffs
@@ -2350,6 +2662,7 @@ templates:
       fr: Falaises
       de: Klippen
       ar: الجروف
+      zh-CN: 峭壁
     desc:
       en: Steep natural drops in the terrain, often bare rock
       pt: Desníveis naturais íngremes no terreno, em geral de rocha
@@ -2357,6 +2670,7 @@ templates:
       fr: Ruptures naturelles abruptes du terrain, souvent rocheuses
       de: Steile natürliche Geländekanten, meist aus Fels
       ar: انحدارات طبيعية شديدة في التضاريس، غالبا صخرية عارية
+      zh-CN: 地形中陡峭的自然落差，多为裸露岩石
   caves:
     name:
       en: Cave entrances
@@ -2365,6 +2679,7 @@ templates:
       fr: Entrées de grottes
       de: Höhleneingänge
       ar: مداخل الكهوف
+      zh-CN: 洞口
     desc:
       en: Openings into natural underground spaces
       pt: Aberturas para cavidades subterrâneas naturais
@@ -2372,6 +2687,7 @@ templates:
       fr: Ouvertures vers des cavités souterraines naturelles
       de: Zugänge zu natürlichen unterirdischen Hohlräumen
       ar: فتحات تؤدي إلى فراغات طبيعية تحت الأرض
+      zh-CN: 通往天然地下空间的入口
   water:
     name:
       en: Water bodies
@@ -2380,6 +2696,7 @@ templates:
       fr: Plans d'eau
       de: Gewässer
       ar: المسطحات المائية
+      zh-CN: 水体
     desc:
       en: Lakes, ponds, reservoirs and wide rivers
       pt: Lagos, lagoas, represas e rios largos
@@ -2387,6 +2704,7 @@ templates:
       fr: Lacs, étangs, réservoirs et rivières larges
       de: Seen, Teiche, Stauseen und breite Flüsse
       ar: بحيرات وبرك وخزانات مياه وأنهار عريضة
+      zh-CN: 湖泊、池塘、水库和宽阔河流
   coastlines:
     name:
       en: Coastlines
@@ -2395,6 +2713,7 @@ templates:
       fr: Littoral
       de: Küstenlinien
       ar: السواحل
+      zh-CN: 海岸线
     desc:
       en: The line where land meets the sea at high tide
       pt: Linha onde a terra encontra o mar na maré alta
@@ -2402,6 +2721,7 @@ templates:
       fr: Ligne où la terre rencontre la mer à marée haute
       de: Linie, an der Land und Meer bei Flut aufeinandertreffen
       ar: الخط الذي تلتقي فيه اليابسة بالبحر عند المد العالي
+      zh-CN: 高潮时陆地与海洋的交界线
   springs:
     name:
       en: Springs
@@ -2410,6 +2730,7 @@ templates:
       fr: Sources
       de: Quellen
       ar: الينابيع
+      zh-CN: 泉水
     desc:
       en: Places where groundwater flows out of the ground naturally
       pt: Locais onde a água subterrânea brota naturalmente
@@ -2417,6 +2738,7 @@ templates:
       fr: Lieux où l'eau souterraine sort naturellement du sol
       de: Stellen, an denen Grundwasser natürlich zutage tritt
       ar: أماكن تتدفق فيها المياه الجوفية من الأرض طبيعيا
+      zh-CN: 地下水自然涌出地面的地方
   hot-springs:
     name:
       en: Hot springs
@@ -2425,6 +2747,7 @@ templates:
       fr: Sources chaudes
       de: Heiße Quellen
       ar: الينابيع الساخنة
+      zh-CN: 温泉
     desc:
       en: Water that flows out warmed by heat from deep underground
       pt: Águas que brotam aquecidas pelo calor do subsolo
@@ -2432,6 +2755,7 @@ templates:
       fr: Eaux qui jaillissent réchauffées par la chaleur du sous-sol
       de: Grundwasser, das durch Erdwärme erhitzt austritt
       ar: مياه تتدفق دافئة بفعل حرارة باطن الأرض
+      zh-CN: 受地下深处热量加热后涌出的水
   geyser:
     name:
       en: Geyser
@@ -2440,6 +2764,7 @@ templates:
       fr: Geysers
       de: Geysire
       ar: الينابيع الفوارة
+      zh-CN: 间歇泉
     desc:
       en: Openings that erupt hot water and steam at intervals
       pt: Aberturas que lançam água quente e vapor a intervalos
@@ -2447,6 +2772,7 @@ templates:
       fr: Ouvertures projetant par intervalles eau chaude et vapeur
       de: Öffnungen, die periodisch heißes Wasser und Dampf ausstoßen
       ar: فتحات تقذف الماء الساخن والبخار على فترات
+      zh-CN: 间歇喷出热水和蒸汽的泉口
   glaciers:
     name:
       en: Glaciers
@@ -2455,6 +2781,7 @@ templates:
       fr: Glaciers
       de: Gletscher
       ar: الأنهار الجليدية
+      zh-CN: 冰川
     desc:
       en: Permanent masses of ice that slowly flow downhill
       pt: Massas de gelo permanentes que se movem lentamente
@@ -2462,6 +2789,7 @@ templates:
       fr: Masses de glace permanentes qui avancent lentement
       de: Dauerhafte Eismassen, die langsam talwärts fließen
       ar: كتل جليد دائمة تنساب ببطء نحو الأسفل
+      zh-CN: 缓慢向下流动的永久冰体
   natural-surfaces:
     name:
       en: Natural surfaces
@@ -2470,6 +2798,7 @@ templates:
       fr: Surfaces naturelles
       de: Natürliche Oberflächen
       ar: الأسطح الطبيعية
+      zh-CN: 自然地表
     desc:
       en: Low vegetation and bare ground such as rock, sand or mud
       pt: Vegetação baixa e solo exposto, como rocha, areia ou lama
@@ -2477,6 +2806,7 @@ templates:
       fr: Végétation basse et sol nu, comme roche, sable ou boue
       de: Niedriger Bewuchs und kahler Boden wie Fels, Sand, Schlamm
       ar: نباتات منخفضة وأرض جرداء مثل الصخر والرمل والطين
+      zh-CN: 低矮植被和岩石、沙地、泥地等裸露地面
   scrub:
     name:
       en: Scrub
@@ -2485,6 +2815,7 @@ templates:
       fr: Broussailles
       de: Gebüsch
       ar: الأراضي الشجيرية
+      zh-CN: 灌木丛
     desc:
       en: Uncultivated land covered with bushes or stunted trees
       pt: Terras não cultivadas cobertas de arbustos ou árvores baixas
@@ -2492,6 +2823,7 @@ templates:
       fr: Terres incultes couvertes de buissons ou d'arbres chétifs
       de: Unkultiviertes Land mit Büschen oder niedrigen Bäumen
       ar: أراض غير مزروعة تغطيها الشجيرات أو أشجار قزمة
+      zh-CN: 长满灌木或矮树的未开垦土地
   heath:
     name:
       en: Heath
@@ -2500,6 +2832,7 @@ templates:
       fr: Lande
       de: Heide
       ar: أراضي الخلنج
+      zh-CN: 欧石楠荒原
     desc:
       en: Open land with low woody plants such as heather
       pt: Terras abertas com plantas lenhosas baixas, como urze
@@ -2507,6 +2840,7 @@ templates:
       fr: Terrains ouverts à plantes ligneuses basses, dont la bruyère
       de: Offenes Land mit niedrigen Holzpflanzen wie Heidekraut
       ar: أراض مفتوحة بنباتات خشبية منخفضة مثل الخلنج
+      zh-CN: 长有石楠等低矮木本植物的开阔地
   fell:
     name:
       en: Fell
@@ -2515,6 +2849,7 @@ templates:
       fr: Pelouse alpine
       de: Fjell
       ar: المراعي الجبلية العالية
+      zh-CN: 高原荒原
     desc:
       en: Open land above the tree line, with grass and moss
       pt: Áreas abertas acima do limite arbóreo, com capim e musgo
@@ -2522,6 +2857,7 @@ templates:
       fr: Terrains ouverts au-dessus des arbres, avec herbe et mousse
       de: Offenes Land oberhalb der Baumgrenze mit Gras und Moos
       ar: أراض مفتوحة فوق خط الأشجار بها عشب وطحالب
+      zh-CN: 林线以上长有草和苔藓的开阔地
   rock:
     name:
       en: Rock
@@ -2530,6 +2866,7 @@ templates:
       fr: Roche
       de: Fels
       ar: الصخور الثابتة
+      zh-CN: 附着岩石
     desc:
       en: Notable rocks fixed to the bedrock below
       pt: Rochas de destaque ligadas ao leito rochoso
@@ -2537,6 +2874,7 @@ templates:
       fr: Rochers remarquables rattachés au socle rocheux
       de: Markante Felsen, fest mit dem Untergrund verbunden
       ar: صخور بارزة متصلة بالصخر الأساسي تحتها
+      zh-CN: 与下方基岩相连的显著岩石
   stone:
     name:
       en: Stone
@@ -2545,6 +2883,7 @@ templates:
       fr: Pierre
       de: Findlinge
       ar: الصخور المنفصلة
+      zh-CN: 孤立岩石
     desc:
       en: Notable loose boulders, not attached to the bedrock
       pt: Blocos de pedra soltos, não ligados ao leito rochoso
@@ -2552,6 +2891,7 @@ templates:
       fr: Blocs de pierre isolés, détachés du socle rocheux
       de: Einzelne lose Gesteinsblöcke, nicht mit dem Fels verbunden
       ar: جلاميد سائبة بارزة غير متصلة بالصخر الأساسي
+      zh-CN: 未与基岩相连的显著巨石
   sand:
     name:
       en: Sand
@@ -2560,6 +2900,7 @@ templates:
       fr: Sable
       de: Sand
       ar: الرمال
+      zh-CN: 沙地
     desc:
       en: Areas covered by sand with little or no vegetation
       pt: Áreas cobertas de areia, com pouca ou nenhuma vegetação
@@ -2567,6 +2908,7 @@ templates:
       fr: Zones couvertes de sable, avec peu ou pas de végétation
       de: Mit Sand bedeckte Flächen, kaum oder nicht bewachsen
       ar: مناطق تغطيها الرمال بنباتات قليلة أو معدومة
+      zh-CN: 被沙覆盖、植被稀少或没有植被的区域
   shingle:
     name:
       en: Shingle
@@ -2575,6 +2917,7 @@ templates:
       fr: Galets
       de: Kies
       ar: الحصى
+      zh-CN: 石滩
     desc:
       en: Banks of rounded pebbles on beaches or riverbeds
       pt: Acúmulos de pedras arredondadas em praias ou leitos de rio
@@ -2582,6 +2925,7 @@ templates:
       fr: Amas de pierres arrondies en bord de mer ou de rivière
       de: Rundliche Steine an Stränden oder in Flussbetten
       ar: ضفاف من الحصى المستدير على الشواطئ أو مجاري الأنهار
+      zh-CN: 海滩或河床上由圆卵石堆成的滩地
   mud:
     name:
       en: Mud
@@ -2590,6 +2934,7 @@ templates:
       fr: Boue
       de: Schlamm
       ar: الوحل
+      zh-CN: 淤泥
     desc:
       en: Soaked, fine-grained bare soil with almost no plants
       pt: Solo fino e encharcado, quase sem vegetação
@@ -2597,6 +2942,7 @@ templates:
       fr: Sol fin détrempé, presque sans végétation
       de: Durchnässter feinkörniger Boden fast ohne Pflanzen
       ar: تربة جرداء ناعمة مشبعة بالماء تكاد تخلو من النبات
+      zh-CN: 饱含水分、几乎无植物的细粒裸土
   street-lamps:
     name:
       en: Street lamps
@@ -2605,6 +2951,7 @@ templates:
       fr: Lampadaires
       de: Straßenlaternen
       ar: أعمدة إنارة الشوارع
+      zh-CN: 路灯
     desc:
       en: Poles with one or more lights that illuminate the street
       pt: Postes com uma ou mais luzes que iluminam a rua
@@ -2612,6 +2959,7 @@ templates:
       fr: Poteaux munis d'une ou plusieurs lampes qui éclairent la rue
       de: Masten mit einer oder mehreren Lampen zur Straßenbeleuchtung
       ar: أعمدة بمصباح أو أكثر تضيء الشارع
+      zh-CN: 装有一盏或多盏灯、照亮街道的灯杆
   surveillance:
     name:
       en: Surveillance
@@ -2620,6 +2968,7 @@ templates:
       fr: Caméras de surveillance
       de: Videoüberwachung
       ar: كاميرات المراقبة
+      zh-CN: 监控
     desc:
       en: Cameras and other equipment that monitor a place
       pt: Câmeras e outros equipamentos que monitoram um local
@@ -2627,6 +2976,7 @@ templates:
       fr: Caméras et autres équipements qui surveillent un lieu
       de: Kameras und andere Geräte zur Überwachung eines Ortes
       ar: كاميرات ومعدات أخرى ترصد مكانا ما
+      zh-CN: 监控某处的摄像头等设备
   tailings-pond:
     name:
       en: Tailings pond
@@ -2635,6 +2985,7 @@ templates:
       fr: Bassin de résidus miniers
       de: Absetzbecken
       ar: برك مخلفات التعدين
+      zh-CN: 尾矿库
     desc:
       en: Ponds holding liquid or slurry waste from mining
       pt: Lagoas de resíduos líquidos ou lama da mineração
@@ -2642,6 +2993,7 @@ templates:
       fr: Bassins de boues et déchets liquides des mines
       de: Becken für Schlamm und flüssige Abfälle aus dem Bergbau
       ar: برك تحتجز النفايات السائلة أو الطينية من التعدين
+      zh-CN: 存放采矿液体或泥浆废料的池
   tower:
     name:
       en: Tower
@@ -2650,6 +3002,7 @@ templates:
       fr: Tours
       de: Türme
       ar: الأبراج
+      zh-CN: 塔
     desc:
       en: Tall freestanding structures, from lookouts to bell towers
       pt: Estruturas altas e independentes, de mirantes a campanários
@@ -2657,6 +3010,7 @@ templates:
       fr: Hautes structures autoportantes, des belvédères aux clochers
       de: Hohe freistehende Bauwerke, von Aussichts- bis Glockentürmen
       ar: منشآت شاهقة مستقلة، من أبراج المراقبة إلى أبراج الأجراس
+      zh-CN: 独立的高耸建筑，从瞭望塔到钟楼
   communications-tower:
     name:
       en: Communications tower
@@ -2665,6 +3019,7 @@ templates:
       fr: Tour de télécommunications
       de: Funktürme
       ar: أبراج الاتصالات
+      zh-CN: 通信塔
     desc:
       en: Very tall towers carrying radio, TV or phone antennas
       pt: Torres muito altas com antenas de rádio, TV ou telefonia
@@ -2672,6 +3027,7 @@ templates:
       fr: Très hautes tours portant des antennes radio, TV ou mobile
       de: Sehr hohe Türme mit Antennen für Radio, TV und Mobilfunk
       ar: أبراج شاهقة تحمل هوائيات الراديو أو التلفاز أو الهاتف
+      zh-CN: 架设广播、电视或电话天线的超高塔
   water-tower:
     name:
       en: Water tower
@@ -2680,6 +3036,7 @@ templates:
       fr: Château d'eau
       de: Wassertürme
       ar: أبراج المياه
+      zh-CN: 水塔
     desc:
       en: Raised tanks that store water and pressurize the supply
       pt: Tanques elevados que guardam água e dão pressão à rede
@@ -2687,6 +3044,7 @@ templates:
       fr: Réservoirs surélevés stockant l'eau et assurant la pression
       de: Erhöhte Tanks, die Wasser speichern und Netzdruck erzeugen
       ar: خزانات مرتفعة تخزن المياه وتوفر الضغط للشبكة
+      zh-CN: 储水并为供水加压的高架水箱
   storage-tanks:
     name:
       en: Storage tanks
@@ -2695,6 +3053,7 @@ templates:
       fr: Réservoirs de stockage
       de: Lagertanks
       ar: خزانات التخزين
+      zh-CN: 储罐
     desc:
       en: Containers for liquids or gases, such as water and oil
       pt: Recipientes para líquidos ou gases, como água e petróleo
@@ -2702,6 +3061,7 @@ templates:
       fr: Cuves de liquides ou de gaz, comme l'eau et le pétrole
       de: Behälter für Flüssigkeiten oder Gase wie Wasser und Öl
       ar: حاويات للسوائل أو الغازات مثل الماء والنفط
+      zh-CN: 存放水、油等液体或气体的容器
   chimney:
     name:
       en: Chimney
@@ -2710,6 +3070,7 @@ templates:
       fr: Cheminées
       de: Schornsteine
       ar: المداخن
+      zh-CN: 烟囱
     desc:
       en: Tall stacks that vent smoke from factories and power plants
       pt: Estruturas altas que liberam fumaça de fábricas e usinas
@@ -2717,6 +3078,7 @@ templates:
       fr: Hauts conduits qui évacuent la fumée des usines et centrales
       de: Hohe Schlote für den Rauch von Fabriken und Kraftwerken
       ar: أعمدة شاهقة تصرف دخان المصانع ومحطات الطاقة
+      zh-CN: 工厂和发电厂排烟的高大烟囱
   pipeline:
     name:
       en: Pipeline
@@ -2725,6 +3087,7 @@ templates:
       fr: Canalisations
       de: Pipelines
       ar: خطوط الأنابيب
+      zh-CN: 管道
     desc:
       en: Major pipes for gas, water, oil or sewage
       pt: Grandes tubulações de gás, água, petróleo ou esgoto
@@ -2732,6 +3095,7 @@ templates:
       fr: Grandes conduites de gaz, d'eau, de pétrole ou d'eaux usées
       de: Große Rohrleitungen für Gas, Wasser, Öl oder Abwasser
       ar: أنابيب رئيسية للغاز أو الماء أو النفط أو الصرف الصحي
+      zh-CN: 输送燃气、水、石油或污水的主要管道
   mast:
     name:
       en: Mast
@@ -2740,6 +3104,7 @@ templates:
       fr: Mâts
       de: Masten
       ar: الصواري
+      zh-CN: 无线电杆
     desc:
       en: Slender vertical structures for antennas or floodlights
       pt: Estruturas finas e verticais para antenas ou refletores
@@ -2747,6 +3112,7 @@ templates:
       fr: Structures verticales fines pour antennes ou projecteurs
       de: Schlanke senkrechte Bauwerke für Antennen oder Flutlicht
       ar: منشآت رأسية نحيلة للهوائيات أو الكشافات
+      zh-CN: 架设天线或泛光灯的细长竖直结构
   water-works:
     name:
       en: Water works
@@ -2755,6 +3121,7 @@ templates:
       fr: Station de traitement de l'eau
       de: Wasserwerke
       ar: محطات معالجة المياه
+      zh-CN: 供水厂
     desc:
       en: Plants that treat water to make it safe to drink
       pt: Instalações que tratam a água para torná-la potável
@@ -2762,6 +3129,7 @@ templates:
       fr: Installations qui traitent l'eau pour la rendre potable
       de: Anlagen, die Wasser zu Trinkwasser aufbereiten
       ar: محطات تعالج المياه لجعلها صالحة للشرب
+      zh-CN: 处理水使其可安全饮用的工厂
   wastewater-plant:
     name:
       en: Wastewater plant
@@ -2770,6 +3138,7 @@ templates:
       fr: Station d'épuration
       de: Kläranlagen
       ar: محطات معالجة مياه الصرف
+      zh-CN: 污水处理厂
     desc:
       en: Plants that clean sewage from homes and industry
       pt: Instalações que limpam o esgoto de casas e indústrias
@@ -2777,6 +3146,7 @@ templates:
       fr: Usines qui traitent les eaux usées des ménages et industries
       de: Anlagen, die Abwasser aus Haushalten und Industrie reinigen
       ar: محطات تنقي مياه الصرف من المنازل والصناعة
+      zh-CN: 净化生活和工业污水的工厂
   pumping-station:
     name:
       en: Pumping station
@@ -2785,6 +3155,7 @@ templates:
       fr: Station de pompage
       de: Pumpwerke
       ar: محطات الضخ
+      zh-CN: 泵站
     desc:
       en: Facilities that pump water, sewage and other fluids
       pt: Instalações que bombeiam água, esgoto e outros fluidos
@@ -2792,6 +3163,7 @@ templates:
       fr: Installations pompant eau, eaux usées et autres fluides
       de: Anlagen zum Pumpen von Wasser, Abwasser und anderen Fluiden
       ar: منشآت تضخ المياه ومياه الصرف وسوائل أخرى
+      zh-CN: 抽送水、污水等流体的设施
   utility-pole:
     name:
       en: Utility pole
@@ -2800,6 +3172,7 @@ templates:
       fr: Poteaux de réseau
       de: Leitungsmasten
       ar: أعمدة الكهرباء والاتصالات
+      zh-CN: 电线杆
     desc:
       en: Poles carrying power, phone or other lines
       pt: Postes com fios de energia, telefone ou outros
@@ -2807,6 +3180,7 @@ templates:
       fr: Poteaux pour lignes d'électricité, de téléphone ou autres
       de: Masten für Strom-, Telefon- und andere Leitungen
       ar: أعمدة تحمل خطوط الكهرباء أو الهاتف أو غيرها
+      zh-CN: 架设电力、电话等线路的杆
   roads:
     name:
       en: Streets and roads
@@ -2815,6 +3189,7 @@ templates:
       fr: Rues et routes
       de: Straßen
       ar: الشوارع والطرق
+      zh-CN: 道路
     desc:
       en: From motorways to residential and living streets
       pt: De rodovias a ruas residenciais e compartilhadas
@@ -2822,6 +3197,7 @@ templates:
       fr: Des autoroutes aux rues résidentielles et zones de rencontre
       de: Von der Autobahn bis zu Wohnstraßen und Spielstraßen
       ar: من الطرق السريعة إلى الشوارع السكنية والهادئة
+      zh-CN: 从高速公路到住宅区道路和生活性街道
   buildings:
     name:
       en: Buildings
@@ -2830,6 +3206,7 @@ templates:
       fr: Bâtiments
       de: Gebäude
       ar: المباني
+      zh-CN: 建筑物
     desc:
       en: All building footprints
       pt: Todas as edificações mapeadas
@@ -2837,6 +3214,7 @@ templates:
       fr: Toutes les emprises de bâtiments
       de: Alle Gebäudegrundrisse
       ar: جميع مساقط المباني الأرضية
+      zh-CN: 所有建筑物轮廓
   footways:
     name:
       en: Footways and paths
@@ -2845,6 +3223,7 @@ templates:
       fr: Trottoirs et sentiers
       de: Fußwege und Pfade
       ar: ممرات المشاة والدروب
+      zh-CN: 步行道路
     desc:
       en: Footways, paths and pedestrian streets for people on foot
       pt: Calçadas, trilhas e calçadões para pedestres
@@ -2852,6 +3231,7 @@ templates:
       fr: Trottoirs, sentiers et rues piétonnes pour aller à pied
       de: Fußwege, Pfade und Fußgängerzonen für den Fußverkehr
       ar: أرصفة ودروب وشوارع مشاة لمن يسيرون على الأقدام
+      zh-CN: 供行人通行的步行道、小道和步行街
   car-free-paths:
     name:
       en: Car-free paths
@@ -2860,6 +3240,7 @@ templates:
       fr: Chemins sans voitures
       de: Autofreie Wege
       ar: مسارات خالية من السيارات
+      zh-CN: 慢行道路
     desc:
       en: Footways, paths, cycleways and pedestrian streets in one map
       pt: Calçadas, trilhas, ciclovias e calçadões em um só mapa
@@ -2867,6 +3248,7 @@ templates:
       fr: Trottoirs, sentiers, pistes cyclables et rues piétonnes
       de: Fußwege, Pfade, Radwege und Fußgängerzonen auf einer Karte
       ar: ممرات مشاة ودروب ومسارات دراجات وشوارع مشاة في خريطة واحدة
+      zh-CN: 步行道、小道、自行车道和步行街合为一张地图
   cycling-infrastructure:
     name:
       en: Cycling infrastructure
@@ -2875,6 +3257,7 @@ templates:
       fr: Infrastructures cyclables
       de: Radverkehrsanlagen
       ar: البنية التحتية للدراجات
+      zh-CN: 自行车设施
     desc:
       en: Cycleways plus the lanes and tracks along streets
       pt: Ciclovias e ciclofaixas, separadas ou junto às ruas
@@ -2882,6 +3265,7 @@ templates:
       fr: Pistes cyclables et bandes le long des rues
       de: Eigene Radwege und Radspuren an Straßen
       ar: مسارات الدراجات مع الحارات والممرات على جانب الشوارع
+      zh-CN: 自行车道及街道沿线的自行车车道
   cycleways:
     name:
       en: Cycleways
@@ -2890,6 +3274,7 @@ templates:
       fr: Pistes cyclables
       de: Radwege
       ar: مسارات الدراجات
+      zh-CN: 自行车道
     desc:
       en: Paths built for bicycles, separate from car traffic
       pt: Vias exclusivas para bicicletas, separadas dos carros
@@ -2897,6 +3282,7 @@ templates:
       fr: Voies réservées aux vélos, séparées de la circulation
       de: Eigene Wege für den Radverkehr, getrennt vom Autoverkehr
       ar: دروب مخصصة للدراجات بعيدا عن حركة السيارات
+      zh-CN: 专为自行车修建、与机动车分离的道路
   cycle-lanes:
     name:
       en: Cycle lanes
@@ -2905,6 +3291,7 @@ templates:
       fr: Aménagements cyclables sur rue
       de: Radinfrastruktur an Straßen
       ar: مسارات الدراجات في الشوارع
+      zh-CN: 路侧自行车道
     desc:
       en: Painted lanes and tracks that are part of the street
       pt: Faixas pintadas e pistas separadas que fazem parte da rua
@@ -2912,6 +3299,7 @@ templates:
       fr: Bandes peintes et voies séparées le long de la chaussée
       de: Markierte und baulich getrennte Radspuren an der Straße
       ar: حارات مطلية ومسارات تشكل جزءا من الشارع
+      zh-CN: 属于街道一部分的划线或隔离自行车道
   bridges:
     name:
       en: Bridge outlines
@@ -2920,6 +3308,7 @@ templates:
       fr: Contours de ponts
       de: Brückenumrisse
       ar: مساحات الجسور
+      zh-CN: 桥梁范围
     desc:
       en: Bridge outlines drawn by mappers, mostly for large bridges
       pt: Contornos desenhados de pontes, sobretudo das grandes
@@ -2927,6 +3316,7 @@ templates:
       fr: Contours dessinés des ponts, surtout les plus grands
       de: Gezeichnete Brückenumrisse, meist großer Brücken
       ar: حدود جسور رسمها مساهمو الخريطة، غالبا للجسور الكبيرة
+      zh-CN: 贡献者绘制的桥梁轮廓，多为大型桥梁
   tunnels:
     name:
       en: Tunnels
@@ -2935,6 +3325,7 @@ templates:
       fr: Tunnels
       de: Tunnel
       ar: الأنفاق
+      zh-CN: 隧道
     desc:
       en: Road and rail tunnels, plus passages through buildings
       pt: Túneis de vias e ferrovias e passagens sob edificações
@@ -2942,6 +3333,7 @@ templates:
       fr: Tunnels routiers et ferroviaires, passages sous bâtiments
       de: Straßen- und Bahntunnel sowie Gebäudedurchfahrten
       ar: أنفاق الطرق والسكك الحديدية والممرات عبر المباني
+      zh-CN: 公路和铁路隧道，以及建筑过道
   crossings:
     name:
       en: Crossings
@@ -2950,6 +3342,7 @@ templates:
       fr: Passages piétons
       de: Fußgängerüberwege
       ar: معابر المشاة
+      zh-CN: 人行横道
     desc:
       en: Points where pedestrians and cyclists cross the road
       pt: Pontos onde pedestres e ciclistas atravessam a via
@@ -2957,6 +3350,7 @@ templates:
       fr: Points où piétons et cyclistes traversent la chaussée
       de: Stellen, an denen Fuß- und Radverkehr die Straße quert
       ar: نقاط يعبر فيها المشاة وراكبو الدراجات الطريق
+      zh-CN: 行人和骑行者横穿道路的地点
   steps:
     name:
       en: Steps
@@ -2965,6 +3359,7 @@ templates:
       fr: Escaliers
       de: Treppen
       ar: السلالم
+      zh-CN: 阶梯
     desc:
       en: Flights of stairs along footways and paths
       pt: Lances de escada em caminhos de pedestres
@@ -2972,6 +3367,7 @@ templates:
       fr: Volées de marches sur les chemins piétons
       de: Treppen auf Fußwegen und Pfaden
       ar: درجات على امتداد ممرات المشاة والدروب
+      zh-CN: 步行道和小道上的台阶
   kerbs:
     name:
       en: Curbs
@@ -2980,6 +3376,7 @@ templates:
       fr: Bordures de trottoir
       de: Bordsteine
       ar: حواف الأرصفة
+      zh-CN: 路缘
     desc:
       en: Edges between sidewalk and street, raised or lowered
       pt: Bordas entre a calçada e a rua, elevadas ou rebaixadas
@@ -2987,6 +3384,7 @@ templates:
       fr: Bords entre trottoir et chaussée, surélevés ou abaissés
       de: Kanten zwischen Gehweg und Fahrbahn, erhöht oder abgesenkt
       ar: حواف بين الرصيف والشارع، مرتفعة أو منخفضة
+      zh-CN: 人行道与车行道之间的边缘，抬高或降低
   sidewalks:
     name:
       en: Streets with sidewalks
@@ -2995,6 +3393,7 @@ templates:
       fr: Rues avec trottoirs
       de: Straßen mit Gehweg
       ar: الشوارع ذات الأرصفة
+      zh-CN: 有人行道的街道
     desc:
       en: Streets where mappers recorded a sidewalk on either side
       pt: Vias com calçada registrada em um ou nos dois lados
@@ -3002,6 +3401,7 @@ templates:
       fr: Voies avec un trottoir indiqué d'un côté ou des deux
       de: Straßen mit erfasstem Gehweg auf einer oder beiden Seiten
       ar: شوارع سجل فيها المساهمون رصيفا على أي من الجانبين
+      zh-CN: 贡献者记录了任一侧有人行道的街道
   traffic-signs:
     name:
       en: Traffic signs
@@ -3010,6 +3410,7 @@ templates:
       fr: Panneaux de signalisation
       de: Verkehrszeichen
       ar: الشواخص المرورية
+      zh-CN: 交通标志
     desc:
       en: Road signs for speed limits, warnings and rules
       pt: Placas de velocidade, advertência e regulamentação
@@ -3017,6 +3418,7 @@ templates:
       fr: Panneaux de limitation de vitesse, de danger et d'obligation
       de: Schilder für Tempolimits, Gefahren und Verkehrsregeln
       ar: لافتات حدود السرعة والتحذيرات وقواعد السير
+      zh-CN: 限速、警告和规则类道路标志
   traffic-lights:
     name:
       en: Traffic signals
@@ -3025,6 +3427,7 @@ templates:
       fr: Feux de circulation
       de: Ampeln
       ar: إشارات المرور الضوئية
+      zh-CN: 交通信号灯
     desc:
       en: Traffic signals at junctions and pedestrian crossings
       pt: Semáforos em cruzamentos e travessias de pedestres
@@ -3032,6 +3435,7 @@ templates:
       fr: Feux de circulation aux carrefours et passages piétons
       de: Lichtsignale an Kreuzungen und Fußgängerüberwegen
       ar: إشارات ضوئية عند التقاطعات ومعابر المشاة
+      zh-CN: 路口和人行横道处的交通信号灯
   speed-cameras:
     name:
       en: Speed cameras
@@ -3040,6 +3444,7 @@ templates:
       fr: Radars
       de: Blitzer
       ar: كاميرات مراقبة السرعة
+      zh-CN: 超速摄像头
     desc:
       en: Fixed cameras that enforce speed limits
       pt: Câmeras fixas que fiscalizam o limite de velocidade
@@ -3047,6 +3452,7 @@ templates:
       fr: Caméras fixes qui contrôlent la vitesse
       de: Fest installierte Kameras zur Geschwindigkeitskontrolle
       ar: كاميرات ثابتة لضبط الالتزام بحدود السرعة
+      zh-CN: 执行限速的固定摄像头
   traffic-calming:
     name:
       en: Traffic calming
@@ -3055,6 +3461,7 @@ templates:
       fr: Modération du trafic
       de: Verkehrsberuhigung
       ar: تهدئة حركة المرور
+      zh-CN: 交通减速设施
     desc:
       en: Speed bumps, chicanes and other measures that slow cars
       pt: Lombadas, chicanas e outros redutores de velocidade
@@ -3062,6 +3469,7 @@ templates:
       fr: Dos-d'âne, chicanes et autres aménagements ralentisseurs
       de: Temposchwellen, Schikanen und Fahrbahnverengungen
       ar: مطبات ومنعطفات وإجراءات أخرى لإبطاء السيارات
+      zh-CN: 减速带、减速弯道等降低车速的措施
   apartments:
     name:
       en: Apartment buildings
@@ -3070,6 +3478,7 @@ templates:
       fr: Immeubles d'habitation
       de: Mehrfamilienhäuser
       ar: مباني الشقق السكنية
+      zh-CN: 公寓楼
     desc:
       en: Buildings with several homes, such as apartment blocks
       pt: Edificações com várias moradias, como prédios residenciais
@@ -3077,6 +3486,7 @@ templates:
       fr: Immeubles et autres bâtiments à plusieurs logements
       de: Gebäude mit mehreren Wohnungen, etwa Wohnblöcke
       ar: مبان تضم عدة مساكن مثل العمارات السكنية
+      zh-CN: 有多套住房的建筑，如公寓楼
   houses:
     name:
       en: Houses
@@ -3085,6 +3495,7 @@ templates:
       fr: Maisons
       de: Einfamilienhäuser
       ar: المنازل
+      zh-CN: 房屋
     desc:
       en: Single-family homes, including semi-detached and row houses
       pt: Casas unifamiliares, inclusive geminadas e em fileira
@@ -3092,6 +3503,7 @@ templates:
       fr: Maisons individuelles, y compris mitoyennes et en rangée
       de: Wohnhäuser für eine Familie, auch Doppel- und Reihenhäuser
       ar: منازل الأسرة الواحدة، منها شبه المنفصلة والمتلاصقة
+      zh-CN: 独户住宅，包括半独立式和联排住宅
   residential:
     name:
       en: Residential
@@ -3100,6 +3512,7 @@ templates:
       fr: Zone résidentielle
       de: Wohngebiete
       ar: المناطق السكنية
+      zh-CN: 居民区
     desc:
       en: Land used mainly for housing
       pt: Terrenos ocupados principalmente por moradias
@@ -3107,6 +3520,7 @@ templates:
       fr: Terrains occupés principalement par des logements
       de: Flächen, die überwiegend zum Wohnen genutzt werden
       ar: أراض تستخدم أساسا للسكن
+      zh-CN: 主要用于居住的土地
   dormitories:
     name:
       en: Dormitories
@@ -3115,6 +3529,7 @@ templates:
       fr: Résidences étudiantes
       de: Wohnheime
       ar: المساكن الداخلية
+      zh-CN: 宿舍
     desc:
       en: Housing run by schools, universities or other institutions
       pt: Moradias de escolas, universidades e outras instituições
@@ -3122,6 +3537,7 @@ templates:
       fr: Logements gérés par des écoles, universités ou institutions
       de: Unterkünfte von Schulen, Hochschulen und anderen Trägern
       ar: مساكن تديرها مدارس أو جامعات أو مؤسسات أخرى
+      zh-CN: 由学校、大学或其他机构管理的住房
   hotel-guesthouse:
     name:
       en: Guesthouses and hostels
@@ -3130,6 +3546,7 @@ templates:
       fr: Maisons d'hôtes et auberges de jeunesse
       de: Pensionen und Hostels
       ar: دور الضيافة والنزل
+      zh-CN: 客栈与旅舍
     desc:
       en: Small owner-run lodgings and cheap stays in shared rooms
       pt: Pequenas hospedagens familiares e quartos coletivos baratos
@@ -3137,6 +3554,7 @@ templates:
       fr: Petites pensions familiales et chambres partagées bon marché
       de: Kleine private Unterkünfte und günstige Mehrbettzimmer
       ar: مساكن صغيرة يديرها ملاكها وإقامات رخيصة في غرف مشتركة
+      zh-CN: 业主经营的小型住宿和多人间廉价住宿
   football:
     name:
       en: Football
@@ -3145,6 +3563,7 @@ templates:
       fr: Football
       de: Fußball
       ar: كرة القدم
+      zh-CN: 足球
     desc:
       en: Fields of any size where football (soccer) is played
       pt: Campos de qualquer tamanho onde se joga futebol
@@ -3152,6 +3571,7 @@ templates:
       fr: Terrains de toutes tailles où l'on joue au football
       de: Spielfelder jeder Größe für Fußball
       ar: ملاعب بجميع الأحجام تمارس فيها كرة القدم
+      zh-CN: 各种规模的足球场地
   basketball:
     name:
       en: Basketball
@@ -3160,6 +3580,7 @@ templates:
       fr: Basket-ball
       de: Basketball
       ar: كرة السلة
+      zh-CN: 篮球
     desc:
       en: Outdoor and indoor courts used for basketball
       pt: Quadras abertas e cobertas usadas para basquete
@@ -3167,6 +3588,7 @@ templates:
       fr: Terrains extérieurs et couverts pour le basket-ball
       de: Plätze im Freien und in Hallen für Basketball
       ar: ملاعب خارجية وداخلية تستخدم لكرة السلة
+      zh-CN: 室内外篮球场
   tennis:
     name:
       en: Tennis
@@ -3175,6 +3597,7 @@ templates:
       fr: Tennis
       de: Tennis
       ar: التنس
+      zh-CN: 网球
     desc:
       en: Public and club courts used for tennis
       pt: Quadras públicas e de clubes usadas para tênis
@@ -3182,6 +3605,7 @@ templates:
       fr: Courts publics et de clubs pour le tennis
       de: Öffentliche Plätze und Vereinsplätze für Tennis
       ar: ملاعب عامة وملاعب أندية تستخدم للتنس
+      zh-CN: 公共和俱乐部网球场
   swimming:
     name:
       en: Swimming
@@ -3190,6 +3614,7 @@ templates:
       fr: Natation
       de: Schwimmen
       ar: السباحة
+      zh-CN: 游泳
     desc:
       en: Aquatic centres, swim clubs and lap lanes
       pt: Centros aquáticos, clubes de natação e raias
@@ -3197,6 +3622,7 @@ templates:
       fr: Centres aquatiques, clubs de natation et couloirs
       de: Schwimmhallen, Schwimmvereine und Bahnen
       ar: مراكز مائية وأندية سباحة وحارات السباحة الطولية
+      zh-CN: 水上运动中心、游泳俱乐部和泳道
   golf:
     name:
       en: Golf
@@ -3205,6 +3631,7 @@ templates:
       fr: Golf
       de: Golf
       ar: رياضة الغولف
+      zh-CN: 高尔夫球
     desc:
       en: Greens, tees and driving ranges used for golf
       pt: Greens, tees e áreas de treino usados para golfe
@@ -3212,6 +3639,7 @@ templates:
       fr: Greens, départs et practices pour le golf
       de: Grüns, Abschläge und Driving Ranges für Golf
       ar: مساحات خضراء ومناطق انطلاق وميادين تدريب للغولف
+      zh-CN: 高尔夫果岭、发球台和练习场
   skiing:
     name:
       en: Skiing
@@ -3220,6 +3648,7 @@ templates:
       fr: Ski
       de: Skifahren
       ar: التزلج على الثلج
+      zh-CN: 滑雪
     desc:
       en: Winter sports areas, jumps and clubs for skiing
       pt: Áreas de esportes de inverno, rampas e clubes de esqui
@@ -3227,6 +3656,7 @@ templates:
       fr: Domaines skiables, tremplins et clubs de ski
       de: Wintersportgebiete, Sprungschanzen und Skivereine
       ar: مناطق رياضات شتوية ومنصات قفز وأندية للتزلج
+      zh-CN: 冬季运动区、跳台和滑雪俱乐部
   baseball:
     name:
       en: Baseball
@@ -3235,6 +3665,7 @@ templates:
       fr: Baseball
       de: Baseball
       ar: البيسبول
+      zh-CN: 棒球
     desc:
       en: Diamond-shaped fields with bases and a pitcher's mound
       pt: Campos em diamante com bases e montinho do arremessador
@@ -3242,6 +3673,7 @@ templates:
       fr: Terrains en losange avec bases et monticule du lanceur
       de: Rautenförmige Spielfelder mit Bases und Werferhügel
       ar: ملاعب على شكل ماسة بقواعد ومرتفع للرامي
+      zh-CN: 设有垒和投手丘的菱形场地
   athletics:
     name:
       en: Athletics
@@ -3250,6 +3682,7 @@ templates:
       fr: Athlétisme
       de: Leichtathletik
       ar: ألعاب القوى
+      zh-CN: 田径
     desc:
       en: Lanes, jump pits and throwing circles for track and field
       pt: Raias, caixas de salto e áreas de arremesso do atletismo
@@ -3257,6 +3690,7 @@ templates:
       fr: Couloirs, sautoirs et aires de lancer pour l'athlétisme
       de: Bahnen, Sprunggruben und Wurfkreise der Leichtathletik
       ar: حارات وحفر وثب ودوائر رمي لألعاب المضمار والميدان
+      zh-CN: 田径运动的跑道、沙坑和投掷圈
   gymnasiums:
     name:
       en: Gymnastics
@@ -3265,6 +3699,7 @@ templates:
       fr: Gymnastique
       de: Turnen
       ar: الجمباز
+      zh-CN: 体操
     desc:
       en: Halls and clubs for artistic and rhythmic gymnastics
       pt: Ginásios e clubes de ginástica artística e rítmica
@@ -3272,6 +3707,7 @@ templates:
       fr: Salles et clubs de gymnastique artistique et rythmique
       de: Hallen und Vereine für Kunstturnen und Rhythmische Gymnastik
       ar: صالات وأندية للجمباز الفني والإيقاعي
+      zh-CN: 竞技体操和艺术体操的场馆和俱乐部
   shooting:
     name:
       en: Shooting
@@ -3280,6 +3716,7 @@ templates:
       fr: Tir sportif
       de: Schießsport
       ar: الرماية
+      zh-CN: 射击
     desc:
       en: Indoor and outdoor ranges for target shooting with guns
       pt: Estandes cobertos e abertos para tiro ao alvo com armas
@@ -3287,6 +3724,7 @@ templates:
       fr: Stands couverts et en plein air pour le tir aux armes à feu
       de: Schießstände drinnen und draußen für Schusswaffen
       ar: ميادين داخلية وخارجية للرماية على الأهداف بالأسلحة
+      zh-CN: 室内外枪械射击靶场
   archery:
     name:
       en: Archery
@@ -3295,6 +3733,7 @@ templates:
       fr: Tir à l'arc
       de: Bogenschießen
       ar: الرماية بالقوس والسهم
+      zh-CN: 射箭
     desc:
       en: Grounds with targets for shooting arrows with a bow
       pt: Campos com alvos para atirar flechas com arco
@@ -3302,6 +3741,7 @@ templates:
       fr: Terrains avec cibles pour tirer des flèches à l'arc
       de: Plätze mit Zielscheiben zum Schießen mit Pfeil und Bogen
       ar: أراض بأهداف لرمي السهام بالقوس
+      zh-CN: 设有箭靶、用弓射箭的场地
   climbing:
     name:
       en: Climbing
@@ -3310,6 +3750,7 @@ templates:
       fr: Escalade
       de: Klettern
       ar: التسلق
+      zh-CN: 攀岩
     desc:
       en: Rock faces, routes and climbing walls
       pt: Paredões rochosos, vias e muros de escalada
@@ -3317,6 +3758,7 @@ templates:
       fr: Falaises, voies et murs d'escalade
       de: Felswände, Kletterrouten und Kletterwände
       ar: واجهات صخرية ومسارات وجدران تسلق
+      zh-CN: 岩壁、攀登路线和攀岩墙
   equestrian:
     name:
       en: Equestrian
@@ -3325,6 +3767,7 @@ templates:
       fr: Équitation
       de: Reitsport
       ar: الفروسية
+      zh-CN: 马术
     desc:
       en: Riding arenas and grounds for horse sports, not racing
       pt: Picadeiros e áreas para esportes equestres, sem corridas
@@ -3332,6 +3775,7 @@ templates:
       fr: Manèges et terrains de sports équestres, hors courses
       de: Reitplätze und Anlagen für Pferdesport, ohne Rennen
       ar: حلبات وميادين لرياضات الخيل، غير السباقات
+      zh-CN: 骑马场和马术运动场地，不含赛马
   fountains:
     name:
       en: Fountains
@@ -3340,6 +3784,7 @@ templates:
       fr: Fontaines
       de: Springbrunnen
       ar: النوافير
+      zh-CN: 喷泉
     desc:
       en: Decorative, historic and recreational water features
       pt: Chafarizes decorativos, históricos ou recreativos
@@ -3347,6 +3792,7 @@ templates:
       fr: Jets et bassins décoratifs, historiques ou ludiques
       de: Zier- und historische Brunnen sowie Wasserspiele
       ar: معالم مائية زخرفية وتاريخية وترفيهية
+      zh-CN: 装饰性、历史性和娱乐性水景
   clocks:
     name:
       en: Clocks
@@ -3355,6 +3801,7 @@ templates:
       fr: Horloges publiques
       de: Öffentliche Uhren
       ar: الساعات العامة
+      zh-CN: 时钟
     desc:
       en: Street, tower and station clocks anyone can see
       pt: Relógios de rua, de torre e de estação à vista de todos
@@ -3362,6 +3809,7 @@ templates:
       fr: Horloges de rue, de clocher et de gare visibles par tous
       de: Straßen-, Turm- und Bahnhofsuhren, für alle sichtbar
       ar: ساعات الشوارع والأبراج والمحطات المرئية للجميع
+      zh-CN: 人人可见的街头、塔楼和车站时钟
   information-boards:
     name:
       en: Wayfinding & information
@@ -3370,6 +3818,7 @@ templates:
       fr: Signalétique et information
       de: Wegweiser & Information
       ar: الإرشاد والمعلومات
+      zh-CN: 导向信息
     desc:
       en: Signposts, maps, boards and tourist offices
       pt: Placas, mapas, painéis e postos de atendimento ao turista
@@ -3377,6 +3826,7 @@ templates:
       fr: Poteaux indicateurs, cartes, panneaux et offices de tourisme
       de: Schilder, Karten, Infotafeln und Touristenbüros
       ar: لافتات إرشادية وخرائط ولوحات ومكاتب سياحية
+      zh-CN: 路标、地图、信息牌和游客中心
   cemeteries:
     name:
       en: Cemeteries
@@ -3385,6 +3835,7 @@ templates:
       fr: Cimetières
       de: Friedhöfe
       ar: المقابر
+      zh-CN: 墓地
     desc:
       en: Religious and secular burial grounds
       pt: Locais de sepultamento religiosos e laicos
@@ -3392,6 +3843,7 @@ templates:
       fr: Lieux de sépulture religieux et laïques
       de: Religiöse und weltliche Begräbnisstätten
       ar: مدافن دينية وغير دينية
+      zh-CN: 宗教和非宗教墓地
   shrines:
     name:
       en: Wayside shrines
@@ -3400,6 +3852,7 @@ templates:
       fr: Oratoires
       de: Bildstöcke und Schreine
       ar: المزارات على جوانب الطرق
+      zh-CN: 路旁神龛
     desc:
       en: Niches, statues and spirit houses by the roadside
       pt: Nichos, imagens e casas de espíritos à beira da estrada
@@ -3407,6 +3860,7 @@ templates:
       fr: Niches, statues et maisons des esprits au bord des chemins
       de: Nischen, Figuren und Geisterhäuschen am Wegesrand
       ar: كوات وتماثيل وبيوت أرواح على جانب الطريق
+      zh-CN: 路边的神龛、雕像和神屋
   places-of-worship:
     name:
       en: Places of worship
@@ -3415,6 +3869,7 @@ templates:
       fr: Lieux de culte
       de: Gotteshäuser
       ar: دور العبادة
+      zh-CN: 礼拜场所
     desc:
       en: Churches, mosques, synagogues, temples and more
       pt: Igrejas, mesquitas, sinagogas, templos e outros
@@ -3422,6 +3877,7 @@ templates:
       fr: Églises, mosquées, synagogues, temples et autres
       de: Kirchen, Moscheen, Synagogen, Tempel und mehr
       ar: كنائس ومساجد ومعابد يهودية ومعابد وغيرها
+      zh-CN: 教堂、清真寺、犹太会堂、寺庙等
   walls:
     name:
       en: Walls
@@ -3430,6 +3886,7 @@ templates:
       fr: Murs
       de: Mauern
       ar: الجدران
+      zh-CN: 墙
     desc:
       en: Solid barriers of brick, stone or concrete
       pt: Barreiras sólidas de tijolo, pedra ou concreto
@@ -3437,6 +3894,7 @@ templates:
       fr: Barrières pleines en brique, pierre ou béton
       de: Massive Abgrenzungen aus Ziegel, Stein oder Beton
       ar: حواجز صلبة من الطوب أو الحجر أو الخرسانة
+      zh-CN: 砖、石或混凝土砌成的实心屏障
   fences:
     name:
       en: Fences
@@ -3445,6 +3903,7 @@ templates:
       fr: Clôtures
       de: Zäune
       ar: الأسيجة
+      zh-CN: 围栏
     desc:
       en: Lightweight barriers of wire, wood or metal
       pt: Barreiras leves de arame, madeira ou metal
@@ -3452,6 +3911,7 @@ templates:
       fr: Barrières légères en grillage, bois ou métal
       de: Leichte Abgrenzungen aus Draht, Holz oder Metall
       ar: حواجز خفيفة من الأسلاك أو الخشب أو المعدن
+      zh-CN: 铁丝、木材或金属制成的轻型屏障
   hedges:
     name:
       en: Hedges
@@ -3460,6 +3920,7 @@ templates:
       fr: Haies
       de: Hecken
       ar: الحواجز النباتية
+      zh-CN: 树篱
     desc:
       en: Rows of shrubs or trees used as a barrier or boundary
       pt: Fileiras de arbustos ou árvores como barreira ou divisa
@@ -3467,6 +3928,7 @@ templates:
       fr: Rangées d'arbustes ou d'arbres servant de barrière ou limite
       de: Reihen von Sträuchern oder Bäumen als Abgrenzung
       ar: صفوف من الشجيرات أو الأشجار تستخدم حاجزا أو حدا
+      zh-CN: 用作屏障或边界的成排灌木或树木
   gates:
     name:
       en: Gates
@@ -3475,6 +3937,7 @@ templates:
       fr: Portails
       de: Tore
       ar: البوابات
+      zh-CN: 大门
     desc:
       en: Sections of a wall or fence that open to allow access
       pt: Partes de um muro ou cerca que se abrem para dar passagem
@@ -3482,6 +3945,7 @@ templates:
       fr: Parties d'un mur ou d'une clôture qui s'ouvrent pour passer
       de: Abschnitte in Mauer oder Zaun, die sich öffnen lassen
       ar: أجزاء من جدار أو سياج تفتح للسماح بالدخول
+      zh-CN: 墙或围栏上可开启通行的部分
   farmland:
     name:
       en: Farmland
@@ -3490,6 +3954,7 @@ templates:
       fr: Terres agricoles
       de: Ackerland
       ar: الأراضي الزراعية
+      zh-CN: 农田
     desc:
       en: Tilled fields for crops sown every year
       pt: Campos lavrados para cultivos anuais
@@ -3497,6 +3962,7 @@ templates:
       fr: Champs labourés pour des cultures annuelles
       de: Gepflügte Felder für einjährige Kulturen
       ar: حقول محروثة لمحاصيل تزرع كل عام
+      zh-CN: 每年播种作物的耕地
   farmyards:
     name:
       en: Farmyards
@@ -3505,6 +3971,7 @@ templates:
       fr: Cours de ferme
       de: Hofstellen
       ar: ساحات المزارع
+      zh-CN: 农家庭院
     desc:
       en: Land around a farm's house and working buildings
       pt: Terreno em volta da sede e das construções da fazenda
@@ -3512,6 +3979,7 @@ templates:
       fr: Terrain autour de la maison et des bâtiments d'une ferme
       de: Gelände um Wohnhaus und Wirtschaftsgebäude eines Hofs
       ar: أرض حول منزل المزرعة ومباني العمل فيها
+      zh-CN: 农场住房和生产建筑周围的土地
   meadows:
     name:
       en: Meadows
@@ -3520,6 +3988,7 @@ templates:
       fr: Prés
       de: Wiesen
       ar: المروج
+      zh-CN: 草甸
     desc:
       en: Grassy land used for hay or grazing
       pt: Terras com capim usadas para feno ou pastagem
@@ -3527,6 +3996,7 @@ templates:
       fr: Terres herbeuses utilisées pour le foin ou le pâturage
       de: Grasflächen zur Heugewinnung oder als Weide
       ar: أراض عشبية تستخدم للتبن أو الرعي
+      zh-CN: 用于割草或放牧的草地
   barns:
     name:
       en: Barns
@@ -3535,6 +4005,7 @@ templates:
       fr: Granges
       de: Scheunen
       ar: مخازن المزارع
+      zh-CN: 谷仓
     desc:
       en: Farm buildings for storage and covered work
       pt: Construções rurais para armazenar e trabalhar sob abrigo
@@ -3542,6 +4013,7 @@ templates:
       fr: Bâtiments agricoles pour stocker et travailler à l'abri
       de: Hofgebäude zum Lagern und für Arbeiten unter Dach
       ar: مبان زراعية للتخزين والعمل المسقوف
+      zh-CN: 用于储存和室内作业的农场建筑
   farm-auxiliary:
     name:
       en: Farm auxiliary buildings
@@ -3550,6 +4022,7 @@ templates:
       fr: Bâtiments agricoles auxiliaires
       de: Landwirtschaftliche Nebengebäude
       ar: المباني الزراعية الملحقة
+      zh-CN: 农场建筑
     desc:
       en: Sheds, workshops and other non-residential farm buildings
       pt: Galpões, oficinas e outras construções de fazenda
@@ -3557,6 +4030,7 @@ templates:
       fr: Hangars, ateliers et autres bâtiments de ferme
       de: Schuppen, Werkstätten und andere Nebengebäude auf Höfen
       ar: سقائف وورش ومبان زراعية أخرى غير سكنية
+      zh-CN: 棚屋、工坊等非住宅农场建筑
   greenhouses:
     name:
       en: Greenhouses
@@ -3565,6 +4039,7 @@ templates:
       fr: Serres
       de: Gewächshäuser
       ar: البيوت الزجاجية
+      zh-CN: 温室
     desc:
       en: Buildings with glass or plastic walls for growing plants
       pt: Construções com paredes de vidro ou plástico para plantas
@@ -3572,6 +4047,7 @@ templates:
       fr: Bâtiments aux parois de verre ou de plastique pour plantes
       de: Gebäude mit Glas- oder Folienwänden für den Pflanzenanbau
       ar: مبان بجدران زجاجية أو بلاستيكية لزراعة النباتات
+      zh-CN: 以玻璃或塑料为墙、用于种植植物的建筑
   livestock-buildings:
     name:
       en: Livestock buildings
@@ -3580,6 +4056,7 @@ templates:
       fr: Bâtiments d'élevage
       de: Stallgebäude
       ar: مباني الماشية
+      zh-CN: 牲畜建筑
     desc:
       en: Cowsheds, stables, pigsties and other animal housing
       pt: Estábulos, cavalariças, chiqueiros e outros abrigos
@@ -3587,6 +4064,7 @@ templates:
       fr: Étables, écuries, porcheries et autres abris d'animaux
       de: Ställe für Kühe, Pferde, Schweine und andere Tiere
       ar: حظائر الأبقار والإسطبلات وحظائر الخنازير ومساكن حيوانات أخرى
+      zh-CN: 牛棚、马厩、猪圈等牲畜用房
   silos:
     name:
       en: Silos
@@ -3595,6 +4073,7 @@ templates:
       fr: Silos
       de: Silos
       ar: الصوامع
+      zh-CN: 筒仓
     desc:
       en: Tower and bunker silos for grain, silage and bulk goods
       pt: Silos verticais e tipo bunker para grãos e silagem
@@ -3602,6 +4081,7 @@ templates:
       fr: Silos-tours et silos-couloirs pour grain et ensilage
       de: Hochsilos und Fahrsilos für Getreide und Silage
       ar: صوامع برجية وخندقية للحبوب والعلف والبضائع السائبة
+      zh-CN: 存放谷物、青贮饲料和散装货物的塔式和堆料筒仓
   agricultural-tanks:
     name:
       en: Slurry and silage storage
@@ -3610,6 +4090,7 @@ templates:
       fr: Stockage de lisier et d'ensilage
       de: Gülle- und Silagelager
       ar: تخزين الروث السائل والسيلاج
+      zh-CN: 粪浆与青贮储存
     desc:
       en: Tanks and basins for slurry, manure, silage or feed
       pt: Tanques e bacias para esterco, silagem ou ração
@@ -3617,6 +4098,7 @@ templates:
       fr: Cuves et fosses pour lisier, fumier, ensilage ou aliments
       de: Tanks und Becken für Gülle, Mist, Silage oder Futter
       ar: خزانات وأحواض للروث السائل أو السماد أو السيلاج أو العلف
+      zh-CN: 存放粪浆、粪肥、青贮饲料或饲料的罐和池
   greenhouse-horticulture:
     name:
       en: Greenhouse horticulture
@@ -3625,6 +4107,7 @@ templates:
       fr: Horticulture sous serre
       de: Unterglasanbau
       ar: الزراعة المحمية
+      zh-CN: 温室园艺
     desc:
       en: Land with clusters of greenhouses for growing crops
       pt: Terrenos com conjuntos de estufas para cultivo
@@ -3632,6 +4115,7 @@ templates:
       fr: Terrains couverts de serres pour la culture de plantes
       de: Flächen mit vielen Gewächshäusern für den Pflanzenanbau
       ar: أراض بها تجمعات من البيوت الزجاجية لزراعة المحاصيل
+      zh-CN: 成片温室种植作物的土地
   plant-nurseries:
     name:
       en: Plant nurseries
@@ -3640,6 +4124,7 @@ templates:
       fr: Pépinières
       de: Baumschulen
       ar: المشاتل
+      zh-CN: 苗圃
     desc:
       en: Land where young trees, shrubs and flowers are raised
       pt: Áreas onde se cultivam mudas de árvores, arbustos e flores
@@ -3647,3 +4132,4 @@ templates:
       fr: Terrains où sont élevés de jeunes arbres, arbustes et fleurs
       de: Flächen zur Anzucht junger Bäume, Sträucher und Blumen
       ar: أراض تربى فيها شتلات الأشجار والشجيرات والزهور
+      zh-CN: 培育树苗、灌木和花卉的土地

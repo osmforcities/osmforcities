@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { DEFAULT_SEO, getLocalizedMetadata } from "@/lib/metadata";
-import { Suspense, cache, type ComponentProps } from "react";
+import { Suspense, cache, type ComponentProps, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
 import { getTranslations, getLocale } from "next-intl/server";
@@ -10,17 +10,26 @@ import { DatasetInteractiveSection } from "@/components/dataset/dataset-interact
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
 import { SaveAndNotifyButton } from "@/components/dataset/save-and-notify-button";
 import { NotifyWhenReadyButton } from "@/components/dataset/notify-when-ready-button";
+import { WithFollowHint } from "@/components/dataset/follow-hint";
 import { tilerEnabled } from "@/lib/tiler/client";
 import { retryFailedBake } from "@/lib/tiler/submit";
 import {
   datasetScreen,
   isCountScreen,
   isWaitScreen,
+  SCREEN_SELECT,
 } from "@/lib/dataset-screen";
+import {
+  createsDatasetSignedOut,
+  isNoIndexDataset,
+  showsDatasetSignedOut,
+} from "@/lib/public-datasets";
 import { getOrCreateDataset } from "@/lib/dataset-operations";
+import { humanCheckSiteKey } from "@/lib/human-check";
 import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
 import { getAreaDetails } from "@/lib/area-details";
+import { AreaSignInPage } from "@/components/area/area-sign-in-page";
 import { resolveAreaName } from "@/lib/area-name";
 import {
   isValidTemplateIdentifier,
@@ -43,6 +52,8 @@ import {
   DatasetTooLargeState,
 } from "@/components/ui/dataset-error-states";
 import { DatasetUpsellPage } from "@/components/dataset/dataset-upsell-page";
+import { SignedOutDatasetCreate } from "@/components/dataset/signed-out-dataset-create";
+import { getTemplateIcon } from "@/lib/category-icons";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { TrackView } from "@/components/analytics/track-view";
@@ -51,11 +62,20 @@ import { getAreaBoundary } from "@/lib/area-boundary";
 import { MAX_SAVES_PER_USER } from "@/lib/constants";
 import { getSaveLimit } from "@/lib/save-limit";
 import { getDatasetPath } from "@/lib/urls";
+import { StructuredData } from "@/components/structured-data";
+import { datasetStructuredData } from "@/lib/dataset-structured-data";
 
 export const revalidate = 3600;
 
 // One lookup per request, shared by the page and its metadata
 const resolveTemplateOnce = cache(resolveTemplate);
+const findActiveDatasetOnce = cache(async (areaId: number, templateId: string) => {
+  const row = await prisma.dataset.findFirst({
+    where: { areaId, templateId, isActive: true },
+    select: { isFeatured: true, ...SCREEN_SELECT },
+  });
+  return row && withTilesState(row);
+});
 
 type DatasetPageProps = {
   params: Promise<{
@@ -117,10 +137,18 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
     />
   );
 
-  const existing = await prisma.dataset.findFirst({
-    where: { areaId: osmRelationId, templateId: template.id, isActive: true },
-    select: { isFeatured: true },
-  });
+  const existing = await findActiveDatasetOnce(osmRelationId, template.id);
+  const countingWaitPage = (notify: ReactNode) => (
+    <DatasetWaitPage
+      mood="counting"
+      templateName={templateName}
+      areaName={areaName}
+      categoryHref={categoryHref}
+      summary={summary}
+      areaId={osmRelationId}
+      notify={notify}
+    />
+  );
 
   const view = (
     <AreaTemplateDatasetView
@@ -138,49 +166,55 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
 
   if (!session?.user) {
     if (!areaInfo) {
-      return <AreaNotFoundError areaId={areaId} />;
+      return <AreaSignInPage />;
     }
 
-    // Featured datasets are public: render the full view without a session.
-    // Anonymous visits must not create datasets.
-    if (existing?.isFeatured) {
-      return <Suspense fallback={fallbackPage}>{view}</Suspense>;
+    // No Suspense: a streamed view stays hidden from readers without JavaScript
+    if (showsDatasetSignedOut(existing)) {
+      return view;
     }
 
-    return (
+    const signInPage = (
       <>
         <TrackView
           event={ANALYTICS_EVENTS.DATASET_UPSELL_VIEW}
           url={`/area/${areaId}/dataset/${encodeURIComponent(templateId)}/upsell`}
         />
         <DatasetUpsellPage
-          datasetName={templateName}
+          title={t("datasetInArea", { dataset: templateName, area: areaName })}
+          description={summaryProps.description}
+          icon={getTemplateIcon(template.id, template.category?.slug ?? "other")}
           areaName={areaName}
           areaId={areaId}
           returnTo={getDatasetPath({ locale, areaId: osmRelationId, templateId })}
         />
       </>
     );
+
+    const siteKey = humanCheckSiteKey();
+    if (siteKey && createsDatasetSignedOut(existing)) {
+      return (
+        <SignedOutDatasetCreate
+          areaId={osmRelationId}
+          templateId={templateId}
+          humanCheckSiteKey={siteKey}
+          signInPage={signInPage}
+          waitPage={countingWaitPage(<NotifyWhenReadyButton offer="ready" signedOut />)}
+        />
+      );
+    }
+
+    return signInPage;
   }
 
   const willStartCounting = !existing && tilerEnabled();
   return (
     <Suspense
       fallback={
-        willStartCounting ? (
-          <DatasetWaitPage
-            mood="counting"
-            templateName={templateName}
-            areaName={areaName}
-            categoryHref={categoryHref}
-            summary={summary}
-            areaId={osmRelationId}
-            // Disabled, it keeps the screen from shifting when the real one arrives
-            notify={<NotifyWhenReadyButton offer="ready" disabled />}
-          />
-        ) : (
-          fallbackPage
-        )
+        willStartCounting
+          ? // Disabled, it keeps the screen from shifting when the real one arrives
+            countingWaitPage(<NotifyWhenReadyButton offer="ready" disabled />)
+          : fallbackPage
       }
     >
       {view}
@@ -211,9 +245,10 @@ async function AreaTemplateDatasetView({
   session: Awaited<ReturnType<typeof auth>> | null;
 }) {
   const summary = <TemplateSummary {...summaryProps} />;
+  const signedIn = !!session?.user;
   try {
     const result = await getOrCreateDataset(areaId, templateId, locale, {
-      allowCreate: !!session?.user,
+      visit: signedIn ? "signedIn" : "signedOut",
     });
 
     // Check if current user has saved this dataset, and total save count for quota UI
@@ -244,25 +279,26 @@ async function AreaTemplateDatasetView({
     // count the view twice
     let row = withTilesState(result.dataset);
     let screen = datasetScreen(row);
+    const notify = (offer: "ready" | "available" | "mapped") =>
+      session?.user ? (
+        <SaveAndNotifyButton
+          datasetId={row.id}
+          saved={isSaved}
+          notify={notifyRequested}
+          offer={offer}
+        />
+      ) : (
+        <NotifyWhenReadyButton offer={offer} signedOut />
+      );
     if (screen !== "map" && screen !== "empty") {
-      // A failed bake is retried by a later visit, not the creating one
-      if (!result.wasCreated) {
+      const isLaterSignedInVisit = signedIn && !result.wasCreated;
+      if (isLaterSignedInVisit) {
         row = { ...row, ...(await retryFailedBake(row)) };
         screen = datasetScreen(row);
       }
       if (isCountScreen(screen)) {
         screen = (await resumeCountProbeIfDue(row)) ? "counting" : "countFailed";
       }
-      // Saving needs a session; anonymous visitors reach here on featured pages
-      const notify = (offer: "ready" | "available") =>
-        session?.user && (
-          <SaveAndNotifyButton
-            datasetId={row.id}
-            saved={isSaved}
-            notify={notifyRequested}
-            offer={offer}
-          />
-        );
       if (screen === "tooLarge") {
         return (
           <DatasetTooLargeState
@@ -272,6 +308,7 @@ async function AreaTemplateDatasetView({
             summary={<TemplateSummary {...summaryProps} timestamps={null} />}
             areaId={areaId}
             notify={notify("available")}
+            following={isSaved}
           />
         );
       }
@@ -285,6 +322,7 @@ async function AreaTemplateDatasetView({
           summary={summary}
           areaId={areaId}
           notify={notify("ready")}
+          following={isSaved}
         />
       );
     }
@@ -295,6 +333,7 @@ async function AreaTemplateDatasetView({
       <TrackView
         event={ANALYTICS_EVENTS.DATASET_DETAIL_VIEW}
         url={`/area/${areaId}/dataset/${encodeURIComponent(templateId)}/view`}
+        data={{ signedIn }}
       />
     );
 
@@ -305,6 +344,9 @@ async function AreaTemplateDatasetView({
     // Empty state: dataset has no features in this area.
     if (screen === "empty") {
       const datasetT = await getTranslations("DatasetPage");
+      // The mail is sent only by a bake, so no tiler means no offer.
+      const offersFollow = tilerEnabled();
+      const emptyDescription = datasetT("emptyDescription");
       return (
         <>
           {trackDetailView}
@@ -327,28 +369,38 @@ async function AreaTemplateDatasetView({
               area: areaName,
             })}
             lead={datasetT("stateNoData")}
-            description={datasetT("emptyDescription")}
-            action={
-              // The mail is sent only by a bake, so no tiler means no offer.
-              session?.user && tilerEnabled() && (
-                <SaveAndNotifyButton
-                  datasetId={result.dataset.id}
-                  saved={isSaved}
-                  notify={notifyRequested}
-                  offer="mapped"
-                />
+            description={
+              offersFollow ? (
+                <WithFollowHint text={emptyDescription} offer="mapped" />
+              ) : (
+                emptyDescription
               )
             }
+            action={offersFollow && notify("mapped")}
+            following={isSaved}
           />
         </>
       );
     }
 
-    const boundary = await getAreaBoundary(areaId);
+    const [boundary, t] = await Promise.all([
+      getAreaBoundary(areaId),
+      getTranslations("DatasetPage"),
+    ]);
 
     return (
       <div className="bg-gray-50 lg:h-[calc(100dvh_-_var(--nav-height))] lg:flex lg:overflow-hidden">
         {trackDetailView}
+        <StructuredData
+          schema={datasetStructuredData({
+            dataset,
+            name: t("datasetInArea", { dataset: dataset.template.name, area: areaName }),
+            description: summaryProps.description,
+            url: `${DEFAULT_SEO.siteUrl}${getDatasetPath({ locale, areaId, templateId })}`,
+            locale,
+            areaName,
+          })}
+        />
         <DatasetInteractiveSection dataset={dataset} boundary={boundary} areaName={areaName} categoryHref={categoryHref} query={summaryProps.query} savedCount={savedCount} saveLimit={saveLimit} />
       </div>
     );
@@ -362,7 +414,7 @@ async function AreaTemplateDatasetView({
         return <AreaNotFoundError areaId={areaId.toString()} />;
       }
 
-      // Anonymous view raced a dataset deactivation (allowCreate: false)
+      // Signed-out view raced a dataset deactivation
       if (error.message.startsWith("Dataset not found:")) {
         notFound();
       }
@@ -395,18 +447,26 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
   }
 
   const locale = await getLocale();
-  const [template, areaInfo, t] = await Promise.all([
+  const [template, areaInfo, t, seo] = await Promise.all([
     // The layout defaults stand in for a page that can't be named
     resolveTemplateOnce(templateId).catch(() => null),
     getAreaDetails(osmRelationId, locale),
     getTranslations("DatasetPage"),
+    getTranslations("SEO"),
   ]);
-  if (!template?.isActive || template.deprecatesAt || !areaInfo) return {};
+  if (!areaInfo) return { robots: { index: false } };
+  if (!template?.isActive || template.deprecatesAt) return {};
 
-  const { name, description } = resolveTemplateForLocale(template, locale);
+  const localized = resolveTemplateForLocale(template, locale);
+  const names = { dataset: localized.name, area: resolveAreaName(areaInfo, locale) };
+  const existing = await findActiveDatasetOnce(osmRelationId, template.id);
   return getLocalizedMetadata(locale as Locale, {
-    title: t("datasetInArea", { dataset: name, area: resolveAreaName(areaInfo, locale) }),
-    description: description ?? DEFAULT_SEO.description,
+    title: seo("dataset.title", { template: names.dataset, area: names.area }),
+    description: t("metaDescription", {
+      ...names,
+      description: shownDescription(localized) ?? "",
+    }).trim(),
     path: `/area/${osmRelationId}/dataset/${templateId}`,
+    noIndex: isNoIndexDataset(existing),
   });
 }

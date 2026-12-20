@@ -20,7 +20,7 @@ const AREA_ID = 271110;
 const FEATURED_TEMPLATE_ID = "bicycle-parking";
 const FEATURED_PATH = `/en/area/${AREA_ID}/dataset/${FEATURED_TEMPLATE_ID}`;
 const NON_FEATURED_PATH = `/en/area/${AREA_ID}/dataset/drinking-water`;
-const UPSELL_HEADING = { name: "Sign in to view" };
+const SIGN_IN_LINK = { name: "Sign in to see the map" };
 const DATASET_VIEW = "[data-testid='dataset-sidebar-default']";
 
 test.describe.serial("Featured datasets", () => {
@@ -70,13 +70,82 @@ test.describe.serial("Featured datasets", () => {
 
     await expect(page).toHaveURL(new RegExp(`${FEATURED_PATH}$`));
     await expect(page.locator(DATASET_VIEW)).toBeVisible();
-    await expect(page.getByRole("heading", UPSELL_HEADING)).toBeHidden();
+    await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("featured dataset page is readable and describes the dataset", async ({ page }) => {
+      const callsBefore = await (await page.request.get("/api/mock-tiler/control")).json();
+      await page.goto(FEATURED_PATH);
+
+      const view = page.locator(DATASET_VIEW);
+      await expect(view.getByRole("heading", { name: /^Bicycle parking in / })).toBeVisible();
+      await expect(view.getByTestId("dataset-template-description")).toBeVisible();
+      await expect(view.locator("data[value]")).toHaveAttribute("value", /^[1-9]\d*$/);
+      await expect(view.locator("time[datetime]")).toHaveCount(2);
+      await expect(view.getByText("Most used tags")).toBeVisible();
+
+      const blocks = await page
+        .locator('script[type="application/ld+json"]')
+        .allTextContents();
+      const datasets = blocks
+        .map((text) => JSON.parse(text))
+        .filter((block) => block["@type"] === "Dataset");
+      expect(datasets).toHaveLength(1);
+      const count = Number(await view.locator("data[value]").getAttribute("value"));
+      expect(datasets[0]).toMatchObject({
+        name: expect.stringMatching(/^Bicycle parking in /),
+        description: expect.any(String),
+        url: expect.stringMatching(new RegExp(`${FEATURED_PATH}$`)),
+        inLanguage: "en",
+        license: "https://opendatacommons.org/licenses/odbl/1-0/",
+        isBasedOn: { name: "OpenStreetMap" },
+        spatialCoverage: {
+          "@type": "Place",
+          name: expect.any(String),
+          geo: { box: expect.stringMatching(/^(-?[\d.]+ ){3}-?[\d.]+$/) },
+        },
+        dateModified: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+        size: { value: count },
+      });
+
+      expect(await (await page.request.get("/api/mock-tiler/control")).json()).toEqual(
+        callsBefore
+      );
+    });
   });
 
   test("non-featured dataset shows the upsell (logged out)", async ({ page }) => {
     await page.goto(NON_FEATURED_PATH);
 
-    await expect(page.getByRole("heading", UPSELL_HEADING)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Drinking water in Amsterdam" })
+    ).toBeVisible();
+    await expect(page.getByTestId("dataset-template-description")).toBeVisible();
+    await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /Drinking water in Amsterdam/
+    );
+  });
+
+  test("existing dataset that is not featured shows the upsell (logged out)", async ({ page }) => {
+    const prisma = new PrismaClient();
+    const existing = await prisma.dataset.create({
+      data: { areaId: AREA_ID, templateId: "banks", cityName: "Amsterdam", dataCount: 12 },
+    });
+
+    try {
+      await page.goto(`/en/area/${AREA_ID}/dataset/banks`);
+
+      await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
+      await expect(page.locator(DATASET_VIEW)).toBeHidden();
+    } finally {
+      await prisma.dataset.delete({ where: { id: existing.id } });
+      await prisma.$disconnect();
+    }
   });
 
   test("magic-link sign-in from the upsell returns to the dataset", async ({ page }) => {
@@ -85,7 +154,7 @@ test.describe.serial("Featured datasets", () => {
 
     try {
       await page.goto(NON_FEATURED_PATH);
-      await page.getByRole("link", { name: "Continue with email" }).click();
+      await page.getByRole("link", SIGN_IN_LINK).click();
       await expect(page).toHaveURL(/\/en\/enter\?returnTo=/);
 
       await page.getByPlaceholder("Email").fill(user.email);
@@ -108,6 +177,43 @@ test.describe.serial("Featured datasets", () => {
       await expect(
         countingWaitPage(page).or(page.getByTestId("dataset-baking-page"))
       ).toBeVisible();
+      await expect(
+        page.locator('script[type="application/ld+json"]', { hasText: '"@type":"Dataset"' })
+      ).toHaveCount(0);
+    } finally {
+      await prisma.$disconnect();
+      await cleanupTestUser(user.id);
+    }
+  });
+
+  test("Follow on a featured dataset leads to sign-in and back (logged out)", async ({ page }) => {
+    const prisma = new PrismaClient();
+    const user = await createTestUser(prisma);
+
+    try {
+      await page.goto(FEATURED_PATH);
+      await page.getByRole("link", { name: "Follow dataset by email" }).click();
+      await expect(page).toHaveURL(/\/en\/enter\?returnTo=/);
+
+      await page.getByPlaceholder("Email").fill(user.email);
+      const sent = page.waitForResponse("**/api/auth/send-magic-link");
+      await page.getByRole("button", { name: "Continue" }).click();
+      expect(JSON.parse((await sent).request().postData()!)).toMatchObject({
+        returnTo: FEATURED_PATH,
+      });
+      await expect(page.getByText("Check your email")).toBeVisible();
+
+      const { token } = await prisma.verificationToken.findFirstOrThrow({
+        where: { identifier: user.email },
+      });
+      const link = new URLSearchParams({ token, returnTo: FEATURED_PATH });
+      await page.goto(`/api/auth/verify?${link}`);
+
+      await expect(page).toHaveURL(new RegExp(`${FEATURED_PATH}$`));
+      await expect(
+        page.getByRole("button", { name: "Follow dataset by email" })
+      ).toBeEnabled();
+      await expect(page.getByRole("button", { name: "Download Data" })).toBeVisible();
     } finally {
       await prisma.$disconnect();
       await cleanupTestUser(user.id);
@@ -124,7 +230,7 @@ test.describe.serial("Featured datasets", () => {
       await openMappedDataset(page, AREA_ID, "drinking-water");
 
       await expect(page.locator(DATASET_VIEW)).toBeVisible();
-      await expect(page.getByRole("heading", UPSELL_HEADING)).toBeHidden();
+      await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
     } finally {
       await cleanupTestUser(user.id);
     }
@@ -145,5 +251,37 @@ test.describe.serial("Featured datasets", () => {
         .locator("[data-testid='dataset-cards']")
         .locator(`a[href$='/dataset/${FEATURED_TEMPLATE_ID}']`)
     ).toBeVisible();
+  });
+
+  test("signed-out Dataset and Area pages set no cookie", async ({ request }) => {
+    const prisma = new PrismaClient();
+    const notFeatured = await prisma.dataset.create({
+      data: { areaId: AREA_ID, templateId: "pharmacies", cityName: "Amsterdam" },
+    });
+    await prisma.$disconnect();
+
+    const pages = {
+      "featured Dataset": `/area/${AREA_ID}/dataset/${FEATURED_TEMPLATE_ID}`,
+      "Dataset that is not featured": `/area/${AREA_ID}/dataset/${notFeatured.templateId}`,
+      "Dataset that does not exist": `/area/${AREA_ID}/dataset/schools`,
+      "Area page": `/area/${AREA_ID}`,
+      "topic page": `/area/${AREA_ID}/topics/mobility`,
+      "category page": `/area/${AREA_ID}/topics/mobility/cycling`,
+    };
+
+    for (const [name, path] of Object.entries(pages)) {
+      for (const locale of ["en", "pt-BR"]) {
+        const response = await request.get(`/${locale}${path}`, {
+          headers: { "accept-language": "de" },
+          maxRedirects: 0,
+        });
+        const cookies = response
+          .headersArray()
+          .filter((header) => header.name.toLowerCase() === "set-cookie");
+
+        expect(response.status(), `${name} in ${locale}`).toBe(200);
+        expect(cookies, `${name} in ${locale}`).toEqual([]);
+      }
+    }
   });
 });

@@ -11,7 +11,7 @@
     "about": "حول",
     "myDatasets": "مجموعات البيانات الخاصة بي",
     "public": "العامة",
-    "saved": "المحفوظة",
+    "saved": "متابَعاتي",
     "templates": "القوالب",
     "users": "المستخدمون",
     "preferences": "التفضيلات",
@@ -32,8 +32,8 @@
     "welcomeBack": "مرحبًا بعودتك، {name}",
     "welcomeBackGeneric": "مرحبًا بعودتك",
     "manageDatasetsSubtitle": "أدر مجموعات البيانات الخاصة بك واستكشف المنصة",
-    "saved": "المحفوظة",
-    "savedAriaLabel": "المحفوظة - عرض مجموعات البيانات التي حفظتها",
+    "saved": "متابَعاتي",
+    "savedAriaLabel": "متابَعاتي، مجموعات البيانات التي تتابعها",
     "explore": "استكشاف",
     "templates": "القوالب",
     "users": "المستخدمون",
@@ -48,15 +48,15 @@
     "datasets": "مجموعات البيانات:",
     "viewAllTemplates": "عرض كل القوالب",
     "viewAllUsers": "عرض كل المستخدمين",
-    "noSavedDatasetsTitle": "لا توجد مجموعات بيانات محفوظة بعد",
+    "noSavedDatasetsTitle": "لا تتابع أي مجموعة بيانات بعد",
     "noSavedDatasetsDescription": "ابحث في الأعلى للبدء.",
-    "savedDatasetsGridLabel": "مجموعات البيانات المحفوظة",
-    "saveCount": "{count, plural, =1 {# عملية حفظ} zero {لا توجد عمليات حفظ} one {# عملية حفظ} two {عمليتا حفظ} few {# عمليات حفظ} many {# عملية حفظ} other {# عملية حفظ}}",
-    "saveCountAriaLabel": "تم حفظ {used, number} من أصل {limit, number} مجموعة بيانات",
-    "savedLabel": "{used, number}/{limit, number} محفوظة",
+    "savedDatasetsGridLabel": "مجموعات البيانات التي تتابعها",
+    "saveCount": "{count, plural, =1 {# متابِع} zero {لا يوجد متابِعون} one {# متابِع} two {متابِعان} few {# متابِعين} many {# متابِعًا} other {# متابِع}}",
+    "saveCountAriaLabel": "تتابع {used, number} من أصل {limit, number} مجموعة بيانات",
+    "savedLabel": "{used, number}/{limit, number} متابَعة",
     "limitReachedSuffix": "— تم بلوغ الحد",
-    "quotaInfoTooltip": "يمكنك حفظ ما يصل إلى {limit, number} مجموعة بيانات. ألغِ حفظ إحداها من لوحة التحكم لإتاحة مكان.",
-    "quotaInfoButtonLabel": "ما معنى حد الحفظ؟",
+    "quotaInfoTooltip": "يمكنك متابعة ما يصل إلى {limit, number} مجموعة بيانات. ألغِ متابعة إحداها من لوحة التحكم لإتاحة مكان.",
+    "quotaInfoButtonLabel": "ما معنى حد المتابعة؟",
     "active": "نشطة",
     "inactive": "غير نشطة",
     "tilesProcessing": "البلاطات قيد المعالجة",
@@ -75,7 +75,7 @@
     "public": "عامة",
     "private": "خاصة",
     "dataCount": "عدد البيانات: {count, number}",
-    "saves": "مرات الحفظ",
+    "saves": "المتابِعون",
     "view": "عرض",
     "deactivate": "إلغاء التنشيط",
     "activate": "تنشيط",
@@ -84,7 +84,7 @@
     "delete": "حذف",
     "deleting": "جارٍ الحذف...",
     "by": "بواسطة",
-    "cannotDeleteTooltip": "لا يمكن حذف مجموعة بيانات {count, plural, =0 {ليس لديها عمليات حفظ} zero {ليس لديها عمليات حفظ} one {لديها # عملية حفظ} two {لديها عمليتا حفظ} few {لديها # عمليات حفظ} many {لديها # عملية حفظ} other {لديها # عملية حفظ}}. اجعلها خاصة أولًا أو اطلب ممن حفظوها إلغاء حفظها.",
+    "cannotDeleteTooltip": "لا يمكن حذف مجموعة بيانات {count, plural, =0 {ليس لديها متابِعون} zero {ليس لديها متابِعون} one {لديها # متابِع} two {لديها متابِعان} few {لديها # متابِعين} many {لديها # متابِعًا} other {لديها # متابِع}}. اجعلها خاصة أولًا أو اطلب من متابِعيها إلغاء متابعتها.",
     "in": "في",
     "colon": ":",
     "openParen": "(",
@@ -107,10 +107,10 @@
     "lastChecked": "آخر فحص:"
   },
   "Watched": {
-    "metaTitle": "المحفوظة - OSM for Cities",
-    "metaDescription": "مجموعات البيانات التي حفظتها",
-    "title": "المحفوظة",
-    "emptyMessage": "لم تحفظ أي مجموعة بيانات بعد.",
+    "metaTitle": "متابَعاتي - OSM for Cities",
+    "metaDescription": "مجموعات البيانات التي تتابعها",
+    "title": "متابَعاتي",
+    "emptyMessage": "لا تتابع أي مجموعة بيانات بعد.",
     "emptyActionText": "تصفح مجموعات البيانات العامة"
   },
   "EnterPage": {
@@ -132,19 +132,23 @@
     "tilesStageCountingCold": "لا يزال الفحص جاريًا، المنطقة كبيرة",
     "tilesNoteCounting": "جارٍ عدّ العناصر الموجودة في هذه المنطقة.",
     "datasetInArea": "{dataset} في {area}",
+    "metaDescription": "{dataset} في {area}، على خريطة مُعدّة من بيانات OpenStreetMap. {description}",
     "stateBakeFailed": "فشل بناء الخريطة.",
     "stateTooLarge": "أكبر من أن تُبنى خريطتها.",
     "stateNoData": "لا توجد بيانات بعد.",
     "stateCountFailed": "تعذّر عدّ العناصر.",
-    "notifySub": "احفظها واحصل على بريد إلكتروني عندما تجهز",
-    "notifySubIfAvailable": "احفظها واحصل على بريد إلكتروني إذا أصبحت متاحة",
-    "notifySubIfMapped": "احفظها واحصل على بريد إلكتروني إذا رُسمت على الخريطة",
-    "savedTitle": "محفوظة",
-    "notifyConfirmedSub": "ستصلك رسالة بالبريد الإلكتروني عندما تجهز الخريطة.",
+    "notifyHintReady": "اضغط على المتابعة ليصلك إشعار عندما تجهز.",
+    "notifyHintMapped": "تابِع ليصلك إشعار إذا رُسمت على الخريطة.",
+    "notifyHintAvailable": "تابِع ليصلك إشعار إذا أصبحت متاحة.",
+    "withFollowHint": "{text} {hint}",
+    "savedTitle": "تتابعها",
+    "notifyConfirmedSub": "تتابعها. ستصلك رسالة بالبريد الإلكتروني عندما تجهز.",
+    "notifyConfirmedIfAvailable": "تتابعها. ستصلك رسالة بالبريد الإلكتروني إذا أصبحت متاحة.",
+    "notifyConfirmedIfMapped": "تتابعها. ستصلك رسالة بالبريد الإلكتروني إذا رُسمت على الخريطة.",
     "tilesFailedDescription": "افتح هذه الصفحة لاحقًا لإعادة المحاولة.",
     "countFailedDescription": "أعد المحاولة خلال {minutes, plural, zero {# دقيقة} one {# دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} على الأكثر.",
     "backToHome": "العودة إلى الرئيسية",
-    "emptyDescription": "ربما لا توجد هنا، أو لم يرسمها أحد على OpenStreetMap بعد.",
+    "emptyDescription": "قد لا يوجد ما يُرسم هنا، أو لم يرسمه أحد بعد.",
     "tooLargeDescription": "تتجاوز مجموعة البيانات هذه السعة الحالية للخادم، وهذا متوقع في المناطق الحضرية الكبرى أو مع الأشكال الهندسية شديدة التفصيل.",
     "categoryFacetLabel": "الفئة: {category}. عرض كل مجموعات بيانات {category} في {area}.",
     "categoryUncategorized": "أخرى",
@@ -204,13 +208,14 @@
     "rebuildQueued": "التحديث في قائمة الانتظار",
     "refreshTitle": "المزامنة مع أحدث بيانات OpenStreetMap",
     "refreshInactiveTitle": "لا يمكن مزامنة إلا مجموعات البيانات النشطة",
-    "save": "حفظ",
-    "signInToSave": "سجّل الدخول للحفظ",
-    "unsave": "إلغاء الحفظ",
-    "saveTooltip": "احفظها للرجوع إليها لاحقًا",
-    "unsaveTooltip": "إزالة من المحفوظة",
-    "saveLimitReached": "تم بلوغ حد الحفظ",
-    "saveLimitMessage": "يمكنك حفظ ما يصل إلى {limit, number} مجموعة بيانات. ألغِ حفظ إحداها من لوحة التحكم أولًا. <link>الانتقال إلى لوحة التحكم</link>.",
+    "save": "تابِع مجموعة البيانات بالبريد الإلكتروني",
+    "signInToSave": "سجّل الدخول للمتابعة بالبريد الإلكتروني",
+    "signInToDownload": "سجّل الدخول للتنزيل",
+    "unsave": "إلغاء المتابعة",
+    "saveTooltip": "احصل على بريد إلكتروني عندما تتغير هذه البيانات",
+    "unsaveTooltip": "التوقف عن تلقي رسائل بشأن هذه البيانات",
+    "saveLimitReached": "تم بلوغ حد المتابعة",
+    "saveLimitMessage": "يمكنك متابعة ما يصل إلى {limit, number} مجموعة بيانات. ألغِ متابعة إحداها من لوحة التحكم أولًا. <link>الانتقال إلى لوحة التحكم</link>.",
     "featured": "مميزة",
     "featuredTooltip": "هذه مجموعة بيانات مميزة",
     "feature": "تمييز",
@@ -226,12 +231,14 @@
     "tooManyRequests": "طلبات تسجيل دخول كثيرة جدًا لهذا البريد الإلكتروني. حاول مرة أخرى لاحقًا.",
     "invalidEmail": "أدخل عنوان بريد إلكتروني صالحًا.",
     "genericError": "حدث خطأ ما. حاول مرة أخرى.",
+    "linkInvalid": "رابط تسجيل الدخول هذا غير صالح أو منتهي الصلاحية. أدخل بريدك الإلكتروني للحصول على رابط جديد.",
+    "linkFailed": "تعذّر تسجيل الدخول بهذا الرابط. أدخل بريدك الإلكتروني للحصول على رابط جديد.",
     "rememberEmail": "تذكّر بريدي الإلكتروني على هذا الجهاز، وهذا <link>يستخدم ملف تعريف ارتباط</link>",
     "emailPlaceholder": "البريد الإلكتروني",
     "sending": "جارٍ الإرسال...",
     "continue": "متابعة",
     "emailIcon": "📧",
-    "signInNotice": "لا يستخدم هذا الموقع كلمات مرور. سنرسل إليك رابطًا سحريًا بالبريد الإلكتروني لتسجيل الدخول. وعدا ذلك، لا نراسلك إلا بشأن مجموعات البيانات التي تحفظها، ويمكنك إيقاف ذلك من التفضيلات."
+    "signInNotice": "لا يستخدم هذا الموقع كلمات مرور. سنرسل إليك رابطًا سحريًا بالبريد الإلكتروني لتسجيل الدخول. وعدا ذلك، لا نراسلك إلا بشأن مجموعات البيانات التي تتابعها، ويمكنك إيقاف ذلك من التفضيلات."
   },
   "AreaPage": {
     "osmId": "معرّف OSM",
@@ -249,7 +256,7 @@
     "sections": {
       "featured": "مميزة",
       "largest": "أكبر مجموعات البيانات",
-      "mostSaved": "الأكثر حفظًا",
+      "mostSaved": "الأكثر متابعة",
       "mostContributors": "الأكثر مساهمين",
       "recentlyEdited": "عُدّلت مؤخرًا"
     },
@@ -267,6 +274,11 @@
     "noSearchResults": "لا توجد مجموعات بيانات تطابق «{query}»",
     "noSearchResultsHint": "جرّب كلمة أخرى أو تحقق من الإملاء.",
     "clearSearch": "مسح البحث"
+  },
+  "AreaSignIn": {
+    "title": "سجّل الدخول لعرض هذه المنطقة",
+    "description": "من رسم مجتمع OpenStreetMap.",
+    "continueWithEmail": "المتابعة بالبريد الإلكتروني"
   },
   "AreaFacts": {
     "capitalCity": "عاصمة",
@@ -293,7 +305,8 @@
     "searchHint": "اختر منطقة أولًا، ثم ابحث في مجموعات بياناتها.",
     "population": "{count, plural, zero {{count, number, ::compact-short .#} نسمة} one {{count, number, ::compact-short .#} نسمة} two {{count, number, ::compact-short .#} نسمة} few {{count, number, ::compact-short .#} نسمة} many {{count, number, ::compact-short .#} نسمة} other {{count, number, ::compact-short .#} نسمة}}",
     "clearSearch": "مسح البحث",
-    "searchFor": "البحث عن <strong>{term}</strong>"
+    "searchButton": "بحث",
+    "pressEnterToSearch": "اضغط Enter للبحث."
   },
   "AddressTypes": {
     "city": "مدينة",
@@ -380,10 +393,10 @@
     "language": "اللغة",
     "languageDescription": "تُستخدم في أنحاء الموقع وفي رسائل البريد الإلكتروني التي تصلك.",
     "emails": "رسائل البريد الإلكتروني",
-    "emailsDescription": "احصل على بريد إلكتروني عندما تجهز خريطة طلبتها، وعلى تقرير بالتغييرات في مجموعات البيانات المحفوظة لديك."
+    "emailsDescription": "احصل على بريد إلكتروني عندما تجهز خريطة طلبتها، وعلى تقرير بالتغييرات في مجموعات البيانات التي تتابعها."
   },
   "PreferencesForm": {
-    "enableEmails": "راسلني بالبريد الإلكتروني بشأن مجموعات البيانات المحفوظة لدي",
+    "enableEmails": "راسلني بالبريد الإلكتروني بشأن مجموعات البيانات التي أتابعها",
     "reportFrequency": "وتيرة التقرير",
     "daily": "يومي",
     "weekly": "أسبوعي",
@@ -406,7 +419,7 @@
     "edit": "تعديل",
     "editUser": "تعديل {email}",
     "ownAdminLocked": "لا يمكنك إزالة صلاحية الإشراف الخاصة بك.",
-    "saveLimit": "حد الحفظ",
+    "saveLimit": "حد المتابعة",
     "saveLimitDefault": "الافتراضي {limit, number}",
     "saveLimitHint": "اتركه فارغًا لاستخدام القيمة الافتراضية {limit, number}.",
     "updateUser": "تحديث المستخدم",
@@ -639,6 +652,7 @@
     }
   },
   "Email": {
+    "brandName": "OSM for Cities",
     "magicLinkSubject": "تسجيل الدخول إلى OSM for Cities",
     "magicLinkHeading": "رابط تسجيل الدخول الخاص بك",
     "magicLinkAction": "تسجيل الدخول",
@@ -651,12 +665,12 @@
     "mapReady": "خريطة {template} في {area} جاهزة",
     "mapReadyAction": "فتح الخريطة",
     "reportLastEdit": "آخر تعديل {date}",
-    "reportFeatures": "{count, plural, zero {لا عناصر} one {# عنصر} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
-    "reportMappers": "{count, plural, zero {لا رسامي خرائط} one {# رسام خرائط} two {رساما خرائط} few {# رسامي خرائط} many {# رسام خرائط} other {# رسام خرائط}}",
+    "reportFeatures": "{count, plural, zero {لا عناصر} one {{count, number, ::compact-short .#} عنصر} two {عنصران} few {{count, number, ::compact-short .#} عناصر} many {{count, number, ::compact-short .#} عنصرًا} other {{count, number, ::compact-short .#} عنصر}}",
+    "reportMappers": "{count, plural, zero {لا رسامي خرائط} one {{count, number, ::compact-short .#} رسام خرائط} two {رساما خرائط} few {{count, number, ::compact-short .#} رسامي خرائط} many {{count, number, ::compact-short .#} رسام خرائط} other {{count, number, ::compact-short .#} رسام خرائط}}",
     "reportOpen": "فتح",
     "reportMore": "{count, plural, zero {لم تتغير مجموعات بيانات أخرى.} one {تغيّرت # مجموعة بيانات أخرى.} two {تغيّرت مجموعتا بيانات أخريان.} few {تغيّرت # مجموعات بيانات أخرى.} many {تغيّرت # مجموعة بيانات أخرى.} other {تغيّرت # مجموعة بيانات أخرى.}}",
     "reportGoToDashboard": "الانتقال إلى لوحة التحكم",
-    "reportSubjectRetiring": "{count, plural, zero {لن تُحذف أي مجموعة بيانات محفوظة} one {ستُحذف # مجموعة بيانات محفوظة} two {ستُحذف مجموعتا بيانات محفوظتان} few {ستُحذف # مجموعات بيانات محفوظة} many {ستُحذف # مجموعة بيانات محفوظة} other {ستُحذف # مجموعة بيانات محفوظة}}",
+    "reportSubjectRetiring": "{count, plural, zero {لن تُحذف أي مجموعة بيانات تتابعها} one {ستُحذف # مجموعة بيانات تتابعها} two {ستُحذف مجموعتا بيانات تتابعهما} few {ستُحذف # مجموعات بيانات تتابعها} many {ستُحذف # مجموعة بيانات تتابعها} other {ستُحذف # مجموعة بيانات تتابعها}}",
     "reportRetiredTitle": "أُزيلت من الكتالوج",
     "reportRetiredBody": "لم يعد {template} ضمن الكتالوج وصفحته غير متاحة. {date, select, soon {ستُحذف مجموعة البيانات هذه قريبًا.} other {ستُحذف مجموعة البيانات هذه بعد {date}.}}",
     "reportReplacedBody": "لم يعد {template} ضمن الكتالوج. استخدم {replacement} بدلًا منه. {date, select, soon {ستُحذف مجموعة البيانات هذه قريبًا.} other {ستُحذف مجموعة البيانات هذه بعد {date}.}}"
@@ -664,15 +678,29 @@
   "AboutPage": {
     "metaTitle": "حول - OSM for Cities",
     "metaDescription": "تعرّف على OSM for Cities - مجموعات بيانات من OpenStreetMap تُحدَّث يوميًا",
-    "title": "حول المشروع",
-    "description1": "يتيح لك <strong>OSM for Cities</strong> استكشاف تحديثات OpenStreetMap ومتابعتها، وهي خريطة العالم الحرة والمفتوحة التي يبنيها المتطوعون. أنشئ مجموعات بيانات مخصصة باختيار مكان وموضوع، وتابعها بملخصات تحديث يومية أو أسبوعية، واطّلع على نشاط المساهمين ووتيرة التعديل.",
-    "projectDescription1": "أنشأ مشروع OSM for Cities ويتولى صيانته",
-    "projectDescription2": ". وهو تجربة مفتوحة لإبراز بيانات OSM بطرق مفيدة وسهلة الوصول: صُمّم للمدن، لكنه مرن بما يكفي ليكون أداة عامة لتتبع OSM.",
-    "getInvolvedTitle": "شارك معنا",
-    "getInvolvedDescription": "تساعد ملاحظاتك في تشكيل هذا المشروع. سواء كانت لديك أفكار لميزات جديدة، أو وجدت شيئًا لا يعمل كما ينبغي، أو تريد فقط مشاركة طريقة استخدامك له، يسعدنا أن نسمع منك.",
-    "acknowledgmentsTitle": "شكر وتقدير",
+    "title": "حول OSM for Cities",
+    "intro": "<strong>OSM for Cities</strong> خدمة مجانية ومفتوحة المصدر تحوّل <osm>OpenStreetMap</osm>، خريطة العالم التي يبنيها المتطوعون، إلى مجموعات بيانات لأي مكان. اختر منطقة وما تبحث عنه، مثل مسارات الدراجات أو المدارس أو مياه الشرب. شاهده على الخريطة، ونزّله، وتلقَّ رسالة بالبريد الإلكتروني عند تغيّره.",
+    "story": "بدأ المشروع عام 2021 مشروعًا جانبيًا أنشأه <vitor>Vitor George</vitor>. كانت النسخة الأولى تحفظ سجل بيانات OpenStreetMap لكل مدينة في git، ليترك كل تغيير أثرًا. وفي عام 2025 أُعيدت كتابته ليصبح الخدمة التي هو عليها اليوم. وما زال يطوّره ويشغّله شخص واحد، بشكل علني.",
+    "principlesTitle": "مجاني للجميع",
+    "principlesIntro": "يُدار OSM for Cities بوصفه خدمة عامة، لا نشاطًا تجاريًا. يدفع المشرف على المشروع تكاليف الخوادم من ماله الخاص.",
+    "principles": {
+      "free": "لا إعلانات ولا خطط مدفوعة.",
+      "openSource": "مفتوح المصدر. يمكن لأي شخص <repo>قراءة الشيفرة</repo> أو تحسينها أو تشغيل نسخته الخاصة.",
+      "openData": "بيانات مفتوحة. كل ما يُعرض مصدره OpenStreetMap ويحتفظ <license>بترخيصه المفتوح</license>."
+    },
+    "support": "لا يوجد بعد برنامج للداعمين، لكنه ضمن الخطط. التبرعات مرحّب بها منذ الآن عبر <contact>نموذج التواصل</contact>.",
+    "creditsTitle": "من يجعل ذلك ممكنًا",
+    "credits": {
+      "mappers": "المتطوعون الذين يرسمون خريطة العالم في <osm>OpenStreetMap</osm>. كل مجموعة بيانات هنا من عملهم.",
+      "earlyContributors": "المساهمون الأوائل <junior>Junior Flores</junior> و<marc>Marc Farra</marc> و<ruben>Ruben Mendoza</ruben> و<lane>Lane Goodman</lane>، الذين شاركوا شيفرة برمجية وملاحظاتهم وأفكارًا للتصميم.",
+      "devseed": "<devseed>Development Seed</devseed>، جهة عمل المشرف على المشروع، التي استضافت النسخ الأولى وخصّصت لها بعض وقت العمل.",
+      "projects": "القائمون على المشاريع المفتوحة التي تعتمد عليها هذه الخدمة، مثل <overpass>Overpass API</overpass> و<nominatim>Nominatim</nominatim> و<maplibre>MapLibre</maplibre> و<openfreemap>OpenFreeMap</openfreemap> و<pmtiles>PMTiles</pmtiles> و<pinhead>Pinhead</pinhead>.",
+      "feedback": "كل من <contact>يرسل ملاحظاته</contact> أو يبلّغ عن مشكلة. ذلك يحدد ما يُبنى لاحقًا."
+    },
     "privacyTitle": "الخصوصية",
-    "privacyDescription": "توضّح <link>سياسة الخصوصية</link> البيانات التي تُجمع وكيفية طلب حذفها."
+    "privacyDescription": "توضّح <link>سياسة الخصوصية</link> البيانات التي تُجمع وكيفية طلب حذفها.",
+    "trademarksTitle": "العلامات التجارية",
+    "trademarksNotice": "OpenStreetMap وOSM علامتان تجاريتان لمؤسسة OpenStreetMap. مشروع OSM for Cities مستقل ومفتوح المصدر، ولا تدعمه مؤسسة OpenStreetMap ولا يتبع لها."
   },
   "PrivacyPage": {
     "title": "سياسة الخصوصية",
@@ -682,10 +710,10 @@
     "controller": "يدير OSM for Cities <maintainer>Vitor George</maintainer>، المشرف على المشروع، وهو المسؤول عن بياناتك.",
     "collectedTitle": "ما يُجمع ولماذا",
     "collected": {
-      "account": "بيانات الحساب: عنوان بريدك الإلكتروني واسمك ولغتك وتفضيلات التقارير ومجموعات البيانات المحفوظة ومجموعات البيانات التي تنشئها. ضرورية لتقديم الخدمة (المادة 6(1)(ب) من اللائحة العامة لحماية البيانات).",
+      "account": "بيانات الحساب: عنوان بريدك الإلكتروني واسمك ولغتك وتفضيلات التقارير ومجموعات البيانات التي تتابعها ومجموعات البيانات التي تنشئها. ضرورية لتقديم الخدمة (المادة 6(1)(ب) من اللائحة العامة لحماية البيانات).",
       "reports": "الرسائل التي تطلبها: التقارير اليومية أو الأسبوعية التي تختار تلقيها، ورسالة واحدة عند جاهزية خريطة مجموعة بيانات. ضرورية لتقديم الخدمة (المادة 6(1)(ب)).",
       "session": "ملف تعريف ارتباط الجلسة: يبقيك مسجّل الدخول لمدة 30 يومًا. ضروري لتقديم الخدمة (المادة 6(1)(ب)).",
-      "language": "ملفات تعريف ارتباط اللغة: تتذكّر اللغة التي اخترتها. يبقى أحدها حتى تغلق المتصفح، والآخر لمدة سنة. ضرورية لتقديم الخدمة (المادة 6(1)(ب)).",
+      "language": "ملف تعريف ارتباط اللغة: يتذكّر اللغة التي اخترتها لمدة سنة. ضروري لتقديم الخدمة (المادة 6(1)(ب)).",
       "lastEmail": "ملف تعريف ارتباط البريد المحفوظ: لا يُنشأ إلا عند تحديد «تذكّر بريدي الإلكتروني على هذا الجهاز» عند تسجيل الدخول. يبقى 90 يومًا من آخر طلب تسجيل دخول مع تحديد الخانة. ويحذفه طلب تسجيل دخول مع إلغاء تحديد الخانة. يستند إلى موافقتك (المادة 6(1)(أ)).",
       "logs": "بيانات الاتصال: يظهر عنوان IP الخاص بك ومتصفحك في سجلات الخادم، وكذلك العناوين التي يرسل إليها الموقع رسائل البريد الإلكتروني. تُستخدم للأمان ولاكتشاف الأخطاء، وهي مصلحة مشروعة (المادة 6(1)(و)).",
       "usage": "إحصاءات الاستخدام: يسجّل <umami>Umami</umami> مشاهدات الصفحات والأحداث بشكل مجهول، مع موقع تقريبي (البلد والمنطقة والمدينة) يُستنتج من عنوان IP الخاص بك. لا يستخدم ملفات تعريف الارتباط ولا يحفظ عنوان IP. يُستخدم لفهم كيفية استخدام الموقع، وهي مصلحة مشروعة (المادة 6(1)(و))."
@@ -705,6 +733,7 @@
       "postmark": "يرسل <link>Postmark</link> روابط تسجيل الدخول والتقارير ورسائل جاهزية الخرائط، لذا يتلقى عنوان بريدك الإلكتروني.",
       "google": "تتلقى <link>Google Forms</link> ما ترسله عبر نموذج التواصل.",
       "openfreemap": "يوفّر <link>OpenFreeMap</link> الخريطة الأساسية. يحمّلها متصفحك مباشرة، لذا يرى OpenFreeMap عنوان IP الخاص بك.",
+      "turnstile": "يتحقق <link>Cloudflare Turnstile</link> من أنك إنسان قبل أن ينشئ OSM for Cities خريطة لم ينشئها أحد بعد وأنت غير مسجّل الدخول. يحمّله متصفحك مباشرة، فقط في الصفحة التي تنشئ تلك الخريطة، لذا ترى Cloudflare عنوان IP الخاص بك وتفاصيل عن متصفحك.",
       "nominatim": "تجيب خدمة <link>Nominatim</link>، التي تديرها مؤسسة OpenStreetMap، على البحث عن الأماكن. يرسل OSM for Cities إليها ما تكتبه من خادمه الخاص، دون عنوان IP الخاص بك.",
       "wikimedia": "يوفّر <link>Wikimedia Commons</link> الأعلام في صفحات المناطق. يحمّلها متصفحك مباشرة، لذا ترى Wikimedia عنوان IP الخاص بك."
     },
@@ -742,10 +771,10 @@
     "chooseDifferentTemplate": "اختر قالبًا آخر"
   },
   "DatasetUpsell": {
-    "accountRequired": "سجّل الدخول للعرض",
-    "signInToBrowse": "استكشف خريطة <strong>{dataset} في {area}</strong>، التي أنشأها مجتمع OpenStreetMap.",
-    "continueWithEmail": "المتابعة بالبريد الإلكتروني",
-    "back": "رجوع"
+    "signInToView": "سجّل الدخول لعرض الخريطة",
+    "mapCredit": "من رسم مجتمع OpenStreetMap.",
+    "describedMapCredit": "{description}. من رسم مجتمع OpenStreetMap.",
+    "browseArea": "تصفّح مجموعات بيانات أخرى في {area}"
   },
   "ExplorePage": {
     "metaTitle": "استكشاف — OSM for Cities",
@@ -760,12 +789,12 @@
       "features": "العناصر",
       "contributors": "المساهمون",
       "lastEdited": "آخر تعديل",
-      "saves": "مرات الحفظ"
+      "saves": "المتابِعون"
     },
     "sections": {
       "featured": "مميزة",
       "largest": "أكبر مجموعات البيانات",
-      "mostSaved": "الأكثر حفظًا",
+      "mostSaved": "الأكثر متابعة",
       "mostContributors": "الأكثر مساهمين",
       "recentlyEdited": "عُدّلت مؤخرًا"
     }
@@ -780,8 +809,7 @@
       "description": "يجعل OSM for Cities بيانات OpenStreetMap في المتناول. تصفح أكثر من 200 فئة ونزّل بيانات المدن."
     },
     "dataset": {
-      "title": "{template} في {area} - OSM for Cities",
-      "description": "مجموعة بيانات {description} لـ {area}"
+      "title": "{template} في {area} - OSM for Cities"
     },
     "area": {
       "title": "{area} - مجموعات البيانات - OSM for Cities",

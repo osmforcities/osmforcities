@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, spyOn, waitFor } from "storybook/test";
+import { expect, fn, spyOn, waitFor } from "storybook/test";
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { useTranslations } from "next-intl";
 import { DatasetWaitPage } from "./dataset-wait-page";
 import { NotifyWhenReadyButton } from "./notify-when-ready-button";
+import { WithFollowHint } from "./follow-hint";
 import { TemplateSummary } from "./template-summary";
 import { DatasetTimestamps } from "./dataset-timestamps";
 import type { Dataset } from "@/schemas/dataset";
@@ -17,6 +18,7 @@ import rotterdam from "./__fixtures__/boundary-324431.json";
 import saoPaulo from "./__fixtures__/boundary-298285.json";
 import osasco from "./__fixtures__/boundary-298470.json";
 import tokyo from "./__fixtures__/boundary-1543125.json";
+import { MINUTE_MS } from "@/lib/time";
 
 /**
  * The component polls the tiles-status route, which Storybook does not serve.
@@ -44,10 +46,12 @@ function EmptyPage({
   templateName,
   areaName,
   areaId,
+  signedOut,
 }: {
   templateName: string;
   areaName: string;
   areaId: number;
+  signedOut?: boolean;
 }) {
   const t = useTranslations("DatasetPage");
   return (
@@ -56,8 +60,10 @@ function EmptyPage({
       categoryHref="/area/1/topics/mobility"
       title={t("datasetInArea", { dataset: templateName, area: areaName })}
       lead={t("stateNoData")}
-      description={t("emptyDescription")}
-      action={<NotifyWhenReadyButton offer="mapped" />}
+      description={
+        <WithFollowHint text={t("emptyDescription")} offer="mapped" />
+      }
+      action={<NotifyWhenReadyButton offer="mapped" signedOut={signedOut} />}
     />
   );
 }
@@ -76,7 +82,7 @@ type Story = StoryObj<typeof meta>;
 
 const notify = <NotifyWhenReadyButton />;
 
-/** Signed out on a featured page: nobody to save for, so no offer. */
+/** The counting stage on its own, with no offer below it. */
 export const CountingWarm: Story = {
   args: {
     templateName: "Buildings",
@@ -193,7 +199,7 @@ export const CountingWithRow: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Checking the data size")).toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Save it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
   },
 };
@@ -224,8 +230,33 @@ export const BakingQueued: Story = {
       "aria-valuenow"
     );
     await expect(
-      canvas.getByRole("button", { name: /Save it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
+    await expect(
+      canvas.getByText(/Hit Follow to get notified when it's ready\./)
+    ).toBeInTheDocument();
+  },
+};
+
+/** The hint answers the button: gone once followed, back after Unfollow. */
+export const FollowTogglesHint: Story = {
+  args: {
+    ...BakingQueued.args,
+    notify: <NotifyWhenReadyButton onSave={fn()} onUnsave={fn()} />,
+  },
+  beforeEach: BakingQueued.beforeEach,
+  play: async ({ canvas, userEvent }) => {
+    await expect(await canvas.findByText("Waiting in line")).toBeInTheDocument();
+    await expect(canvas.getByText(/Hit Follow/)).toBeInTheDocument();
+
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Follow dataset by email" })
+    );
+    await expect(await canvas.findByRole("status")).toBeInTheDocument();
+    await expect(canvas.queryByText(/Hit Follow/)).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Unfollow" }));
+    await expect(await canvas.findByText(/Hit Follow/)).toBeInTheDocument();
   },
 };
 
@@ -291,7 +322,7 @@ export const FetchingWaited: Story = {
     state: "pending",
     stage: "fetching",
     progress: { bytes: 0 },
-    startedAt: new Date(Date.now() - 3.5 * 60_000).toISOString(),
+    startedAt: new Date(Date.now() - 3.5 * MINUTE_MS).toISOString(),
   })),
   play: async ({ canvas }) => {
     await expect(
@@ -343,7 +374,7 @@ export const BakingTiles: Story = {
     state: "pending",
     stage: "baking",
     progress: { pct: 62 },
-    startedAt: new Date(Date.now() - 12.5 * 60_000).toISOString(),
+    startedAt: new Date(Date.now() - 12.5 * MINUTE_MS).toISOString(),
   })),
   play: async ({ canvas }) => {
     await expect(
@@ -420,14 +451,16 @@ export const NotifyConfirmed: Story = {
   args: {
     ...BakingFetching.args,
     notify: <NotifyWhenReadyButton saved />,
+    following: true,
   },
   beforeEach: BakingFetching.beforeEach,
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole("status")
-    ).toHaveTextContent(/You'll get an email when the map is ready/);
+    ).toHaveTextContent(/You'll get an email when it's ready/);
+    await expect(canvas.queryByText(/Hit Follow/)).not.toBeInTheDocument();
     await expect(
-      canvas.queryByRole("button", { name: /Save it and get an email/ })
+      canvas.queryByRole("button", { name: "Follow dataset by email" })
     ).not.toBeInTheDocument();
   },
 };
@@ -448,12 +481,14 @@ export const FailedNotReady: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("Bake failed.")).toBeInTheDocument();
     await expect(
-      canvas.getByText("Open this page later to try again.")
+      canvas.getByText(
+        "Open this page later to try again. Hit Follow to get notified when it's ready."
+      )
     ).toBeInTheDocument();
     await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
     await expect(canvas.queryByText(/^Step /)).not.toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Save it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",
@@ -504,7 +539,7 @@ export const CountFailedWithRow: Story = {
       canvas.getByText("Counting the features failed.")
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Save it and get an email when it's ready/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
   },
 };
@@ -543,13 +578,13 @@ export const FailedTooLarge: Story = {
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole("button", {
-        name: /Save it and get an email if it becomes available/,
+        name: "Follow dataset by email",
       })
     ).toBeInTheDocument();
   },
 };
 
-/** The tiler's refusal as a signed-out visitor sees it: no offer. */
+/** The tiler's refusal as a signed-out visitor sees it: the offer leads to sign-in. */
 export const FailedTooLargeSignedOut: Story = {
   args: {
     templateName: "Buildings",
@@ -557,12 +592,16 @@ export const FailedTooLargeSignedOut: Story = {
     areaId: 1543125,
     mood: "failed",
   },
+  parameters: {
+    nextjs: { navigation: { pathname: "/en/area/1543125/dataset/buildings" } },
+  },
   render: (args) => (
     <DatasetTooLargeState
       templateName={args.templateName}
       areaName={args.areaName}
       categoryHref={args.categoryHref}
       areaId={args.areaId}
+      notify={<NotifyWhenReadyButton offer="available" signedOut />}
     />
   ),
   play: async ({ canvas }) => {
@@ -571,8 +610,11 @@ export const FailedTooLargeSignedOut: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("Too large to bake.")).toBeInTheDocument();
     await expect(
-      canvas.queryByRole("button", { name: /Save it and get an email/ })
-    ).not.toBeInTheDocument();
+      canvas.getByRole("link", { name: "Follow dataset by email" })
+    ).toHaveAttribute(
+      "href",
+      "/en/enter?returnTo=%2Fen%2Farea%2F1543125%2Fdataset%2Fbuildings"
+    );
     await expect(canvas.getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",
       expect.stringContaining("/area/1/topics/mobility")
@@ -601,10 +643,32 @@ export const Empty: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText("No data yet.")).toBeInTheDocument();
     await expect(
-      canvas.getByText(/nobody has mapped them/)
+      canvas.getByText(/nobody has mapped it/)
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: /Save it and get an email if it gets mapped/ })
+      canvas.getByRole("button", { name: "Follow dataset by email" })
     ).toBeInTheDocument();
+  },
+};
+
+/** Signed out, the empty screen's offer leads to sign-in, then back to the dataset. */
+export const EmptySignedOut: Story = {
+  args: {
+    templateName: "Hospitals",
+    areaName: "Osasco",
+    areaId: 298470,
+    mood: "failed",
+  },
+  parameters: {
+    nextjs: { navigation: { pathname: "/en/area/298470/dataset/hospitals" } },
+  },
+  render: (args) => <EmptyPage {...args} signedOut />,
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Follow dataset by email" })
+    ).toHaveAttribute(
+      "href",
+      "/en/enter?returnTo=%2Fen%2Farea%2F298470%2Fdataset%2Fhospitals"
+    );
   },
 };

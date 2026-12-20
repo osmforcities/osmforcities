@@ -149,7 +149,7 @@ model Dataset {
   savedBy             DatasetSave[]
   area                Area          @relation(fields: [areaId], references: [id], onDelete: Cascade)
   template            Template      @relation(fields: [templateId], references: [id], onDelete: Cascade)
-  user                User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@unique([templateId, areaId])
   @@index([isActive, lastAttempted])

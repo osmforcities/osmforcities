@@ -31,6 +31,14 @@ const dataset: Dataset = {
   canRefresh: true,
 };
 
+const stubFetch = (body: object) => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json(body);
+  return () => {
+    globalThis.fetch = realFetch;
+  };
+};
+
 const meta: Meta<typeof DatasetActionsSection> = {
   title: "Dataset/DatasetActionsSection",
   component: DatasetActionsSection,
@@ -51,14 +59,7 @@ export const SyncEnabled: Story = {
 
 export const SyncQueuesRebuild: Story = {
   args: { dataset, onRefreshed: fn() },
-  beforeEach: () => {
-    const realFetch = globalThis.fetch;
-    globalThis.fetch = async () =>
-      Response.json({ success: true, tilesState: "pending" });
-    return () => {
-      globalThis.fetch = realFetch;
-    };
-  },
+  beforeEach: () => stubFetch({ success: true, tilesState: "pending" }),
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Sync/ }));
     await waitFor(() =>
@@ -73,14 +74,7 @@ export const SyncQueuesRebuild: Story = {
 
 export const SyncEmptyDataset: Story = {
   args: { dataset, onRefreshed: fn() },
-  beforeEach: () => {
-    const realFetch = globalThis.fetch;
-    globalThis.fetch = async () =>
-      Response.json({ success: true, tilesState: null });
-    return () => {
-      globalThis.fetch = realFetch;
-    };
-  },
+  beforeEach: () => stubFetch({ success: true, tilesState: null }),
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Sync/ }));
     await waitFor(() => expect(args.onRefreshed).toHaveBeenCalledOnce());
@@ -96,5 +90,73 @@ export const SyncWhileBakePending: Story = {
     await expect(
       canvas.getByRole("button", { name: /Updating/ })
     ).toBeDisabled();
+  },
+};
+
+/** The promise sits on the Follow label; once followed the button only says so until the pointer leaves. */
+export const FollowThenPointerLeaveArmsUnfollow: Story = {
+  args: { dataset },
+  beforeEach: () => stubFetch({ success: true }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Follow dataset by email" })
+    );
+    const following = await canvas.findByRole("button", { name: "Following" });
+    await expect(following).not.toHaveAttribute("data-unfollow-armed");
+
+    await userEvent.unhover(following);
+    await expect(following).toHaveAttribute("data-unfollow-armed");
+  },
+};
+
+export const FollowingOffersUnfollowOnFocus: Story = {
+  args: { dataset },
+  beforeEach: () => stubFetch({ success: true }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Follow dataset by email" })
+    );
+    const following = await canvas.findByRole("button", { name: "Following" });
+    await expect(canvas.getByTestId("unfollow-hint")).not.toBeVisible();
+
+    await userEvent.tab();
+    await expect(following).toHaveFocus();
+    await expect(canvas.getByTestId("unfollow-hint")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Unfollow" })).toBe(following);
+  },
+};
+
+const RETURN_HREF =
+  "/en/enter?returnTo=%2Fen%2Farea%2F62422%2Fdataset%2Fschools";
+
+/** Signed out: Follow and Download keep their labels and lead to sign-in, then back here. */
+export const SignedOut: Story = {
+  args: {
+    dataset: { ...dataset, hasGeojson: true, canSave: false, canRefresh: false },
+  },
+  parameters: {
+    nextjs: { navigation: { pathname: "/en/area/62422/dataset/schools" } },
+  },
+  play: async ({ canvas }) => {
+    const follow = canvas.getByRole("link", { name: "Follow dataset by email" });
+    await expect(follow).toHaveAttribute("href", RETURN_HREF);
+    await expect(follow).toHaveAttribute("title", "Sign in to follow by email");
+    const download = canvas.getByRole("link", { name: "Download Data" });
+    await expect(download).toHaveAttribute("href", RETURN_HREF);
+    await expect(download).toHaveAttribute("title", "Sign in to download");
+    await expect(
+      canvas.queryByRole("button", { name: /Follow|Download/ })
+    ).not.toBeInTheDocument();
+  },
+};
+
+/** Nothing to download: signed out, the button stays disabled as it does signed in. */
+export const SignedOutWithoutDownload: Story = {
+  args: { dataset: { ...dataset, canSave: false, canRefresh: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Download Data" })).toBeDisabled();
+    await expect(
+      canvas.queryByRole("link", { name: "Download Data" })
+    ).not.toBeInTheDocument();
   },
 };

@@ -41,6 +41,9 @@ vi.mock("@/lib/tiler/client", async (importOriginal) => ({
   pingTiler: vi.fn(),
 }));
 import { pingTiler, tilerEnabled } from "@/lib/tiler/client";
+
+vi.mock("@/lib/area-details", () => ({ refreshStoredAreaDetails: vi.fn() }));
+import { refreshStoredAreaDetails } from "@/lib/area-details";
 import { submitTilesForDataset } from "@/lib/tiler/submit";
 
 import { Prisma } from "@prisma/client";
@@ -49,7 +52,7 @@ import {
   CATALOG_FILTER,
   UNCATALOGED_FILTER,
 } from "@/lib/dataset-catalog-filter";
-import { NOT_TOO_LARGE } from "@/lib/dataset-retry";
+import { DAY_MS, MINUTE_MS } from "@/lib/time";
 
 const dataset = {
   id: "ds-1",
@@ -61,6 +64,7 @@ const dataset = {
 };
 
 const ELEMENT_COUNT = 60_000;
+const CLEANUP_GRACE_MS = 30 * DAY_MS;
 
 const call = () =>
   POST(
@@ -100,6 +104,7 @@ describe("POST /api/tasks/update-datasets", () => {
       tilesError: null,
     });
     vi.mocked(probeElementCount).mockResolvedValue(ELEMENT_COUNT);
+    vi.mocked(refreshStoredAreaDetails).mockResolvedValue({ lookups: 0, failed: 0, refreshed: 0 });
   });
 
   it("refreshes a dataset never attempted before the ones already attempted", async () => {
@@ -301,19 +306,17 @@ describe("POST /api/tasks/update-datasets", () => {
       ...UNCATALOGED_FILTER,
       OR: [
         { createdAt: { lt: expect.any(Date) } },
-        {
-          tilesServedJobId: null,
-          AND: [NOT_TOO_LARGE],
-          OR: [
-            { tilesState: "failed" },
-            { tilesState: null, dataCount: { gt: 0 } },
-          ],
-        },
+        { tilesServedJobId: null, tilesState: null, dataCount: { gt: 0 } },
       ],
     });
     expect(prisma.dataset.deleteMany).toHaveBeenCalledWith({
       where: { id: { in: ["no-map-1"] }, ...cleanupWhere },
     });
+    const [grace] = cleanupWhere.OR as Prisma.DatasetWhereInput[];
+    const cutoff = (grace.createdAt as { lt: Date }).lt.getTime();
+    const cutoffAge = Date.now() - cutoff;
+    expect(cutoffAge).toBeGreaterThanOrEqual(CLEANUP_GRACE_MS);
+    expect(cutoffAge).toBeLessThan(CLEANUP_GRACE_MS + MINUTE_MS);
   });
 
   it("skips the delete when nothing is stale", async () => {
@@ -349,20 +352,14 @@ describe("POST /api/tasks/update-datasets", () => {
     });
   });
 
-  it("sweeps geojson from deactivated datasets", async () => {
-    vi.mocked(prisma.dataset.findMany).mockResolvedValue([] as never);
-    vi.mocked(prisma.dataset.updateMany).mockResolvedValue({
-      count: 2,
-    } as never);
+  it("refreshes stored Area details on every run, tiler or not, and reports the counts", async () => {
+    vi.mocked(tilerEnabled).mockReturnValue(false);
+    vi.mocked(refreshStoredAreaDetails).mockResolvedValue({ lookups: 2, failed: 1, refreshed: 50 });
 
-    const res = await call();
-    const body = await res.json();
+    const body = await (await call()).json();
 
-    expect(prisma.dataset.updateMany).toHaveBeenCalledWith({
-      where: { isActive: false, geojson: { not: Prisma.AnyNull } },
-      data: { geojson: Prisma.JsonNull },
-    });
-    expect(body.data.cleanup.geojsonCleared).toBe(2);
+    expect(refreshStoredAreaDetails).toHaveBeenCalledOnce();
+    expect(body.data.areaDetails).toEqual({ lookups: 2, failed: 1, refreshed: 50 });
   });
 
   it("returns 401 without the cron secret", async () => {

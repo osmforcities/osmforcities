@@ -1,10 +1,16 @@
 import { cache } from "react";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { toStoredNames } from "@/lib/area-name";
 import { isAreaInfoStale } from "@/lib/area-refresh";
 import { createLogger } from "@/lib/logger";
-import { getAreaDetailsById } from "@/lib/nominatim";
+import { DEFAULT_LOCALE, AVAILABLE_LOCALES } from "@/i18n/constants";
+import {
+  LOOKUP_BATCH_SIZE,
+  NOMINATIM_MAX_WAIT_MS,
+  lookupAreas,
+} from "@/lib/nominatim";
 import type { Area } from "@/types/area";
 
 const logger = createLogger("area-details");
@@ -32,25 +38,136 @@ export const getAreaDetails = cache(
       return storedForLocale;
     }
 
-    const lookup = await getAreaDetailsById(areaId, locale);
-    if (!lookup) return storedForLocale ?? stored?.newestLookup ?? null;
+    const storedAtAnyAge = storedForLocale ?? stored?.newestLookup ?? null;
+    const session = await auth();
+    if (!session?.user) return storedAtAnyAge;
 
-    await storeAreaDetails(lookup, {
-      newestLookup: lookup,
-      localized: {
-        ...stored?.localized,
-        [locale]: { storedAt: new Date().toISOString(), ...localizedFields(lookup) },
-      },
-    });
+    const [lookup] = (await lookupAreas([areaId], locale, { maxWaitMs: NOMINATIM_MAX_WAIT_MS })) ?? [];
+    if (!lookup) return storedAtAnyAge;
+
+    await storeAreaDetails(lookup, withLookup(stored, lookup, locale));
     return lookup;
   }
 );
+
+export const AREA_DETAILS_LOOKUPS_PER_RUN = 2;
+
+type DueLookup = { locale: string; areaIds: number[] };
+
+type AreaToRefresh = { id: number; stored: StoredAreaDetails | null; hasDataset: boolean };
+
+const lastMissedAtByLookup = new Map<string, number>();
+const lookupKey = (areaId: number, locale: string) => `${areaId}:${locale}`;
+
+export async function refreshStoredAreaDetails() {
+  const result = { lookups: 0, failed: 0, refreshed: 0 };
+  try {
+    const rows = await prisma.area.findMany({
+      where: { OR: [{ details: { equals: Prisma.AnyNull } }, { datasets: { some: {} } }] },
+      select: { id: true, details: true, _count: { select: { datasets: true } } },
+    });
+    const areas = rows.map((row) => ({
+      id: row.id,
+      stored: row.details as StoredAreaDetails | null,
+      hasDataset: row._count.datasets > 0,
+    }));
+    const refreshed = new Set<number>();
+    for (const { locale, areaIds } of dueLookups(areas).slice(0, AREA_DETAILS_LOOKUPS_PER_RUN)) {
+      result.lookups++;
+      const lookups = await lookupAreas(areaIds, locale);
+      if (!lookups) result.failed++;
+      const storedIds = lookups ? await storeAreaLookups(lookups, locale) : [];
+      storedIds.forEach((id) => refreshed.add(id));
+      areaIds
+        .filter((id) => !storedIds.includes(id))
+        .forEach((id) => lastMissedAtByLookup.set(lookupKey(id, locale), Date.now()));
+    }
+    result.refreshed = refreshed.size;
+  } catch (error) {
+    logger.error("Failed to refresh stored area details", { error });
+  }
+  return result;
+}
+
+function localesToKeep({ stored, hasDataset }: AreaToRefresh): readonly string[] {
+  if (hasDataset) return AVAILABLE_LOCALES;
+  return stored ? [] : [DEFAULT_LOCALE];
+}
+
+function dueLookups(areas: AreaToRefresh[]): DueLookup[] {
+  const due = areas
+    .flatMap((area) =>
+      localesToKeep(area).flatMap((locale) => {
+        const storedAtIso = area.stored?.localized[locale]?.storedAt;
+        const storedAt = storedAtIso ? new Date(storedAtIso) : null;
+        if (!isAreaInfoStale(storedAt)) return [];
+        const lastTriedMs = Math.max(
+          storedAt?.getTime() ?? 0,
+          lastMissedAtByLookup.get(lookupKey(area.id, locale)) ?? 0
+        );
+        return [{ areaId: area.id, locale, lastTriedMs }];
+      })
+    )
+    .sort((a, b) => a.lastTriedMs - b.lastTriedMs);
+
+  const batches: DueLookup[] = [];
+  const openBatchByLocale = new Map<string, DueLookup>();
+  for (const { areaId, locale } of due) {
+    let batch = openBatchByLocale.get(locale);
+    if (!batch || batch.areaIds.length === LOOKUP_BATCH_SIZE) {
+      batch = { locale, areaIds: [] };
+      openBatchByLocale.set(locale, batch);
+      batches.push(batch);
+    }
+    batch.areaIds.push(areaId);
+  }
+  return batches;
+}
+
+export async function storeAreaLookups(lookups: Area[], locale: string): Promise<number[]> {
+  if (lookups.length === 0) return [];
+  try {
+    const rows = await prisma.area.findMany({
+      where: { id: { in: lookups.map((lookup) => lookup.id) } },
+      select: { id: true, details: true },
+    });
+    const storedById = new Map(
+      rows.map((row) => [row.id, row.details as StoredAreaDetails | null])
+    );
+    const stored = await Promise.all(
+      lookups.map((lookup) =>
+        storeAreaDetails(lookup, withLookup(storedById.get(lookup.id), lookup, locale))
+      )
+    );
+    return lookups.filter((_, index) => stored[index]).map((lookup) => lookup.id);
+  } catch (error) {
+    logger.error("Failed to store area lookups", { locale, error });
+    return [];
+  }
+}
+
+function withLookup(
+  stored: StoredAreaDetails | null | undefined,
+  lookup: Area,
+  locale: string
+): StoredAreaDetails {
+  return {
+    newestLookup: lookup,
+    localized: {
+      ...stored?.localized,
+      [locale]: { storedAt: new Date().toISOString(), ...localizedFields(lookup) },
+    },
+  };
+}
 
 function localizedFields({ name, displayName, country, state }: LocalizedFields): LocalizedFields {
   return { name, displayName, country, state };
 }
 
-async function storeAreaDetails(lookup: Area, detailsToStore: StoredAreaDetails) {
+async function storeAreaDetails(
+  lookup: Area,
+  detailsToStore: StoredAreaDetails
+): Promise<boolean> {
   const details = detailsToStore as Prisma.InputJsonObject;
   try {
     await prisma.area.upsert({
@@ -66,7 +183,9 @@ async function storeAreaDetails(lookup: Area, detailsToStore: StoredAreaDetails)
         details,
       },
     });
+    return true;
   } catch (error) {
     logger.error("Failed to store area details", { areaId: lookup.id, error });
+    return false;
   }
 }

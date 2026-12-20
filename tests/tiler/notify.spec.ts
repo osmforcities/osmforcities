@@ -12,6 +12,7 @@ import {
   mockTilerControl,
   runCronCycle,
   waitPastJobSecond,
+  MORE_THAN_A_DAY_MS,
 } from "../utils/tiler";
 import fixtureStats from "../../src/lib/mocks/tiler/stats.json";
 
@@ -19,12 +20,10 @@ import fixtureStats from "../../src/lib/mocks/tiler/stats.json";
 // each time because cleanupTestUser deletes unsaved datasets
 const TEMPLATE_ID = "give-box";
 const PAGE = `/en/area/${AMSTERDAM}/dataset/${TEMPLATE_ID}`;
-// Past the daily refresh cadence, so the next tick refreshes the dataset
-const MORE_THAN_A_DAY_MS = 25 * 60 * 60 * 1000;
-const CONFIRMED = /You'll get an email when the map is ready/;
+const CONFIRMED = /You'll get an email if it gets mapped/;
 
 const notifyButton = (page: Page) =>
-  page.getByRole("button", { name: /Save it and get an email if it gets mapped/ });
+  page.getByRole("button", { name: "Follow dataset by email" });
 
 // The tiler server runs with EMAIL_DISABLE, but a sent mail still clears the
 // save's flag, so the flag is what these tests watch
@@ -135,7 +134,7 @@ test.describe("Ready notification from the empty state", () => {
     expect(await readTiles()).toEqual(notBaked);
 
     await page.goto("/en/dashboard");
-    await expect(page.getByText("1 save")).toBeVisible();
+    await expect(page.getByText("1 follower")).toBeVisible();
     await expect(page.getByText("Tiles failed")).toHaveCount(0);
   });
 
@@ -161,7 +160,7 @@ test.describe("Ready notification from the empty state", () => {
 
   test("unsaving first leaves nothing to send", async ({ page }) => {
     const datasetId = await optInOnEmptyDataset(page);
-    await page.getByRole("button", { name: "Unsave" }).click();
+    await page.getByRole("button", { name: "Unfollow" }).click();
     await expect(notifyButton(page)).toBeVisible();
     expect(await readSave(datasetId)).toBeNull();
 

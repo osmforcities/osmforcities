@@ -7,15 +7,16 @@ import { useFormatter, useNow, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { DatasetNoMapPage } from "@/components/ui/dataset-no-map-page";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { WithFollowHint } from "./follow-hint";
 import {
   COUNT_REQUEST_TIMEOUT_MS,
   TIMEOUT_VERDICT_TTL_MINUTES,
 } from "@/lib/constants";
 import type { WaitScreen } from "@/lib/dataset-screen";
 import type { TilesStatus } from "@/types/api";
+import { MINUTE_MS } from "@/lib/time";
 
 const POLL_MS = 4000;
-const MINUTE_MS = 60_000;
 
 /**
  * The stages a person waits through. Counting is the app's own size probe,
@@ -47,6 +48,8 @@ type DatasetWaitPageProps = {
   mood: WaitScreen;
   /** The save-and-email button. Nothing renders in its place without it. */
   notify?: ReactNode;
+  /** Already followed on an earlier visit: the note drops its "Follow to…" hint. */
+  following?: boolean;
 };
 
 /**
@@ -65,6 +68,7 @@ export function DatasetWaitPage({
   summary,
   mood,
   notify,
+  following = false,
 }: DatasetWaitPageProps) {
   const t = useTranslations("DatasetPage");
   const format = useFormatter();
@@ -176,12 +180,26 @@ export function DatasetWaitPage({
                   <span className="ms-2 text-gray-500">{stagePercent}</span>
                 )}
               </p>
-              <p className="text-sm text-gray-600 tabular-nums">{stageNote}</p>
+              <p className="text-sm text-gray-600 tabular-nums">
+                {notify ? (
+                  <WithFollowHint text={stageNote} offer="ready" />
+                ) : (
+                  stageNote
+                )}
+              </p>
             </div>
           )
         }
-        description={failure?.description}
+        description={
+          failure &&
+          (notify ? (
+            <WithFollowHint text={failure.description} offer="ready" />
+          ) : (
+            failure.description
+          ))
+        }
         action={notify}
+        following={following}
       />
     </div>
   );

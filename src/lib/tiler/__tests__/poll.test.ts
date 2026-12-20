@@ -1,13 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { DATASET_CAP_BYTES } from "@/lib/constants";
 import {
   getTileJob,
   downloadTileOutputs,
-  fetchTileNdjson,
   ackTileJob,
   pruneTileArchives,
+  pulledGeojsonPath,
 } from "@/lib/tiler/client";
 import { readPulledStats } from "@/lib/tiler/stats";
 import { pollPendingTileJobs, reconcileDataset } from "@/lib/tiler/poll";
@@ -27,7 +29,6 @@ vi.mock("@/lib/tiler/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tiler/client")>()),
   getTileJob: vi.fn(),
   downloadTileOutputs: vi.fn(),
-  fetchTileNdjson: vi.fn(),
   ackTileJob: vi.fn(),
   pruneTileArchives: vi.fn(),
 }));
@@ -76,26 +77,6 @@ const tilerStats = {
   peakRssMB: 120,
 };
 
-const ndjson = [
-  JSON.stringify({
-    type: "Feature",
-    geometry: { type: "Point", coordinates: [1, 2] },
-    properties: {
-      "@id": "node/1",
-      "@user": "alice",
-      "@timestamp": "2026-01-01T00:00:00Z",
-      _ts: 1767225600,
-      amenity: "bench",
-    },
-  }),
-  JSON.stringify({
-    type: "Feature",
-    geometry: { type: "Point", coordinates: [3, 4] },
-    properties: { "@id": "node/2", _ts: 0 },
-  }),
-  "",
-].join("\n");
-
 const updateData = (call: number) =>
   vi.mocked(prisma.dataset.updateMany).mock.calls[call][0].data as Record<
     string,
@@ -111,7 +92,6 @@ beforeEach(() => {
     dataCount: 7,
   } as never);
   vi.mocked(readPulledStats).mockResolvedValue(tilerStats);
-  vi.mocked(fetchTileNdjson).mockResolvedValue(ndjson);
   vi.mocked(downloadTileOutputs).mockResolvedValue(undefined);
   vi.mocked(ackTileJob).mockResolvedValue(undefined);
   vi.mocked(pruneTileArchives).mockResolvedValue(undefined);
@@ -528,7 +508,6 @@ describe("reconcile writes the bake's data", () => {
     expect(data.tilesServedJobId).toBe("ds-1-100");
     expect(data).not.toHaveProperty("stats");
     expect(data).not.toHaveProperty("dataCount");
-    expect(data).not.toHaveProperty("geojson");
     // Not a completed refresh
     expect(data).not.toHaveProperty("lastChecked");
     expect(notifyDatasetReady).toHaveBeenCalledWith("ds-1", 7);
@@ -544,64 +523,41 @@ describe("reconcile writes the bake's data", () => {
     expect(updateData(0)).not.toHaveProperty("lastChecked");
   });
 
-  it("fills features from the bake's ndjson under the cap", async () => {
+  it("copies the outputs before the ack", async () => {
     await reconcileDataset(pendingRow, done);
 
-    expect(fetchTileNdjson).toHaveBeenCalledWith("ds-1-100", DATASET_CAP_BYTES);
-    // Same flat shape the app's snapshot stores: unprefixed meta, no _ts
-    expect(updateData(0).geojson).toEqual({
-      type: "FeatureCollection",
-      features: [
-        {
-          type: "Feature",
-          id: "node/1",
-          geometry: { type: "Point", coordinates: [1, 2] },
-          properties: {
-            id: "node/1",
-            user: "alice",
-            timestamp: "2026-01-01T00:00:00Z",
-            amenity: "bench",
-          },
-        },
-        {
-          type: "Feature",
-          id: "node/2",
-          geometry: { type: "Point", coordinates: [3, 4] },
-          properties: { id: "node/2" },
-        },
-      ],
-    });
+    // The ack deletes the job's spool, outputs included
+    expect(
+      vi.mocked(downloadTileOutputs).mock.invocationCallOrder[0]
+    ).toBeLessThan(vi.mocked(ackTileJob).mock.invocationCallOrder[0]);
   });
 
-  it("stores JsonNull over the cap without pulling the ndjson", async () => {
-    vi.mocked(readPulledStats).mockResolvedValue({
-      ...tilerStats,
-      features: 200_000,
+  describe("with a stored column", () => {
+    let dir: string;
+
+    beforeEach(async () => {
+      dir = await mkdtemp(path.join(tmpdir(), "tiles-test-"));
+      vi.stubEnv("TILES_DIR", dir);
     });
 
-    await reconcileDataset(pendingRow, done);
-
-    expect(fetchTileNdjson).not.toHaveBeenCalled();
-    expect(updateData(0).geojson).toBe(Prisma.JsonNull);
-    expect(updateData(0).dataCount).toBe(200_000);
-  });
-
-  it("stores JsonNull when the ndjson is larger than the cap", async () => {
-    vi.mocked(fetchTileNdjson).mockResolvedValue(null);
-
-    await reconcileDataset(pendingRow, done);
-
-    expect(updateData(0).geojson).toBe(Prisma.JsonNull);
-  });
-
-  it("a failed feature fill keeps the stored geojson and still writes the stats", async () => {
-    vi.mocked(fetchTileNdjson).mockRejectedValue(new Error("404"));
-
-    expect(await reconcileDataset(pendingRow, done)).toEqual({
-      outcome: "completed",
+    afterEach(async () => {
+      await rm(dir, { recursive: true, force: true });
     });
 
-    expect(updateData(0)).not.toHaveProperty("geojson");
-    expect(updateData(0).dataCount).toBe(42);
+    it("an over-cap bake leaves no download behind", async () => {
+      // The row had a download, then grew past the cap: the bake writes no file
+      await writeFile(path.join(dir, "ds-1-50.geojson"), "{}");
+      vi.mocked(readPulledStats).mockResolvedValue({
+        ...tilerStats,
+        features: 200_000,
+      });
+
+      await reconcileDataset(pendingRow, done);
+
+      const data = updateData(0);
+      expect(data.tilesServedJobId).toBe("ds-1-100");
+      expect(data.geojson).toBe(Prisma.JsonNull);
+      expect(await pulledGeojsonPath(data.tilesServedJobId as string)).toBeNull();
+    });
   });
 });

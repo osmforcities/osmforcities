@@ -18,6 +18,13 @@ export const LOCALES = {
   fr: { displayName: "Français", ymlKey: "fr", osmNameKeys: ["fr"], dir: "ltr" },
   de: { displayName: "Deutsch", ymlKey: "de", osmNameKeys: ["de"], dir: "ltr" },
   ar: { displayName: "العربية", ymlKey: "ar", osmNameKeys: ["ar"], dir: "rtl" },
+  "zh-CN": {
+    displayName: "简体中文",
+    ymlKey: "zh-CN",
+    // OSM tags Chinese as name:zh-Hans or name:zh, never name:zh-CN
+    osmNameKeys: ["zh-Hans", "zh"],
+    dir: "ltr",
+  },
 } as const satisfies Record<string, LocaleEntry>;
 
 export type AvailableLocale = keyof typeof LOCALES;

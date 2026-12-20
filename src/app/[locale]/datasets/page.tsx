@@ -8,6 +8,7 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { DATASET_FAILURE_FLAG_THRESHOLD } from "@/lib/constants";
 import { isFleetHealthy } from "@/lib/dataset-health";
 import { tilerEnabled } from "@/lib/tiler/client";
+import { DAY_MS } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 async function getUpdateStatus() {
-  const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const oneDayAgo = new Date(Date.now() - DAY_MS);
   const activeWhere = { isActive: true } as const;
 
   const [
@@ -49,7 +50,15 @@ async function getUpdateStatus() {
         ...activeWhere,
         consecutiveFailures: { gte: DATASET_FAILURE_FLAG_THRESHOLD },
       },
-      include: { template: true },
+      select: {
+        id: true,
+        cityName: true,
+        consecutiveFailures: true,
+        lastError: true,
+        lastAttempted: true,
+        lastChecked: true,
+        template: { select: { name: true } },
+      },
       orderBy: [{ consecutiveFailures: "desc" }, { lastAttempted: "asc" }],
       take: 100,
     }),
@@ -62,7 +71,13 @@ async function getUpdateStatus() {
     }),
     prisma.dataset.findMany({
       where: { ...activeWhere, tilesState: "failed" },
-      include: { template: true },
+      select: {
+        id: true,
+        cityName: true,
+        tilesError: true,
+        tilesUpdatedAt: true,
+        template: { select: { name: true } },
+      },
       orderBy: { updatedAt: "desc" },
       take: 100,
     }),

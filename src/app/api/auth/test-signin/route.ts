@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { findUserByEmail, createUser } from "@/auth";
 import { isTestAuthEnabled } from "@/lib/test-auth";
 import { EmailSchema } from "@/schemas/auth";
+import { DAY_MS } from "@/lib/time";
 
 export async function POST(request: NextRequest) {
   if (!isTestAuthEnabled()) {
@@ -33,7 +34,7 @@ export async function POST(request: NextRequest) {
         isAdmin: user.isAdmin,
         language: user.language || "en",
       },
-      expires: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      expires: new Date(Date.now() + DAY_MS).toISOString(),
     };
 
     const sessionToken = Buffer.from(JSON.stringify(testSession)).toString(

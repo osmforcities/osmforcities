@@ -13,26 +13,32 @@ import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
 import { TrackView } from "@/components/analytics/track-view";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getSaveLimit } from "@/lib/save-limit";
-import { datasetScreen, tilesBadge } from "@/lib/dataset-screen";
+import { datasetScreen, tilesBadge, SCREEN_SELECT } from "@/lib/dataset-screen";
 import { withTilesState } from "@/schemas/dataset";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Dashboard - OSM for Cities",
-  description: "Manage your saved OpenStreetMap datasets",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Watched");
+  return { title: t("metaTitle"), description: t("metaDescription") };
+}
 
 async function getSavedDatasets(userId: string) {
   const savedDatasets = await prisma.datasetSave.findMany({
     where: { userId },
-    include: {
+    select: {
       dataset: {
-        include: {
+        select: {
+          ...SCREEN_SELECT,
+          id: true,
+          cityName: true,
+          isActive: true,
           template: {
-            include: { category: true },
+            select: { id: true, name: true, category: { select: { slug: true } } },
           },
-          area: { omit: { details: true } },
+          area: {
+            select: { id: true, name: true, names: true, countryCode: true },
+          },
           _count: {
             select: { savedBy: true },
           },
