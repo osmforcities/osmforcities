@@ -69,17 +69,25 @@ export async function getOrCreateDataset(
     throw new Error("New datasets need a tiler, and none is configured.");
   }
 
-  const createdSignedOut = visit === "signedOutCreate";
-  if (createdSignedOut && !(await creationBudgetLeft())) {
-    trackEventAfterRequest(
-      ANALYTICS_EVENTS.ANON_CREATE_CAPPED,
-      "/datasets/create/budget-used-up",
-      await headers()
-    );
-    throw new CreationBudgetUsedUpError();
+  if (visit === "signedOutCreate") {
+    if (!(await creationBudgetLeft())) {
+      trackEventAfterRequest(
+        ANALYTICS_EVENTS.ANON_CREATE_CAPPED,
+        "/datasets/create/budget-used-up",
+        await headers()
+      );
+      throw new CreationBudgetUsedUpError();
+    }
+    const area = await prisma.area.findUnique({
+      where: { id: areaId },
+      select: REFRESHABLE_AREA_SELECT,
+    });
+    if (!area) throw new Error(`Area not found: ${areaId}`);
+    dataset = await createCountingDataset(area, template, locale, true);
+    return { dataset, wasCreated: true };
   }
 
-  dataset = await createDatasetWithArea(areaId, template, locale, createdSignedOut);
+  dataset = await createDatasetWithArea(areaId, template, locale);
   return { dataset, wasCreated: true };
 }
 
@@ -207,19 +215,12 @@ async function hasStoredGeojson(id: string): Promise<boolean> {
 async function createDatasetWithArea(
   areaId: number,
   template: NonNullable<Awaited<ReturnType<typeof resolveTemplate>>>,
-  locale: string,
-  createdSignedOut: boolean
+  locale: string
 ) {
   let area = await prisma.area.findUnique({
     where: { id: areaId },
     select: REFRESHABLE_AREA_SELECT,
   });
-
-  // Signed-out creation calls no outside service for the Area: the page only offers it once Area details are stored
-  if (createdSignedOut) {
-    if (!area) throw new Error(`Area not found: ${areaId}`);
-    return createCountingDataset(area, template, locale, createdSignedOut);
-  }
 
   if (area) {
     area = await refreshAreaInfoIfStale(area);
@@ -277,7 +278,7 @@ async function createDatasetWithArea(
     }
   }
 
-  return createCountingDataset(area, template, locale, createdSignedOut);
+  return createCountingDataset(area, template, locale, false);
 }
 
 async function createCountingDataset(
