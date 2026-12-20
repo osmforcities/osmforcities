@@ -7,6 +7,7 @@ import { escapeHtml, getEmailBaseUrl, getEmailT, type Locale } from "@/lib/email
 import {
   emailButton,
   emailList,
+  emailDirection,
   emailListItem,
   emailParagraph,
   emailPreferencesLine,
@@ -61,6 +62,7 @@ async function generateEmailContent(
       : t("reportSubjectRetiring", { count: datasets.length });
 
   const now = new Date();
+  const dir = emailDirection(locale);
   const thisYear = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
   const otherYear = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const formatShortDate = (date: Date) =>
@@ -110,6 +112,7 @@ async function generateEmailContent(
         subtitle: escapeHtml(ds.areaName),
         stats,
         warning: retiredWarning(ds, title),
+        dir,
       });
     });
 
