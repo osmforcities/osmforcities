@@ -75,7 +75,7 @@ export const EmptyWithoutCookie: Story = {
     await userEvent.type(input, 'new@example.com');
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     await expect(await canvas.findByText('Check your email')).toBeInTheDocument();
-    await expect(sentBody()).toEqual({ email: 'new@example.com', remember: false });
+    await expect(sentBody()).toEqual({ email: 'new@example.com', remember: false, locale: 'en' });
   },
 };
 
@@ -89,7 +89,7 @@ export const OptInToRemember: Story = {
     await userEvent.click(canvas.getByLabelText(REMEMBER_LABEL));
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     await expect(await canvas.findByText('Check your email')).toBeInTheDocument();
-    await expect(sentBody()).toEqual({ email: 'new@example.com', remember: true });
+    await expect(sentBody()).toEqual({ email: 'new@example.com', remember: true, locale: 'en' });
   },
 };
 
@@ -125,6 +125,7 @@ export const SendsReturnPath: Story = {
     await expect(sentBody()).toEqual({
       email: 'new@example.com',
       remember: false,
+      locale: 'en',
       returnTo: '/en/area/271110/dataset/drinking-water',
     });
   },
