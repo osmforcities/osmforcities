@@ -17,9 +17,9 @@ export function saturatedHours(createdAt: Date[], budget: number, now: Date): nu
 // Admin-only email, intentionally not translated
 export function budgetAlertEmail(hours: number, budget: number) {
   return {
-    subject: `Signed-out creation budget reached in ${hours} hours`,
+    subject: `Creation budget reached in ${hours} hours`,
     text: [
-      `New Datasets, signed in or not, reached the signed-out creation budget of ${budget} new Datasets per hour in ${hours} of the last 24 hours.`,
+      `New Datasets, signed in or not, reached the creation budget of ${budget} new Datasets per hour in ${hours} of the last 24 hours.`,
       "",
       "While the budget is reached, signed-out visitors see the sign-in page instead of a new map.",
       "Raise ANON_DATASET_CREATE_PER_HOUR, or check recent Dataset creations for abuse.",
