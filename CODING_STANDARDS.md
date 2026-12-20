@@ -8,6 +8,7 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 - Translate last. While building, new and changed strings go in `messages/en.json` and the `en` entries of `templates.i18n.yml` only. Once tests pass and the English is final, translate every locale in one commit before review. Re-translate only strings whose English changed after that. A PR merges with every locale complete.
 - If `pnpm type-check` fails with `NamespacedMessageKeys` errors after adding keys, delete the stale generated `messages/en.d.json.ts`.
 - Exception: dev-only UI that renders nothing outside `NODE_ENV === "development"` (Tune panel, map gallery) may use untranslated English constants, marked `// Dev-only UI, intentionally not translated`. The i18n and Copy rules and the React Aria rule in UI components do not apply to it. Glossary _Avoid_ lists still do.
+- Exception: email sent only to admins (budget alert) may be plain English, marked `// Admin-only email, intentionally not translated`. Glossary _Avoid_ lists still apply.
 
 ### Copy
 
@@ -76,7 +77,7 @@ Allowed, one line each:
 
 - An outside constraint the code can't express (API limit, browser quirk, upstream bug workaround), with the source URL when there is one.
 - The why on code a reasonable reader would otherwise "fix" (an odd order, value or extra step). Prefer a test that fails when it is "fixed"; comment only when that test is not cheap.
-- Tool directives (`eslint-disable-next-line`, `@ts-expect-error`) with the reason on the same line, the `test.fail()` bug note (see Tests), and the dev-only i18n marker (see i18n).
+- Tool directives (`eslint-disable-next-line`, `@ts-expect-error`) with the reason on the same line, the `test.fail()` bug note (see Tests), and the dev-only and admin-only i18n markers (see i18n).
 
 Never: commented-out code, section banners, JSDoc that restates the signature, changelog-style history ("was X, now Y"), bare issue or PR refs (`#512`, `see #490`: they don't resolve where code is read; use a full URL only if the ticket adds something the comment can't).
 
