@@ -329,6 +329,17 @@ describe("getOrCreateDataset — creation", () => {
     expect(select).not.toHaveProperty("geojson");
   });
 
+  it("reports an Area that neither Overpass nor Nominatim knows as not found", async () => {
+    vi.mocked(prisma.area.findUnique).mockResolvedValueOnce(null);
+    vi.mocked(fetchOsmRelationData).mockResolvedValueOnce(null as never);
+    vi.mocked(getAreaDetailsById).mockResolvedValueOnce(null as never);
+
+    await expect(getOrCreateDataset(1, "test-template", "en", SIGNED_IN)).rejects.toThrow(
+      "Area not found: 1"
+    );
+    expect(prisma.dataset.create).not.toHaveBeenCalled();
+  });
+
   describe("without a tiler", () => {
     beforeEach(() => {
       vi.mocked(tilerEnabled).mockReturnValue(false);
