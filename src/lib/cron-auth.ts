@@ -1,7 +1,14 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createLogger } from "@/lib/logger";
 
 const log = createLogger("cron-auth");
+
+function secretsMatch(given: string, expected: string): boolean {
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 export function cronSecretError(req: Request): NextResponse | null {
   const authHeader = req.headers.get("authorization");
@@ -19,7 +26,7 @@ export function cronSecretError(req: Request): NextResponse | null {
     return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
   }
 
-  if (authHeader.substring(7) !== expectedSecret) {
+  if (!secretsMatch(authHeader.substring(7), expectedSecret)) {
     log.warn("Invalid cron secret provided");
     return NextResponse.json({ error: "Invalid secret" }, { status: 401 });
   }
