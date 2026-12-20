@@ -2,36 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { sendEmail } from "@/lib/email";
 import { generateNextUserReport, markReportSent } from "@/lib/tasks/user-report";
 import { createLogger } from "@/lib/logger";
+import { cronSecretError } from "@/lib/cron-auth";
 
 const log = createLogger("send-user-reports");
 
 export async function POST(req: NextRequest) {
   const startTime = Date.now();
-  const authHeader = req.headers.get("authorization");
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    log.warn("Missing or invalid authorization header");
-    return NextResponse.json(
-      { error: "Missing or invalid authorization header" },
-      { status: 401 },
-    );
-  }
-
-  const token = authHeader.substring(7);
-  const expectedSecret = process.env.CRON_ROUTE_SECRET;
-
-  if (!expectedSecret) {
-    log.error("CRON_ROUTE_SECRET environment variable not set");
-    return NextResponse.json(
-      { error: "Server configuration error" },
-      { status: 500 },
-    );
-  }
-
-  if (token !== expectedSecret) {
-    log.warn("Invalid cron secret provided");
-    return NextResponse.json({ error: "Invalid secret" }, { status: 401 });
-  }
+  const authError = cronSecretError(req);
+  if (authError) return authError;
 
   try {
     log.info("Starting report generation");
