@@ -741,7 +741,7 @@
       "postmark": "O <link>Postmark</link> entrega os links de acesso, os relatórios e os emails de aviso de mapa pronto, então recebe seu endereço de email.",
       "google": "O <link>Google Forms</link> recebe o que você envia pelo formulário de contato.",
       "openfreemap": "O <link>OpenFreeMap</link> fornece o mapa de fundo. Seu navegador o carrega diretamente, então o OpenFreeMap vê seu endereço IP.",
-      "turnstile": "O <link>Cloudflare Turnstile</link> confere se você é uma pessoa antes de criar, sem login, um mapa que ninguém criou ainda. Seu navegador o carrega diretamente, só nessa página, então a Cloudflare vê seu endereço IP e dados do seu navegador.",
+      "turnstile": "O <link>Cloudflare Turnstile</link> confere se você é uma pessoa antes de o OSM for Cities criar, sem login, um mapa que ninguém criou ainda. Seu navegador o carrega diretamente, só na página que cria esse mapa, então a Cloudflare vê seu endereço IP e dados do seu navegador.",
       "nominatim": "O <link>Nominatim</link>, mantido pela OpenStreetMap Foundation, responde à busca de lugares. O OSM for Cities envia a ele o que você digita a partir do próprio servidor, sem o seu endereço IP.",
       "wikimedia": "O <link>Wikimedia Commons</link> fornece as bandeiras nas páginas de área. Seu navegador as carrega diretamente, então a Wikimedia vê seu endereço IP."
     },

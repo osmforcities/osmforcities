@@ -732,7 +732,7 @@
       "postmark": "<link>Postmark</link> versendet Anmeldelinks, Berichte und Benachrichtigungen über fertige Karten und erhält daher deine E-Mail-Adresse.",
       "google": "<link>Google Forms</link> erhält, was du über das Kontaktformular sendest.",
       "openfreemap": "<link>OpenFreeMap</link> liefert die Hintergrundkarte. Dein Browser lädt sie direkt, daher sieht OpenFreeMap deine IP-Adresse.",
-      "turnstile": "<link>Cloudflare Turnstile</link> prüft, dass du ein Mensch bist, bevor eine Karte, die noch niemand erstellt hat, ohne Anmeldung für dich erstellt wird. Dein Browser lädt es direkt, nur auf dieser Seite, daher sieht Cloudflare deine IP-Adresse und Angaben zu deinem Browser.",
+      "turnstile": "<link>Cloudflare Turnstile</link> prüft, dass du ein Mensch bist, bevor OSM for Cities ohne Anmeldung eine Karte für dich erstellt, die noch niemand erstellt hat. Dein Browser lädt es direkt, nur auf der Seite, die diese Karte erstellt, daher sieht Cloudflare deine IP-Adresse und Angaben zu deinem Browser.",
       "nominatim": "<link>Nominatim</link>, betrieben von der OpenStreetMap Foundation, beantwortet die Ortssuche. OSM for Cities schickt ihm von seinem eigenen Server, was du eingibst, ohne deine IP-Adresse.",
       "wikimedia": "<link>Wikimedia Commons</link> liefert die Flaggen auf den Gebietsseiten. Dein Browser lädt sie direkt, daher sieht Wikimedia deine IP-Adresse."
     },

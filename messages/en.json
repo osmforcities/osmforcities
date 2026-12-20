@@ -732,7 +732,7 @@
       "postmark": "<link>Postmark</link> delivers sign-in links, reports and ready notification emails, so it receives your email address.",
       "google": "<link>Google Forms</link> receives what you send through the contact form.",
       "openfreemap": "<link>OpenFreeMap</link> serves the background map. Your browser loads it directly, so OpenFreeMap sees your IP address.",
-      "turnstile": "<link>Cloudflare Turnstile</link> checks that you are a person before it makes a map nobody has made yet while you are signed out. Your browser loads it directly, on that page only, so Cloudflare sees your IP address and details about your browser.",
+      "turnstile": "<link>Cloudflare Turnstile</link> checks that you are a person before OSM for Cities makes a map nobody has made yet while you are signed out. Your browser loads it directly, only on the page that makes that map, so Cloudflare sees your IP address and details about your browser.",
       "nominatim": "<link>Nominatim</link>, run by the OpenStreetMap Foundation, answers the place search. OSM for Cities sends it what you type from its own server, without your IP address.",
       "wikimedia": "<link>Wikimedia Commons</link> serves the flags on area pages. Your browser loads them directly, so Wikimedia sees your IP address."
     },
