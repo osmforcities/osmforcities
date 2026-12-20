@@ -128,14 +128,15 @@ export function emailListItem({
     link ? `<a href="${link.url}" style="text-decoration: none;${style}">${html}</a>` : html;
   // The olive square shows where images are blocked (Outlook, many work clients).
   const tile = `<div style="width: 40px; height: 40px; background-color: ${COLOR.olive100}; border-radius: 8px;"><img src="${iconUrl}" width="40" height="40" alt="" style="display: block; border: 0; border-radius: 8px;"></div>`;
-  const actionCell = link
-    ? `<td class="${SKIP_IN_PLAIN_TEXT}" valign="top" width="1" style="padding: 0 0 0 12px; white-space: nowrap;"><a href="${link.url}" style="display: inline-block; padding: 6px 14px; border: 1px solid ${COLOR.olive500}; border-radius: 6px; color: ${COLOR.olive600}; font-size: 14px; font-weight: 600; line-height: 150%; text-decoration: none;">${link.action}</a></td>`
+  // Media queries are stripped by Gmail and Outlook, so text and action are
+  // aligned tables that float side by side and stack when the row is too narrow.
+  const action = link
+    ? `<table class="${SKIP_IN_PLAIN_TEXT}" role="presentation" align="right" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding: 4px 0 0 12px; white-space: nowrap;"><a href="${link.url}" style="display: inline-block; padding: 6px 14px; border: 1px solid ${COLOR.olive500}; border-radius: 6px; color: ${COLOR.olive600}; font-size: 14px; font-weight: 600; line-height: 150%; text-decoration: none;">${link.action}</a></td></tr></table>`
     : "";
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
   <tr>
     <td class="${SKIP_IN_PLAIN_TEXT}" valign="top" width="40" style="padding: 0 12px 0 0;">${tile}</td>
-    <td valign="top" style="font-size: 16px; line-height: 150%; color: ${COLOR.text};">${linked(`<strong>${title}</strong>`, ` color: ${COLOR.text};`)}<br><span style="color: ${COLOR.muted};">${subtitle}</span><div style="margin: 4px 0 0; color: ${COLOR.muted}; font-size: 14px; line-height: 160%;">${emailStats(stats)}</div></td>
-    ${actionCell}
+    <td valign="top"><table role="presentation" align="left" cellpadding="0" cellspacing="0" border="0"><tr><td style="font-size: 16px; line-height: 150%; color: ${COLOR.text};">${linked(`<strong>${title}</strong>`, ` color: ${COLOR.text};`)}<br><span style="color: ${COLOR.muted};">${subtitle}</span><div style="margin: 4px 0 0; color: ${COLOR.muted}; font-size: 14px; line-height: 160%;">${emailStats(stats)}</div></td></tr></table>${action}</td>
   </tr>
 </table>${warning ? emailWarning(warning) : ""}`;
 }

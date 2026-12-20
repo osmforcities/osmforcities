@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { emailButton, emailParagraph, renderEmail } from "../email-layout";
+import { emailButton, emailListItem, emailParagraph, renderEmail } from "../email-layout";
 
 const url = "https://osmforcities.org/en/area/1/dataset/schools";
 
@@ -47,5 +47,20 @@ describe("renderEmail", () => {
 
     expect(html).toContain("Only in HTML.");
     expect(text).not.toContain("Only in HTML.");
+  });
+});
+
+describe("emailListItem", () => {
+  const item = emailListItem({
+    link: { url, action: "Open" },
+    iconUrl: "https://osmforcities.org/email-icons/schools.png",
+    title: "Schools",
+    subtitle: "Amsterdam",
+    stats: [{ iconUrl: "https://osmforcities.org/email-icons/glyph-features.png", text: "1,284 features" }],
+  });
+
+  it("floats text and action as aligned tables so the action wraps under the stats on narrow screens", () => {
+    expect(item).toMatch(/<table role="presentation" align="left"[^>]*>.*Schools.*1,284 features.*<\/table><table class="html-only" role="presentation" align="right"/);
+    expect(item).not.toContain("@media");
   });
 });
