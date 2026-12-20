@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { test, expect } from "../test-setup";
 import { PrismaClient } from "@prisma/client";
 import {
@@ -12,7 +13,7 @@ import {
   mockTilerControl,
   openMappedDataset,
 } from "../utils/tiler";
-import { HUMAN_CHECK_FAILS_SITE_KEY, HUMAN_CHECK_PASSES_SITE_KEY } from "../utils/human-check";
+import { HUMAN_CHECK_FAILS_SITE_KEY } from "../utils/human-check";
 import { DAY_MS, HOUR_MS } from "../../src/lib/time";
 
 // The :3100 server runs with PUBLIC_DATASETS on; featured-datasets.spec covers it off
@@ -26,6 +27,32 @@ const UNVERIFIED_TEMPLATE_ID = "bicycle-parking";
 const HUMAN_CHECK_SCRIPT = "script[src*='challenges.cloudflare.com']";
 const SIGN_IN_LINK = { name: "Sign in to see the map" };
 const DATASET_VIEW = "[data-testid='dataset-sidebar-default']";
+
+const trackCreateRequests = (page: Page) => {
+  const createRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/api/datasets")) {
+      createRequests.push(request.url());
+    }
+  });
+  return createRequests;
+};
+
+// Turnstile refuses to load when window.turnstile is already defined, so a setter cannot catch it
+const failHumanCheckInBrowser = (page: Page) =>
+  page.addInitScript((failingSiteKey) => {
+    document.addEventListener(
+      "load",
+      (event) => {
+        const turnstile = window.turnstile;
+        if (!(event.target instanceof HTMLScriptElement) || !turnstile) return;
+        const render = turnstile.render.bind(turnstile);
+        turnstile.render = (container, options) =>
+          render(container, { ...options, sitekey: failingSiteKey });
+      },
+      true
+    );
+  }, HUMAN_CHECK_FAILS_SITE_KEY);
 
 test.describe.serial("Signed-out visitors with public datasets on", () => {
   const prisma = new PrismaClient();
@@ -81,12 +108,7 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     expect(html).toMatch(/<noscript>[\s\S]*Sign in to see the map[\s\S]*<\/noscript>/);
     expect(await prisma.dataset.count({ where })).toBe(0);
 
-    const createRequests: string[] = [];
-    page.on("request", (request) => {
-      if (request.method() === "POST" && request.url().endsWith("/api/datasets")) {
-        createRequests.push(request.url());
-      }
-    });
+    const createRequests = trackCreateRequests(page);
     await page.goto(`/en/area/${AMSTERDAM}/dataset/${MISSING_TEMPLATE_ID}`);
     await page.evaluate(() => Object.assign(window, { notReloaded: true }));
     await expect(countingWaitPage(page)).toBeVisible();
@@ -115,23 +137,10 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     page,
   }) => {
     await ageEarlierCreations();
-    const path = `/en/area/${AMSTERDAM}/dataset/${UNVERIFIED_TEMPLATE_ID}`;
-    await page.route(`**${path}`, async (route) => {
-      const response = await route.fetch();
-      const body = (await response.text()).replaceAll(
-        HUMAN_CHECK_PASSES_SITE_KEY,
-        HUMAN_CHECK_FAILS_SITE_KEY
-      );
-      await route.fulfill({ response, body });
-    });
-    const createRequests: string[] = [];
-    page.on("request", (request) => {
-      if (request.method() === "POST" && request.url().endsWith("/api/datasets")) {
-        createRequests.push(request.url());
-      }
-    });
+    await failHumanCheckInBrowser(page);
+    const createRequests = trackCreateRequests(page);
 
-    await page.goto(path);
+    await page.goto(`/en/area/${AMSTERDAM}/dataset/${UNVERIFIED_TEMPLATE_ID}`);
 
     await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
     expect(createRequests).toEqual([]);
@@ -143,12 +152,7 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
   test("a dataset in an Area that is not stored shows the Area sign-in page and sends no create request", async ({
     page,
   }) => {
-    const createRequests: string[] = [];
-    page.on("request", (request) => {
-      if (request.method() === "POST" && request.url().endsWith("/api/datasets")) {
-        createRequests.push(request.url());
-      }
-    });
+    const createRequests = trackCreateRequests(page);
 
     await page.goto(`/en/area/${UNSTORED_AREA}/dataset/${MISSING_TEMPLATE_ID}`);
 
