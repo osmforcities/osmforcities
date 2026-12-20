@@ -36,6 +36,8 @@ One meaning per word. When two words exist for the same thing, the first wins an
 
 **Cap**: The estimated size above which the app stores none of a Dataset's features and a bake gets raised Overpass budgets. _Avoid:_ limit, threshold, max size.
 
+**Creation budget**: How many Datasets may be created in one hour, by anyone, before signed-out visitors can create no more (`ANON_DATASET_CREATE_PER_HOUR`). Signed-in visitors are never refused. The analytics event `anon_create_capped` keeps its name. _Avoid:_ cap, quota, rate limit.
+
 **Over-cap dataset**: A Dataset above the cap. The app stores none of its features; map and stats come from the archive. _Avoid:_ large, heavy, big, metro (metro describes an Area, not a Dataset).
 
 **Tiles-only lane**: The path every Dataset takes: creation counts, then bakes, and every refresh bakes. The app never fetches the features itself. _Avoid:_ async lane, slow lane, large-dataset path.

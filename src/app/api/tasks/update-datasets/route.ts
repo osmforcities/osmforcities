@@ -12,6 +12,7 @@ import {
   UNCATALOGED_FILTER,
 } from "@/lib/dataset-catalog-filter";
 import { createLogger } from "@/lib/logger";
+import { cronSecretError } from "@/lib/cron-auth";
 import { withTilesState } from "@/schemas/dataset";
 import { DAY_MS } from "@/lib/time";
 import { refreshStoredAreaDetails } from "@/lib/area-details";
@@ -65,29 +66,8 @@ async function deleteUnattendedDatasets(
 }
 
 export async function POST(req: NextRequest) {
-  const authHeader = req.headers.get("authorization");
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return NextResponse.json(
-      { error: "Missing or invalid authorization header" },
-      { status: 401 }
-    );
-  }
-
-  const token = authHeader.substring(7);
-  const expectedSecret = process.env.CRON_ROUTE_SECRET;
-
-  if (!expectedSecret) {
-    log.error("CRON_ROUTE_SECRET environment variable not set");
-    return NextResponse.json(
-      { error: "Server configuration error" },
-      { status: 500 }
-    );
-  }
-
-  if (token !== expectedSecret) {
-    return NextResponse.json({ error: "Invalid secret" }, { status: 401 });
-  }
+  const authError = cronSecretError(req);
+  if (authError) return authError;
 
   try {
     const limit = parseInt(process.env.DATASET_UPDATE_LIMIT ?? "1");

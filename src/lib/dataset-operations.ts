@@ -16,10 +16,18 @@ import { headers } from "next/headers";
 import { trackEventAfterRequest } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { createLogger } from "@/lib/logger";
+import { signedOutCreatesPerHour } from "@/lib/public-datasets";
+import { HOUR_MS } from "@/lib/time";
 
 const logger = createLogger("dataset-operations");
 
-type DatasetVisit = "signedIn" | "signedOut";
+export class CreationBudgetUsedUpError extends Error {
+  constructor() {
+    super("The creation budget for signed-out visitors is used up");
+  }
+}
+
+type DatasetVisit = "signedIn" | "signedOut" | "signedOutCreate";
 
 export type DatasetCreationResult = {
   dataset: NonNullable<Awaited<ReturnType<typeof getDatasetWithDetails>>>;
@@ -61,8 +69,35 @@ export async function getOrCreateDataset(
     throw new Error("New datasets need a tiler, and none is configured.");
   }
 
+  if (visit === "signedOutCreate") {
+    if (!(await creationBudgetLeft())) {
+      trackEventAfterRequest(
+        ANALYTICS_EVENTS.ANON_CREATE_CAPPED,
+        "/datasets/create/budget-used-up",
+        await headers()
+      );
+      throw new CreationBudgetUsedUpError();
+    }
+    const area = await prisma.area.findUnique({
+      where: { id: areaId },
+      select: REFRESHABLE_AREA_SELECT,
+    });
+    if (!area) throw new Error(`Area not found: ${areaId}`);
+    dataset = await createCountingDataset(area, template, locale, true);
+    return { dataset, wasCreated: true };
+  }
+
   dataset = await createDatasetWithArea(areaId, template, locale);
   return { dataset, wasCreated: true };
+}
+
+async function creationBudgetLeft(): Promise<boolean> {
+  const budget = signedOutCreatesPerHour();
+  if (budget === 0) return false;
+  const createdLastHour = await prisma.dataset.count({
+    where: { createdAt: { gte: new Date(Date.now() - HOUR_MS) } },
+  });
+  return createdLastHour < budget;
 }
 
 // The detail-page shape, used by both the read and
@@ -243,13 +278,14 @@ async function createDatasetWithArea(
     }
   }
 
-  return createCountingDataset(area, template, locale);
+  return createCountingDataset(area, template, locale, false);
 }
 
 async function createCountingDataset(
   area: { id: number; name: string },
   template: NonNullable<Awaited<ReturnType<typeof resolveTemplate>>>,
-  locale: string
+  locale: string,
+  createdSignedOut: boolean
 ) {
   const claimedAt = new Date();
   let dataset;
@@ -277,11 +313,11 @@ async function createCountingDataset(
   }
 
   startCountProbe(dataset.id, claimedAt);
-  trackEventAfterRequest(
-    ANALYTICS_EVENTS.DATASET_CREATE,
-    `/datasets/${dataset.id}/create`,
-    await headers()
-  );
+  const visitorHeaders = await headers();
+  trackEventAfterRequest(ANALYTICS_EVENTS.DATASET_CREATE, `/datasets/${dataset.id}/create`, visitorHeaders);
+  if (createdSignedOut) {
+    trackEventAfterRequest(ANALYTICS_EVENTS.ANON_DATASET_CREATE, `/datasets/${dataset.id}/create`, visitorHeaders);
+  }
 
   return {
     ...dataset,

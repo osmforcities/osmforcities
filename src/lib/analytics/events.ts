@@ -14,6 +14,8 @@ export const ANALYTICS_EVENTS = {
   DATASET_UPSELL_VIEW: "dataset_upsell_view",
   DATASET_FEATURED: "dataset_featured",
   DATASET_UNFEATURED: "dataset_unfeatured",
+  ANON_DATASET_CREATE: "anon_dataset_create",
+  ANON_CREATE_CAPPED: "anon_create_capped",
 
   // User events
   SIGN_UP: "sign_up",
