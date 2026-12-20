@@ -4,10 +4,17 @@ import { sendEmail } from "@/lib/email";
 import { isMagicLinkRateLimited } from "@/lib/magic-link-rate-limit";
 import { LAST_EMAIL_COOKIE, LAST_EMAIL_MAX_AGE } from "@/lib/last-email-cookie";
 import { getBaseUrl } from "@/lib/utils";
-import { type Locale } from "@/lib/email-i18n";
 import { buildMagicLinkEmail } from "@/lib/magic-link-email";
 import { EmailSchema } from "@/schemas/auth";
 import { safeReturnPath } from "@/lib/return-path";
+import { hasLocale } from "next-intl";
+import { routing, type Locale } from "@/i18n/routing";
+
+function newUserLocale(formLocale: unknown, returnTo: string): Locale {
+  if (hasLocale(routing.locales, formLocale)) return formLocale;
+  const pathLocale = returnTo.split("/")[1];
+  return hasLocale(routing.locales, pathLocale) ? pathLocale : routing.defaultLocale;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,17 +39,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let user = await findUserByEmail(email);
-    if (!user) {
-      user = await createUser(email);
-    }
+    const returnTo = safeReturnPath(body?.returnTo);
+    const user =
+      (await findUserByEmail(email)) ??
+      (await createUser(email, newUserLocale(body?.locale, returnTo)));
 
     const verificationToken = await createVerificationToken(email);
 
     const baseUrl = getBaseUrl(request);
     const magicLinkUrl = new URL("/api/auth/verify", baseUrl);
     magicLinkUrl.searchParams.set("token", verificationToken.token);
-    const returnTo = safeReturnPath(body?.returnTo);
     if (returnTo !== "/") magicLinkUrl.searchParams.set("returnTo", returnTo);
     const magicLink = magicLinkUrl.toString();
 
