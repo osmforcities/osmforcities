@@ -44,17 +44,22 @@ export async function generateMetadata({
 }
 
 export default async function AreaBrowseLayout({ children, params }: AreaBrowseLayoutProps) {
-  parseAreaIdOrNotFound((await params).areaId);
+  const osmRelationId = parseAreaIdOrNotFound((await params).areaId);
   return (
     <Suspense fallback={<AreaBrowseSkeleton />}>
-      <AreaBrowseShell params={params}>{children}</AreaBrowseShell>
+      <AreaBrowseShell osmRelationId={osmRelationId}>{children}</AreaBrowseShell>
     </Suspense>
   );
 }
 
-async function AreaBrowseShell({ children, params }: AreaBrowseLayoutProps) {
-  const { areaId } = await params;
-  const osmRelationId = parseAreaIdOrNotFound(areaId);
+async function AreaBrowseShell({
+  children,
+  osmRelationId,
+}: {
+  children: ReactNode;
+  osmRelationId: number;
+}) {
+  const areaId = String(osmRelationId);
   const locale = await getLocale();
   const navT = await getTranslations("Navigation");
 
