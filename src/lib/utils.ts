@@ -179,10 +179,6 @@ export function getAreaCharacteristics(
   return characteristics;
 }
 
-/**
- * Build localized URLs for all supported locales
- * Used for hreflang links and sitemap alternates
- */
 export function buildLocaleUrls(siteUrl: string, path?: string): Record<string, string> {
   return Object.fromEntries(
     AVAILABLE_LOCALES.map((locale) => [
