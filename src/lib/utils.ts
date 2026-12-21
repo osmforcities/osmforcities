@@ -191,3 +191,10 @@ export function buildLocaleUrls(siteUrl: string, path?: string): Record<string, 
     ])
   );
 }
+
+export function buildHreflangUrls(siteUrl: string, path?: string): Record<string, string> {
+  return {
+    ...buildLocaleUrls(siteUrl, path),
+    "x-default": `${siteUrl}${path || "/"}`,
+  };
+}
