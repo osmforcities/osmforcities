@@ -17,16 +17,13 @@ test.describe("SEO Implementation", () => {
         ;
       await expect(metaDescription).toHaveAttribute("content", /Search any city, browse 200\+ urban infrastructure categories/);
 
-      // Canonical URL with locale prefix (may have trailing slash)
-      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-      expect(canonical).toMatch(/https:\/\/osmforcities\.org\/en\/?/);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://osmforcities.org/en");
 
-      // Hreflang links for all locales
       for (const locale of AVAILABLE_LOCALES) {
-        const hreflang = await page
-          .locator(`link[rel="alternate"][hreflang="${locale}"]`)
-          .getAttribute("href");
-        expect(hreflang).toMatch(new RegExp(`https://osmforcities\\.org/${locale}/?`));
+        await expect(page.locator(`link[rel="alternate"][hreflang="${locale}"]`)).toHaveAttribute(
+          "href",
+          `https://osmforcities.org/${locale}`
+        );
       }
       await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
         "href",
@@ -78,13 +75,11 @@ test.describe("SEO Implementation", () => {
         ;
       await expect(metaDescription).toHaveAttribute("content", /Pesquise qualquer cidade, navegue por 200\+ categorias de infraestrutura urbana/);
 
-      // Canonical URL with locale prefix (may have trailing slash)
-      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-      expect(canonical).toMatch(/https:\/\/osmforcities\.org\/pt-BR\/?/);
-
-      // Hreflang links
-      const ptBrHreflang = await page.locator('link[rel="alternate"][hreflang="pt-BR"]').getAttribute("href");
-      expect(ptBrHreflang).toMatch(/https:\/\/osmforcities\.org\/pt-BR\/?/);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://osmforcities.org/pt-BR");
+      await expect(page.locator('link[rel="alternate"][hreflang="pt-BR"]')).toHaveAttribute(
+        "href",
+        "https://osmforcities.org/pt-BR"
+      );
     });
 
     test("should have structured data (JSON-LD) on home page", async ({ page }) => {
@@ -161,10 +156,10 @@ test.describe("SEO Implementation", () => {
       expect(response.headers()["content-type"]).toBe("application/xml");
       const text = await response.text();
 
-      expect(text).toContain("<loc>https://osmforcities.org/en/</loc>");
-      expect(text).toContain("<loc>https://osmforcities.org/pt-BR/</loc>");
-      expect(text).toContain("<loc>https://osmforcities.org/es/</loc>");
-      expect(text).toContain("<loc>https://osmforcities.org/fr/</loc>");
+      expect(text).toContain("<loc>https://osmforcities.org/en</loc>");
+      expect(text).toContain("<loc>https://osmforcities.org/pt-BR</loc>");
+      expect(text).toContain("<loc>https://osmforcities.org/es</loc>");
+      expect(text).toContain("<loc>https://osmforcities.org/fr</loc>");
 
       // Should include about page for all locales
       expect(text).toContain("<loc>https://osmforcities.org/en/about</loc>");

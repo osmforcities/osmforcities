@@ -86,9 +86,19 @@ describe("sitemap", () => {
 
     const xml = (await sitemapFileXml("static.xml"))!;
 
-    expect(urlBlocks(xml, "/")).toHaveLength(AVAILABLE_LOCALES.length);
+    expect(urlBlocks(xml, "")).toHaveLength(AVAILABLE_LOCALES.length);
     expect(urlBlocks(xml, "/about")).toHaveLength(AVAILABLE_LOCALES.length);
     expect(xml).toContain(`<loc>${site}/en/privacy</loc>`);
+  });
+
+  it("names the home page per locale without a trailing slash, in its loc and its alternates", async () => {
+    storedDatasets([]);
+
+    const xml = (await sitemapFileXml("static.xml"))!;
+
+    expect(xml).toContain(`<loc>${site}/en</loc>`);
+    expect(xml).toContain(`<xhtml:link rel="alternate" hreflang="pt-BR" href="${site}/pt-BR"/>`);
+    expect(xml).not.toMatch(new RegExp(`${site}/[^/"<]+/["<]`));
   });
 
   it("lists Explore and each Explore list once per locale, with hreflang alternates for every locale", async () => {
@@ -144,7 +154,7 @@ describe("sitemap", () => {
 
     const xml = (await sitemapFileXml("static.xml"))!;
 
-    expect(urlBlocks(xml, "/")[0]).toContain(`<xhtml:link rel="alternate" hreflang="x-default" href="${site}/"/>`);
+    expect(urlBlocks(xml, "")[0]).toContain(`<xhtml:link rel="alternate" hreflang="x-default" href="${site}/"/>`);
     expect(xml).not.toContain(`<loc>${site}/</loc>`);
     expect(xml).not.toContain(`<loc>${site}/about</loc>`);
   });

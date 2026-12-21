@@ -183,7 +183,7 @@ export function buildLocaleUrls(siteUrl: string, path?: string): Record<string, 
   return Object.fromEntries(
     AVAILABLE_LOCALES.map((locale) => [
       locale,
-      path ? `${siteUrl}/${locale}${path}` : `${siteUrl}/${locale}`,
+      path && path !== "/" ? `${siteUrl}/${locale}${path}` : `${siteUrl}/${locale}`,
     ])
   );
 }

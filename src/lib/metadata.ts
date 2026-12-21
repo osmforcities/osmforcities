@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { AVAILABLE_LOCALES } from "@/i18n/constants";
-import { buildHreflangUrls } from "./utils";
+import { buildHreflangUrls, buildLocaleUrls } from "./utils";
 
 export interface PageMetadata {
   title: string;
@@ -29,10 +29,7 @@ export function getLocalizedMetadata(
 ): Metadata {
   const { title, description, path, noIndex } = pageConfig;
 
-  // Include locale prefix in URL construction
-  const url = path
-    ? `${DEFAULT_SEO.siteUrl}/${locale}${path}`
-    : `${DEFAULT_SEO.siteUrl}/${locale}`;
+  const url = buildLocaleUrls(DEFAULT_SEO.siteUrl, path)[locale];
 
   const images = pageConfig.ogImage
     ? [{ url: `${DEFAULT_SEO.siteUrl}${pageConfig.ogImage}`, width: 1200, height: 630, alt: title }]
