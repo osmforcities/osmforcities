@@ -268,7 +268,7 @@
     "clearPick": "Quitar {name}",
     "datasetsTitle": "Conjuntos de datos",
     "otherCategory": "Otros",
-    "topicMetaTitle": "{topic} en {area}",
+    "topicMetaTitle": "{topic} en {area} - OSM for Cities",
     "topicMetaDescription": "Explora los conjuntos de datos de OpenStreetMap de {topic} en {area} y ve cada uno en un mapa.",
     "searchLabel": "Buscar conjuntos de datos en {area}",
     "searchResults": "{count, plural, one {# resultado para \"{query}\"} other {# resultados para \"{query}\"}}",

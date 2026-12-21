@@ -19,7 +19,7 @@ export function DatasetInfoPanel({ dataset, areaName }: DatasetInfoPanelProps) {
     // The title names the area: the back link above only says "Back", and the
     // no-map screens this page follows use the same "{dataset} in {area}".
     <>
-      <h2
+      <h1
         className="text-2xl font-semibold leading-tight"
         data-testid="dataset-template-name"
       >
@@ -35,7 +35,7 @@ export function DatasetInfoPanel({ dataset, areaName }: DatasetInfoPanelProps) {
             <span className="sr-only">{t("featured")}</span>
           </span>
         )}
-      </h2>
+      </h1>
       <TemplateDescription
         description={shownDescription(dataset.template)}
       />

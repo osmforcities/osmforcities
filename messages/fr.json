@@ -268,7 +268,7 @@
     "clearPick": "Retirer {name}",
     "datasetsTitle": "Jeux de données",
     "otherCategory": "Autres",
-    "topicMetaTitle": "{topic} à {area}",
+    "topicMetaTitle": "{topic} à {area} - OSM for Cities",
     "topicMetaDescription": "Parcourez les jeux de données OpenStreetMap pour {topic} à {area} et affichez chacun sur une carte.",
     "searchLabel": "Rechercher des jeux de données pour {area}",
     "searchResults": "{count, plural, one {# résultat pour « {query} »} other {# résultats pour « {query} »}}",

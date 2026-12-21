@@ -268,7 +268,7 @@
     "clearPick": "مسح {name}",
     "datasetsTitle": "مجموعات البيانات",
     "otherCategory": "أخرى",
-    "topicMetaTitle": "{topic} في {area}",
+    "topicMetaTitle": "{topic} في {area} - OSM for Cities",
     "topicMetaDescription": "تصفّح مجموعات بيانات OpenStreetMap عن {topic} في {area} واعرض كل واحدة منها على خريطة.",
     "searchLabel": "البحث في مجموعات البيانات في {area}",
     "searchResults": "{count, plural, zero {لا توجد نتائج لـ «{query}»} one {# نتيجة لـ «{query}»} two {نتيجتان لـ «{query}»} few {# نتائج لـ «{query}»} many {# نتيجة لـ «{query}»} other {# نتيجة لـ «{query}»}}",

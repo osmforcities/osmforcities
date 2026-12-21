@@ -268,7 +268,7 @@
     "clearPick": "{name} entfernen",
     "datasetsTitle": "Datensätze",
     "otherCategory": "Sonstiges",
-    "topicMetaTitle": "{topic} in {area}",
+    "topicMetaTitle": "{topic} in {area} - OSM for Cities",
     "topicMetaDescription": "Durchsuche OpenStreetMap-Datensätze zu {topic} in {area} und sieh dir jeden auf einer Karte an.",
     "searchLabel": "Datensätze in {area} durchsuchen",
     "searchResults": "{count, plural, one {# Ergebnis für „{query}“} other {# Ergebnisse für „{query}“}}",

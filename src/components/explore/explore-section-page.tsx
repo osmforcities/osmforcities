@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Locale } from "next-intl";
+import { getLocalizedMetadata } from "@/lib/metadata";
 import { sectionQueryArgs, type DatasetSectionKey } from "@/lib/dataset-section-select";
 import { DatasetSectionGrid } from "@/components/dataset/dataset-sections";
 import { ExplorePageLayout, ExploreSectionHeader } from "@/components/explore/explore-components";
@@ -15,9 +16,12 @@ export async function exploreSectionMetadata(
   setRequestLocale(locale);
   const t = await getTranslations("ExplorePage");
 
-  return {
+  const slug = section.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+  return getLocalizedMetadata(locale, {
     title: `${t(`sections.${section}`)} - ${t("metaTitle")}`,
-  };
+    description: t("description"),
+    path: `/explore/${slug}`,
+  });
 }
 
 /**
