@@ -170,6 +170,7 @@ describe("POST /api/datasets", () => {
   it.each([
     ["a non-numeric Area", { ...request, areaId: "abc" }],
     ["a negative Area", { ...request, areaId: -1 }],
+    ["an Area id above 32 bits", { ...request, areaId: 2147483648 }],
     ["an invalid Template id", { ...request, templateId: "../etc" }],
     ["a token over 2048 characters", { ...request, token: "x".repeat(2049) }],
     ["no body fields", {}],
