@@ -194,7 +194,7 @@ export function DatasetActionsSection({
           title={t("signInToSave")}
           data-testid="dataset-save-button"
         >
-          <SignInLink>
+          <SignInLink intent="follow">
             <Mail className="h-4 w-4" />
             {t("save")}
           </SignInLink>
@@ -255,7 +255,7 @@ export function DatasetActionsSection({
       <div className="flex gap-2">
         {signedOut && dataset.hasGeojson ? (
           <Button asChild {...downloadButton} title={t("signInToDownload")}>
-            <SignInLink>{downloadLabel}</SignInLink>
+            <SignInLink intent="download">{downloadLabel}</SignInLink>
           </Button>
         ) : (
           <Button

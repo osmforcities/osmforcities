@@ -139,10 +139,10 @@ export const SignedOut: Story = {
   },
   play: async ({ canvas }) => {
     const follow = canvas.getByRole("link", { name: "Follow dataset by email" });
-    await expect(follow).toHaveAttribute("href", RETURN_HREF);
+    await expect(follow).toHaveAttribute("href", `${RETURN_HREF}&intent=follow`);
     await expect(follow).toHaveAttribute("title", "Sign in to follow by email");
     const download = canvas.getByRole("link", { name: "Download Data" });
-    await expect(download).toHaveAttribute("href", RETURN_HREF);
+    await expect(download).toHaveAttribute("href", `${RETURN_HREF}&intent=download`);
     await expect(download).toHaveAttribute("title", "Sign in to download");
     await expect(
       canvas.queryByRole("button", { name: /Follow|Download/ })

@@ -7,7 +7,7 @@ import { resolveTemplateForLocale } from "@/lib/template-locale";
 
 const SIGN_IN_INTENTS = ["follow", "download"] as const;
 
-type SignInIntent = (typeof SIGN_IN_INTENTS)[number];
+export type SignInIntent = (typeof SIGN_IN_INTENTS)[number];
 
 export type SignInPurpose = { intent: SignInIntent; dataset: string; area: string };
 
@@ -29,18 +29,17 @@ export async function signInPurpose(
   const areaId = Number(match[1]);
   const templateId = match[2];
   if (!isValidTemplateIdentifier(templateId)) return null;
-  const [area, template] = await Promise.all([
-    findAreaName(areaId, locale),
+  const [areaRow, template] = await Promise.all([
+    prisma.area.findUnique({
+      where: { id: areaId },
+      select: { name: true, names: true, details: true },
+    }),
     resolveTemplate(templateId),
   ]);
-  if (!area || !template?.isActive || template.deprecatesAt) return null;
-  return { intent, dataset: resolveTemplateForLocale(template, locale).name, area };
-}
-
-async function findAreaName(areaId: number, locale: string): Promise<string | null> {
-  const row = await prisma.area.findUnique({
-    where: { id: areaId },
-    select: { name: true, names: true, details: true },
-  });
-  return row && resolveAreaName(storedAreaDetails(row.details, locale) ?? row, locale);
+  if (!areaRow || !template?.isActive || template.deprecatesAt) return null;
+  return {
+    intent,
+    dataset: resolveTemplateForLocale(template, locale).name,
+    area: resolveAreaName(storedAreaDetails(areaRow.details, locale) ?? areaRow, locale),
+  };
 }

@@ -104,7 +104,7 @@ export function NotifyWhenReadyButton({
   if (signedOut) {
     return (
       <Button asChild className={SAVE} title={t("signInToSave")}>
-        <SignInLink>{offerLabel}</SignInLink>
+        <SignInLink intent="follow">{offerLabel}</SignInLink>
       </Button>
     );
   }
