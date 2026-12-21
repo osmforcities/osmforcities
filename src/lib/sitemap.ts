@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { CATALOG_FILTER } from "@/lib/dataset-catalog-filter";
+import { EXPLORE_SECTION_PATHS } from "@/lib/dataset-section-select";
 import { DEFAULT_SEO } from "@/lib/metadata";
 import { buildLocaleUrls } from "@/lib/utils";
 
@@ -10,7 +11,7 @@ export const PAGES_PER_FILE = 500;
 
 const siteUrl = DEFAULT_SEO.siteUrl;
 const BUILD_TIME = process.env.BUILD_TIME || new Date().toISOString();
-const STATIC_ROUTES = ["/", "/about", "/privacy"];
+const STATIC_ROUTES = ["/", "/about", "/privacy", "/explore", ...Object.values(EXPLORE_SECTION_PATHS)];
 const FILE_NAME = /^(areas|datasets)-([1-9]\d*)\.xml$/;
 
 const LISTED_DATASET = {
