@@ -91,6 +91,29 @@ describe("sitemap", () => {
     expect(xml).toContain(`<loc>${site}/en/privacy</loc>`);
   });
 
+  it("lists Explore and each Explore list once per locale, with hreflang alternates for every locale", async () => {
+    storedDatasets([]);
+
+    const xml = (await sitemapFileXml("static.xml"))!;
+
+    for (const path of [
+      "/explore",
+      "/explore/featured",
+      "/explore/recently-edited",
+      "/explore/most-saved",
+      "/explore/most-contributors",
+      "/explore/largest",
+    ]) {
+      const blocks = urlBlocks(xml, path);
+      expect(blocks).toHaveLength(AVAILABLE_LOCALES.length);
+      for (const block of blocks) {
+        for (const locale of AVAILABLE_LOCALES) {
+          expect(block).toContain(`<xhtml:link rel="alternate" hreflang="${locale}" href="${site}/${locale}${path}"/>`);
+        }
+      }
+    }
+  });
+
   it("with no listed datasets, the index names the static file only", async () => {
     storedDatasets([]);
 
