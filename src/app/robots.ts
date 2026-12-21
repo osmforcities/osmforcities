@@ -5,9 +5,10 @@ import { DEFAULT_SEO } from "@/lib/metadata";
 
 const siteUrl = DEFAULT_SEO.siteUrl;
 
-// Generate disallow rules for protected routes across all locales
-const disallowProtected = routing.locales.flatMap((locale) =>
-  PROTECTED_ROUTES.map((route) => `/${locale}${route}`)
+const disallowedRoutes = [...PROTECTED_ROUTES, "/enter"];
+
+const disallowLocalized = routing.locales.flatMap((locale) =>
+  disallowedRoutes.map((route) => `/${locale}${route}`)
 );
 
 export default function robots(): MetadataRoute.Robots {
@@ -15,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        disallow: ["/api/", ...disallowProtected],
+        disallow: ["/api/", ...disallowLocalized],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
