@@ -804,6 +804,7 @@
     }
   },
   "SEO": {
+    "areaWithParent": "{area}, {parent}",
     "home": {
       "title": "OSM for Cities - Browse and Download City Data",
       "description": "Search any city, browse 200+ urban infrastructure categories, and download data as GeoJSON. Built on OpenStreetMap."

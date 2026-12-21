@@ -30,7 +30,7 @@ import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
 import { getAreaDetails } from "@/lib/area-details";
 import { AreaSignInPage } from "@/components/area/area-sign-in-page";
-import { resolveAreaName } from "@/lib/area-name";
+import { resolveAreaName, resolveAreaTitleName } from "@/lib/area-name";
 import {
   isValidTemplateIdentifier,
   resolveTemplate,
@@ -449,7 +449,10 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
   const names = { dataset: localized.name, area: resolveAreaName(areaInfo, locale) };
   const existing = await findActiveDatasetOnce(osmRelationId, template.id);
   return getLocalizedMetadata(locale as Locale, {
-    title: seo("dataset.title", { template: names.dataset, area: names.area }),
+    title: seo("dataset.title", {
+      template: names.dataset,
+      area: resolveAreaTitleName(areaInfo, locale, seo),
+    }),
     description: t("metaDescription", {
       ...names,
       description: shownDescription(localized) ?? "",
