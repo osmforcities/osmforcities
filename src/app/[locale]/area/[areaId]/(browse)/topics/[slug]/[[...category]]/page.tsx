@@ -18,6 +18,17 @@ type TopicPageProps = {
   params: Promise<{ areaId: string; slug: string; category?: string[] }>;
 };
 
+async function shownTemplatesOrNotFound(locale: string, slug: string, category: string[] = []) {
+  const [categorySlug, ...rest] = category;
+  const templates = await getActiveTemplates(locale);
+  const shownTemplates = templates.filter(
+    (template) =>
+      template.topicSlug === slug && (!categorySlug || template.categorySlug === categorySlug)
+  );
+  if (shownTemplates.length === 0 || rest.length > 0) notFound();
+  return shownTemplates;
+}
+
 export async function generateMetadata({ params }: TopicPageProps): Promise<Metadata> {
   const { areaId, slug, category } = await params;
   const categorySlug = category?.[0] === slug ? undefined : category?.[0];
@@ -27,6 +38,8 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
     getAreaDetails(osmRelationId, locale),
     getTranslations("AreaPage"),
     getTranslations("CategoryLabel"),
+    // The layout streams first, so an unknown slug stays status 200: it must not claim its own canonical
+    shownTemplatesOrNotFound(locale, slug, category),
   ]);
   if (!areaInfo) return {};
 
@@ -42,16 +55,8 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
 }
 
 export default async function TopicPage({ params }: TopicPageProps) {
-  const { areaId, slug, category = [] } = await params;
-  const [categorySlug, ...rest] = category;
-  const locale = await getLocale();
-  const templates = await getActiveTemplates(locale);
-
-  const shownTemplates = templates.filter(
-    (template) =>
-      template.topicSlug === slug && (!categorySlug || template.categorySlug === categorySlug)
-  );
-  if (shownTemplates.length === 0 || rest.length > 0) notFound();
+  const { areaId, slug, category } = await params;
+  const shownTemplates = await shownTemplatesOrNotFound(await getLocale(), slug, category);
 
   return <DatasetCards templates={shownTemplates} areaId={areaId} />;
 }

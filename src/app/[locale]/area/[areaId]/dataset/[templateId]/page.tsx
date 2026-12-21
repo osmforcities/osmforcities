@@ -46,7 +46,6 @@ import { DatasetTimestamps } from "@/components/dataset/dataset-timestamps";
 import { fillAreaQuery } from "@/lib/overpass/area-query";
 import { DatasetWaitPage } from "@/components/dataset/dataset-wait-page";
 import {
-  TemplateNotFoundError,
   AreaNotFoundError,
   DatasetCreationError,
   DatasetTooLargeState,
@@ -93,7 +92,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
   }
 
   if (!isValidTemplateIdentifier(templateId)) {
-    return <TemplateNotFoundError templateId={templateId} />;
+    notFound();
   }
 
   const locale = await getLocale();
@@ -104,12 +103,15 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
   ]);
 
   if (!template) {
-    return <TemplateNotFoundError templateId={templateId} />;
+    notFound();
   }
 
-  // Without a replacement, a retired template still shows "not found" further down
   if (template.deprecatesAt && template.replacedById) {
     redirect({ href: `/area/${osmRelationId}/dataset/${template.replacedById}`, locale });
+  }
+
+  if (!template.isActive || template.deprecatesAt) {
+    notFound();
   }
 
   // Known before the dataset exists, so every stage can name and describe it
@@ -409,11 +411,7 @@ async function AreaTemplateDatasetView({
       if (error.missing === "area") {
         return <AreaNotFoundError areaId={areaId.toString()} />;
       }
-      // Signed-out view raced a dataset deactivation
-      if (error.missing === "dataset") {
-        notFound();
-      }
-      return <TemplateNotFoundError templateId={templateId} />;
+      notFound();
     }
 
     if (error instanceof Error) {
