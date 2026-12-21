@@ -118,7 +118,7 @@
     "metaDescription": "登录以监测 OpenStreetMap 数据集",
     "signIn": "登录",
     "signInToFollow": "登录即可关注{area}的{dataset}",
-    "followLead": "关注后，有变化或准备就绪时你会收到邮件。",
+    "followLead": "关注后，数据有变化时你会收到邮件。",
     "signInToDownload": "登录即可下载{area}的{dataset}",
     "signInToSeeArea": "登录即可查看{area}"
   },

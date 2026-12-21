@@ -118,7 +118,7 @@
     "metaDescription": "Connectez-vous pour suivre les jeux de données OpenStreetMap",
     "signIn": "Se connecter",
     "signInToFollow": "Connectez-vous pour suivre {dataset} à {area}",
-    "followLead": "En le suivant, vous recevez un e-mail quand il change, ou quand il est prêt.",
+    "followLead": "En le suivant, vous recevez un e-mail quand ses données changent.",
     "signInToDownload": "Connectez-vous pour télécharger {dataset} à {area}",
     "signInToSeeArea": "Connectez-vous pour voir {area}"
   },
