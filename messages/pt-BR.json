@@ -685,13 +685,11 @@
     "reportReplacedBody": "{template} não faz mais parte do catálogo. Use {replacement} no lugar. {date, select, soon {Este conjunto de dados será excluído em breve.} other {Este conjunto de dados será excluído após {date}.}}"
   },
   "AboutPage": {
-    "metaTitle": "Sobre - OSM for Cities",
-    "metaDescription": "Saiba mais sobre OSM for Cities - Conjuntos de dados atualizados diariamente do OpenStreetMap",
     "title": "Sobre o OSM for Cities",
-    "intro": "<strong>OSM for Cities</strong> é um serviço gratuito e de código aberto que transforma o <osm>OpenStreetMap</osm>, o mapa do mundo construído por voluntários, em conjuntos de dados para qualquer lugar. Escolha uma área e o que procurar, como ciclovias, escolas ou água potável. Veja no mapa, baixe os dados e receba um email quando algo mudar.",
-    "story": "Começou em 2021 como um projeto paralelo de <vitor>Vitor George</vitor>. A primeira versão guardava o histórico dos dados do OpenStreetMap de cada cidade em git, para que toda mudança deixasse um registro. Em 2025, foi reescrito como o serviço que é hoje. Continua sendo desenvolvido e mantido por uma só pessoa, de forma aberta.",
+    "intro": "O <strong>OSM for Cities</strong> é um serviço gratuito e de código aberto que transforma o <osm>OpenStreetMap</osm>, o mapa do mundo construído por voluntários, em conjuntos de dados para qualquer lugar. Escolha uma área e o que procurar, como ciclovias, escolas ou água potável. Veja no mapa, baixe os dados e receba um email quando algo mudar.",
+    "story": "Começou em 2021 como um projeto pessoal de <vitor>Vitor George</vitor>. A primeira versão guardava o histórico dos dados do OpenStreetMap de cada cidade em git, para que toda mudança deixasse um registro. Em 2025, foi reescrito como o serviço que é hoje.",
     "principlesTitle": "Gratuito para todos",
-    "principlesIntro": "O OSM for Cities funciona como um serviço público, não como um negócio. O mantenedor paga os servidores do próprio bolso.",
+    "principlesIntro": "O OSM for Cities funciona como um serviço público.",
     "principles": {
       "free": "Sem anúncios nem planos pagos.",
       "openSource": "Código aberto. Qualquer pessoa pode <repo>ler o código</repo>, melhorá-lo ou rodar a própria cópia.",
@@ -702,10 +700,12 @@
     "credits": {
       "mappers": "Os voluntários que mapeiam o mundo no <osm>OpenStreetMap</osm>. Cada conjunto de dados aqui é trabalho deles.",
       "earlyContributors": "Os primeiros colaboradores <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> e <lane>Lane Goodman</lane>, que contribuíram com código, feedback e ideias de design.",
-      "devseed": "<devseed>Development Seed</devseed>, empregadora do mantenedor, que hospedou as primeiras versões e cedeu algum tempo de trabalho a elas.",
+      "devseed": "<devseed>Development Seed</devseed>, que hospedou as primeiras versões e apoiou um sprint de desenvolvimento.",
       "projects": "As pessoas por trás dos projetos abertos que este serviço usa, como <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> e <pinhead>Pinhead</pinhead>.",
       "feedback": "Todas as pessoas que <contact>enviam feedback</contact> ou relatam um problema. Isso orienta o que será feito em seguida."
     },
+    "translationsTitle": "Traduções",
+    "translationsNotice": "As versões em inglês, espanhol e português são revisadas pelo mantenedor. As versões em francês, alemão, árabe e chinês são traduzidas automaticamente e podem conter erros. Correções são bem-vindas pelo <contact>formulário de contato</contact>.",
     "privacyTitle": "Privacidade",
     "privacyDescription": "A <link>política de privacidade</link> explica quais dados são coletados e como pedir a remoção deles.",
     "trademarksTitle": "Marcas",
@@ -815,7 +815,7 @@
     },
     "about": {
       "title": "Sobre - OSM for Cities",
-      "description": "OSM for Cities torna dados do OpenStreetMap acessíveis. Navegue por 200+ categorias e baixe dados de cidades."
+      "description": "O OSM for Cities facilita o acesso aos dados do OpenStreetMap. Explore mais de 200 categorias e baixe dados de qualquer cidade do mundo."
     },
     "dataset": {
       "title": "{template} em {area} - OSM for Cities"

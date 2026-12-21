@@ -676,13 +676,11 @@
     "reportReplacedBody": "{template} is no longer in the catalog. Use {replacement} instead. {date, select, soon {This dataset will be deleted soon.} other {This dataset will be deleted after {date}.}}"
   },
   "AboutPage": {
-    "metaTitle": "About - OSM for Cities",
-    "metaDescription": "Learn about OSM for Cities - Daily updated datasets from OpenStreetMap",
     "title": "About OSM for Cities",
     "intro": "<strong>OSM for Cities</strong> is a free, open-source service that turns <osm>OpenStreetMap</osm>, the map of the world built by volunteers, into datasets for any place. Pick an area and what to look for, such as bike lanes, schools or drinking water. See it on a map, download it, and get an email when it changes.",
-    "story": "It started in 2021 as a side project by <vitor>Vitor George</vitor>. The first version kept the history of OpenStreetMap data for each city in git, so that every change left a trace. In 2025 it was rewritten as the service it is today. It is still built and run by one person, in the open.",
+    "story": "It started in 2021 as a personal project by <vitor>Vitor George</vitor>. The first version kept the history of OpenStreetMap data for each city in git, so that every change left a trace. In 2025 it was rewritten as the service it is today.",
     "principlesTitle": "Free for everyone",
-    "principlesIntro": "OSM for Cities is run as a public service, not as a business. The maintainer pays for the servers out of pocket.",
+    "principlesIntro": "OSM for Cities is run as a public service.",
     "principles": {
       "free": "No ads or paid plans.",
       "openSource": "Open source. Anyone can <repo>read the code</repo>, improve it or run their own copy.",
@@ -693,10 +691,12 @@
     "credits": {
       "mappers": "The volunteers who map the world in <osm>OpenStreetMap</osm>. Every dataset here is their work.",
       "earlyContributors": "Early contributors <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> and <lane>Lane Goodman</lane>, who shared code, feedback and design ideas.",
-      "devseed": "<devseed>Development Seed</devseed>, the maintainer's employer, which hosted the early versions and gave them some work time.",
+      "devseed": "<devseed>Development Seed</devseed>, which hosted the early versions and supported a development sprint.",
       "projects": "The people behind the open projects this service runs on, such as <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> and <pinhead>Pinhead</pinhead>.",
       "feedback": "Everyone who <contact>sends feedback</contact> or reports a problem. It shapes what gets built next."
     },
+    "translationsTitle": "Translations",
+    "translationsNotice": "The English, Spanish and Portuguese versions are reviewed by the maintainer. The French, German, Arabic and Chinese versions are translated automatically and may contain mistakes. Corrections are welcome through the <contact>contact form</contact>.",
     "privacyTitle": "Privacy",
     "privacyDescription": "The <link>privacy policy</link> explains what data is collected and how to have it removed.",
     "trademarksTitle": "Trademarks",
@@ -806,7 +806,7 @@
     },
     "about": {
       "title": "About - OSM for Cities",
-      "description": "OSM for Cities makes OpenStreetMap data accessible. Browse 200+ categories and download city data."
+      "description": "OSM for Cities makes OpenStreetMap data accessible. Explore 200+ categories and download data for any city in the world."
     },
     "privacy": {
       "title": "Privacy policy - OSM for Cities",
