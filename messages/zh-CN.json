@@ -116,7 +116,11 @@
   "EnterPage": {
     "metaTitle": "登录 - OSM for Cities",
     "metaDescription": "登录以监测 OpenStreetMap 数据集",
-    "signIn": "登录"
+    "signIn": "登录",
+    "signInToFollow": "登录即可关注{area}的{dataset}",
+    "followLead": "有变化或准备就绪时，你会收到邮件。",
+    "signInToDownload": "登录即可下载{area}的{dataset}",
+    "signInToSeeArea": "登录即可查看{area}"
   },
   "DatasetPage": {
     "tilesStageQueued": "排队等待中",

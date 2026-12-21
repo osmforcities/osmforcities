@@ -116,7 +116,11 @@
   "EnterPage": {
     "metaTitle": "Anmelden - OSM for Cities",
     "metaDescription": "Melde dich an, um OpenStreetMap-Datensätze zu beobachten",
-    "signIn": "Anmelden"
+    "signIn": "Anmelden",
+    "signInToFollow": "Melde dich an, um {dataset} in {area} zu folgen",
+    "followLead": "Du bekommst eine E-Mail, wenn sich etwas ändert oder sobald es fertig ist.",
+    "signInToDownload": "Melde dich an, um {dataset} in {area} herunterzuladen",
+    "signInToSeeArea": "Melde dich an, um {area} zu sehen"
   },
   "DatasetPage": {
     "tilesStageQueued": "In der Warteschlange",

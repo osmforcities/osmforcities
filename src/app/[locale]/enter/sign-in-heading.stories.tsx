@@ -56,3 +56,17 @@ export const Area: Story = {
     );
   },
 };
+
+export const RightToLeftFollow: Story = {
+  globals: { locale: "ar" },
+  args: { purpose: { intent: "follow", dataset: "مواقف الدراجات", area: "أمستردام" } },
+  play: async ({ canvas }) => {
+    await expect(document.documentElement.dir).toBe("rtl");
+    await expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "سجّل الدخول لمتابعة مواقف الدراجات في أمستردام"
+    );
+    await expect(
+      canvas.getByText("ستصلك رسالة بالبريد الإلكتروني عندما تتغير أو عندما تجهز.")
+    ).toBeVisible();
+  },
+};
