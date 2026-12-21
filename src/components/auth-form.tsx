@@ -107,7 +107,7 @@ export default function AuthForm({ returnTo }: { returnTo?: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form method="post" onSubmit={handleSubmit} className="space-y-4">
       {error && (
         <div
           role="alert"
