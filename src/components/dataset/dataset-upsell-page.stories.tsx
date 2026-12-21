@@ -79,6 +79,7 @@ export const NoDescription: Story = {
 export const Sent: Story = {
   beforeEach: stubFetch(200),
   play: async ({ canvas, userEvent }) => {
+    await userEvent.clear(canvas.getByPlaceholderText("Email"));
     await userEvent.type(canvas.getByPlaceholderText("Email"), "visitor@example.com");
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
     await expect(await canvas.findByText("Check your email")).toBeVisible();
@@ -93,6 +94,7 @@ export const Sent: Story = {
 export const SendFailed: Story = {
   beforeEach: stubFetch(500),
   play: async ({ canvas, userEvent }) => {
+    await userEvent.clear(canvas.getByPlaceholderText("Email"));
     await userEvent.type(canvas.getByPlaceholderText("Email"), "visitor@example.com");
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
@@ -104,6 +106,7 @@ export const SendFailed: Story = {
 export const RateLimited: Story = {
   beforeEach: stubFetch(429),
   play: async ({ canvas, userEvent }) => {
+    await userEvent.clear(canvas.getByPlaceholderText("Email"));
     await userEvent.type(canvas.getByPlaceholderText("Email"), "visitor@example.com");
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
@@ -124,6 +127,7 @@ export const RightToLeftRateLimited: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(document.documentElement.dir).toBe("rtl");
     await expect(canvas.getByRole("heading", { level: 2, name: "سجّل الدخول لعرض الخريطة" })).toBeVisible();
+    await userEvent.clear(canvas.getByPlaceholderText("البريد الإلكتروني"));
     await userEvent.type(canvas.getByPlaceholderText("البريد الإلكتروني"), "visitor@example.com");
     await userEvent.click(canvas.getByRole("button", { name: "متابعة" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
@@ -136,6 +140,7 @@ export const RightToLeftSent: Story = {
   ...RightToLeftRateLimited,
   beforeEach: stubFetch(200),
   play: async ({ canvas, userEvent }) => {
+    await userEvent.clear(canvas.getByPlaceholderText("البريد الإلكتروني"));
     await userEvent.type(canvas.getByPlaceholderText("البريد الإلكتروني"), "visitor@example.com");
     await userEvent.click(canvas.getByRole("button", { name: "متابعة" }));
     await expect(await canvas.findByText("تحقق من بريدك الإلكتروني")).toBeVisible();
