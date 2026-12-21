@@ -27,7 +27,7 @@ const stubFetch = (status: number, body: object) => {
 const sentBody = () => JSON.parse(fetchMock.mock.calls[0][1].body);
 
 const meta: Meta<typeof AuthForm> = {
-  title: 'Pages/Enter/AuthForm',
+  title: 'Auth/AuthForm',
   component: AuthForm,
   parameters: { layout: 'centered' },
   decorators: [
