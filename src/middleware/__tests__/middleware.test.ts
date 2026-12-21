@@ -18,6 +18,18 @@ describe("middleware route detection", () => {
     it("should include users", () => {
       expect(PROTECTED_ROUTES).toContain("/users");
     });
+
+    it("should include the admin datasets page", () => {
+      expect(PROTECTED_ROUTES).toContain("/datasets");
+    });
+
+    it("should include the admin template hierarchy page", () => {
+      expect(PROTECTED_ROUTES).toContain("/template-hierarchy");
+    });
+
+    it("should not include dataset, which has no page", () => {
+      expect(PROTECTED_ROUTES).not.toContain("/dataset");
+    });
   });
 
   describe("PUBLIC_ROUTES", () => {
