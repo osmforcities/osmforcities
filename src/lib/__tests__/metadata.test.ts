@@ -64,11 +64,28 @@ describe("getLocalizedMetadata", () => {
         path: "/about",
       });
 
-      expect(metadata.alternates?.languages).toEqual(
-        Object.fromEntries(
+      expect(metadata.alternates?.languages).toEqual({
+        ...Object.fromEntries(
           AVAILABLE_LOCALES.map((locale) => [locale, `${siteUrl}/${locale}/about`])
-        )
-      );
+        ),
+        "x-default": `${siteUrl}/about`,
+      });
+    });
+
+    it("points x-default at the unprefixed path, the URL that redirects to the visitor's locale", () => {
+      expect(
+        getLocalizedMetadata("fr" as Locale, { title: "Test", description: "Test", path: "/area/271110/dataset/mast" })
+          .alternates?.languages
+      ).toMatchObject({ "x-default": `${siteUrl}/area/271110/dataset/mast` });
+    });
+
+    it("points the home page x-default at the site root", () => {
+      expect(
+        getLocalizedMetadata("en", { title: "Test", description: "Test", path: "/" }).alternates?.languages
+      ).toMatchObject({ "x-default": `${siteUrl}/` });
+      expect(
+        getLocalizedMetadata("en", { title: "Test", description: "Test" }).alternates?.languages
+      ).toMatchObject({ "x-default": `${siteUrl}/` });
     });
   });
 });

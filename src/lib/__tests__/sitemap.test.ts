@@ -91,6 +91,29 @@ describe("sitemap", () => {
     expect(xml).toContain(`<loc>${site}/en/privacy</loc>`);
   });
 
+  it("lists Explore and each Explore list once per locale, with hreflang alternates for every locale", async () => {
+    storedDatasets([]);
+
+    const xml = (await sitemapFileXml("static.xml"))!;
+
+    for (const path of [
+      "/explore",
+      "/explore/featured",
+      "/explore/recently-edited",
+      "/explore/most-saved",
+      "/explore/most-contributors",
+      "/explore/largest",
+    ]) {
+      const blocks = urlBlocks(xml, path);
+      expect(blocks).toHaveLength(AVAILABLE_LOCALES.length);
+      for (const block of blocks) {
+        for (const locale of AVAILABLE_LOCALES) {
+          expect(block).toContain(`<xhtml:link rel="alternate" hreflang="${locale}" href="${site}/${locale}${path}"/>`);
+        }
+      }
+    }
+  });
+
   it("with no listed datasets, the index names the static file only", async () => {
     storedDatasets([]);
 
@@ -110,7 +133,20 @@ describe("sitemap", () => {
         `<xhtml:link rel="alternate" hreflang="${locale}" href="${site}/${locale}/area/271110/dataset/bicycle-parking"/>`
       );
     }
+    expect(blocks[0]).toContain(
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${site}/area/271110/dataset/bicycle-parking"/>`
+    );
     expect(blocks[0]).toContain("<lastmod>2026-12-01T00:00:00.000Z</lastmod>");
+  });
+
+  it("names the site root as the home page x-default, without listing it as a page", async () => {
+    storedDatasets([]);
+
+    const xml = (await sitemapFileXml("static.xml"))!;
+
+    expect(urlBlocks(xml, "/")[0]).toContain(`<xhtml:link rel="alternate" hreflang="x-default" href="${site}/"/>`);
+    expect(xml).not.toContain(`<loc>${site}/</loc>`);
+    expect(xml).not.toContain(`<loc>${site}/about</loc>`);
   });
 
   it("dates a dataset with no edit time by its last check", async () => {

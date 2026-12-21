@@ -28,6 +28,10 @@ test.describe("SEO Implementation", () => {
           .getAttribute("href");
         expect(hreflang).toMatch(new RegExp(`https://osmforcities\\.org/${locale}/?`));
       }
+      await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+        "href",
+        /^https:\/\/osmforcities\.org\/?$/
+      );
     });
 
     test("should have structured data (JSON-LD) on home page", async ({ page }) => {
