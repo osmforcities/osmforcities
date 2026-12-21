@@ -12,11 +12,12 @@ import { publicDatasetsEnabled } from "@/lib/public-datasets";
 import { isValidTemplateIdentifier } from "@/lib/template-resolver";
 import { routing } from "@/i18n/routing";
 import { createLogger } from "@/lib/logger";
+import { MAX_AREA_ID } from "@/lib/area-route";
 
 const logger = createLogger("api/datasets");
 
 const CreateDatasetSchema = z.object({
-  areaId: z.number().int().positive(),
+  areaId: z.number().int().positive().max(MAX_AREA_ID),
   templateId: z.string().refine(isValidTemplateIdentifier),
   token: z.string().max(2048).optional(),
 });

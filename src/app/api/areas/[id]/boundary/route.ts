@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAreaBoundary } from "@/lib/area-boundary";
+import { parseAreaId } from "@/lib/area-route";
 
 export async function GET(
   _request: NextRequest,
@@ -7,9 +8,9 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const areaId = Number(id);
+    const areaId = parseAreaId(id);
 
-    if (isNaN(areaId)) {
+    if (areaId === null) {
       return NextResponse.json({ error: "Invalid area id" }, { status: 400 });
     }
 
