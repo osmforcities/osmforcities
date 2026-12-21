@@ -43,7 +43,8 @@ export async function generateMetadata({
   });
 }
 
-export default function AreaBrowseLayout({ children, params }: AreaBrowseLayoutProps) {
+export default async function AreaBrowseLayout({ children, params }: AreaBrowseLayoutProps) {
+  parseAreaIdOrNotFound((await params).areaId);
   return (
     <Suspense fallback={<AreaBrowseSkeleton />}>
       <AreaBrowseShell params={params}>{children}</AreaBrowseShell>

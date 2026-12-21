@@ -4,6 +4,7 @@ import { DEFAULT_SEO, getLocalizedMetadata } from "@/lib/metadata";
 import { Suspense, cache, type ComponentProps, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
+import { parseAreaId, parseAreaIdOrNotFound } from "@/lib/area-route";
 import { getTranslations, getLocale } from "next-intl/server";
 import { transformDataset } from "@/lib/dataset/transform";
 import { DatasetInteractiveSection } from "@/components/dataset/dataset-interactive-section";
@@ -86,10 +87,7 @@ type DatasetPageProps = {
 export default async function DatasetPage({ params }: DatasetPageProps) {
   const { areaId, templateId } = await params;
 
-  const osmRelationId = parseInt(areaId, 10);
-  if (isNaN(osmRelationId) || osmRelationId <= 0) {
-    notFound();
-  }
+  const osmRelationId = parseAreaIdOrNotFound(areaId);
 
   if (!isValidTemplateIdentifier(templateId)) {
     notFound();
@@ -429,8 +427,8 @@ async function AreaTemplateDatasetView({
 
 export async function generateMetadata({ params }: DatasetPageProps): Promise<Metadata> {
   const { areaId, templateId } = await params;
-  const osmRelationId = parseInt(areaId, 10);
-  if (isNaN(osmRelationId) || osmRelationId <= 0 || !isValidTemplateIdentifier(templateId)) {
+  const osmRelationId = parseAreaId(areaId);
+  if (osmRelationId === null || !isValidTemplateIdentifier(templateId)) {
     return {};
   }
 

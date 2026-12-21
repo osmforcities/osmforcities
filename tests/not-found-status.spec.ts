@@ -49,6 +49,19 @@ test.describe.serial("topic and Dataset page status for signed-out visitors", ()
     }
   });
 
+  test("an Area id that is not a positive 32-bit integer is a 404", async ({ request }) => {
+    for (const path of [
+      "/en/area/2147483648",
+      "/en/area/2147483648/topics/mobility",
+      "/en/area/2147483648/dataset/parks",
+      "/en/area/12abc",
+      "/en/area/0",
+    ]) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(404);
+    }
+  });
+
   test("valid Dataset, Area and topic pages keep status 200 and stay indexable", async ({
     request,
   }) => {
