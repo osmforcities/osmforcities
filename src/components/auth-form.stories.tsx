@@ -63,8 +63,7 @@ export const LinksCookieNoteToPrivacy: Story = {
   },
 };
 
-export const PostsBeforeHydration: Story = {
-  beforeEach: () => clearCookie(),
+export const FormMethodIsPost: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('form')).toHaveAttribute('method', 'post');
   },
