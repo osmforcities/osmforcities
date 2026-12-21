@@ -804,6 +804,7 @@
     }
   },
   "SEO": {
+    "areaWithParent": "{area}, {parent}",
     "home": {
       "title": "OSM for Cities - Parcourez et téléchargez des données urbaines",
       "description": "Recherchez n'importe quelle ville, parcourez plus de 200 catégories d'infrastructures urbaines et téléchargez les données en GeoJSON. Construit sur OpenStreetMap."

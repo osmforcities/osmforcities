@@ -804,6 +804,7 @@
     }
   },
   "SEO": {
+    "areaWithParent": "{area}，{parent}",
     "home": {
       "title": "OSM for Cities - 浏览和下载城市数据",
       "description": "搜索任意城市，浏览200多个城市基础设施类别，并以 GeoJSON 格式下载数据。基于 OpenStreetMap 构建。"
