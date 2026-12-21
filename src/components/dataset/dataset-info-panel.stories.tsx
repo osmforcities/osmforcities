@@ -25,7 +25,7 @@ export const WithDescription: Story = {
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole("heading", { name: "Bicycle parking in Lisbon" })
+      canvas.getByRole("heading", { level: 1, name: "Bicycle parking in Lisbon" })
     ).toBeInTheDocument();
     await expect(
       canvas.getByTestId("dataset-template-description")
