@@ -40,9 +40,12 @@ function forTopic(slug: string, category?: string[], areaId = "5400890") {
 function selfAndAllLocales(path: string) {
   return {
     canonical: expect.stringMatching(new RegExp(`/en${path}$`)),
-    languages: Object.fromEntries(
-      AVAILABLE_LOCALES.map((locale) => [locale, expect.stringMatching(new RegExp(`/${locale}${path}$`))])
-    ),
+    languages: {
+      ...Object.fromEntries(
+        AVAILABLE_LOCALES.map((locale) => [locale, expect.stringMatching(new RegExp(`/${locale}${path}$`))])
+      ),
+      "x-default": expect.stringMatching(new RegExp(`^https?://[^/]+${path}$`)),
+    },
   };
 }
 
