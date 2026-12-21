@@ -12,4 +12,9 @@ describe("robots", () => {
   it.each(routing.locales)("disallows the sign-in page for %s", (locale) => {
     expect(disallowed()).toContain(`/${locale}/enter`);
   });
+
+  it.each(routing.locales)("disallows the admin pages for %s", (locale) => {
+    expect(disallowed()).toContain(`/${locale}/datasets`);
+    expect(disallowed()).toContain(`/${locale}/template-hierarchy`);
+  });
 });

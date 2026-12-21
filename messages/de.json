@@ -269,6 +269,7 @@
     "datasetsTitle": "Datensätze",
     "otherCategory": "Sonstiges",
     "topicMetaTitle": "{topic} in {area}",
+    "topicMetaDescription": "Durchsuche OpenStreetMap-Datensätze zu {topic} in {area} und sieh dir jeden auf einer Karte an.",
     "searchLabel": "Datensätze in {area} durchsuchen",
     "searchResults": "{count, plural, one {# Ergebnis für „{query}“} other {# Ergebnisse für „{query}“}}",
     "noSearchResults": "Kein Datensatz passt zu „{query}“",
@@ -813,7 +814,7 @@
     },
     "area": {
       "title": "{area} - Datensätze - OSM for Cities",
-      "description": "Entdecke OpenStreetMap-Datensätze für {area}"
+      "description": "Durchsuche OpenStreetMap-Datensätze für {area} nach Thema, von Mobilität und Gesundheit bis zu Bildung und Tourismus, und sieh dir jeden auf einer Karte an."
     },
     "privacy": {
       "title": "Datenschutzerklärung - OSM for Cities",

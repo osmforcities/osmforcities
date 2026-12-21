@@ -55,9 +55,9 @@ test.describe("Template Deprecation", () => {
       });
 
       // Try to access the deprecated template route
-      await page.goto("/area/3039/dataset/test-deprecated"); // SF area ID
+      const response = await page.goto("/area/3039/dataset/test-deprecated"); // SF area ID
 
-      // Should show template not found error
+      expect(response?.status()).toBe(404);
       await expect(page.locator("text=Dataset Template Not Found")).toBeVisible();
     } finally {
       await prisma.template.deleteMany({ where: { id: "test-deprecated" } });

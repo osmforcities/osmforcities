@@ -269,6 +269,7 @@
     "datasetsTitle": "مجموعات البيانات",
     "otherCategory": "أخرى",
     "topicMetaTitle": "{topic} في {area}",
+    "topicMetaDescription": "تصفّح مجموعات بيانات OpenStreetMap عن {topic} في {area} واعرض كل واحدة منها على خريطة.",
     "searchLabel": "البحث في مجموعات البيانات في {area}",
     "searchResults": "{count, plural, zero {لا توجد نتائج لـ «{query}»} one {# نتيجة لـ «{query}»} two {نتيجتان لـ «{query}»} few {# نتائج لـ «{query}»} many {# نتيجة لـ «{query}»} other {# نتيجة لـ «{query}»}}",
     "noSearchResults": "لا توجد مجموعات بيانات تطابق «{query}»",
@@ -813,7 +814,7 @@
     },
     "area": {
       "title": "{area} - مجموعات البيانات - OSM for Cities",
-      "description": "استكشف مجموعات بيانات OpenStreetMap لـ {area}"
+      "description": "تصفّح مجموعات بيانات OpenStreetMap لـ {area} حسب الموضوع، من التنقل والصحة إلى التعليم والسياحة، واعرض كل واحدة منها على خريطة."
     },
     "privacy": {
       "title": "سياسة الخصوصية - OSM for Cities",

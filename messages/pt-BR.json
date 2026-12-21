@@ -269,6 +269,7 @@
     "datasetsTitle": "Conjuntos de dados",
     "otherCategory": "Outros",
     "topicMetaTitle": "{topic} em {area}",
+    "topicMetaDescription": "Navegue pelos conjuntos de dados do OpenStreetMap de {topic} em {area} e veja cada um no mapa.",
     "searchLabel": "Buscar conjuntos de dados em {area}",
     "searchResults": "{count, plural, one {# resultado para \"{query}\"} other {# resultados para \"{query}\"}}",
     "noSearchResults": "Nenhum conjunto de dados corresponde a \"{query}\"",
@@ -822,7 +823,7 @@
     },
     "area": {
       "title": "{area} - Conjuntos de Dados - OSM for Cities",
-      "description": "Explore conjuntos de dados do OpenStreetMap para {area}"
+      "description": "Navegue pelos conjuntos de dados do OpenStreetMap de {area} por tema, de mobilidade e saúde a educação e turismo, e veja cada um no mapa."
     },
     "privacy": {
       "title": "Política de privacidade - OSM for Cities",
