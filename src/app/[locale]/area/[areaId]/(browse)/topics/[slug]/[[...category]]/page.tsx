@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DatasetCards } from "@/components/area/dataset-cards";
 import { getAreaDetails } from "@/lib/area-details";
-import { resolveAreaName } from "@/lib/area-name";
+import { resolveAreaName, resolveAreaTitleName } from "@/lib/area-name";
 import { parseAreaIdOrNotFound } from "@/lib/area-route";
 import { getActiveTemplates } from "@/lib/area-templates";
 import { categoryLabel } from "@/lib/category-label";
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
     area: resolveAreaName(areaInfo, locale),
   };
   return getLocalizedMetadata(locale, {
-    title: t("topicMetaTitle", names),
+    title: t("topicMetaTitle", { ...names, area: resolveAreaTitleName(areaInfo, locale) }),
     description: t("topicMetaDescription", names),
     path: areaBrowsePath(String(osmRelationId), slug, categorySlug),
   });

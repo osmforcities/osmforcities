@@ -28,6 +28,8 @@ vi.mock("next-intl/server", async () => {
 });
 
 const lisbon = { name: "Lisboa", names: { en: "Lisbon", pt: "Lisboa" } } as unknown as Area;
+const rioState = { name: "Rio de Janeiro", country: "Brazil" } as unknown as Area;
+const rioCity = { ...rioState, state: "Rio de Janeiro" } as unknown as Area;
 
 function forArea(areaId = "5400890") {
   return areaMetadata({ params: Promise.resolve({ areaId }) });
@@ -68,6 +70,18 @@ describe("Area page metadata", () => {
       robots: { index: true },
     });
   });
+
+  it("names a same-name city and state with their parents, and keeps the description plain", async () => {
+    vi.mocked(getAreaDetails).mockResolvedValue(rioCity);
+    const city = await forArea("2697338");
+    vi.mocked(getAreaDetails).mockResolvedValue(rioState);
+    const state = await forArea("57963");
+
+    expect(city.title).toBe("Rio de Janeiro, Rio de Janeiro - Datasets - OSM for Cities");
+    expect(city.openGraph?.title).toBe(city.title);
+    expect(state.title).toBe("Rio de Janeiro, Brazil - Datasets - OSM for Cities");
+    expect(city.description).not.toContain("Rio de Janeiro,");
+  });
 });
 
 describe("topic and category page metadata", () => {
@@ -90,6 +104,17 @@ describe("topic and category page metadata", () => {
       description: expect.stringMatching(/Bicycle.*Lisbon/),
       alternates: selfAndAllLocales("/area/5400890/topics/mobility/cycling"),
     });
+  });
+
+  it("names a same-name city and state with their parents in the title", async () => {
+    vi.mocked(getAreaDetails).mockResolvedValue(rioCity);
+    expect((await forTopic("mobility", undefined, "2697338")).title).toBe(
+      "Mobility in Rio de Janeiro, Rio de Janeiro - OSM for Cities"
+    );
+    vi.mocked(getAreaDetails).mockResolvedValue(rioState);
+    expect((await forTopic("mobility", ["cycling"], "57963")).title).toBe(
+      "Bicycle in Rio de Janeiro, Brazil - OSM for Cities"
+    );
   });
 
   it("points the topic's own slug as a category at the topic page", async () => {

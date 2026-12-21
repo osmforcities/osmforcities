@@ -9,7 +9,7 @@ import { AreaSignInPage } from "@/components/area/area-sign-in-page";
 import { TrackView } from "@/components/analytics/track-view";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getAreaDetails } from "@/lib/area-details";
-import { resolveAreaName } from "@/lib/area-name";
+import { resolveAreaName, resolveAreaTitleName } from "@/lib/area-name";
 import { parseAreaIdOrNotFound } from "@/lib/area-route";
 import { getActiveTemplates } from "@/lib/area-templates";
 import { getLocalizedMetadata } from "@/lib/metadata";
@@ -37,7 +37,7 @@ export async function generateMetadata({
 
   const area = resolveAreaName(areaInfo, locale);
   return getLocalizedMetadata(locale, {
-    title: seo("area.title", { area }),
+    title: seo("area.title", { area: resolveAreaTitleName(areaInfo, locale) }),
     description: seo("area.description", { area }),
     path: areaBrowsePath(String(osmRelationId)),
   });

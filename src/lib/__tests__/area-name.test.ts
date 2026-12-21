@@ -4,6 +4,7 @@ import {
   localeToNameKeys,
   mergeAreaNames,
   resolveAreaName,
+  resolveAreaTitleName,
   resolveDatasetAreaName,
   toStoredNames,
 } from "@/lib/area-name";
@@ -138,5 +139,33 @@ describe("toStoredNames", () => {
   it("returns the map when non-empty, undefined when empty", () => {
     expect(toStoredNames({ en: "Tokyo" })).toEqual({ en: "Tokyo" });
     expect(toStoredNames({})).toBeUndefined();
+  });
+});
+
+describe("resolveAreaTitleName", () => {
+  const rio = { name: "Rio de Janeiro", names: { en: "Rio de Janeiro" } };
+
+  it("names a city with its state, even when the state has the same name", () => {
+    expect(
+      resolveAreaTitleName({ ...rio, state: "Rio de Janeiro", country: "Brazil" }, "en")
+    ).toBe("Rio de Janeiro, Rio de Janeiro");
+  });
+
+  it("names a state with its country", () => {
+    expect(resolveAreaTitleName({ ...rio, country: "Brazil" }, "en")).toBe(
+      "Rio de Janeiro, Brazil"
+    );
+  });
+
+  it("gives same-name city and state different names", () => {
+    const city = resolveAreaTitleName({ ...rio, state: "Rio de Janeiro", country: "Brazil" }, "en");
+    const state = resolveAreaTitleName({ ...rio, country: "Brazil" }, "en");
+    expect(city).not.toBe(state);
+  });
+
+  it("uses the localized Area name and keeps the name alone without parents", () => {
+    const tokyo = { name: "東京都", names: { en: "Tokyo", pt: "Tóquio" } };
+    expect(resolveAreaTitleName(tokyo, "pt-BR")).toBe("Tóquio");
+    expect(resolveAreaTitleName({ ...tokyo, country: "Japão" }, "pt-BR")).toBe("Tóquio, Japão");
   });
 });

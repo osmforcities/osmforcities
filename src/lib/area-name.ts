@@ -62,3 +62,12 @@ export function resolveDatasetAreaName(
     appLocale
   );
 }
+
+export function resolveAreaTitleName(
+  area: { name: string; names?: unknown; state?: string; country?: string },
+  appLocale: string
+): string {
+  const name = resolveAreaName(area, appLocale);
+  const parent = area.state || area.country;
+  return parent ? `${name}, ${parent}` : name;
+}
