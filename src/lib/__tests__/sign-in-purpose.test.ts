@@ -105,4 +105,9 @@ describe("signInPurpose", () => {
     findTemplate.mockResolvedValue({ ...BICYCLE_PARKING, isActive: false } as never);
     await expect(signInPurpose(DATASET_PATH, "download", "en")).resolves.toBeNull();
   });
+
+  it("is generic when the template is deprecated, as its Dataset page is gone", async () => {
+    findTemplate.mockResolvedValue({ ...BICYCLE_PARKING, deprecatesAt: new Date() } as never);
+    await expect(signInPurpose(DATASET_PATH, "follow", "en")).resolves.toBeNull();
+  });
 });

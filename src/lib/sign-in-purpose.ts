@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { resolveAreaName } from "@/lib/area-name";
 import { storedAreaDetails } from "@/lib/area-details";
 import { safeReturnPath } from "@/lib/return-path";
-import { isValidTemplateIdentifier } from "@/lib/template-resolver";
+import { isValidTemplateIdentifier, resolveTemplate } from "@/lib/template-resolver";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
 
 const SIGN_IN_INTENTS = ["follow", "download"] as const;
@@ -31,17 +31,9 @@ export async function signInPurpose(
   if (!isValidTemplateIdentifier(templateId)) return null;
   const [area, template] = await Promise.all([
     findAreaName(areaId, locale),
-    prisma.template.findUnique({
-      where: { id: templateId },
-      select: {
-        name: true,
-        description: true,
-        isActive: true,
-        translations: { select: { locale: true, name: true, description: true } },
-      },
-    }),
+    resolveTemplate(templateId),
   ]);
-  if (!area || !template?.isActive) return null;
+  if (!area || !template?.isActive || template.deprecatesAt) return null;
   return { intent, dataset: resolveTemplateForLocale(template, locale).name, area };
 }
 
