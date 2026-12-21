@@ -678,7 +678,7 @@
   "AboutPage": {
     "title": "Über OSM for Cities",
     "intro": "<strong>OSM for Cities</strong> ist ein kostenloser Open-Source-Dienst, der <osm>OpenStreetMap</osm>, die von Freiwilligen erstellte Weltkarte, in Datensätze für jeden Ort verwandelt. Wähle ein Gebiet und wonach du suchst, zum Beispiel Radwege, Schulen oder Trinkwasser. Sieh dir das Ergebnis auf der Karte an, lade es herunter und erhalte eine E-Mail, wenn sich etwas ändert.",
-    "story": "Angefangen hat alles 2021 als persönliches Projekt von <vitor>Vitor George</vitor>. Die erste Version speicherte den Verlauf der OpenStreetMap-Daten jeder Stadt in Git, sodass jede Änderung eine Spur hinterließ. 2025 wurde es neu geschrieben und ist seitdem der heutige Dienst.",
+    "story": "Angefangen hat alles 2021 als persönliches Projekt von <vitor>Vitor George</vitor>. Die erste Version speicherte den Verlauf der OpenStreetMap-Daten jeder Stadt in Git, sodass jede Änderung eine Spur hinterließ. 2025 wurde es zum heutigen Dienst neu geschrieben.",
     "principlesTitle": "Kostenlos für alle",
     "principlesIntro": "OSM for Cities wird als öffentlicher Dienst betrieben.",
     "principles": {

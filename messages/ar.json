@@ -691,7 +691,7 @@
     "credits": {
       "mappers": "المتطوعون الذين يرسمون خريطة العالم في <osm>OpenStreetMap</osm>. كل مجموعة بيانات هنا ثمرة عملهم.",
       "earlyContributors": "المساهمون الأوائل <junior>Junior Flores</junior> و<marc>Marc Farra</marc> و<ruben>Ruben Mendoza</ruben> و<lane>Lane Goodman</lane>، الذين أسهموا بالشيفرة والملاحظات وأفكار التصميم.",
-      "devseed": "<devseed>Development Seed</devseed>، التي استضافت النسخ الأولى ودعمت سباقًا تطويريًا (sprint) واحدًا.",
+      "devseed": "<devseed>Development Seed</devseed>، التي استضافت النسخ الأولى ودعمت سباقًا تطويريًا واحدًا.",
       "projects": "القائمون على المشاريع المفتوحة التي تعتمد عليها هذه الخدمة، مثل <overpass>Overpass API</overpass> و<nominatim>Nominatim</nominatim> و<maplibre>MapLibre</maplibre> و<openfreemap>OpenFreeMap</openfreemap> و<pmtiles>PMTiles</pmtiles> و<pinhead>Pinhead</pinhead>.",
       "feedback": "كل من <contact>يرسل ملاحظاته</contact> أو يبلّغ عن مشكلة. فهذه الملاحظات توجّه ما يُطوَّر لاحقًا."
     },
