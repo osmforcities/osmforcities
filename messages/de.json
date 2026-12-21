@@ -677,31 +677,31 @@
     "reportReplacedBody": "{template} ist nicht mehr im Katalog. Nutze stattdessen {replacement}. {date, select, soon {Dieser Datensatz wird bald gelöscht.} other {Dieser Datensatz wird nach dem {date} gelöscht.}}"
   },
   "AboutPage": {
-    "metaTitle": "Über das Projekt - OSM for Cities",
-    "metaDescription": "Erfahre mehr über OSM for Cities - täglich aktualisierte Datensätze aus OpenStreetMap",
     "title": "Über OSM for Cities",
-    "intro": "<strong>OSM for Cities</strong> ist ein kostenloser Open-Source-Dienst, der <osm>OpenStreetMap</osm>, die von Freiwilligen erstellte Weltkarte, in Datensätze für jeden Ort verwandelt. Wähle ein Gebiet und wonach du suchst, zum Beispiel Radwege, Schulen oder Trinkwasser. Sieh es dir auf einer Karte an, lade es herunter und erhalte eine E-Mail, wenn sich etwas ändert.",
-    "story": "Es begann 2021 als Nebenprojekt von <vitor>Vitor George</vitor>. Die erste Version speicherte den Verlauf der OpenStreetMap-Daten jeder Stadt in Git, sodass jede Änderung eine Spur hinterließ. 2025 wurde es als der heutige Dienst neu geschrieben. Es wird weiterhin von einer einzigen Person offen entwickelt und betrieben.",
+    "intro": "<strong>OSM for Cities</strong> ist ein kostenloser Open-Source-Dienst, der <osm>OpenStreetMap</osm>, die von Freiwilligen erstellte Weltkarte, in Datensätze für jeden Ort verwandelt. Wähle ein Gebiet und wonach du suchst, zum Beispiel Radwege, Schulen oder Trinkwasser. Sieh dir das Ergebnis auf der Karte an, lade es herunter und erhalte eine E-Mail, wenn sich etwas ändert.",
+    "story": "Angefangen hat alles 2021 als persönliches Projekt von <vitor>Vitor George</vitor>. Die erste Version speicherte den Verlauf der OpenStreetMap-Daten jeder Stadt in Git, sodass jede Änderung eine Spur hinterließ. 2025 wurde es zum heutigen Dienst neu geschrieben.",
     "principlesTitle": "Kostenlos für alle",
-    "principlesIntro": "OSM for Cities wird als öffentlicher Dienst betrieben, nicht als Geschäft. Der Maintainer bezahlt die Server aus eigener Tasche.",
+    "principlesIntro": "OSM for Cities wird als öffentlicher Dienst betrieben.",
     "principles": {
-      "free": "Keine Werbung und keine kostenpflichtigen Tarife.",
-      "openSource": "Open Source. Jede Person kann <repo>den Code lesen</repo>, ihn verbessern oder eine eigene Kopie betreiben.",
-      "openData": "Offene Daten. Alles, was hier gezeigt wird, stammt aus OpenStreetMap und behält <license>seine offene Lizenz</license>."
+      "free": "Keine Werbung und keine kostenpflichtigen Angebote.",
+      "openSource": "Open Source. Alle können <repo>den Code lesen</repo>, ihn verbessern oder eine eigene Instanz betreiben.",
+      "openData": "Offene Daten. Alles, was hier gezeigt wird, stammt aus OpenStreetMap und steht weiterhin unter <license>seiner offenen Lizenz</license>."
     },
     "support": "Ein Unterstützerprogramm gibt es noch nicht, es ist aber geplant. Spenden sind schon jetzt über das <contact>Kontaktformular</contact> willkommen.",
     "creditsTitle": "Wer das möglich macht",
     "credits": {
-      "mappers": "Die Freiwilligen, die die Welt in <osm>OpenStreetMap</osm> kartieren. Jeder Datensatz hier ist ihre Arbeit.",
+      "mappers": "Die Freiwilligen, die die Welt in <osm>OpenStreetMap</osm> kartieren. Jeder Datensatz hier ist das Ergebnis ihrer Arbeit.",
       "earlyContributors": "Die frühen Mitwirkenden <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> und <lane>Lane Goodman</lane>, die Code, Feedback und Designideen eingebracht haben.",
-      "devseed": "<devseed>Development Seed</devseed>, der Arbeitgeber des Maintainers, der die frühen Versionen gehostet und ihnen etwas Arbeitszeit gewidmet hat.",
+      "devseed": "<devseed>Development Seed</devseed>, das die frühen Versionen gehostet und einen Entwicklungssprint unterstützt hat.",
       "projects": "Die Menschen hinter den offenen Projekten, auf denen dieser Dienst aufbaut, zum Beispiel <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> und <pinhead>Pinhead</pinhead>.",
-      "feedback": "Alle, die <contact>Feedback senden</contact> oder ein Problem melden. Das bestimmt mit, was als Nächstes gebaut wird."
+      "feedback": "Alle, die <contact>Feedback senden</contact> oder ein Problem melden. Das bestimmt mit, was als Nächstes entsteht."
     },
+    "translationsTitle": "Übersetzungen",
+    "translationsNotice": "Die englische, spanische und portugiesische Version werden vom Maintainer geprüft. Die französische, deutsche, arabische und chinesische Version werden automatisch übersetzt und können Fehler enthalten. Korrekturen sind über das <contact>Kontaktformular</contact> willkommen.",
     "privacyTitle": "Datenschutz",
-    "privacyDescription": "Die <link>Datenschutzerklärung</link> erklärt, welche Daten erhoben werden und wie du sie löschen lassen kannst.",
+    "privacyDescription": "In der <link>Datenschutzerklärung</link> steht, welche Daten erhoben werden und wie du sie löschen lassen kannst.",
     "trademarksTitle": "Marken",
-    "trademarksNotice": "OpenStreetMap und OSM sind Marken der OpenStreetMap Foundation. OSM for Cities ist ein unabhängiges Open-Source-Projekt. Es wird von der OpenStreetMap Foundation weder unterstützt, noch ist es mit ihr verbunden."
+    "trademarksNotice": "OpenStreetMap und OSM sind Marken der OpenStreetMap Foundation. OSM for Cities ist ein unabhängiges Open-Source-Projekt. Es wird von der OpenStreetMap Foundation weder befürwortet, noch steht es mit ihr in Verbindung."
   },
   "PrivacyPage": {
     "title": "Datenschutzerklärung",
@@ -807,7 +807,7 @@
     },
     "about": {
       "title": "Über das Projekt - OSM for Cities",
-      "description": "OSM for Cities macht OpenStreetMap-Daten zugänglich. Durchstöbere über 200 Kategorien und lade Stadtdaten herunter."
+      "description": "OSM for Cities macht OpenStreetMap-Daten leicht zugänglich. Entdecke über 200 Kategorien und lade Daten für jede Stadt der Welt herunter."
     },
     "dataset": {
       "title": "{template} in {area} - OSM for Cities"

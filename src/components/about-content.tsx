@@ -74,6 +74,8 @@ export default function AboutContent() {
           <li key={key}>{t.rich(`credits.${key}`, links)}</li>
         ))}
       </ul>
+      <h2>{t("translationsTitle")}</h2>
+      <p>{t.rich("translationsNotice", links)}</p>
       <h2>{t("privacyTitle")}</h2>
       <p>
         {t.rich("privacyDescription", {
