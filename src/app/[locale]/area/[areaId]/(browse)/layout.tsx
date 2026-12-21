@@ -12,6 +12,9 @@ import { getAreaDetails } from "@/lib/area-details";
 import { resolveAreaName } from "@/lib/area-name";
 import { parseAreaIdOrNotFound } from "@/lib/area-route";
 import { getActiveTemplates } from "@/lib/area-templates";
+import { getLocalizedMetadata } from "@/lib/metadata";
+import type { Locale } from "@/i18n/routing";
+import { areaBrowsePath } from "@/lib/template-topics";
 
 export const revalidate = 3600;
 
@@ -24,8 +27,20 @@ export async function generateMetadata({
   params,
 }: Pick<AreaBrowseLayoutProps, "params">): Promise<Metadata> {
   const { areaId } = await params;
-  const areaInfo = await getAreaDetails(parseAreaIdOrNotFound(areaId), await getLocale());
-  return areaInfo ? {} : { robots: { index: false } };
+  const osmRelationId = parseAreaIdOrNotFound(areaId);
+  const locale = (await getLocale()) as Locale;
+  const [areaInfo, seo] = await Promise.all([
+    getAreaDetails(osmRelationId, locale),
+    getTranslations("SEO"),
+  ]);
+  if (!areaInfo) return { robots: { index: false } };
+
+  const area = resolveAreaName(areaInfo, locale);
+  return getLocalizedMetadata(locale, {
+    title: seo("area.title", { area }),
+    description: seo("area.description", { area }),
+    path: areaBrowsePath(String(osmRelationId)),
+  });
 }
 
 export default function AreaBrowseLayout({ children, params }: AreaBrowseLayoutProps) {

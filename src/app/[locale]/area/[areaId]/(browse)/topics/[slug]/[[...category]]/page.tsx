@@ -8,6 +8,9 @@ import { parseAreaIdOrNotFound } from "@/lib/area-route";
 import { getActiveTemplates } from "@/lib/area-templates";
 import { categoryLabel } from "@/lib/category-label";
 import type { MessageResolver } from "@/lib/tag-i18n";
+import { getLocalizedMetadata } from "@/lib/metadata";
+import type { Locale } from "@/i18n/routing";
+import { areaBrowsePath } from "@/lib/template-topics";
 
 export const revalidate = 3600;
 
@@ -17,20 +20,25 @@ type TopicPageProps = {
 
 export async function generateMetadata({ params }: TopicPageProps): Promise<Metadata> {
   const { areaId, slug, category } = await params;
-  const locale = await getLocale();
+  const categorySlug = category?.[0] === slug ? undefined : category?.[0];
+  const osmRelationId = parseAreaIdOrNotFound(areaId);
+  const locale = (await getLocale()) as Locale;
   const [areaInfo, t, labelT] = await Promise.all([
-    getAreaDetails(parseAreaIdOrNotFound(areaId), locale),
+    getAreaDetails(osmRelationId, locale),
     getTranslations("AreaPage"),
     getTranslations("CategoryLabel"),
   ]);
   if (!areaInfo) return {};
 
-  return {
-    title: t("topicMetaTitle", {
-      topic: categoryLabel(labelT as unknown as MessageResolver, category?.[0] ?? slug),
-      area: resolveAreaName(areaInfo, locale),
-    }),
+  const names = {
+    topic: categoryLabel(labelT as unknown as MessageResolver, categorySlug ?? slug),
+    area: resolveAreaName(areaInfo, locale),
   };
+  return getLocalizedMetadata(locale, {
+    title: t("topicMetaTitle", names),
+    description: t("topicMetaDescription", names),
+    path: areaBrowsePath(String(osmRelationId), slug, categorySlug),
+  });
 }
 
 export default async function TopicPage({ params }: TopicPageProps) {
