@@ -70,30 +70,18 @@ describe("signInPurpose", () => {
         localized: { fr: { name: "Amsterdam (fr)", storedAt: "2026-01-01T00:00:00Z" } },
       },
     } as never);
-    await expect(signInPurpose("/en/area/271110", undefined, "fr")).resolves.toEqual({
+    await expect(signInPurpose(DATASET_PATH, "follow", "fr")).resolves.toMatchObject({
       area: "Amsterdam (fr)",
     });
-    await expect(signInPurpose("/en/area/271110", undefined, "de")).resolves.toEqual({
+    await expect(signInPurpose(DATASET_PATH, "follow", "de")).resolves.toMatchObject({
       area: "Amsterdam (lookup)",
     });
   });
 
-  it.each(["/en/area/271110", "/en/area/271110/topics/mobility", DATASET_PATH])(
-    "names the Area when no action is given (%s)",
-    async (returnTo) => {
-      await expect(signInPurpose(returnTo, undefined, "en")).resolves.toEqual({
-        area: "Amsterdam",
-      });
-    }
-  );
-
-  it("names the Area for an action from an Area page", async () => {
-    await expect(signInPurpose("/en/area/271110", "follow", "en")).resolves.toEqual({
-      area: "Amsterdam",
-    });
-  });
-
   it.each([
+    ["no action", DATASET_PATH, undefined],
+    ["an action from an Area page", "/en/area/271110", "follow"],
+    ["an action from a topic page", "/en/area/271110/topics/mobility", "follow"],
     ["an unknown action", DATASET_PATH, "delete"],
     ["an action passed twice", DATASET_PATH, ["follow", "follow"]],
     ["no returnTo", undefined, "follow"],
@@ -109,7 +97,6 @@ describe("signInPurpose", () => {
   it("is generic when the Area does not exist", async () => {
     findArea.mockResolvedValue(null);
     await expect(signInPurpose(DATASET_PATH, "follow", "en")).resolves.toBeNull();
-    await expect(signInPurpose("/en/area/271110", undefined, "en")).resolves.toBeNull();
   });
 
   it("is generic when the template does not exist or is retired", async () => {

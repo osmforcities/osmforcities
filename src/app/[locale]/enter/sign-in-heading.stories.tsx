@@ -48,15 +48,6 @@ export const Download: Story = {
   },
 };
 
-export const Area: Story = {
-  args: { purpose: { area: "Amsterdam" } },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Sign in to see Amsterdam"
-    );
-  },
-};
-
 export const RightToLeftFollow: Story = {
   globals: { locale: "ar" },
   args: { purpose: { intent: "follow", dataset: "مواقف الدراجات", area: "أمستردام" } },

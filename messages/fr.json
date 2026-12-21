@@ -119,8 +119,7 @@
     "signIn": "Se connecter",
     "signInToFollow": "Connectez-vous pour suivre {dataset} à {area}",
     "followLead": "En le suivant, vous recevez un e-mail quand ses données changent.",
-    "signInToDownload": "Connectez-vous pour télécharger {dataset} à {area}",
-    "signInToSeeArea": "Connectez-vous pour voir {area}"
+    "signInToDownload": "Connectez-vous pour télécharger {dataset} à {area}"
   },
   "DatasetPage": {
     "tilesStageQueued": "En file d'attente",

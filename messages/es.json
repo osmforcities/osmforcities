@@ -119,8 +119,7 @@
     "signIn": "Iniciar Sesión",
     "signInToFollow": "Inicia sesión para seguir {dataset} en {area}",
     "followLead": "Al seguirlo, recibirás un correo cuando cambien sus datos.",
-    "signInToDownload": "Inicia sesión para descargar {dataset} en {area}",
-    "signInToSeeArea": "Inicia sesión para ver {area}"
+    "signInToDownload": "Inicia sesión para descargar {dataset} en {area}"
   },
   "DatasetPage": {
     "tilesStageQueued": "Esperando en la cola",

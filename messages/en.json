@@ -119,8 +119,7 @@
     "signIn": "Sign In",
     "signInToFollow": "Sign in to follow {dataset} in {area}",
     "followLead": "Following sends you an email when its data changes.",
-    "signInToDownload": "Sign in to download {dataset} in {area}",
-    "signInToSeeArea": "Sign in to see {area}"
+    "signInToDownload": "Sign in to download {dataset} in {area}"
   },
   "DatasetPage": {
     "tilesStageQueued": "Waiting in line",

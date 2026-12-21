@@ -5,7 +5,6 @@ type EnterT = ReturnType<typeof useTranslations<"EnterPage">>;
 
 function headingText(purpose: SignInPurpose | null, t: EnterT) {
   if (!purpose) return { title: t("signIn") };
-  if (!("intent" in purpose)) return { title: t("signInToSeeArea", purpose) };
   if (purpose.intent === "download") return { title: t("signInToDownload", purpose) };
   return { title: t("signInToFollow", purpose), lead: t("followLead") };
 }

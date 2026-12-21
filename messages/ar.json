@@ -119,8 +119,7 @@
     "signIn": "تسجيل الدخول",
     "signInToFollow": "سجّل الدخول لمتابعة {dataset} في {area}",
     "followLead": "عند المتابعة، تصلك رسالة بالبريد الإلكتروني عندما تتغير بياناتها.",
-    "signInToDownload": "سجّل الدخول لتنزيل {dataset} في {area}",
-    "signInToSeeArea": "سجّل الدخول لعرض {area}"
+    "signInToDownload": "سجّل الدخول لتنزيل {dataset} في {area}"
   },
   "DatasetPage": {
     "tilesStageQueued": "في قائمة الانتظار",
