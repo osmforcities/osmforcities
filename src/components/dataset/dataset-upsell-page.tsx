@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import AuthForm from "@/components/auth-form";
 import { PageShell } from "@/components/ui/page-shell";
 import { InfoCard } from "@/components/ui/info-card";
 
@@ -41,9 +41,10 @@ export function DatasetUpsellPage({
           {description ? t("describedMapCredit", { description }) : t("mapCredit")}
         </p>
 
-        <Button asChild variant="primary" size="lg" className="mt-6 w-full">
-          <Link href={{ pathname: "/enter", query: { returnTo } }}>{t("signInToView")}</Link>
-        </Button>
+        <h2 className="mt-6 font-medium text-gray-900">{t("signInToView")}</h2>
+        <div className="mt-4 w-full text-start">
+          <AuthForm returnTo={returnTo} />
+        </div>
       </InfoCard>
 
       <Link

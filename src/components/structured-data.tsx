@@ -21,7 +21,7 @@ export function StructuredData({
       id={id || `structured-data-${schema["@type"]}`}
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(schema).replace(/<\//g, "<\\/"),
+        __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
       }}
     />
   );

@@ -24,7 +24,7 @@ import {
   isNoIndexDataset,
   showsDatasetSignedOut,
 } from "@/lib/public-datasets";
-import { getOrCreateDataset } from "@/lib/dataset-operations";
+import { NotFoundError, getOrCreateDataset } from "@/lib/dataset-operations";
 import { humanCheckSiteKey } from "@/lib/human-check";
 import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
@@ -46,7 +46,6 @@ import { DatasetTimestamps } from "@/components/dataset/dataset-timestamps";
 import { fillAreaQuery } from "@/lib/overpass/area-query";
 import { DatasetWaitPage } from "@/components/dataset/dataset-wait-page";
 import {
-  TemplateNotFoundError,
   AreaNotFoundError,
   DatasetCreationError,
   DatasetTooLargeState,
@@ -93,7 +92,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
   }
 
   if (!isValidTemplateIdentifier(templateId)) {
-    return <TemplateNotFoundError templateId={templateId} />;
+    notFound();
   }
 
   const locale = await getLocale();
@@ -104,12 +103,15 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
   ]);
 
   if (!template) {
-    return <TemplateNotFoundError templateId={templateId} />;
+    notFound();
   }
 
-  // Without a replacement, a retired template still shows "not found" further down
   if (template.deprecatesAt && template.replacedById) {
     redirect({ href: `/area/${osmRelationId}/dataset/${template.replacedById}`, locale });
+  }
+
+  if (!template.isActive || template.deprecatesAt) {
+    notFound();
   }
 
   // Known before the dataset exists, so every stage can name and describe it
@@ -405,28 +407,14 @@ async function AreaTemplateDatasetView({
       </div>
     );
   } catch (error) {
-    if (error instanceof Error) {
-      if (error.message.startsWith("Template not found:")) {
-        return <TemplateNotFoundError templateId={templateId} />;
-      }
-
-      if (error.message.startsWith("Area not found:")) {
+    if (error instanceof NotFoundError) {
+      if (error.missing === "area") {
         return <AreaNotFoundError areaId={areaId.toString()} />;
       }
+      notFound();
+    }
 
-      // Signed-out view raced a dataset deactivation
-      if (error.message.startsWith("Dataset not found:")) {
-        notFound();
-      }
-
-      if (error.message.includes("Template is not active:")) {
-        return <TemplateNotFoundError templateId={templateId} />;
-      }
-
-      if (error.message.includes("Template is deprecated:")) {
-        return <TemplateNotFoundError templateId={templateId} />;
-      }
-
+    if (error instanceof Error) {
       return (
         <DatasetCreationError
           areaName={undefined}

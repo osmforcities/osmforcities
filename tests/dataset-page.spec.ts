@@ -13,18 +13,17 @@ test.describe("Dataset Page", () => {
   });
 
   test("should handle template not found error", async ({ page }) => {
-    // Navigate to a non-existent template
-    await page.goto("/area/298470/dataset/non-existent-template");
+    const response = await page.goto("/area/298470/dataset/non-existent-template");
 
-    // Should show template not found error
+    expect(response?.status()).toBe(404);
     await expect(page.locator("text=Template Not Found")).toBeVisible();
   });
 
   test("should handle invalid area ID", async ({ page }) => {
-    await page.goto("/area/invalid/dataset/bicycle-parking");
+    const response = await page.goto("/area/invalid/dataset/bicycle-parking");
 
-    // Should show 404 page since notFound() is called for invalid area IDs
-    await expect(page.locator("text=404")).toBeVisible();
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Area Not Found" })).toBeVisible();
   });
 
   test("should handle malformed template IDs", async ({ page }) => {

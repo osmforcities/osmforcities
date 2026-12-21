@@ -1,5 +1,36 @@
 # osmforcities
 
+## 2.5.0
+
+### Changed
+
+- The sign-in card on a dataset page holds the email form itself, and the sign-in link it sends returns to the same dataset [#1065]
+- The sign-in page reached from Follow or Download says what it is for: "Sign in to follow {dataset} in {area}" or "Sign in to download {dataset} in {area}". Follow adds a line saying it sends an email when the data changes [#1066], [#1067]
+- Area pages have their own title, description, canonical and hreflang, named for the area, in every language. Topic and category pages too [#1060]
+- Explore pages have a canonical, hreflang and their own description. Topic page titles end with "- OSM for Cities" [#1069]
+- The dataset title on a map page is the page's main heading (h1) [#1069]
+- `robots.txt` keeps crawlers off the sign-in page [#1057]
+- The About page copy is revised, with a new Translations section saying which languages are reviewed and which are machine-translated [#1064]
+
+### Fixed
+
+- An unknown or retired template on a dataset page returns status 404. Unknown topic and category pages are marked `noindex` [#1061]
+- Signed-out visitors to the admin dataset list and template hierarchy pages are sent to sign-in, and `robots.txt` disallows them [#1058]
+- Structured data escapes every `<`, so an area name containing one cannot break the page [#1052]
+- The sign-in form sends with POST, so an email submitted before the page finished loading never shows up in the address [#1072]
+
+[#1052]: https://github.com/osmforcities/osmforcities/pull/1052
+[#1057]: https://github.com/osmforcities/osmforcities/pull/1057
+[#1058]: https://github.com/osmforcities/osmforcities/pull/1058
+[#1060]: https://github.com/osmforcities/osmforcities/pull/1060
+[#1061]: https://github.com/osmforcities/osmforcities/pull/1061
+[#1064]: https://github.com/osmforcities/osmforcities/pull/1064
+[#1065]: https://github.com/osmforcities/osmforcities/pull/1065
+[#1066]: https://github.com/osmforcities/osmforcities/pull/1066
+[#1067]: https://github.com/osmforcities/osmforcities/pull/1067
+[#1069]: https://github.com/osmforcities/osmforcities/pull/1069
+[#1072]: https://github.com/osmforcities/osmforcities/pull/1072
+
 ## 2.4.0
 
 ### Added

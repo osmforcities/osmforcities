@@ -116,7 +116,10 @@
   "EnterPage": {
     "metaTitle": "Connexion - OSM for Cities",
     "metaDescription": "Connectez-vous pour suivre les jeux de données OpenStreetMap",
-    "signIn": "Se connecter"
+    "signIn": "Se connecter",
+    "signInToFollow": "Connectez-vous pour suivre {dataset} à {area}",
+    "followLead": "En le suivant, vous recevez un e-mail quand ses données changent.",
+    "signInToDownload": "Connectez-vous pour télécharger {dataset} à {area}"
   },
   "DatasetPage": {
     "tilesStageQueued": "En file d'attente",
@@ -268,7 +271,8 @@
     "clearPick": "Retirer {name}",
     "datasetsTitle": "Jeux de données",
     "otherCategory": "Autres",
-    "topicMetaTitle": "{topic} à {area}",
+    "topicMetaTitle": "{topic} à {area} - OSM for Cities",
+    "topicMetaDescription": "Parcourez les jeux de données OpenStreetMap pour {topic} à {area} et affichez chacun sur une carte.",
     "searchLabel": "Rechercher des jeux de données pour {area}",
     "searchResults": "{count, plural, one {# résultat pour « {query} »} other {# résultats pour « {query} »}}",
     "noSearchResults": "Aucun jeu de données ne correspond à « {query} »",
@@ -676,27 +680,27 @@
     "reportReplacedBody": "{template} ne fait plus partie du catalogue. Utilisez plutôt {replacement}. {date, select, soon {Ce jeu de données sera bientôt supprimé.} other {Ce jeu de données sera supprimé après le {date}.}}"
   },
   "AboutPage": {
-    "metaTitle": "À propos - OSM for Cities",
-    "metaDescription": "Découvrez OSM for Cities - des jeux de données OpenStreetMap mis à jour quotidiennement",
     "title": "À propos d’OSM for Cities",
-    "intro": "<strong>OSM for Cities</strong> est un service gratuit et open source qui transforme <osm>OpenStreetMap</osm>, la carte du monde construite par des bénévoles, en jeux de données pour n’importe quel lieu. Choisissez une zone et ce que vous cherchez, comme les pistes cyclables, les écoles ou l’eau potable. Affichez-le sur une carte, téléchargez-le et recevez un e-mail quand il change.",
-    "story": "Tout a commencé en 2021 comme un projet personnel de <vitor>Vitor George</vitor>. La première version conservait dans git l’historique des données OpenStreetMap de chaque ville, afin que chaque modification laisse une trace. En 2025, il a été réécrit pour devenir le service actuel. Il est toujours développé et géré par une seule personne, de manière ouverte.",
+    "intro": "<strong>OSM for Cities</strong> est un service gratuit et open source qui transforme <osm>OpenStreetMap</osm>, la carte du monde bâtie par des bénévoles, en jeux de données pour n’importe quel lieu. Choisissez une zone et ce que vous cherchez, comme les pistes cyclables, les écoles ou l’eau potable. Affichez les résultats sur une carte, téléchargez-les et recevez un e-mail en cas de modification.",
+    "story": "OSM for Cities est né en 2021 d’un projet personnel de <vitor>Vitor George</vitor>. La première version conservait dans git l’historique des données OpenStreetMap de chaque ville, afin que chaque modification laisse une trace. En 2025, le projet a été réécrit pour devenir le service actuel.",
     "principlesTitle": "Gratuit pour tout le monde",
-    "principlesIntro": "OSM for Cities est géré comme un service public, pas comme une entreprise. Le mainteneur paie les serveurs de sa poche.",
+    "principlesIntro": "OSM for Cities est géré comme un service public.",
     "principles": {
-      "free": "Ni publicité ni offre payante.",
-      "openSource": "Open source. Tout le monde peut <repo>lire le code</repo>, l’améliorer ou en faire fonctionner sa propre copie.",
+      "free": "Pas de publicité ni d’offre payante.",
+      "openSource": "Open source. Tout le monde peut <repo>lire le code</repo>, l’améliorer ou héberger sa propre instance.",
       "openData": "Données ouvertes. Tout ce qui est affiché provient d’OpenStreetMap et conserve <license>sa licence ouverte</license>."
     },
-    "support": "Il n’existe pas encore de programme de soutien, mais il est prévu. Les dons sont déjà les bienvenus via le <contact>formulaire de contact</contact>.",
+    "support": "Un programme de soutien est prévu, mais n’existe pas encore. Les dons sont déjà les bienvenus via le <contact>formulaire de contact</contact>.",
     "creditsTitle": "Qui rend cela possible",
     "credits": {
-      "mappers": "Les bénévoles qui cartographient le monde dans <osm>OpenStreetMap</osm>. Chaque jeu de données ici est leur travail.",
-      "earlyContributors": "Les premiers contributeurs <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> et <lane>Lane Goodman</lane>, qui ont partagé du code, leurs retours et des idées de design.",
-      "devseed": "<devseed>Development Seed</devseed>, l’employeur du mainteneur, qui a hébergé les premières versions et leur a consacré un peu de temps de travail.",
+      "mappers": "Les bénévoles qui cartographient le monde dans <osm>OpenStreetMap</osm>. Chaque jeu de données présenté ici est le fruit de leur travail.",
+      "earlyContributors": "Les premiers contributeurs <junior>Junior Flores</junior>, <marc>Marc Farra</marc>, <ruben>Ruben Mendoza</ruben> et <lane>Lane Goodman</lane>, qui ont apporté du code, des retours et des idées de design.",
+      "devseed": "<devseed>Development Seed</devseed>, qui a hébergé les premières versions et soutenu un sprint de développement.",
       "projects": "Les personnes à l’origine des projets ouverts sur lesquels ce service repose, comme <overpass>Overpass API</overpass>, <nominatim>Nominatim</nominatim>, <maplibre>MapLibre</maplibre>, <openfreemap>OpenFreeMap</openfreemap>, <pmtiles>PMTiles</pmtiles> et <pinhead>Pinhead</pinhead>.",
-      "feedback": "Toutes les personnes qui <contact>envoient des retours</contact> ou signalent un problème. Cela oriente la suite du développement."
+      "feedback": "Toutes les personnes qui <contact>envoient des retours</contact> ou signalent un problème. Ces retours orientent la suite du projet."
     },
+    "translationsTitle": "Traductions",
+    "translationsNotice": "Les versions anglaise, espagnole et portugaise sont relues par le mainteneur. Les versions française, allemande, arabe et chinoise sont traduites automatiquement et peuvent contenir des erreurs. Les corrections sont les bienvenues via le <contact>formulaire de contact</contact>.",
     "privacyTitle": "Confidentialité",
     "privacyDescription": "La <link>politique de confidentialité</link> explique quelles données sont collectées et comment les faire supprimer.",
     "trademarksTitle": "Marques",
@@ -806,14 +810,14 @@
     },
     "about": {
       "title": "À propos - OSM for Cities",
-      "description": "OSM for Cities rend les données OpenStreetMap accessibles. Parcourez plus de 200 catégories et téléchargez des données urbaines."
+      "description": "OSM for Cities facilite l’accès aux données OpenStreetMap. Explorez plus de 200 catégories et téléchargez les données de n’importe quelle ville du monde."
     },
     "dataset": {
       "title": "{template} à {area} - OSM for Cities"
     },
     "area": {
       "title": "{area} - Jeux de données - OSM for Cities",
-      "description": "Explorez les jeux de données OpenStreetMap pour {area}"
+      "description": "Parcourez les jeux de données OpenStreetMap de {area} par thème, de la mobilité et de la santé à l'éducation et au tourisme, et affichez chacun sur une carte."
     },
     "privacy": {
       "title": "Politique de confidentialité - OSM for Cities",

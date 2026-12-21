@@ -25,7 +25,7 @@ const UNSTORED_AREA = 9_999_901;
 const FAILED_TEMPLATE_ID = "public-toilets";
 const UNVERIFIED_TEMPLATE_ID = "bicycle-parking";
 const HUMAN_CHECK_SCRIPT = "script[src*='challenges.cloudflare.com']";
-const SIGN_IN_LINK = { name: "Sign in to see the map" };
+const UPSELL_HEADING = { name: "Sign in to see the map" };
 const DATASET_VIEW = "[data-testid='dataset-sidebar-default']";
 
 const trackCreateRequests = (page: Page) => {
@@ -81,7 +81,7 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
 
     expect((await archive).ok()).toBe(true);
     await expect(page.locator(DATASET_VIEW)).toBeVisible();
-    await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
+    await expect(page.getByRole("heading", UPSELL_HEADING)).toBeHidden();
     await expect(page.locator(HUMAN_CHECK_SCRIPT)).toHaveCount(0);
   });
 
@@ -129,7 +129,7 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
 
     await expect(page.locator(DATASET_VIEW)).toBeVisible();
     expect(await page.evaluate(() => "notReloaded" in window)).toBe(true);
-    await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
+    await expect(page.getByRole("heading", UPSELL_HEADING)).toBeHidden();
     expect(createRequests).toHaveLength(1);
   });
 
@@ -142,7 +142,7 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
 
     await page.goto(`/en/area/${AMSTERDAM}/dataset/${UNVERIFIED_TEMPLATE_ID}`);
 
-    await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
+    await expect(page.getByRole("heading", UPSELL_HEADING)).toBeVisible();
     expect(createRequests).toEqual([]);
     expect(
       await prisma.dataset.count({ where: { areaId: AMSTERDAM, templateId: UNVERIFIED_TEMPLATE_ID } })
@@ -171,7 +171,7 @@ test.describe.serial("Signed-out visitors with public datasets on", () => {
     try {
       await page.goto(`/en/area/${AMSTERDAM}/dataset/${OVER_BUDGET_TEMPLATE_ID}`);
 
-      await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
+      await expect(page.getByRole("heading", UPSELL_HEADING)).toBeVisible();
       expect(
         await prisma.dataset.count({
           where: { areaId: AMSTERDAM, templateId: OVER_BUDGET_TEMPLATE_ID },

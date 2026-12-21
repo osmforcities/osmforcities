@@ -116,7 +116,10 @@
   "EnterPage": {
     "metaTitle": "登录 - OSM for Cities",
     "metaDescription": "登录以监测 OpenStreetMap 数据集",
-    "signIn": "登录"
+    "signIn": "登录",
+    "signInToFollow": "登录即可关注{area}的{dataset}",
+    "followLead": "关注后，数据有变化时你会收到邮件。",
+    "signInToDownload": "登录即可下载{area}的{dataset}"
   },
   "DatasetPage": {
     "tilesStageQueued": "排队等待中",
@@ -268,7 +271,8 @@
     "clearPick": "清除{name}",
     "datasetsTitle": "数据集",
     "otherCategory": "其他",
-    "topicMetaTitle": "{area}的{topic}",
+    "topicMetaTitle": "{area}的{topic} - OSM for Cities",
+    "topicMetaDescription": "浏览{area}的{topic} OpenStreetMap 数据集，并在地图上查看每一个。",
     "searchLabel": "在{area}中搜索数据集",
     "searchResults": "{count, plural, other {“{query}”的搜索结果共#条}}",
     "noSearchResults": "没有与“{query}”匹配的数据集",
@@ -676,27 +680,27 @@
     "reportReplacedBody": "{template}已不在目录中。请改用{replacement}。{date, select, soon {此数据集即将被删除。} other {此数据集将在{date}之后被删除。}}"
   },
   "AboutPage": {
-    "metaTitle": "关于 - OSM for Cities",
-    "metaDescription": "了解 OSM for Cities：每日更新的 OpenStreetMap 数据集",
     "title": "关于 OSM for Cities",
     "intro": "<strong>OSM for Cities</strong> 是一项免费的开源服务，它把由志愿者共同构建的世界地图 <osm>OpenStreetMap</osm> 变成任意地点的数据集。选择一个区域和要查找的内容，例如自行车道、学校或饮用水。在地图上查看，下载数据，并在数据变化时收到电子邮件。",
-    "story": "它始于 2021 年，是 <vitor>Vitor George</vitor> 的一个业余项目。第一个版本把每座城市的 OpenStreetMap 数据历史保存在 git 中，让每次变化都留下记录。2025 年，它被重写为今天的服务。它至今仍由一个人公开地开发和运营。",
+    "story": "它始于 2021 年，是 <vitor>Vitor George</vitor> 的一个个人项目。第一个版本把每座城市的 OpenStreetMap 数据历史保存在 git 中，让每次变化都留下记录。2025 年，项目经过重写，成为如今的服务。",
     "principlesTitle": "对所有人免费",
-    "principlesIntro": "OSM for Cities 作为一项公共服务运营，而不是一门生意。服务器费用由维护者自行承担。",
+    "principlesIntro": "OSM for Cities 作为一项公共服务运营。",
     "principles": {
       "free": "没有广告，也没有付费方案。",
       "openSource": "开源。任何人都可以<repo>阅读代码</repo>、改进代码或运行自己的副本。",
       "openData": "开放数据。显示的所有内容都来自 OpenStreetMap，并保留<license>其开放许可</license>。"
     },
-    "support": "目前还没有支持者计划，但已在计划之中。现在已可通过<contact>联系表单</contact>捐款。",
+    "support": "目前还没有支持者计划，但已在筹划中。现在已可通过<contact>联系表单</contact>捐款。",
     "creditsTitle": "谁让这一切成为可能",
     "credits": {
       "mappers": "在 <osm>OpenStreetMap</osm> 上绘制世界地图的志愿者。这里的每个数据集都是他们的成果。",
-      "earlyContributors": "早期贡献者 <junior>Junior Flores</junior>、<marc>Marc Farra</marc>、<ruben>Ruben Mendoza</ruben> 和 <lane>Lane Goodman</lane>，他们贡献了代码、反馈和设计想法。",
-      "devseed": "<devseed>Development Seed</devseed>，维护者的雇主，曾托管早期版本，并为其投入了一些工作时间。",
+      "earlyContributors": "早期贡献者 <junior>Junior Flores</junior>、<marc>Marc Farra</marc>、<ruben>Ruben Mendoza</ruben> 和 <lane>Lane Goodman</lane>，他们提供了代码、反馈和设计思路。",
+      "devseed": "<devseed>Development Seed</devseed>，曾托管早期版本，并支持了一次开发冲刺。",
       "projects": "本服务所依赖的开放项目背后的人们，例如 <overpass>Overpass API</overpass>、<nominatim>Nominatim</nominatim>、<maplibre>MapLibre</maplibre>、<openfreemap>OpenFreeMap</openfreemap>、<pmtiles>PMTiles</pmtiles> 和 <pinhead>Pinhead</pinhead>。",
-      "feedback": "所有<contact>发送反馈</contact>或报告问题的人。这些反馈决定了接下来要做什么。"
+      "feedback": "所有<contact>发送反馈</contact>或报告问题的人。这些反馈影响着接下来的开发方向。"
     },
+    "translationsTitle": "翻译",
+    "translationsNotice": "英文、西班牙文和葡萄牙文版本由维护者审阅。法文、德文、阿拉伯文和中文版本为自动翻译，可能存在错误。欢迎通过<contact>联系表单</contact>提出更正。",
     "privacyTitle": "隐私",
     "privacyDescription": "<link>隐私政策</link>说明了收集哪些数据以及如何删除这些数据。",
     "trademarksTitle": "商标",
@@ -806,7 +810,7 @@
     },
     "about": {
       "title": "关于 - OSM for Cities",
-      "description": "OSM for Cities 让 OpenStreetMap 数据易于获取。浏览200多个类别并下载城市数据。"
+      "description": "OSM for Cities 让 OpenStreetMap 数据更易获取。探索 200 多个类别，下载世界上任何城市的数据。"
     },
     "privacy": {
       "title": "隐私政策 - OSM for Cities",
@@ -817,7 +821,7 @@
     },
     "area": {
       "title": "{area} - 数据集 - OSM for Cities",
-      "description": "探索{area}的 OpenStreetMap 数据集"
+      "description": "按主题浏览{area}的 OpenStreetMap 数据集，从出行和健康到教育和旅游，并在地图上查看每一个。"
     }
   },
   "CategoryLabel": {

@@ -19,11 +19,6 @@ function readLastEmail(): string {
   }
 }
 
-// Read at submit, not via useSearchParams: the page is statically rendered.
-function readReturnTo(): string | undefined {
-  return new URLSearchParams(window.location.search).get("returnTo") ?? undefined;
-}
-
 const LINK_ERROR_KEYS = {
   "invalid-token": "linkInvalid",
   "invalid-or-expired-token": "linkInvalid",
@@ -35,7 +30,7 @@ function readLinkErrorKey() {
   return LINK_ERROR_KEYS[code as keyof typeof LINK_ERROR_KEYS];
 }
 
-export default function AuthForm() {
+export default function AuthForm({ returnTo }: { returnTo?: string }) {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState<"email" | "sent">("email");
@@ -45,7 +40,7 @@ export default function AuthForm() {
   const t = useTranslations("AuthForm");
   const locale = useLocale();
 
-  // After mount, not in useState: the page is statically rendered.
+  // After mount, not in useState: the server render has no cookie, so reading it in render breaks hydration.
   useEffect(() => {
     const lastEmail = readLastEmail();
     if (lastEmail) {
@@ -71,7 +66,7 @@ export default function AuthForm() {
           email,
           remember,
           locale,
-          returnTo: readReturnTo(),
+          returnTo,
         }),
       });
 
@@ -112,7 +107,7 @@ export default function AuthForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form method="post" onSubmit={handleSubmit} className="space-y-4">
       {error && (
         <div
           role="alert"
@@ -125,6 +120,7 @@ export default function AuthForm() {
         type="email"
         name="email"
         autoComplete="email"
+        aria-label={t("emailPlaceholder")}
         aria-describedby="sign-in-notice"
         value={email}
         onChange={(e) => setEmail(e.target.value)}

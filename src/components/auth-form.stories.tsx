@@ -27,7 +27,7 @@ const stubFetch = (status: number, body: object) => {
 const sentBody = () => JSON.parse(fetchMock.mock.calls[0][1].body);
 
 const meta: Meta<typeof AuthForm> = {
-  title: 'Pages/Enter/AuthForm',
+  title: 'Auth/AuthForm',
   component: AuthForm,
   parameters: { layout: 'centered' },
   decorators: [
@@ -60,6 +60,12 @@ export const LinksCookieNoteToPrivacy: Story = {
       'href',
       '/en/privacy',
     );
+  },
+};
+
+export const FormMethodIsPost: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('form')).toHaveAttribute('method', 'post');
   },
 };
 
@@ -106,17 +112,10 @@ export const ShowsTranslatedError: Story = {
 };
 
 export const SendsReturnPath: Story = {
+  args: { returnTo: '/en/area/271110/dataset/drinking-water' },
   beforeEach: () => {
     clearCookie();
-    const original = window.location.href;
-    const url = new URL(original);
-    url.searchParams.set('returnTo', '/en/area/271110/dataset/drinking-water');
-    window.history.replaceState(null, '', url);
-    const restoreFetch = stubFetch(200, { message: 'ok' });
-    return () => {
-      restoreFetch();
-      window.history.replaceState(null, '', original);
-    };
+    return stubFetch(200, { message: 'ok' });
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByPlaceholderText('Email'), 'new@example.com');
