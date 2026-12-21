@@ -116,7 +116,11 @@
   "EnterPage": {
     "metaTitle": "تسجيل الدخول - OSM for Cities",
     "metaDescription": "سجّل الدخول لمراقبة مجموعات بيانات OpenStreetMap",
-    "signIn": "تسجيل الدخول"
+    "signIn": "تسجيل الدخول",
+    "signInToFollow": "سجّل الدخول لمتابعة {dataset} في {area}",
+    "followLead": "عند المتابعة، تصلك رسالة بالبريد الإلكتروني عندما تتغير أو عندما تجهز.",
+    "signInToDownload": "سجّل الدخول لتنزيل {dataset} في {area}",
+    "signInToSeeArea": "سجّل الدخول لعرض {area}"
   },
   "DatasetPage": {
     "tilesStageQueued": "في قائمة الانتظار",

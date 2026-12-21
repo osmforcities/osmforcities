@@ -116,7 +116,11 @@
   "EnterPage": {
     "metaTitle": "Entrar - OSM for Cities",
     "metaDescription": "Entre para monitorar conjuntos de dados do OpenStreetMap",
-    "signIn": "Entrar"
+    "signIn": "Entrar",
+    "signInToFollow": "Entre para seguir {dataset} em {area}",
+    "followLead": "Ao seguir, você recebe um e-mail quando ele mudar ou quando ficar pronto.",
+    "signInToDownload": "Entre para baixar {dataset} em {area}",
+    "signInToSeeArea": "Entre para ver {area}"
   },
   "DatasetPage": {
     "tilesStageQueued": "Aguardando na fila",

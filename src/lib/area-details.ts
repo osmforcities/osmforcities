@@ -22,6 +22,19 @@ type StoredAreaDetails = {
   localized: Record<string, LocalizedFields & { storedAt: string }>;
 };
 
+function storedForLocale(stored: StoredAreaDetails | null | undefined, locale: string) {
+  const localized = stored?.localized[locale];
+  return localized
+    ? { area: { ...stored.newestLookup, ...localizedFields(localized) }, storedAt: new Date(localized.storedAt) }
+    : null;
+}
+
+/** Stored details at any age, never a Nominatim lookup. */
+export function storedAreaDetails(details: unknown, locale: string): Area | null {
+  const stored = details as StoredAreaDetails | null | undefined;
+  return storedForLocale(stored, locale)?.area ?? stored?.newestLookup ?? null;
+}
+
 export const getAreaDetails = cache(
   async (areaId: number, locale: string): Promise<Area | null> => {
     const row = await prisma.area.findUnique({
@@ -29,16 +42,12 @@ export const getAreaDetails = cache(
       select: { details: true },
     });
     const stored = row?.details as StoredAreaDetails | null | undefined;
-    const localized = stored?.localized[locale];
-    const storedForLocale = localized && {
-      ...stored.newestLookup,
-      ...localizedFields(localized),
-    };
-    if (storedForLocale && !isAreaInfoStale(new Date(localized.storedAt))) {
-      return storedForLocale;
+    const forLocale = storedForLocale(stored, locale);
+    if (forLocale && !isAreaInfoStale(forLocale.storedAt)) {
+      return forLocale.area;
     }
 
-    const storedAtAnyAge = storedForLocale ?? stored?.newestLookup ?? null;
+    const storedAtAnyAge = storedAreaDetails(stored, locale);
     const session = await auth();
     if (!session?.user) return storedAtAnyAge;
 
