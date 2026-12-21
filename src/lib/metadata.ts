@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { AVAILABLE_LOCALES } from "@/i18n/constants";
-import { buildLocaleUrls } from "./utils";
+import { buildHreflangUrls } from "./utils";
 
 export interface PageMetadata {
   title: string;
@@ -44,7 +44,7 @@ export function getLocalizedMetadata(
     metadataBase: SITE_URL,
     alternates: {
       canonical: url,
-      languages: buildLocaleUrls(DEFAULT_SEO.siteUrl, path),
+      languages: buildHreflangUrls(DEFAULT_SEO.siteUrl, path),
     },
     openGraph: {
       type: "website",
