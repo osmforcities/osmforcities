@@ -84,6 +84,8 @@ vi.mock("@/lib/area-refresh", async (importOriginal) => {
 import {
   CreationBudgetUsedUpError,
   HumanCheckFailedError,
+  NotFoundError,
+  UnknownAreaError,
   getOrCreateDataset,
 } from "@/lib/dataset-operations";
 import { HOUR_MS } from "@/lib/time";
@@ -233,7 +235,7 @@ describe("getOrCreateDataset — signed-out view of a missing dataset", () => {
   it("creates nothing and reads no Area", async () => {
     await expect(
       getOrCreateDataset(1, "test-template", "en", { visit: "signedOut" })
-    ).rejects.toMatchObject({ missing: "dataset" });
+    ).rejects.toBeInstanceOf(NotFoundError);
 
     expect(prisma.dataset.create).not.toHaveBeenCalled();
     expect(prisma.area.findUnique).not.toHaveBeenCalled();
@@ -339,9 +341,9 @@ describe("getOrCreateDataset — creation", () => {
     vi.mocked(fetchOsmRelationData).mockResolvedValueOnce(null as never);
     vi.mocked(getAreaDetailsById).mockResolvedValueOnce(null as never);
 
-    await expect(getOrCreateDataset(1, "test-template", "en", SIGNED_IN)).rejects.toMatchObject({
-      missing: "area",
-    });
+    await expect(getOrCreateDataset(1, "test-template", "en", SIGNED_IN)).rejects.toBeInstanceOf(
+      UnknownAreaError
+    );
     expect(prisma.dataset.create).not.toHaveBeenCalled();
   });
 
@@ -537,7 +539,7 @@ describe("getOrCreateDataset — signed-out creation", () => {
 
     await expect(
       getOrCreateDataset(1, "test-template", "en", SIGNED_OUT_CREATE)
-    ).rejects.toMatchObject({ missing: "area" });
+    ).rejects.toBeInstanceOf(UnknownAreaError);
 
     expect(fetchOsmRelationData).not.toHaveBeenCalled();
     expect(getAreaDetailsById).not.toHaveBeenCalled();

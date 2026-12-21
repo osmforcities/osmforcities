@@ -110,4 +110,9 @@ describe("signInPurpose", () => {
     findTemplate.mockResolvedValue({ ...BICYCLE_PARKING, deprecatesAt: new Date() } as never);
     await expect(signInPurpose(DATASET_PATH, "follow", "en")).resolves.toBeNull();
   });
+
+  it("is generic when the database lookup fails, so the sign-in form still shows", async () => {
+    findArea.mockRejectedValue(new Error("connection refused"));
+    await expect(signInPurpose(DATASET_PATH, "follow", "en")).resolves.toBeNull();
+  });
 });

@@ -24,7 +24,7 @@ import {
   isNoIndexDataset,
   showsDatasetSignedOut,
 } from "@/lib/public-datasets";
-import { NotFoundError, getOrCreateDataset } from "@/lib/dataset-operations";
+import { NotFoundError, UnknownAreaError, getOrCreateDataset } from "@/lib/dataset-operations";
 import { humanCheckSiteKey } from "@/lib/human-check";
 import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
@@ -407,12 +407,10 @@ async function AreaTemplateDatasetView({
       </div>
     );
   } catch (error) {
-    if (error instanceof NotFoundError) {
-      if (error.missing === "area") {
-        return <AreaNotFoundError areaId={areaId.toString()} />;
-      }
-      notFound();
+    if (error instanceof UnknownAreaError) {
+      return <AreaNotFoundError areaId={areaId.toString()} />;
     }
+    if (error instanceof NotFoundError) notFound();
 
     if (error instanceof Error) {
       return (

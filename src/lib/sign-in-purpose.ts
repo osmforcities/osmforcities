@@ -4,6 +4,9 @@ import { storedAreaDetails } from "@/lib/area-details";
 import { safeReturnPath } from "@/lib/return-path";
 import { isValidTemplateIdentifier, resolveTemplate } from "@/lib/template-resolver";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("sign-in-purpose");
 
 const SIGN_IN_INTENTS = ["follow", "download"] as const;
 
@@ -29,13 +32,18 @@ export async function signInPurpose(
   const areaId = Number(match[1]);
   const templateId = match[2];
   if (!isValidTemplateIdentifier(templateId)) return null;
-  const [areaRow, template] = await Promise.all([
+  const lookup = await Promise.all([
     prisma.area.findUnique({
       where: { id: areaId },
       select: { name: true, names: true, details: true },
     }),
     resolveTemplate(templateId),
-  ]);
+  ]).catch((error) => {
+    log.error("Sign-in heading lookup failed", { areaId, templateId, error });
+    return null;
+  });
+  if (!lookup) return null;
+  const [areaRow, template] = lookup;
   if (!areaRow || !template?.isActive || template.deprecatesAt) return null;
   return {
     intent,
