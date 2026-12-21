@@ -20,7 +20,7 @@ const AREA_ID = 271110;
 const FEATURED_TEMPLATE_ID = "bicycle-parking";
 const FEATURED_PATH = `/en/area/${AREA_ID}/dataset/${FEATURED_TEMPLATE_ID}`;
 const NON_FEATURED_PATH = `/en/area/${AREA_ID}/dataset/drinking-water`;
-const SIGN_IN_LINK = { name: "Sign in to see the map" };
+const UPSELL_HEADING = { name: "Sign in to see the map" };
 const DATASET_VIEW = "[data-testid='dataset-sidebar-default']";
 
 test.describe.serial("Featured datasets", () => {
@@ -70,7 +70,7 @@ test.describe.serial("Featured datasets", () => {
 
     await expect(page).toHaveURL(new RegExp(`${FEATURED_PATH}$`));
     await expect(page.locator(DATASET_VIEW)).toBeVisible();
-    await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
+    await expect(page.getByRole("heading", UPSELL_HEADING)).toBeHidden();
   });
 
   test.describe("without JavaScript", () => {
@@ -124,7 +124,7 @@ test.describe.serial("Featured datasets", () => {
       page.getByRole("heading", { level: 1, name: "Drinking water in Amsterdam" })
     ).toBeVisible();
     await expect(page.getByTestId("dataset-template-description")).toBeVisible();
-    await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
+    await expect(page.getByRole("heading", UPSELL_HEADING)).toBeVisible();
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",
       /Drinking water in Amsterdam/
@@ -140,7 +140,7 @@ test.describe.serial("Featured datasets", () => {
     try {
       await page.goto(`/en/area/${AREA_ID}/dataset/banks`);
 
-      await expect(page.getByRole("link", SIGN_IN_LINK)).toBeVisible();
+      await expect(page.getByRole("heading", UPSELL_HEADING)).toBeVisible();
       await expect(page.locator(DATASET_VIEW)).toBeHidden();
     } finally {
       await prisma.dataset.delete({ where: { id: existing.id } });
@@ -148,14 +148,13 @@ test.describe.serial("Featured datasets", () => {
     }
   });
 
-  test("magic-link sign-in from the upsell returns to the dataset", async ({ page }) => {
+  test("magic-link sign-in from the upsell card returns to the dataset", async ({ page }) => {
     const prisma = new PrismaClient();
     const user = await createTestUser(prisma);
 
     try {
       await page.goto(NON_FEATURED_PATH);
-      await page.getByRole("link", SIGN_IN_LINK).click();
-      await expect(page).toHaveURL(/\/en\/enter\?returnTo=/);
+      await expect(page.getByRole("heading", UPSELL_HEADING)).toBeVisible();
 
       await page.getByPlaceholder("Email").fill(user.email);
       const sent = page.waitForResponse("**/api/auth/send-magic-link");
@@ -193,7 +192,10 @@ test.describe.serial("Featured datasets", () => {
     try {
       await page.goto(FEATURED_PATH);
       await page.getByRole("link", { name: "Follow dataset by email" }).click();
-      await expect(page).toHaveURL(/\/en\/enter\?returnTo=/);
+      await expect(page).toHaveURL(/\/en\/enter\?returnTo=.*&intent=follow$/);
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Sign in to follow Bicycle parking in Amsterdam" })
+      ).toBeVisible();
 
       await page.getByPlaceholder("Email").fill(user.email);
       const sent = page.waitForResponse("**/api/auth/send-magic-link");
@@ -230,7 +232,7 @@ test.describe.serial("Featured datasets", () => {
       await openMappedDataset(page, AREA_ID, "drinking-water");
 
       await expect(page.locator(DATASET_VIEW)).toBeVisible();
-      await expect(page.getByRole("link", SIGN_IN_LINK)).toBeHidden();
+      await expect(page.getByRole("heading", UPSELL_HEADING)).toBeHidden();
     } finally {
       await cleanupTestUser(user.id);
     }

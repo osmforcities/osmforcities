@@ -3,8 +3,14 @@
 import type { ComponentProps } from "react";
 import { useLocale } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import type { SignInIntent } from "@/lib/sign-in-purpose";
 
-export function SignInLink(props: Omit<ComponentProps<typeof Link>, "href">) {
+type SignInLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
+  intent?: SignInIntent;
+};
+
+export function SignInLink({ intent, ...props }: SignInLinkProps) {
   const returnTo = `/${useLocale()}${usePathname()}`;
-  return <Link {...props} href={{ pathname: "/enter", query: { returnTo } }} />;
+  const query = intent ? { returnTo, intent } : { returnTo };
+  return <Link {...props} href={{ pathname: "/enter", query }} />;
 }
