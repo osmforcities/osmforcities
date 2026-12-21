@@ -77,7 +77,7 @@ describe("topic and category page metadata", () => {
 
   it("names the topic and the Area, with a self canonical and every locale", async () => {
     expect(await forTopic("mobility")).toMatchObject({
-      title: "Mobility in Lisbon",
+      title: "Mobility in Lisbon - OSM for Cities",
       description: expect.stringMatching(/Mobility.*Lisbon/),
       alternates: selfAndAllLocales("/area/5400890/topics/mobility"),
       robots: { index: true },
@@ -86,7 +86,7 @@ describe("topic and category page metadata", () => {
 
   it("names the category on a category page, with its own canonical", async () => {
     expect(await forTopic("mobility", ["cycling"])).toMatchObject({
-      title: "Bicycle in Lisbon",
+      title: "Bicycle in Lisbon - OSM for Cities",
       description: expect.stringMatching(/Bicycle.*Lisbon/),
       alternates: selfAndAllLocales("/area/5400890/topics/mobility/cycling"),
     });

@@ -51,6 +51,14 @@ export type DatasetSectionKey =
   | "mostContributors"
   | "largest";
 
+export const EXPLORE_SECTION_PATHS: Record<DatasetSectionKey, string> = {
+  featured: "/explore/featured",
+  recentlyEdited: "/explore/recently-edited",
+  mostSaved: "/explore/most-saved",
+  mostContributors: "/explore/most-contributors",
+  largest: "/explore/largest",
+};
+
 // Uniform card select: the section-specific scalars (lastEditedAt,
 // contributorsCount, recentlyEditedCount) are cheap enough to fetch for every
 // section in exchange for one shape across all of them.

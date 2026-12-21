@@ -268,7 +268,7 @@
     "clearPick": "Clear {name}",
     "datasetsTitle": "Datasets",
     "otherCategory": "Other",
-    "topicMetaTitle": "{topic} in {area}",
+    "topicMetaTitle": "{topic} in {area} - OSM for Cities",
     "topicMetaDescription": "Browse OpenStreetMap datasets for {topic} in {area} and view each one on a map.",
     "searchLabel": "Search datasets in {area}",
     "searchResults": "{count, plural, one {# result for \"{query}\"} other {# results for \"{query}\"}}",
