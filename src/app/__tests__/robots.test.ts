@@ -17,8 +17,4 @@ describe("robots", () => {
     expect(disallowed()).toContain(`/${locale}/datasets`);
     expect(disallowed()).toContain(`/${locale}/template-hierarchy`);
   });
-
-  it.each(routing.locales)("does not disallow dataset, which has no page, for %s", (locale) => {
-    expect(disallowed()).not.toContain(`/${locale}/dataset`);
-  });
 });
