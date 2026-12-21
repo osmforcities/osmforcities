@@ -28,8 +28,9 @@ vi.mock("next-intl/server", async () => {
 });
 
 const lisbon = { name: "Lisboa", names: { en: "Lisbon", pt: "Lisboa" } } as unknown as Area;
-const rioState = { name: "Rio de Janeiro", country: "Brazil" } as unknown as Area;
-const rioCity = { ...rioState, state: "Rio de Janeiro" } as unknown as Area;
+const rio = { name: "Rio de Janeiro", state: "Rio de Janeiro", country: "Brazil" };
+const rioState = { ...rio, addresstype: "state" } as unknown as Area;
+const rioCity = { ...rio, addresstype: "city" } as unknown as Area;
 
 function forArea(areaId = "5400890") {
   return areaMetadata({ params: Promise.resolve({ areaId }) });
@@ -155,6 +156,8 @@ describe("Area and topic meta description messages", () => {
     const areaPage = createTranslator({ locale, messages, namespace: "AreaPage" });
 
     expect(seo("area.title", { area: "Lisbon" })).toContain("Lisbon");
+    const withParent = seo("areaWithParent", { area: "Lisbon", parent: "Portugal" });
+    expect(withParent).toMatch(/^Lisbon.+Portugal$/);
     expect(seo("area.description", { area: "Lisbon" })).toContain("Lisbon");
     const topicDescription = areaPage("topicMetaDescription", { topic: "Mobility", area: "Lisbon" });
     expect(topicDescription).toContain("Mobility");

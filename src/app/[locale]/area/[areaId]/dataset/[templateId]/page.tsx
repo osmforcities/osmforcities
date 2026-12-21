@@ -451,7 +451,7 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
   return getLocalizedMetadata(locale as Locale, {
     title: seo("dataset.title", {
       template: names.dataset,
-      area: resolveAreaTitleName(areaInfo, locale),
+      area: resolveAreaTitleName(areaInfo, locale, (values) => seo("areaWithParent", values)),
     }),
     description: t("metaDescription", {
       ...names,

@@ -34,10 +34,11 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
   const categorySlug = category?.[0] === slug ? undefined : category?.[0];
   const osmRelationId = parseAreaIdOrNotFound(areaId);
   const locale = (await getLocale()) as Locale;
-  const [areaInfo, t, labelT] = await Promise.all([
+  const [areaInfo, t, labelT, seo] = await Promise.all([
     getAreaDetails(osmRelationId, locale),
     getTranslations("AreaPage"),
     getTranslations("CategoryLabel"),
+    getTranslations("SEO"),
     // The layout streams first, so an unknown slug stays status 200: it must not claim its own canonical
     shownTemplatesOrNotFound(locale, slug, category),
   ]);
@@ -48,7 +49,10 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
     area: resolveAreaName(areaInfo, locale),
   };
   return getLocalizedMetadata(locale, {
-    title: t("topicMetaTitle", { ...names, area: resolveAreaTitleName(areaInfo, locale) }),
+    title: t("topicMetaTitle", {
+      ...names,
+      area: resolveAreaTitleName(areaInfo, locale, (values) => seo("areaWithParent", values)),
+    }),
     description: t("topicMetaDescription", names),
     path: areaBrowsePath(String(osmRelationId), slug, categorySlug),
   });

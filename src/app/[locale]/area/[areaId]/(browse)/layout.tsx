@@ -37,7 +37,9 @@ export async function generateMetadata({
 
   const area = resolveAreaName(areaInfo, locale);
   return getLocalizedMetadata(locale, {
-    title: seo("area.title", { area: resolveAreaTitleName(areaInfo, locale) }),
+    title: seo("area.title", {
+      area: resolveAreaTitleName(areaInfo, locale, (values) => seo("areaWithParent", values)),
+    }),
     description: seo("area.description", { area }),
     path: areaBrowsePath(String(osmRelationId)),
   });

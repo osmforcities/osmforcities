@@ -20,8 +20,13 @@ vi.mock("next-intl/server", () => ({
   getLocale: async () => "pt-BR",
   getTranslations:
     async () =>
-    (key: string, v: { dataset?: string; template?: string; area: string; description?: string }) =>
-      key === "metaDescription"
+    (
+      key: string,
+      v: { dataset?: string; template?: string; area: string; parent?: string; description?: string }
+    ) =>
+      key === "areaWithParent"
+        ? `${v.area}, ${v.parent}`
+        : key === "metaDescription"
         ? `Mapa de ${v.dataset} em ${v.area}. ${v.description}`
         : key === "dataset.title"
           ? `${v.template} em ${v.area} - OSM for Cities`
@@ -29,7 +34,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 const lisbon = { name: "Lisboa", names: { en: "Lisbon", pt: "Lisboa" } } as unknown as Area;
-const rioState = { name: "Rio de Janeiro", country: "Brasil" } as unknown as Area;
+const rio = { name: "Rio de Janeiro", state: "Rio de Janeiro", country: "Brasil" };
 const pharmacies = {
   name: "Pharmacies",
   isActive: true,
@@ -66,9 +71,9 @@ describe("dataset page metadata", () => {
   });
 
   it("names a same-name city and state with their parents in the title only", async () => {
-    vi.mocked(getAreaDetails).mockResolvedValue({ ...rioState, state: "Rio de Janeiro" } as Area);
+    vi.mocked(getAreaDetails).mockResolvedValue({ ...rio, addresstype: "city" } as Area);
     const city = await metadataFor("pharmacies", "2697338");
-    vi.mocked(getAreaDetails).mockResolvedValue(rioState);
+    vi.mocked(getAreaDetails).mockResolvedValue({ ...rio, addresstype: "state" } as Area);
     const state = await metadataFor("pharmacies", "57963");
 
     expect(city).toMatchObject({

@@ -813,6 +813,7 @@
     }
   },
   "SEO": {
+    "areaWithParent": "{area}, {parent}",
     "home": {
       "title": "OSM for Cities - Explorar y Descargar Datos de Ciudades",
       "description": "Busca cualquier ciudad, explora 200+ categorías de infraestructura urbana y descarga datos como GeoJSON. Construido sobre OpenStreetMap."

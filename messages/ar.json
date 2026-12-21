@@ -804,6 +804,7 @@
     }
   },
   "SEO": {
+    "areaWithParent": "{area}، {parent}",
     "home": {
       "title": "OSM for Cities - تصفح بيانات المدن ونزّلها",
       "description": "ابحث عن أي مدينة، وتصفح أكثر من 200 فئة من فئات البنية التحتية الحضرية، ونزّل البيانات بصيغة GeoJSON. مبني على OpenStreetMap."
