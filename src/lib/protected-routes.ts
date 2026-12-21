@@ -3,7 +3,8 @@ export const PROTECTED_ROUTES = [
   "/preferences",
   "/templates",
   "/users",
-  "/dataset",
+  "/datasets",
+  "/template-hierarchy",
 ] as const;
 
 export const PUBLIC_ROUTES = [
