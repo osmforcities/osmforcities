@@ -613,7 +613,7 @@ export const FailedTooLargeSignedOut: Story = {
       canvas.getByRole("link", { name: "Follow dataset by email" })
     ).toHaveAttribute(
       "href",
-      "/en/enter?returnTo=%2Fen%2Farea%2F1543125%2Fdataset%2Fbuildings"
+      "/en/enter?returnTo=%2Fen%2Farea%2F1543125%2Fdataset%2Fbuildings&intent=follow"
     );
     await expect(canvas.getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",
@@ -668,7 +668,7 @@ export const EmptySignedOut: Story = {
       canvas.getByRole("link", { name: "Follow dataset by email" })
     ).toHaveAttribute(
       "href",
-      "/en/enter?returnTo=%2Fen%2Farea%2F298470%2Fdataset%2Fhospitals"
+      "/en/enter?returnTo=%2Fen%2Farea%2F298470%2Fdataset%2Fhospitals&intent=follow"
     );
   },
 };

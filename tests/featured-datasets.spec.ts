@@ -193,7 +193,10 @@ test.describe.serial("Featured datasets", () => {
     try {
       await page.goto(FEATURED_PATH);
       await page.getByRole("link", { name: "Follow dataset by email" }).click();
-      await expect(page).toHaveURL(/\/en\/enter\?returnTo=/);
+      await expect(page).toHaveURL(/\/en\/enter\?.*\bintent=follow\b/);
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Sign in to follow Bicycle parking in Amsterdam" })
+      ).toBeVisible();
 
       await page.getByPlaceholder("Email").fill(user.email);
       const sent = page.waitForResponse("**/api/auth/send-magic-link");

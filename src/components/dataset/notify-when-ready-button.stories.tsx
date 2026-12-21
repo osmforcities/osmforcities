@@ -155,7 +155,7 @@ export const SignedOut: Story = {
     const offer = canvas.getByRole("link", { name: "Follow dataset by email" });
     await expect(offer).toHaveAttribute(
       "href",
-      "/en/enter?returnTo=%2Fen%2Farea%2F1543125%2Fdataset%2Fbuildings"
+      "/en/enter?returnTo=%2Fen%2Farea%2F1543125%2Fdataset%2Fbuildings&intent=follow"
     );
     await expect(offer).toHaveAttribute("title", "Sign in to follow by email");
   },
