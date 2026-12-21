@@ -677,31 +677,31 @@
     "reportReplacedBody": "لم يعد {template} ضمن الكتالوج. استخدم {replacement} بدلًا منه. {date, select, soon {ستُحذف مجموعة البيانات هذه قريبًا.} other {ستُحذف مجموعة البيانات هذه بعد {date}.}}"
   },
   "AboutPage": {
-    "metaTitle": "حول - OSM for Cities",
-    "metaDescription": "تعرّف على OSM for Cities - مجموعات بيانات من OpenStreetMap تُحدَّث يوميًا",
     "title": "حول OSM for Cities",
-    "intro": "<strong>OSM for Cities</strong> خدمة مجانية ومفتوحة المصدر تحوّل <osm>OpenStreetMap</osm>، خريطة العالم التي يبنيها المتطوعون، إلى مجموعات بيانات لأي مكان. اختر منطقة وما تبحث عنه، مثل مسارات الدراجات أو المدارس أو مياه الشرب. شاهده على الخريطة، ونزّله، وتلقَّ رسالة بالبريد الإلكتروني عند تغيّره.",
-    "story": "بدأ المشروع عام 2021 مشروعًا جانبيًا أنشأه <vitor>Vitor George</vitor>. كانت النسخة الأولى تحفظ سجل بيانات OpenStreetMap لكل مدينة في git، ليترك كل تغيير أثرًا. وفي عام 2025 أُعيدت كتابته ليصبح الخدمة التي هو عليها اليوم. وما زال يطوّره ويشغّله شخص واحد، بشكل علني.",
+    "intro": "<strong>OSM for Cities</strong> خدمة مجانية ومفتوحة المصدر تحوّل <osm>OpenStreetMap</osm>، خريطة العالم التي يبنيها المتطوعون، إلى مجموعات بيانات لأي مكان. اختر منطقة وما تبحث عنه، مثل مسارات الدراجات أو المدارس أو مياه الشرب. اعرض النتائج على الخريطة، ونزّلها، وتلقَّ رسالة بالبريد الإلكتروني عند حدوث أي تغيير.",
+    "story": "انطلق المشروع عام 2021 بوصفه مشروعًا شخصيًا لـ<vitor>Vitor George</vitor>. كانت النسخة الأولى تحفظ سجل بيانات OpenStreetMap لكل مدينة في git، ليترك كل تغيير أثرًا. وفي عام 2025 أُعيدت كتابته ليصبح الخدمة الحالية.",
     "principlesTitle": "مجاني للجميع",
-    "principlesIntro": "يُدار OSM for Cities بوصفه خدمة عامة، لا نشاطًا تجاريًا. يدفع المشرف على المشروع تكاليف الخوادم من ماله الخاص.",
+    "principlesIntro": "يُدار OSM for Cities بوصفه خدمة عامة.",
     "principles": {
       "free": "لا إعلانات ولا خطط مدفوعة.",
       "openSource": "مفتوح المصدر. يمكن لأي شخص <repo>قراءة الشيفرة</repo> أو تحسينها أو تشغيل نسخته الخاصة.",
       "openData": "بيانات مفتوحة. كل ما يُعرض مصدره OpenStreetMap ويحتفظ <license>بترخيصه المفتوح</license>."
     },
-    "support": "لا يوجد بعد برنامج للداعمين، لكنه ضمن الخطط. التبرعات مرحّب بها منذ الآن عبر <contact>نموذج التواصل</contact>.",
+    "support": "لا يوجد بعد برنامج للداعمين، لكنه ضمن الخطط. أما التبرعات فمرحّب بها حاليًا عبر <contact>نموذج التواصل</contact>.",
     "creditsTitle": "من يجعل ذلك ممكنًا",
     "credits": {
-      "mappers": "المتطوعون الذين يرسمون خريطة العالم في <osm>OpenStreetMap</osm>. كل مجموعة بيانات هنا من عملهم.",
-      "earlyContributors": "المساهمون الأوائل <junior>Junior Flores</junior> و<marc>Marc Farra</marc> و<ruben>Ruben Mendoza</ruben> و<lane>Lane Goodman</lane>، الذين شاركوا شيفرة برمجية وملاحظاتهم وأفكارًا للتصميم.",
-      "devseed": "<devseed>Development Seed</devseed>، جهة عمل المشرف على المشروع، التي استضافت النسخ الأولى وخصّصت لها بعض وقت العمل.",
+      "mappers": "المتطوعون الذين يرسمون خريطة العالم في <osm>OpenStreetMap</osm>. كل مجموعة بيانات هنا ثمرة عملهم.",
+      "earlyContributors": "المساهمون الأوائل <junior>Junior Flores</junior> و<marc>Marc Farra</marc> و<ruben>Ruben Mendoza</ruben> و<lane>Lane Goodman</lane>، الذين أسهموا بالشيفرة والملاحظات وأفكار التصميم.",
+      "devseed": "<devseed>Development Seed</devseed>، التي استضافت النسخ الأولى ودعمت سباقًا تطويريًا واحدًا.",
       "projects": "القائمون على المشاريع المفتوحة التي تعتمد عليها هذه الخدمة، مثل <overpass>Overpass API</overpass> و<nominatim>Nominatim</nominatim> و<maplibre>MapLibre</maplibre> و<openfreemap>OpenFreeMap</openfreemap> و<pmtiles>PMTiles</pmtiles> و<pinhead>Pinhead</pinhead>.",
-      "feedback": "كل من <contact>يرسل ملاحظاته</contact> أو يبلّغ عن مشكلة. ذلك يحدد ما يُبنى لاحقًا."
+      "feedback": "كل من <contact>يرسل ملاحظاته</contact> أو يبلّغ عن مشكلة. فهذه الملاحظات توجّه ما يُطوَّر لاحقًا."
     },
+    "translationsTitle": "الترجمات",
+    "translationsNotice": "النسخ الإنجليزية والإسبانية والبرتغالية يراجعها المشرف على المشروع. أما النسخ الفرنسية والألمانية والعربية والصينية فمترجمة آليًا وقد تحتوي على أخطاء. والتصحيحات مرحّب بها عبر <contact>نموذج التواصل</contact>.",
     "privacyTitle": "الخصوصية",
     "privacyDescription": "توضّح <link>سياسة الخصوصية</link> البيانات التي تُجمع وكيفية طلب حذفها.",
     "trademarksTitle": "العلامات التجارية",
-    "trademarksNotice": "OpenStreetMap وOSM علامتان تجاريتان لمؤسسة OpenStreetMap. مشروع OSM for Cities مستقل ومفتوح المصدر، ولا تدعمه مؤسسة OpenStreetMap ولا يتبع لها."
+    "trademarksNotice": "OpenStreetMap وOSM علامتان تجاريتان لمؤسسة OpenStreetMap. مشروع OSM for Cities مستقل ومفتوح المصدر، ولا تُقرّه مؤسسة OpenStreetMap ولا يرتبط بها."
   },
   "PrivacyPage": {
     "title": "سياسة الخصوصية",
@@ -807,7 +807,7 @@
     },
     "about": {
       "title": "حول - OSM for Cities",
-      "description": "يجعل OSM for Cities بيانات OpenStreetMap في المتناول. تصفح أكثر من 200 فئة ونزّل بيانات المدن."
+      "description": "يسهّل OSM for Cities الوصول إلى بيانات OpenStreetMap. تصفّح أكثر من 200 فئة ونزّل بيانات أي مدينة في العالم."
     },
     "dataset": {
       "title": "{template} في {area} - OSM for Cities"
