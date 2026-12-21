@@ -7,7 +7,7 @@ import { resolveTemplateForLocale } from "@/lib/template-locale";
 
 const SIGN_IN_INTENTS = ["follow", "download"] as const;
 
-type SignInIntent = (typeof SIGN_IN_INTENTS)[number];
+export type SignInIntent = (typeof SIGN_IN_INTENTS)[number];
 
 export type SignInPurpose = { intent: SignInIntent; dataset: string; area: string };
 
