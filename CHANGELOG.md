@@ -17,6 +17,7 @@
 - An unknown or retired template on a dataset page returns status 404. Unknown topic and category pages are marked `noindex` [#1061]
 - Signed-out visitors to the admin dataset list and template hierarchy pages are sent to sign-in, and `robots.txt` disallows them [#1058]
 - Structured data escapes every `<`, so an area name containing one cannot break the page [#1052]
+- The sign-in form sends with POST, so an email submitted before the page finished loading never shows up in the address [#1072]
 
 [#1052]: https://github.com/osmforcities/osmforcities/pull/1052
 [#1057]: https://github.com/osmforcities/osmforcities/pull/1057
@@ -28,6 +29,7 @@
 [#1066]: https://github.com/osmforcities/osmforcities/pull/1066
 [#1067]: https://github.com/osmforcities/osmforcities/pull/1067
 [#1069]: https://github.com/osmforcities/osmforcities/pull/1069
+[#1072]: https://github.com/osmforcities/osmforcities/pull/1072
 
 ## 2.4.0
 
