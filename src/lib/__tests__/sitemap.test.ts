@@ -106,8 +106,10 @@ describe("sitemap", () => {
     ]) {
       const blocks = urlBlocks(xml, path);
       expect(blocks).toHaveLength(AVAILABLE_LOCALES.length);
-      for (const locale of AVAILABLE_LOCALES) {
-        expect(blocks[0]).toContain(`<xhtml:link rel="alternate" hreflang="${locale}" href="${site}/${locale}${path}"/>`);
+      for (const block of blocks) {
+        for (const locale of AVAILABLE_LOCALES) {
+          expect(block).toContain(`<xhtml:link rel="alternate" hreflang="${locale}" href="${site}/${locale}${path}"/>`);
+        }
       }
     }
   });
