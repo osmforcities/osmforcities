@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import AuthForm from "@/components/auth-form";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -31,16 +32,29 @@ export default async function EnterPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const { returnTo, intent } = await searchParams;
-  const purpose = await signInPurpose(returnTo, intent, locale);
 
   return (
     <div className="min-h-screen bg-white dark:bg-black">
       <div className="flex flex-col items-center justify-center p-4 py-16">
         <div className="w-full max-w-sm space-y-8">
-          <SignInHeading purpose={purpose} />
+          <Suspense fallback={<SignInHeading purpose={null} />}>
+            <PurposeHeading returnTo={returnTo} intent={intent} locale={locale} />
+          </Suspense>
           <AuthForm returnTo={typeof returnTo === "string" ? returnTo : undefined} />
         </div>
       </div>
     </div>
   );
+}
+
+async function PurposeHeading({
+  returnTo,
+  intent,
+  locale,
+}: {
+  returnTo: unknown;
+  intent: unknown;
+  locale: Locale;
+}) {
+  return <SignInHeading purpose={await signInPurpose(returnTo, intent, locale)} />;
 }

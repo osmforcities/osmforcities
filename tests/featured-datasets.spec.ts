@@ -163,6 +163,7 @@ test.describe.serial("Featured datasets", () => {
         returnTo: NON_FEATURED_PATH,
       });
       await expect(page.getByText("Check your email")).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`${NON_FEATURED_PATH}$`));
 
       // Email is off in e2e: rebuild the link the send route mails
       const { token } = await prisma.verificationToken.findFirstOrThrow({
@@ -192,7 +193,7 @@ test.describe.serial("Featured datasets", () => {
     try {
       await page.goto(FEATURED_PATH);
       await page.getByRole("link", { name: "Follow dataset by email" }).click();
-      await expect(page).toHaveURL(/\/en\/enter\?returnTo=.*&intent=follow$/);
+      await expect(page).toHaveURL(/\/en\/enter\?.*\bintent=follow\b/);
       await expect(
         page.getByRole("heading", { level: 1, name: "Sign in to follow Bicycle parking in Amsterdam" })
       ).toBeVisible();

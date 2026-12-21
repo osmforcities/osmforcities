@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({
   prisma: {
     area: { findUnique: vi.fn() },
@@ -16,6 +17,7 @@ const findTemplate = vi.mocked(prisma.template.findUnique);
 const AMSTERDAM = {
   name: "Amsterdam",
   names: { default: "Amsterdam", ar: "أمستردام" },
+  details: null,
 };
 const BICYCLE_PARKING = {
   name: "Bicycle parking",
@@ -59,6 +61,23 @@ describe("signInPurpose", () => {
     });
   });
 
+  it("prefers the stored details the Dataset page reads, in the page locale", async () => {
+    const lookup = { id: 271110, name: "Amsterdam (lookup)", names: {} };
+    findArea.mockResolvedValue({
+      ...AMSTERDAM,
+      details: {
+        newestLookup: lookup,
+        localized: { fr: { name: "Amsterdam (fr)", storedAt: "2026-01-01T00:00:00Z" } },
+      },
+    } as never);
+    await expect(signInPurpose("/en/area/271110", undefined, "fr")).resolves.toEqual({
+      area: "Amsterdam (fr)",
+    });
+    await expect(signInPurpose("/en/area/271110", undefined, "de")).resolves.toEqual({
+      area: "Amsterdam (lookup)",
+    });
+  });
+
   it.each(["/en/area/271110", "/en/area/271110/topics/mobility", DATASET_PATH])(
     "names the Area when no action is given (%s)",
     async (returnTo) => {
@@ -68,10 +87,15 @@ describe("signInPurpose", () => {
     }
   );
 
+  it("names the Area for an action from an Area page", async () => {
+    await expect(signInPurpose("/en/area/271110", "follow", "en")).resolves.toEqual({
+      area: "Amsterdam",
+    });
+  });
+
   it.each([
     ["an unknown action", DATASET_PATH, "delete"],
     ["an action passed twice", DATASET_PATH, ["follow", "follow"]],
-    ["an action on an Area page", "/en/area/271110", "follow"],
     ["no returnTo", undefined, "follow"],
     ["a returnTo outside the Area pages", "/en/dashboard", undefined],
     ["a returnTo to another site", "//evil.example/en/area/271110", undefined],

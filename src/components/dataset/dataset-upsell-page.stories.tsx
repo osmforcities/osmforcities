@@ -76,7 +76,6 @@ export const NoDescription: Story = {
   },
 };
 
-/** The magic link returns to this Dataset page. */
 export const Sent: Story = {
   beforeEach: stubFetch(200),
   play: async ({ canvas, userEvent }) => {

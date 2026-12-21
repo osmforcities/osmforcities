@@ -118,7 +118,7 @@
     "metaDescription": "سجّل الدخول لمراقبة مجموعات بيانات OpenStreetMap",
     "signIn": "تسجيل الدخول",
     "signInToFollow": "سجّل الدخول لمتابعة {dataset} في {area}",
-    "followLead": "ستصلك رسالة بالبريد الإلكتروني عندما تتغير أو عندما تجهز.",
+    "followLead": "عند المتابعة، تصلك رسالة بالبريد الإلكتروني عندما تتغير أو عندما تجهز.",
     "signInToDownload": "سجّل الدخول لتنزيل {dataset} في {area}",
     "signInToSeeArea": "سجّل الدخول لعرض {area}"
   },

@@ -33,7 +33,7 @@ export const Follow: Story = {
       "Sign in to follow Bicycle parking in Amsterdam"
     );
     await expect(
-      canvas.getByText("You'll get an email when it changes, or when it's ready.")
+      canvas.getByText("Following sends you an email when it changes, or when it's ready.")
     ).toBeVisible();
   },
 };
@@ -66,7 +66,7 @@ export const RightToLeftFollow: Story = {
       "سجّل الدخول لمتابعة مواقف الدراجات في أمستردام"
     );
     await expect(
-      canvas.getByText("ستصلك رسالة بالبريد الإلكتروني عندما تتغير أو عندما تجهز.")
+      canvas.getByText("عند المتابعة، تصلك رسالة بالبريد الإلكتروني عندما تتغير أو عندما تجهز.")
     ).toBeVisible();
   },
 };
