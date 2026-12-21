@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { sectionQueryArgs } from "@/lib/dataset-section-select";
+import { EXPLORE_SECTION_PATHS, sectionQueryArgs } from "@/lib/dataset-section-select";
 import { DatasetSections } from "@/components/dataset/dataset-sections";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Locale } from "next-intl";
@@ -65,13 +65,7 @@ export default async function FeaturedDatasetsPage({ params }: { params: Promise
             largest,
           }}
           locale={locale}
-          seeAllHrefs={{
-            featured: "/explore/featured",
-            recentlyEdited: "/explore/recently-edited",
-            mostSaved: "/explore/most-saved",
-            mostContributors: "/explore/most-contributors",
-            largest: "/explore/largest",
-          }}
+          seeAllHrefs={EXPLORE_SECTION_PATHS}
         />
       </div>
     </div>
