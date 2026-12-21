@@ -10,6 +10,12 @@ import { generateMetadata as topicMetadata } from "../topics/[slug]/[[...categor
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({ prisma: {} }));
 vi.mock("@/lib/area-details", () => ({ getAreaDetails: vi.fn() }));
+vi.mock("@/lib/area-templates", () => ({
+  getActiveTemplates: async () => [
+    { topicSlug: "mobility", categorySlug: "cycling" },
+    { topicSlug: "mobility", categorySlug: "mobility" },
+  ],
+}));
 vi.mock("next-intl/server", async () => {
   const { createTranslator } = await import("next-intl");
   const { readFileSync } = await import("node:fs");
@@ -99,6 +105,16 @@ describe("topic and category page metadata", () => {
       (await forTopic("mobility", ["cycling"])).description,
     ];
     expect(new Set(descriptions).size).toBe(3);
+  });
+
+  it.each([
+    ["an unknown topic", "no-such-topic", undefined],
+    ["an unknown category", "mobility", ["no-such-category"]],
+    ["extra path segments", "mobility", ["cycling", "extra"]],
+  ])("throws notFound for %s, so the page claims no canonical", async (_, slug, category) => {
+    await expect(forTopic(slug, category)).rejects.toMatchObject({
+      digest: expect.stringContaining("404"),
+    });
   });
 
   it("leaves the layout's noindex in place for an Area with no stored details", async () => {
