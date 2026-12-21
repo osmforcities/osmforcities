@@ -116,7 +116,10 @@
   "EnterPage": {
     "metaTitle": "Iniciar Sesión - OSM for Cities",
     "metaDescription": "Inicia sesión para monitorear conjuntos de datos de OpenStreetMap",
-    "signIn": "Iniciar Sesión"
+    "signIn": "Iniciar Sesión",
+    "signInToFollow": "Inicia sesión para seguir {dataset} en {area}",
+    "followLead": "Al seguirlo, recibirás un correo cuando cambien sus datos.",
+    "signInToDownload": "Inicia sesión para descargar {dataset} en {area}"
   },
   "DatasetPage": {
     "tilesStageQueued": "Esperando en la cola",
