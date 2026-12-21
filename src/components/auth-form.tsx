@@ -107,8 +107,7 @@ export default function AuthForm({ returnTo }: { returnTo?: string }) {
   }
 
   return (
-    // POST, so a submit before the script loads never puts the email in a URL
-    <form method="post" onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
         <div
           role="alert"

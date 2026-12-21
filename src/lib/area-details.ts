@@ -47,7 +47,7 @@ export const getAreaDetails = cache(
       return forLocale.area;
     }
 
-    const storedAtAnyAge = forLocale?.area ?? stored?.newestLookup ?? null;
+    const storedAtAnyAge = storedAreaDetails(stored, locale);
     const session = await auth();
     if (!session?.user) return storedAtAnyAge;
 
