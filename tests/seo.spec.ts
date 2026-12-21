@@ -52,12 +52,23 @@ test.describe("SEO Implementation", () => {
       expect(orgSchema["@type"]).toBe("Organization");
       expect(orgSchema.name).toBeTruthy();
       expect(orgSchema.url).toBeTruthy();
+
+      const webPage = JSON.parse((await page.locator("#structured-data-webpage").textContent()) ?? "");
+      const breadcrumb = JSON.parse((await page.locator("#structured-data-breadcrumb").textContent()) ?? "");
+      expect(webPage.url).toBe("https://osmforcities.org/en");
+      expect(breadcrumb.itemListElement[0].item).toBe("https://osmforcities.org/en");
     });
 
     test("should have correct meta tags on about page", async ({ page }) => {
       await page.goto("/en/about");
 
       await expect(page).toHaveTitle(/About/);
+
+      const breadcrumb = JSON.parse((await page.locator("#structured-data-breadcrumb").textContent()) ?? "");
+      expect(breadcrumb.itemListElement.map((entry: { item: string }) => entry.item)).toEqual([
+        "https://osmforcities.org/en",
+        "https://osmforcities.org/en/about",
+      ]);
 
       const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
       expect(canonical).toMatch(/https:\/\/osmforcities\.org\/en\/about\/?/);

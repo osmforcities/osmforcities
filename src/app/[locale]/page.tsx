@@ -16,6 +16,7 @@ import { getLocalizedMetadata } from "@/lib/metadata";
 import { StructuredData } from "@/components/structured-data";
 import type { Locale } from "@/i18n/routing";
 import { DEFAULT_SEO } from "@/lib/metadata";
+import { buildLocaleUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -59,7 +60,7 @@ export default async function Home({
           "@type": "WebPage",
           name: t("home.title"),
           description: t("home.description"),
-          url: `${siteUrl}/${locale}/`,
+          url: buildLocaleUrl(siteUrl, locale, "/"),
           inLanguage: locale,
           isPartOf: {
             "@type": "WebSite",
@@ -77,7 +78,7 @@ export default async function Home({
               "@type": "ListItem",
               position: 1,
               name: tNav("home"),
-              item: `${siteUrl}/${locale}/`,
+              item: buildLocaleUrl(siteUrl, locale, "/"),
             },
           ],
         }}

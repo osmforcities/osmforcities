@@ -179,13 +179,12 @@ export function getAreaCharacteristics(
   return characteristics;
 }
 
+export function buildLocaleUrl(siteUrl: string, locale: string, path?: string): string {
+  return path && path !== "/" ? `${siteUrl}/${locale}${path}` : `${siteUrl}/${locale}`;
+}
+
 export function buildLocaleUrls(siteUrl: string, path?: string): Record<string, string> {
-  return Object.fromEntries(
-    AVAILABLE_LOCALES.map((locale) => [
-      locale,
-      path && path !== "/" ? `${siteUrl}/${locale}${path}` : `${siteUrl}/${locale}`,
-    ])
-  );
+  return Object.fromEntries(AVAILABLE_LOCALES.map((locale) => [locale, buildLocaleUrl(siteUrl, locale, path)]));
 }
 
 export function buildHreflangUrls(siteUrl: string, path?: string): Record<string, string> {
