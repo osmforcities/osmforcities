@@ -273,6 +273,7 @@
     "datasetsTitle": "数据集",
     "otherCategory": "其他",
     "topicMetaTitle": "{area}的{topic}",
+    "topicMetaDescription": "浏览{area}的{topic} OpenStreetMap 数据集，并在地图上查看每一个。",
     "searchLabel": "在{area}中搜索数据集",
     "searchResults": "{count, plural, other {“{query}”的搜索结果共#条}}",
     "noSearchResults": "没有与“{query}”匹配的数据集",
@@ -821,7 +822,7 @@
     },
     "area": {
       "title": "{area} - 数据集 - OSM for Cities",
-      "description": "探索{area}的 OpenStreetMap 数据集"
+      "description": "按主题浏览{area}的 OpenStreetMap 数据集，从出行和健康到教育和旅游，并在地图上查看每一个。"
     }
   },
   "CategoryLabel": {

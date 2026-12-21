@@ -273,6 +273,7 @@
     "datasetsTitle": "Jeux de données",
     "otherCategory": "Autres",
     "topicMetaTitle": "{topic} à {area}",
+    "topicMetaDescription": "Parcourez les jeux de données OpenStreetMap pour {topic} à {area} et affichez chacun sur une carte.",
     "searchLabel": "Rechercher des jeux de données pour {area}",
     "searchResults": "{count, plural, one {# résultat pour « {query} »} other {# résultats pour « {query} »}}",
     "noSearchResults": "Aucun jeu de données ne correspond à « {query} »",
@@ -817,7 +818,7 @@
     },
     "area": {
       "title": "{area} - Jeux de données - OSM for Cities",
-      "description": "Explorez les jeux de données OpenStreetMap pour {area}"
+      "description": "Parcourez les jeux de données OpenStreetMap de {area} par thème, de la mobilité et de la santé à l'éducation et au tourisme, et affichez chacun sur une carte."
     },
     "privacy": {
       "title": "Politique de confidentialité - OSM for Cities",
