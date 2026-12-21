@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
   return getLocalizedMetadata(locale, {
     title: t("topicMetaTitle", {
       ...names,
-      area: resolveAreaTitleName(areaInfo, locale, (values) => seo("areaWithParent", values)),
+      area: resolveAreaTitleName(areaInfo, locale, seo),
     }),
     description: t("topicMetaDescription", names),
     path: areaBrowsePath(String(osmRelationId), slug, categorySlug),

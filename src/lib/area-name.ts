@@ -76,9 +76,9 @@ export function parentNames(area: AreaAddress): string[] {
 export function resolveAreaTitleName(
   area: AreaAddress & { name: string; names?: unknown },
   appLocale: string,
-  withParent: (values: { area: string; parent: string }) => string
+  seo: (key: "areaWithParent", values: { area: string; parent: string }) => string
 ): string {
   const name = resolveAreaName(area, appLocale);
   const [parent] = parentNames(area);
-  return parent ? withParent({ area: name, parent }) : name;
+  return parent ? seo("areaWithParent", { area: name, parent }) : name;
 }

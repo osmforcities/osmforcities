@@ -143,31 +143,32 @@ describe("toStoredNames", () => {
 });
 
 describe("resolveAreaTitleName", () => {
-  const withParent = ({ area, parent }: { area: string; parent: string }) => `${area} / ${parent}`;
+  const seo = (key: string, { area, parent }: { area: string; parent: string }) =>
+    `${key}: ${area} / ${parent}`;
   const rio = { name: "Rio de Janeiro", state: "Rio de Janeiro", country: "Brazil" };
 
   it("names a city with its state, even when the state has the same name", () => {
-    expect(resolveAreaTitleName({ ...rio, addresstype: "city" }, "en", withParent)).toBe(
-      "Rio de Janeiro / Rio de Janeiro"
+    expect(resolveAreaTitleName({ ...rio, addresstype: "city" }, "en", seo)).toBe(
+      "areaWithParent: Rio de Janeiro / Rio de Janeiro"
     );
   });
 
   it("names a state with its country, not with itself", () => {
-    expect(resolveAreaTitleName({ ...rio, addresstype: "state" }, "en", withParent)).toBe(
-      "Rio de Janeiro / Brazil"
+    expect(resolveAreaTitleName({ ...rio, addresstype: "state" }, "en", seo)).toBe(
+      "areaWithParent: Rio de Janeiro / Brazil"
     );
   });
 
   it("names a country alone, not with itself", () => {
     const mexico = { name: "Mexico", addresstype: "country", country: "Mexico" };
-    expect(resolveAreaTitleName(mexico, "en", withParent)).toBe("Mexico");
+    expect(resolveAreaTitleName(mexico, "en", seo)).toBe("Mexico");
   });
 
   it("uses the localized Area name and keeps the name alone without parents", () => {
     const tokyo = { name: "東京都", names: { en: "Tokyo", pt: "Tóquio" } };
-    expect(resolveAreaTitleName(tokyo, "pt-BR", withParent)).toBe("Tóquio");
-    expect(resolveAreaTitleName({ ...tokyo, country: "Japão" }, "pt-BR", withParent)).toBe(
-      "Tóquio / Japão"
+    expect(resolveAreaTitleName(tokyo, "pt-BR", seo)).toBe("Tóquio");
+    expect(resolveAreaTitleName({ ...tokyo, country: "Japão" }, "pt-BR", seo)).toBe(
+      "areaWithParent: Tóquio / Japão"
     );
   });
 });
