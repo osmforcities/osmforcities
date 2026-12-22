@@ -23,7 +23,7 @@ cp .env.example .env.local
 - `DATABASE_URL`: Your PostgreSQL connection string
 - `AUTH_SECRET`: A secure random string for session encryption
 - `AUTH_URL`: Your application URL
-- `NEXT_PUBLIC_APP_URL`: Public address used in page metadata and email links. Defaults to `https://osmforcities.org`
+- `NEXT_PUBLIC_APP_URL`: Public address used in page metadata and email links. Defaults to `https://osmforcities.org`. Read at build time, so changing it needs a rebuild
 - `CRON_ROUTE_SECRET`: **Generate a new random string** (e.g. with `openssl rand -hex 32`) and use it as your API secret for the cron job
 
 Example to generate a secret:

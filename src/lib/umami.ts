@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { logger } from "@/lib/logger";
+import { siteUrl } from "@/lib/urls";
 
 export type ClientInfo = {
   ip?: string;
@@ -59,9 +60,7 @@ export async function trackEvent(
           website: websiteId,
           url,
           name: eventName,
-          hostname: process.env.NEXT_PUBLIC_APP_URL
-            ? new URL(process.env.NEXT_PUBLIC_APP_URL).hostname
-            : "",
+          hostname: new URL(siteUrl()).hostname,
           language: clientInfo?.language ?? "",
           referrer: clientInfo?.referrer ?? "",
           // Pass the visitor IP/UA in the payload (not just headers): Umami runs a
