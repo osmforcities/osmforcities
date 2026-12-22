@@ -815,9 +815,9 @@
   "SEO": {
     "areaWithParent": "{area}, {parent}",
     "exploreDescription": {
-      "index": "Explora conjuntos de datos de ciudades seguidos o destacados en OSM for Cities: editados recientemente, más seguidos, más grandes y con más colaboradores de OpenStreetMap.",
+      "index": "Explora conjuntos de datos de ciudades seguidos o destacados en OSM for Cities: editados recientemente, más seguidos, más grandes y con más colaboradores.",
       "featured": "Una selección de conjuntos de datos de OpenStreetMap de ciudades de todo el mundo. Ve cada uno en un mapa, con sus elementos, colaboradores y últimas ediciones.",
-      "recentlyEdited": "Las ediciones más recientes de OpenStreetMap en conjuntos de datos seguidos o destacados en OSM for Cities. Descubre cuáles se actualizaron por último y ve cada uno en un mapa.",
+      "recentlyEdited": "Las ediciones más recientes de OpenStreetMap en conjuntos de datos seguidos o destacados en OSM for Cities. Ve cada uno en un mapa.",
       "mostSaved": "Los conjuntos de datos de ciudades más seguidos en OSM for Cities. Ve cada uno en un mapa y síguelo para recibir informes por correo cuando cambien sus datos.",
       "mostContributors": "Conjuntos de datos seguidos o destacados en OSM for Cities, ordenados por número de colaboradores de OpenStreetMap. Descubre dónde ha mapeado más gente.",
       "largest": "Los conjuntos de datos más grandes seguidos o destacados en OSM for Cities, ordenados por número de elementos de OpenStreetMap. Ve cada uno en un mapa."
