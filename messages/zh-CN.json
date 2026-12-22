@@ -805,6 +805,14 @@
   },
   "SEO": {
     "areaWithParent": "{area}，{parent}",
+    "exploreDescription": {
+      "index": "探索 OSM for Cities 上被关注或精选的城市数据集：最近编辑、关注最多、规模最大以及 OpenStreetMap 贡献者最多的数据集。",
+      "featured": "来自世界各地城市的精选 OpenStreetMap 数据集。在地图上查看每一个数据集，了解其要素、贡献者和最新编辑。",
+      "recentlyEdited": "OSM for Cities 上被关注或精选的数据集中最新的 OpenStreetMap 编辑。查看哪些数据集最近更新，并在地图上查看每一个。",
+      "mostSaved": "OSM for Cities 上关注最多的城市数据集。在地图上查看每一个，并关注它，以便在数据变化时收到邮件报告。",
+      "mostContributors": "OSM for Cities 上被关注或精选的数据集，按 OpenStreetMap 贡献者数量排序。看看哪里参与绘制的人最多。",
+      "largest": "OSM for Cities 上被关注或精选的最大数据集，按 OpenStreetMap 要素数量排序。在地图上查看每一个。"
+    },
     "home": {
       "title": "OSM for Cities - 浏览和下载城市数据",
       "description": "搜索任意城市，浏览200多个城市基础设施类别，并以 GeoJSON 格式下载数据。基于 OpenStreetMap 构建。"

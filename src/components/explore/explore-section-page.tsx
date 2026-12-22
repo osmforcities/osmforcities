@@ -19,10 +19,11 @@ export async function exploreSectionMetadata(
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("ExplorePage");
+  const seo = await getTranslations("SEO");
 
   return getLocalizedMetadata(locale, {
     title: `${t(`sections.${section}`)} - ${t("metaTitle")}`,
-    description: t("description"),
+    description: seo(`exploreDescription.${section}`),
     path: EXPLORE_SECTION_PATHS[section],
   });
 }
