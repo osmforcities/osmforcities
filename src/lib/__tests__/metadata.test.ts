@@ -79,6 +79,17 @@ describe("getLocalizedMetadata", () => {
       ).toMatchObject({ "x-default": `${siteUrl}/area/271110/dataset/mast` });
     });
 
+    it("names the home page per locale without a trailing slash, the URL that does not redirect", () => {
+      const metadata = getLocalizedMetadata("pt-BR" as Locale, { title: "Test", description: "Test", path: "/" });
+
+      expect(metadata.alternates?.canonical).toBe(`${siteUrl}/pt-BR`);
+      expect(metadata.openGraph?.url).toBe(`${siteUrl}/pt-BR`);
+      expect(metadata.alternates?.languages).toEqual({
+        ...Object.fromEntries(AVAILABLE_LOCALES.map((locale) => [locale, `${siteUrl}/${locale}`])),
+        "x-default": `${siteUrl}/`,
+      });
+    });
+
     it("points the home page x-default at the site root", () => {
       expect(
         getLocalizedMetadata("en", { title: "Test", description: "Test", path: "/" }).alternates?.languages

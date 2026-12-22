@@ -11,6 +11,7 @@ import AboutContent from "@/components/about-content";
 import { getLocalizedMetadata } from "@/lib/metadata";
 import { StructuredData } from "@/components/structured-data";
 import { DEFAULT_SEO } from "@/lib/metadata";
+import { buildLocaleUrl } from "@/lib/utils";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -57,7 +58,7 @@ const AboutPage = async ({
           "@type": "WebPage",
           name: t("about.title"),
           description: t("about.description"),
-          url: `${siteUrl}/${locale}/about`,
+          url: buildLocaleUrl(siteUrl, locale, "/about"),
           inLanguage: locale,
           isPartOf: {
             "@type": "WebSite",
@@ -75,13 +76,13 @@ const AboutPage = async ({
               "@type": "ListItem",
               position: 1,
               name: tNav("home"),
-              item: `${siteUrl}/${locale}/`,
+              item: buildLocaleUrl(siteUrl, locale, "/"),
             },
             {
               "@type": "ListItem",
               position: 2,
               name: tNav("about"),
-              item: `${siteUrl}/${locale}/about`,
+              item: buildLocaleUrl(siteUrl, locale, "/about"),
             },
           ],
         }}
