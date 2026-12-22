@@ -1,4 +1,5 @@
 import { fromNominatim } from "@/lib/area-conversion";
+import { parentNames } from "@/lib/area-name";
 import type { NominatimResult } from "@/schemas/nominatim";
 import type { Area } from "@/types/area";
 
@@ -87,13 +88,7 @@ export function rankByScale(results: NominatimResult[]): NominatimResult[] {
 
 export function toAreaSearchResult(result: NominatimResult): AreaSearchResult {
   const area = fromNominatim(result);
-  // Skip the address component that is the result itself (a state's own
-  // `state`), but keep a same-named parent: São Paulo city sits in São Paulo
-  // state, and that parent is what tells the two rows apart.
-  const parents = (["state", "country"] as const)
-    .filter((key) => key !== result.addresstype)
-    .map((key) => result.address?.[key]?.trim())
-    .filter((name): name is string => !!name);
+  const parents = parentNames(area);
 
   // Nominatim links the place=city node to one boundary only; a same-named
   // boundary it did not link (the Paris commune) gets demoted to "suburb".

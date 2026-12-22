@@ -20,8 +20,13 @@ vi.mock("next-intl/server", () => ({
   getLocale: async () => "pt-BR",
   getTranslations:
     async () =>
-    (key: string, v: { dataset?: string; template?: string; area: string; description?: string }) =>
-      key === "metaDescription"
+    (
+      key: string,
+      v: { dataset?: string; template?: string; area: string; parent?: string; description?: string }
+    ) =>
+      key === "areaWithParent"
+        ? `${v.area}, ${v.parent}`
+        : key === "metaDescription"
         ? `Mapa de ${v.dataset} em ${v.area}. ${v.description}`
         : key === "dataset.title"
           ? `${v.template} em ${v.area} - OSM for Cities`
@@ -29,6 +34,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 const lisbon = { name: "Lisboa", names: { en: "Lisbon", pt: "Lisboa" } } as unknown as Area;
+const rio = { name: "Rio de Janeiro", state: "Rio de Janeiro", country: "Brasil" };
 const pharmacies = {
   name: "Pharmacies",
   isActive: true,
@@ -62,6 +68,20 @@ describe("dataset page metadata", () => {
         description: "Mapa de Farmácias em Lisboa. Lojas que vendem medicamentos",
       },
     });
+  });
+
+  it("names a same-name city and state with their parents in the title only", async () => {
+    vi.mocked(getAreaDetails).mockResolvedValue({ ...rio, addresstype: "city" } as Area);
+    const city = await metadataFor("pharmacies", "2697338");
+    vi.mocked(getAreaDetails).mockResolvedValue({ ...rio, addresstype: "state" } as Area);
+    const state = await metadataFor("pharmacies", "57963");
+
+    expect(city).toMatchObject({
+      title: "Farmácias em Rio de Janeiro, Rio de Janeiro - OSM for Cities",
+      description: expect.stringMatching(/^Mapa de Farmácias em Rio de Janeiro\. /),
+      openGraph: { title: "Farmácias em Rio de Janeiro, Rio de Janeiro - OSM for Cities" },
+    });
+    expect(state.title).toBe("Farmácias em Rio de Janeiro, Brasil - OSM for Cities");
   });
 
   it("still names the template and area when the template has no description", async () => {

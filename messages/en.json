@@ -804,6 +804,15 @@
     }
   },
   "SEO": {
+    "areaWithParent": "{area}, {parent}",
+    "exploreDescription": {
+      "index": "Explore city datasets followed or featured on OSM for Cities: recently edited, most followed, largest and those with the most OpenStreetMap contributors.",
+      "featured": "Hand-picked OpenStreetMap datasets from cities worldwide. View each one on a map, with its features, contributors and latest edits.",
+      "recentlyEdited": "The latest OpenStreetMap edits in datasets followed or featured on OSM for Cities. See which were updated most recently and view each one on a map.",
+      "mostSaved": "The city datasets people follow most on OSM for Cities. View each one on a map and follow it to get email reports when its data changes.",
+      "mostContributors": "Datasets followed or featured on OSM for Cities, ranked by number of OpenStreetMap contributors. See where the most people have mapped.",
+      "largest": "The largest datasets followed or featured on OSM for Cities, ranked by number of OpenStreetMap features. View each one on a map."
+    },
     "home": {
       "title": "OSM for Cities - Browse and Download City Data",
       "description": "Search any city, browse 200+ urban infrastructure categories, and download data as GeoJSON. Built on OpenStreetMap."

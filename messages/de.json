@@ -804,6 +804,15 @@
     }
   },
   "SEO": {
+    "areaWithParent": "{area}, {parent}",
+    "exploreDescription": {
+      "index": "Stadtdatensätze, die auf OSM for Cities empfohlen sind oder denen jemand folgt: kürzlich bearbeitet, oft gefolgt, besonders groß oder mit vielen Beitragenden.",
+      "featured": "Handverlesene OpenStreetMap-Datensätze aus Städten weltweit. Sieh dir jeden auf einer Karte an, mit Objekten, Beitragenden und letzten Bearbeitungen.",
+      "recentlyEdited": "Die neuesten OpenStreetMap-Bearbeitungen in Datensätzen, die auf OSM for Cities empfohlen sind oder denen jemand folgt. Sieh dir jeden auf einer Karte an.",
+      "mostSaved": "Die Stadtdatensätze, denen auf OSM for Cities die meisten Menschen folgen. Folge einem, um E-Mail-Berichte zu erhalten, wenn sich seine Daten ändern.",
+      "mostContributors": "Datensätze, die auf OSM for Cities empfohlen sind oder denen jemand folgt, sortiert nach Zahl der OpenStreetMap-Beitragenden.",
+      "largest": "Die größten Datensätze, die auf OSM for Cities empfohlen sind oder denen jemand folgt, sortiert nach Zahl der OpenStreetMap-Objekte."
+    },
     "home": {
       "title": "OSM for Cities - Stadtdaten entdecken und herunterladen",
       "description": "Suche eine beliebige Stadt, durchstöbere über 200 Kategorien urbaner Infrastruktur und lade Daten als GeoJSON herunter. Basiert auf OpenStreetMap."
@@ -817,7 +826,7 @@
     },
     "area": {
       "title": "{area} - Datensätze - OSM for Cities",
-      "description": "Durchsuche OpenStreetMap-Datensätze für {area} nach Thema, von Mobilität und Gesundheit bis zu Bildung und Tourismus, und sieh dir jeden auf einer Karte an."
+      "description": "Durchsuche OpenStreetMap-Datensätze für {area} nach Thema, von Mobilität bis Bildung, und sieh dir jeden auf einer Karte an."
     },
     "privacy": {
       "title": "Datenschutzerklärung - OSM for Cities",

@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
-import { escapeHtml, getEmailBaseUrl, getEmailT, type Locale } from "@/lib/email-i18n";
+import { escapeHtml, getEmailT, type Locale } from "@/lib/email-i18n";
 import { emailButton, emailPreferencesLine, renderEmail } from "@/lib/email-layout";
 import { resolveDatasetAreaName } from "@/lib/area-name";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
@@ -58,7 +58,7 @@ export async function notifyDatasetReady(
           };
           const t = await getEmailT(locale);
           const url = withEmailUtm(
-            getDatasetUrl(getEmailBaseUrl(), {
+            getDatasetUrl({
               locale,
               areaId: dataset.areaId,
               templateId: dataset.templateId,

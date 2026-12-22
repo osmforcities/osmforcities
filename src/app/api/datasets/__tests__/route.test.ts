@@ -5,6 +5,7 @@ import {
   CreationBudgetUsedUpError,
   HumanCheckFailedError,
   NotFoundError,
+  UnknownAreaError,
   getOrCreateDataset,
 } from "@/lib/dataset-operations";
 import { POST } from "../route";
@@ -170,6 +171,7 @@ describe("POST /api/datasets", () => {
   it.each([
     ["a non-numeric Area", { ...request, areaId: "abc" }],
     ["a negative Area", { ...request, areaId: -1 }],
+    ["an Area id above 32 bits", { ...request, areaId: 2147483648 }],
     ["an invalid Template id", { ...request, templateId: "../etc" }],
     ["a token over 2048 characters", { ...request, token: "x".repeat(2049) }],
     ["no body fields", {}],
@@ -180,8 +182,11 @@ describe("POST /api/datasets", () => {
     expect(mockGetOrCreate).not.toHaveBeenCalled();
   });
 
-  it.each(["template", "area"] as const)("answers 404 on a missing %s", async (missing) => {
-    mockGetOrCreate.mockRejectedValueOnce(new NotFoundError(missing, ""));
+  it.each([
+    ["template", new NotFoundError("")],
+    ["area", new UnknownAreaError("")],
+  ] as const)("answers 404 on a missing %s", async (_, error) => {
+    mockGetOrCreate.mockRejectedValueOnce(error);
 
     expect((await post(request)).status).toBe(404);
   });

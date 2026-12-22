@@ -2,15 +2,16 @@ import { unstable_cache } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { CATALOG_FILTER } from "@/lib/dataset-catalog-filter";
+import { EXPLORE_SECTION_PATHS } from "@/lib/dataset-section-select";
 import { DEFAULT_SEO } from "@/lib/metadata";
-import { buildLocaleUrls } from "@/lib/utils";
+import { buildHreflangUrls, buildLocaleUrls } from "@/lib/utils";
 
 // Keeps a file far under the protocol's 50,000 URLs and 50 MB, https://www.sitemaps.org/protocol.html
 export const PAGES_PER_FILE = 500;
 
 const siteUrl = DEFAULT_SEO.siteUrl;
 const BUILD_TIME = process.env.BUILD_TIME || new Date().toISOString();
-const STATIC_ROUTES = ["/", "/about", "/privacy"];
+const STATIC_ROUTES = ["/", "/about", "/privacy", "/explore", ...Object.values(EXPLORE_SECTION_PATHS)];
 const FILE_NAME = /^(areas|datasets)-([1-9]\d*)\.xml$/;
 
 const LISTED_DATASET = {
@@ -81,14 +82,13 @@ function escapeXml(text: string) {
 }
 
 function urlEntries({ path, lastModified }: Page) {
-  const localeUrls = Object.entries(buildLocaleUrls(siteUrl, path)).map(
-    ([locale, url]) => [locale, escapeXml(url)] as const
-  );
-  const alternates = localeUrls
-    .map(([locale, url]) => `<xhtml:link rel="alternate" hreflang="${locale}" href="${url}"/>`)
+  const alternates = Object.entries(buildHreflangUrls(siteUrl, path))
+    .map(([hreflang, url]) => `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${escapeXml(url)}"/>`)
     .join("");
   const lastmod = lastModified ? `<lastmod>${lastModified}</lastmod>` : "";
-  return localeUrls.map(([, url]) => `<url><loc>${url}</loc>${alternates}${lastmod}</url>`);
+  return Object.values(buildLocaleUrls(siteUrl, path)).map(
+    (url) => `<url><loc>${escapeXml(url)}</loc>${alternates}${lastmod}</url>`
+  );
 }
 
 function fileCount(pages: number) {

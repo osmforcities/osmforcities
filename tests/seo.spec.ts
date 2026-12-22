@@ -5,6 +5,55 @@ import { cleanupTestAreas } from "./utils/auth";
 
 const SITEMAP_AREA_ID = 900_000_433;
 
+// The Area the mock Nominatim answers any search term with
+const SEARCHED_AREA_PATH = "/area/54321";
+const AREA_BRANCH_HEADS = {
+  en: [
+    {
+      path: SEARCHED_AREA_PATH,
+      title: "São Paulo, State of São Paulo - Datasets - OSM for Cities",
+      description: /^Browse OpenStreetMap datasets for São Paulo by topic/,
+    },
+    {
+      path: `${SEARCHED_AREA_PATH}/topics/mobility`,
+      title: "Mobility in São Paulo, State of São Paulo - OSM for Cities",
+      description: /^Browse OpenStreetMap datasets for Mobility in São Paulo /,
+    },
+    {
+      path: `${SEARCHED_AREA_PATH}/topics/mobility/cycling`,
+      title: "Bicycle in São Paulo, State of São Paulo - OSM for Cities",
+      description: /^Browse OpenStreetMap datasets for Bicycle in São Paulo /,
+    },
+    {
+      path: `${SEARCHED_AREA_PATH}/dataset/bicycle-parking`,
+      title: "Bicycle parking in São Paulo, State of São Paulo - OSM for Cities",
+      description: /^Bicycle parking in São Paulo, on a map/,
+    },
+  ],
+  "pt-BR": [
+    {
+      path: SEARCHED_AREA_PATH,
+      title: "São Paulo, State of São Paulo - Conjuntos de Dados - OSM for Cities",
+      description: /^Navegue pelos conjuntos de dados do OpenStreetMap de São Paulo por tema/,
+    },
+    {
+      path: `${SEARCHED_AREA_PATH}/topics/mobility`,
+      title: "Mobilidade em São Paulo, State of São Paulo - OSM for Cities",
+      description: /^Navegue pelos conjuntos de dados do OpenStreetMap de Mobilidade em São Paulo /,
+    },
+    {
+      path: `${SEARCHED_AREA_PATH}/topics/mobility/cycling`,
+      title: "Bicicleta em São Paulo, State of São Paulo - OSM for Cities",
+      description: /^Navegue pelos conjuntos de dados do OpenStreetMap de Bicicleta em São Paulo /,
+    },
+    {
+      path: `${SEARCHED_AREA_PATH}/dataset/bicycle-parking`,
+      title: "Estacionamento para bicicletas em São Paulo, State of São Paulo - OSM for Cities",
+      description: /^Estacionamento para bicicletas em São Paulo, em um mapa/,
+    },
+  ],
+};
+
 test.describe("SEO Implementation", () => {
   test.describe("English Locale (en)", () => {
     test("should have correct meta tags on home page", async ({ page }) => {
@@ -17,17 +66,18 @@ test.describe("SEO Implementation", () => {
         ;
       await expect(metaDescription).toHaveAttribute("content", /Search any city, browse 200\+ urban infrastructure categories/);
 
-      // Canonical URL with locale prefix (may have trailing slash)
-      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-      expect(canonical).toMatch(/https:\/\/osmforcities\.org\/en\/?/);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://osmforcities.org/en");
 
-      // Hreflang links for all locales
       for (const locale of AVAILABLE_LOCALES) {
-        const hreflang = await page
-          .locator(`link[rel="alternate"][hreflang="${locale}"]`)
-          .getAttribute("href");
-        expect(hreflang).toMatch(new RegExp(`https://osmforcities\\.org/${locale}/?`));
+        await expect(page.locator(`link[rel="alternate"][hreflang="${locale}"]`)).toHaveAttribute(
+          "href",
+          `https://osmforcities.org/${locale}`
+        );
       }
+      await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+        "href",
+        /^https:\/\/osmforcities\.org\/?$/
+      );
     });
 
     test("should have structured data (JSON-LD) on home page", async ({ page }) => {
@@ -51,12 +101,23 @@ test.describe("SEO Implementation", () => {
       expect(orgSchema["@type"]).toBe("Organization");
       expect(orgSchema.name).toBeTruthy();
       expect(orgSchema.url).toBeTruthy();
+
+      const webPage = JSON.parse((await page.locator("#structured-data-webpage").textContent()) ?? "");
+      const breadcrumb = JSON.parse((await page.locator("#structured-data-breadcrumb").textContent()) ?? "");
+      expect(webPage.url).toBe("https://osmforcities.org/en");
+      expect(breadcrumb.itemListElement[0].item).toBe("https://osmforcities.org/en");
     });
 
     test("should have correct meta tags on about page", async ({ page }) => {
       await page.goto("/en/about");
 
       await expect(page).toHaveTitle(/About/);
+
+      const breadcrumb = JSON.parse((await page.locator("#structured-data-breadcrumb").textContent()) ?? "");
+      expect(breadcrumb.itemListElement.map((entry: { item: string }) => entry.item)).toEqual([
+        "https://osmforcities.org/en",
+        "https://osmforcities.org/en/about",
+      ]);
 
       const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
       expect(canonical).toMatch(/https:\/\/osmforcities\.org\/en\/about\/?/);
@@ -74,13 +135,11 @@ test.describe("SEO Implementation", () => {
         ;
       await expect(metaDescription).toHaveAttribute("content", /Pesquise qualquer cidade, navegue por 200\+ categorias de infraestrutura urbana/);
 
-      // Canonical URL with locale prefix (may have trailing slash)
-      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-      expect(canonical).toMatch(/https:\/\/osmforcities\.org\/pt-BR\/?/);
-
-      // Hreflang links
-      const ptBrHreflang = await page.locator('link[rel="alternate"][hreflang="pt-BR"]').getAttribute("href");
-      expect(ptBrHreflang).toMatch(/https:\/\/osmforcities\.org\/pt-BR\/?/);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://osmforcities.org/pt-BR");
+      await expect(page.locator('link[rel="alternate"][hreflang="pt-BR"]')).toHaveAttribute(
+        "href",
+        "https://osmforcities.org/pt-BR"
+      );
     });
 
     test("should have structured data (JSON-LD) on home page", async ({ page }) => {
@@ -102,6 +161,39 @@ test.describe("SEO Implementation", () => {
       expect(orgSchema).toBeTruthy();
       expect(orgSchema["@type"]).toBe("Organization");
     });
+  });
+
+  test.describe("Area, topic, category and Dataset pages", () => {
+    test.beforeAll(async ({ request }) => {
+      // A search stores the Areas it returns, unless the answer comes from the search cache
+      const search = await request.get(`/api/areas/search?lang=en&q=seo%20${Date.now()}`);
+      expect(search.ok()).toBe(true);
+    });
+
+    for (const [locale, heads] of Object.entries(AREA_BRANCH_HEADS)) {
+      for (const { path, title, description } of heads) {
+        test(`/${locale}${path} describes itself and links every locale`, async ({ page }) => {
+          await page.goto(`/${locale}${path}`);
+
+          await expect(page).toHaveTitle(title);
+          await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
+          await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+            "href",
+            `https://osmforcities.org/${locale}${path}`
+          );
+          for (const alternate of AVAILABLE_LOCALES) {
+            await expect(page.locator(`link[rel="alternate"][hreflang="${alternate}"]`)).toHaveAttribute(
+              "href",
+              `https://osmforcities.org/${alternate}${path}`
+            );
+          }
+          await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+            "href",
+            `https://osmforcities.org${path}`
+          );
+        });
+      }
+    }
   });
 
   test.describe("robots.txt", () => {
@@ -157,10 +249,10 @@ test.describe("SEO Implementation", () => {
       expect(response.headers()["content-type"]).toBe("application/xml");
       const text = await response.text();
 
-      expect(text).toContain("<loc>https://osmforcities.org/en/</loc>");
-      expect(text).toContain("<loc>https://osmforcities.org/pt-BR/</loc>");
-      expect(text).toContain("<loc>https://osmforcities.org/es/</loc>");
-      expect(text).toContain("<loc>https://osmforcities.org/fr/</loc>");
+      expect(text).toContain("<loc>https://osmforcities.org/en</loc>");
+      expect(text).toContain("<loc>https://osmforcities.org/pt-BR</loc>");
+      expect(text).toContain("<loc>https://osmforcities.org/es</loc>");
+      expect(text).toContain("<loc>https://osmforcities.org/fr</loc>");
 
       // Should include about page for all locales
       expect(text).toContain("<loc>https://osmforcities.org/en/about</loc>");

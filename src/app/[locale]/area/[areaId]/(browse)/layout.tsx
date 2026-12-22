@@ -9,7 +9,7 @@ import { AreaSignInPage } from "@/components/area/area-sign-in-page";
 import { TrackView } from "@/components/analytics/track-view";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getAreaDetails } from "@/lib/area-details";
-import { resolveAreaName } from "@/lib/area-name";
+import { resolveAreaName, resolveAreaTitleName } from "@/lib/area-name";
 import { parseAreaIdOrNotFound } from "@/lib/area-route";
 import { getActiveTemplates } from "@/lib/area-templates";
 import { getLocalizedMetadata } from "@/lib/metadata";
@@ -37,23 +37,31 @@ export async function generateMetadata({
 
   const area = resolveAreaName(areaInfo, locale);
   return getLocalizedMetadata(locale, {
-    title: seo("area.title", { area }),
+    title: seo("area.title", {
+      area: resolveAreaTitleName(areaInfo, locale, seo),
+    }),
     description: seo("area.description", { area }),
     path: areaBrowsePath(String(osmRelationId)),
   });
 }
 
-export default function AreaBrowseLayout({ children, params }: AreaBrowseLayoutProps) {
+export default async function AreaBrowseLayout({ children, params }: AreaBrowseLayoutProps) {
+  const osmRelationId = parseAreaIdOrNotFound((await params).areaId);
   return (
     <Suspense fallback={<AreaBrowseSkeleton />}>
-      <AreaBrowseShell params={params}>{children}</AreaBrowseShell>
+      <AreaBrowseShell osmRelationId={osmRelationId}>{children}</AreaBrowseShell>
     </Suspense>
   );
 }
 
-async function AreaBrowseShell({ children, params }: AreaBrowseLayoutProps) {
-  const { areaId } = await params;
-  const osmRelationId = parseAreaIdOrNotFound(areaId);
+async function AreaBrowseShell({
+  children,
+  osmRelationId,
+}: {
+  children: ReactNode;
+  osmRelationId: number;
+}) {
+  const areaId = String(osmRelationId);
   const locale = await getLocale();
   const navT = await getTranslations("Navigation");
 

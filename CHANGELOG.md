@@ -1,5 +1,33 @@
 # osmforcities
 
+## 2.5.1
+
+### Changed
+
+- Area, topic, category and dataset page titles name the place the area is in, so areas with the same name get different titles: "Rio de Janeiro, Brazil" for the state, "Rio de Janeiro, Rio de Janeiro" for the city [#1075]
+- The Explore page and each of its list pages have a description of their own, in every language [#1083], [#1087]
+- The French home page description and the French and German area page descriptions are shorter, so search results are less likely to cut them off [#1087]
+- The sitemap lists the Explore pages [#1074]
+- Links in report and map-ready emails use `NEXT_PUBLIC_APP_URL`, like page metadata, instead of `AUTH_URL`. The default is `https://osmforcities.org` [#1082], [#1084]
+
+### Fixed
+
+- An area address with an impossible id (zero, negative, not a number or above 2147483647) returns status 404 instead of an error page [#1073]
+- Page metadata and the sitemap include the `x-default` language alternate, matching the response header [#1076]
+- The home page's canonical, language alternates and sitemap entry no longer point at an address that redirects (`/en/` is now `/en`) [#1080]
+- The sign-in page still shows the email form when looking up the dataset name fails [#1077]
+
+[#1073]: https://github.com/osmforcities/osmforcities/pull/1073
+[#1074]: https://github.com/osmforcities/osmforcities/pull/1074
+[#1075]: https://github.com/osmforcities/osmforcities/pull/1075
+[#1076]: https://github.com/osmforcities/osmforcities/pull/1076
+[#1077]: https://github.com/osmforcities/osmforcities/pull/1077
+[#1080]: https://github.com/osmforcities/osmforcities/pull/1080
+[#1082]: https://github.com/osmforcities/osmforcities/pull/1082
+[#1083]: https://github.com/osmforcities/osmforcities/pull/1083
+[#1084]: https://github.com/osmforcities/osmforcities/pull/1084
+[#1087]: https://github.com/osmforcities/osmforcities/pull/1087
+
 ## 2.5.0
 
 ### Changed
@@ -7,7 +35,7 @@
 - The sign-in card on a dataset page holds the email form itself, and the sign-in link it sends returns to the same dataset [#1065]
 - The sign-in page reached from Follow or Download says what it is for: "Sign in to follow {dataset} in {area}" or "Sign in to download {dataset} in {area}". Follow adds a line saying it sends an email when the data changes [#1066], [#1067]
 - Area pages have their own title, description, canonical and hreflang, named for the area, in every language. Topic and category pages too [#1060]
-- Explore pages have a canonical, hreflang and their own description. Topic page titles end with "- OSM for Cities" [#1069]
+- Explore pages have a canonical and hreflang, and the Explore page its own description. Topic page titles end with "- OSM for Cities" [#1069]
 - The dataset title on a map page is the page's main heading (h1) [#1069]
 - `robots.txt` keeps crawlers off the sign-in page [#1057]
 - The About page copy is revised, with a new Translations section saying which languages are reviewed and which are machine-translated [#1064]

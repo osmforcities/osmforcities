@@ -63,6 +63,24 @@ describe("trackEvent", () => {
     expect(body.payload.website).toBe("test-website-id");
   });
 
+  it("sends the default site hostname when NEXT_PUBLIC_APP_URL is unset", async () => {
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    await trackEvent("test_event", "/test");
+
+    const [, opts] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+    const body = JSON.parse((opts as RequestInit).body as string);
+    expect(body.payload.hostname).toBe("osmforcities.org");
+  });
+
+  it("sends the hostname of the configured NEXT_PUBLIC_APP_URL", async () => {
+    process.env.NEXT_PUBLIC_APP_URL = "https://osmforcities.test";
+    await trackEvent("test_event", "/test");
+
+    const [, opts] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+    const body = JSON.parse((opts as RequestInit).body as string);
+    expect(body.payload.hostname).toBe("osmforcities.test");
+  });
+
   it("forwards ip as x-umami-client-ip and userAgent as headers when clientInfo provided", async () => {
     const clientInfo: ClientInfo = { ip: "1.2.3.4", userAgent: "TestAgent/1" };
     await trackEvent("sign_up", "/sign-up", clientInfo);

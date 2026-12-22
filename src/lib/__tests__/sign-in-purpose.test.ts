@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+const log = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }));
+vi.mock("@/lib/logger", () => ({ createLogger: () => log }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({
   prisma: {
@@ -48,6 +50,13 @@ describe("signInPurpose", () => {
     }
   );
 
+  it("reads a ten-digit Area id within 32 bits", async () => {
+    await expect(
+      signInPurpose("/en/area/2147483647/dataset/bicycle-parking", "follow", "en")
+    ).resolves.toMatchObject({ area: "Amsterdam" });
+    expect(findArea).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 2147483647 } }));
+  });
+
   it("reads both names in the page locale", async () => {
     await expect(
       signInPurpose("/pt-BR/area/271110/dataset/bicycle-parking", "follow", "ar")
@@ -88,6 +97,7 @@ describe("signInPurpose", () => {
     ["a returnTo outside the Area pages", "/en/dashboard", undefined],
     ["a returnTo to another site", "//evil.example/en/area/271110", undefined],
     ["an Area id too long to be one", "/en/area/99999999999/dataset/bicycle-parking", "follow"],
+    ["an Area id above 32 bits", "/en/area/2147483648/dataset/bicycle-parking", "follow"],
     ["a malformed template id", "/en/area/271110/dataset/Bicycle%20parking", "follow"],
   ])("is generic for %s", async (_, returnTo, intent) => {
     await expect(signInPurpose(returnTo, intent, "en")).resolves.toBeNull();
@@ -109,5 +119,16 @@ describe("signInPurpose", () => {
   it("is generic when the template is deprecated, as its Dataset page is gone", async () => {
     findTemplate.mockResolvedValue({ ...BICYCLE_PARKING, deprecatesAt: new Date() } as never);
     await expect(signInPurpose(DATASET_PATH, "follow", "en")).resolves.toBeNull();
+  });
+
+  it("is generic when the database lookup fails, so the sign-in form still shows", async () => {
+    const error = new Error("connection refused");
+    findArea.mockRejectedValue(error);
+    await expect(signInPurpose(DATASET_PATH, "follow", "en")).resolves.toBeNull();
+    expect(log.error).toHaveBeenCalledWith("Sign-in heading lookup failed", {
+      areaId: 271110,
+      templateId: "bicycle-parking",
+      error,
+    });
   });
 });

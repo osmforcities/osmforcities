@@ -179,15 +179,17 @@ export function getAreaCharacteristics(
   return characteristics;
 }
 
-/**
- * Build localized URLs for all supported locales
- * Used for hreflang links and sitemap alternates
- */
+export function buildLocaleUrl(siteUrl: string, locale: string, path?: string): string {
+  return path && path !== "/" ? `${siteUrl}/${locale}${path}` : `${siteUrl}/${locale}`;
+}
+
 export function buildLocaleUrls(siteUrl: string, path?: string): Record<string, string> {
-  return Object.fromEntries(
-    AVAILABLE_LOCALES.map((locale) => [
-      locale,
-      path ? `${siteUrl}/${locale}${path}` : `${siteUrl}/${locale}`,
-    ])
-  );
+  return Object.fromEntries(AVAILABLE_LOCALES.map((locale) => [locale, buildLocaleUrl(siteUrl, locale, path)]));
+}
+
+export function buildHreflangUrls(siteUrl: string, path?: string): Record<string, string> {
+  return {
+    ...buildLocaleUrls(siteUrl, path),
+    "x-default": `${siteUrl}${path || "/"}`,
+  };
 }

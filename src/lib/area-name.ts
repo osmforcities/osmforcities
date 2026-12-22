@@ -62,3 +62,23 @@ export function resolveDatasetAreaName(
     appLocale
   );
 }
+
+type AreaAddress = { addresstype?: string; state?: string; country?: string };
+
+// Nominatim lists a place in its own address, under the key its addresstype names
+export function parentNames(area: AreaAddress): string[] {
+  return (["state", "country"] as const)
+    .filter((key) => key !== area.addresstype)
+    .map((key) => area[key])
+    .filter((name): name is string => !!name);
+}
+
+export function resolveAreaTitleName(
+  area: AreaAddress & { name: string; names?: unknown },
+  appLocale: string,
+  seo: (key: "areaWithParent", values: { area: string; parent: string }) => string
+): string {
+  const name = resolveAreaName(area, appLocale);
+  const [parent] = parentNames(area);
+  return parent ? seo("areaWithParent", { area: name, parent }) : name;
+}
