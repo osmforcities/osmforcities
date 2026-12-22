@@ -5,7 +5,8 @@
 ### Changed
 
 - Area, topic, category and dataset page titles name the place the area is in, so areas with the same name get different titles: "Rio de Janeiro, Brazil" for the state, "Rio de Janeiro, Rio de Janeiro" for the city [#1075]
-- The Explore page and each of its list pages have a description of their own, in every language [#1083]
+- The Explore page and each of its list pages have a description of their own, in every language [#1083], [#1087]
+- The French home page description and the French and German area page descriptions are shorter, so search results are less likely to cut them off [#1087]
 - The sitemap lists the Explore pages [#1074]
 - Links in report and map-ready emails use `NEXT_PUBLIC_APP_URL`, like page metadata, instead of `AUTH_URL`. The default is `https://osmforcities.org` [#1082], [#1084]
 
@@ -25,6 +26,7 @@
 [#1082]: https://github.com/osmforcities/osmforcities/pull/1082
 [#1083]: https://github.com/osmforcities/osmforcities/pull/1083
 [#1084]: https://github.com/osmforcities/osmforcities/pull/1084
+[#1087]: https://github.com/osmforcities/osmforcities/pull/1087
 
 ## 2.5.0
 
