@@ -1,5 +1,9 @@
 import type { Locale } from "next-intl";
 
+export function siteUrl(): string {
+  return (process.env.NEXT_PUBLIC_APP_URL || "https://osmforcities.org").replace(/\/+$/, "");
+}
+
 interface DatasetLocation {
   locale: Locale | string;
   areaId: number;

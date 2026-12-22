@@ -8,6 +8,7 @@ import {
 import { OSMElementSchema } from "@/types/osm";
 import { GeoJSONFeatureCollectionSchema } from "@/types/geojson";
 import { COUNT_REQUEST_TIMEOUT_MS } from "@/lib/constants";
+import { siteUrl } from "@/lib/urls";
 
 const OVERPASS_API_URL =
   process.env.OVERPASS_API_URL ||
@@ -35,10 +36,7 @@ export function getUserAgent(): string {
   if (process.env.OSM_USER_AGENT) {
     return process.env.OSM_USER_AGENT;
   }
-  const baseUrl =
-    process.env.NEXT_PUBLIC_APP_URL || "https://osmforcities.org";
-  const url = baseUrl.replace(/^https?:\/\//, "");
-  return `OSMForCities (+https://${url})`;
+  return `OSMForCities (+${siteUrl()})`;
 }
 
 function isLocalUrl(url: string | undefined): boolean {

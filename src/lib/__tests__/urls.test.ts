@@ -1,5 +1,20 @@
-import { describe, it, expect } from "vitest";
-import { getDatasetPath, getDatasetUrl, withEmailUtm } from "../urls";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { getDatasetPath, getDatasetUrl, siteUrl, withEmailUtm } from "../urls";
+
+describe("siteUrl", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    [undefined, "https://osmforcities.org"],
+    ["", "https://osmforcities.org"],
+    ["http://localhost:3001", "http://localhost:3001"],
+    ["http://localhost:3001/", "http://localhost:3001"],
+    ["http://localhost:3001//", "http://localhost:3001"],
+  ])("NEXT_PUBLIC_APP_URL %j gives %s", (configured, expected) => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", configured);
+    expect(siteUrl()).toBe(expected);
+  });
+});
 
 describe("withEmailUtm", () => {
   it("tags the URL with the email source, medium and campaign", () => {
