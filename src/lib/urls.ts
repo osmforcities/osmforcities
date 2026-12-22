@@ -17,7 +17,7 @@ export function getDatasetPath({ locale, areaId, templateId }: DatasetLocation):
 
 /** Absolute dataset URL for contexts without a router (emails, external links). */
 export function getDatasetUrl(baseUrl: string, location: DatasetLocation): string {
-  return `${baseUrl.replace(/\/+$/, "")}${getDatasetPath(location)}`;
+  return `${baseUrl}${getDatasetPath(location)}`;
 }
 
 export type EmailCampaign = "report" | "map_ready";

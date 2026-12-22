@@ -38,7 +38,7 @@ describe("user-report email generation", () => {
     vi.clearAllMocks();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-16T12:00:00Z"));
-    process.env.AUTH_URL = "https://osmforcities.com";
+    process.env.NEXT_PUBLIC_APP_URL = "https://osmforcities.org";
   });
 
   afterEach(() => {
@@ -77,7 +77,7 @@ describe("user-report email generation", () => {
   };
 
   const datasetUrl = (locale: string) =>
-    `https://osmforcities.com/${locale}/area/${mockDataset.areaId}/dataset/${mockDataset.templateId}`;
+    `https://osmforcities.org/${locale}/area/${mockDataset.areaId}/dataset/${mockDataset.templateId}`;
 
   it("English user gets English template names", async () => {
     vi.mocked(resolveTemplateForLocale).mockReturnValue({ name: "Schools", description: "Schools" });
@@ -103,7 +103,7 @@ describe("user-report email generation", () => {
     const result = await generateNextUserReport();
 
     expect(result?.emailContent.text.replace(/\s+/g, " ")).toContain(
-      "Go to your dashboard [https://osmforcities.com/en/dashboard?utm_source=email&utm_medium=email&utm_campaign=report]"
+      "Go to your dashboard [https://osmforcities.org/en/dashboard?utm_source=email&utm_medium=email&utm_campaign=report]"
     );
   });
 
@@ -129,10 +129,10 @@ describe("user-report email generation", () => {
     const hrefs = new Set([...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => href));
     expect(hrefs).toEqual(
       new Set([
-        `https://osmforcities.com/en/area/${mockDataset.areaId}/dataset/streets${utm}`,
+        `https://osmforcities.org/en/area/${mockDataset.areaId}/dataset/streets${utm}`,
         `${datasetUrl("en")}${utm}`,
-        `https://osmforcities.com/en/dashboard${utm}`,
-        `https://osmforcities.com/en/preferences${utm}`,
+        `https://osmforcities.org/en/dashboard${utm}`,
+        `https://osmforcities.org/en/preferences${utm}`,
       ])
     );
   });
@@ -144,7 +144,7 @@ describe("user-report email generation", () => {
     const { html, text } = (await generateNextUserReport())!.emailContent;
 
     expect(html).toContain(
-      'src="https://osmforcities.com/email-icons/template-schools.png"'
+      'src="https://osmforcities.org/email-icons/template-schools.png"'
     );
     // The title already links the row; a link around an alt-less image is an empty link.
     expect(html).not.toMatch(/<a [^>]*>\s*<div[^>]*>\s*<img/);
@@ -242,14 +242,14 @@ describe("user-report email generation", () => {
 
     const result = await generateNextUserReport();
     const { html, text } = result!.emailContent;
-    const replacementUrl = `https://osmforcities.com/${locale}/area/${mockDataset.areaId}/dataset/streets`;
+    const replacementUrl = `https://osmforcities.org/${locale}/area/${mockDataset.areaId}/dataset/streets`;
 
     expect(html).toContain(`lang="${locale}"`);
     expect(html).toMatch(/<h1[^>]*>[^<]*\S[^<]*<\/h1>/);
     expect(html).toContain("2026");
     expect(html).not.toMatch(/\{\w+\}/);
     expect(text.split(datasetUrl(locale))).toHaveLength(2);
-    expect(text.split(`https://osmforcities.com/${locale}/preferences`)).toHaveLength(2);
+    expect(text.split(`https://osmforcities.org/${locale}/preferences`)).toHaveLength(2);
     expect(text).not.toContain("dataset/retired");
     expect(text.split(replacementUrl)).toHaveLength(2);
   });
@@ -272,7 +272,7 @@ describe("user-report email generation", () => {
     ]);
 
     const { html, text } = (await generateNextUserReport())!.emailContent;
-    const url = `https://osmforcities.com/en/area/${mockDataset.areaId}/dataset/streets`;
+    const url = `https://osmforcities.org/en/area/${mockDataset.areaId}/dataset/streets`;
 
     expect(html).toMatch(
       new RegExp(`Highways is no longer in the catalog\\. Use <a href="${url}[^"]*"[^>]*>Streets &amp; roads</a> instead\\. This dataset will be deleted after October 21, 2026\\.`)
@@ -295,7 +295,7 @@ describe("user-report email generation", () => {
 
     expect(html).not.toContain(datasetUrl("en"));
     expect(html).not.toMatch(/>Open<\/a>/);
-    expect(html).toContain('src="https://osmforcities.com/email-icons/_removed.png"');
+    expect(html).toContain('src="https://osmforcities.org/email-icons/_removed.png"');
     expect(html).not.toContain("email-icons/template-schools.png");
     expect(html).toContain(
       "Schools is no longer in the catalog and its page is unavailable. This dataset will be deleted after October 21, 2026."
@@ -511,7 +511,7 @@ describe("deadlock scenario", () => {
   beforeEach(() => {
     clearMessageCache();
     vi.clearAllMocks();
-    process.env.AUTH_URL = "https://osmforcities.com";
+    process.env.NEXT_PUBLIC_APP_URL = "https://osmforcities.org";
   });
 
   const userWithWatches = {

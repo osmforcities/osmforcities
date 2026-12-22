@@ -2,8 +2,8 @@ import { prisma } from "@/lib/db";
 import { readStats } from "@/lib/dataset-stats";
 import { resolveDatasetAreaName } from "@/lib/area-name";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
-import { getDatasetUrl, withEmailUtm } from "@/lib/urls";
-import { escapeHtml, getEmailBaseUrl, getEmailT, type Locale } from "@/lib/email-i18n";
+import { getDatasetUrl, siteUrl, withEmailUtm } from "@/lib/urls";
+import { escapeHtml, getEmailT, type Locale } from "@/lib/email-i18n";
 import {
   emailButton,
   emailList,
@@ -47,7 +47,7 @@ async function generateEmailContent(
   locale: Locale
 ): Promise<EmailContent> {
   const t = await getEmailT(locale);
-  const baseUrl = getEmailBaseUrl();
+  const baseUrl = siteUrl();
   const datasetUrl = (areaId: number, templateId: string) =>
     withEmailUtm(getDatasetUrl(baseUrl, { locale, areaId, templateId }), "report");
 
