@@ -45,7 +45,7 @@ const findDataset = vi.mocked(prisma.dataset.findUniqueOrThrow);
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://osmforcities.org");
+  vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://osmforcities.test");
   findMany.mockResolvedValue([
     save("s1", "a@x.test", "en"),
     save("s2", "b@x.test", "pt-BR"),
@@ -68,7 +68,7 @@ describe("notifyDatasetReady", () => {
     expect(en.to).toBe("a@x.test");
     expect(en.subject).toBe("The map of Schools in Amsterdam is ready");
     expect(en.html).toContain(
-      'href="https://osmforcities.org/en/area/271110/dataset/schools?'
+      'href="https://osmforcities.test/en/area/271110/dataset/schools?'
     );
     expect(pt.subject).toBe("O mapa de Escolas em Amesterdão está pronto");
     expect(pt.html).toContain("/pt-BR/area/271110/dataset/schools");
@@ -136,8 +136,8 @@ describe("notifyDatasetReady", () => {
     await notifyDatasetReady("ds-1", 42);
 
     const { html, text } = vi.mocked(sendEmail).mock.calls[0][0];
-    const mapUrl = `https://osmforcities.org/${locale}/area/271110/dataset/schools`;
-    const preferencesUrl = `https://osmforcities.org/${locale}/preferences`;
+    const mapUrl = `https://osmforcities.test/${locale}/area/271110/dataset/schools`;
+    const preferencesUrl = `https://osmforcities.test/${locale}/preferences`;
     expect(html).toContain(`lang="${locale}"`);
     expect(html).toMatch(/<h1[^>]*>[^<]+<\/h1>/);
     expect(html).not.toMatch(/\{\w+\}/);
@@ -151,7 +151,7 @@ describe("notifyDatasetReady", () => {
     await notifyDatasetReady("ds-1", 42);
 
     expect(vi.mocked(sendEmail).mock.calls[0][0].text?.replace(/\s+/g, " ")).toContain(
-      "Open the map [https://osmforcities.org/en/area/271110/dataset/schools?utm_source=email&utm_medium=email&utm_campaign=map_ready]"
+      "Open the map [https://osmforcities.test/en/area/271110/dataset/schools?utm_source=email&utm_medium=email&utm_campaign=map_ready]"
     );
   });
 
@@ -163,8 +163,8 @@ describe("notifyDatasetReady", () => {
     const { html = "" } = vi.mocked(sendEmail).mock.calls[0][0];
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
     expect(hrefs).toEqual([
-      "https://osmforcities.org/en/area/271110/dataset/schools?utm_source=email&utm_medium=email&utm_campaign=map_ready",
-      "https://osmforcities.org/en/preferences?utm_source=email&utm_medium=email&utm_campaign=map_ready",
+      "https://osmforcities.test/en/area/271110/dataset/schools?utm_source=email&utm_medium=email&utm_campaign=map_ready",
+      "https://osmforcities.test/en/preferences?utm_source=email&utm_medium=email&utm_campaign=map_ready",
     ]);
   });
 
