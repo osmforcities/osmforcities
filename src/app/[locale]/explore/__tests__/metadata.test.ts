@@ -20,10 +20,9 @@ const params = Promise.resolve({ locale: "en" as const });
 const SITE = "https://osmforcities.org";
 
 describe("Explore metadata", () => {
-  it("gives the Explore page a self canonical and a description of its own", async () => {
+  it("gives the Explore page a self canonical", async () => {
     const metadata = await exploreMetadata({ params });
     expect(metadata.alternates?.canonical).toBe(`${SITE}/en/explore`);
-    expect(metadata.description).toBe("Discover open data from cities worldwide");
   });
 
   it.each(Object.entries(EXPLORE_SECTION_PATHS))(
@@ -34,4 +33,14 @@ describe("Explore metadata", () => {
       expect(metadata.alternates?.canonical).toBe(`${SITE}/en${path}`);
     }
   );
+
+  it("gives every Explore page a description of its own", async () => {
+    const sections = Object.keys(EXPLORE_SECTION_PATHS) as DatasetSectionKey[];
+    const pages = await Promise.all([
+      exploreMetadata({ params }),
+      ...sections.map((section) => exploreSectionMetadata(section, params)),
+    ]);
+    const descriptions = pages.map((metadata) => metadata.description);
+    expect(new Set(descriptions).size).toBe(sections.length + 1);
+  });
 });
