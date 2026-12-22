@@ -813,6 +813,15 @@
     }
   },
   "SEO": {
+    "areaWithParent": "{area}, {parent}",
+    "exploreDescription": {
+      "index": "Explore conjuntos de dados de cidades seguidos ou destacados no OSM for Cities: editados recentemente, mais seguidos, maiores e com mais contribuidores do OpenStreetMap.",
+      "featured": "Uma seleção de conjuntos de dados do OpenStreetMap de cidades do mundo todo. Veja cada um no mapa, com seus elementos, contribuidores e últimas edições.",
+      "recentlyEdited": "As edições mais recentes do OpenStreetMap em conjuntos de dados seguidos ou destacados no OSM for Cities. Veja quais foram atualizados por último e abra cada um no mapa.",
+      "mostSaved": "Os conjuntos de dados de cidades mais seguidos no OSM for Cities. Veja cada um no mapa e siga para receber relatórios por e-mail quando os dados mudarem.",
+      "mostContributors": "Conjuntos de dados seguidos ou destacados no OSM for Cities, ordenados pelo número de contribuidores do OpenStreetMap. Veja onde mais pessoas mapearam.",
+      "largest": "Os maiores conjuntos de dados seguidos ou destacados no OSM for Cities, ordenados pelo número de elementos do OpenStreetMap. Veja cada um no mapa."
+    },
     "home": {
       "title": "OSM for Cities - Navegar e Baixar Dados de Cidades",
       "description": "Pesquise qualquer cidade, navegue por 200+ categorias de infraestrutura urbana e baixe dados como GeoJSON. Baseado em OpenStreetMap."

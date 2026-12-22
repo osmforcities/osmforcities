@@ -4,6 +4,7 @@ import { DEFAULT_SEO, getLocalizedMetadata } from "@/lib/metadata";
 import { Suspense, cache, type ComponentProps, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
+import { parseAreaId, parseAreaIdOrNotFound } from "@/lib/area-route";
 import { getTranslations, getLocale } from "next-intl/server";
 import { transformDataset } from "@/lib/dataset/transform";
 import { DatasetInteractiveSection } from "@/components/dataset/dataset-interactive-section";
@@ -30,7 +31,7 @@ import { withTilesState } from "@/schemas/dataset";
 import { resumeCountProbeIfDue } from "@/lib/dataset-count-probe";
 import { getAreaDetails } from "@/lib/area-details";
 import { AreaSignInPage } from "@/components/area/area-sign-in-page";
-import { resolveAreaName } from "@/lib/area-name";
+import { resolveAreaName, resolveAreaTitleName } from "@/lib/area-name";
 import {
   isValidTemplateIdentifier,
   resolveTemplate,
@@ -86,10 +87,7 @@ type DatasetPageProps = {
 export default async function DatasetPage({ params }: DatasetPageProps) {
   const { areaId, templateId } = await params;
 
-  const osmRelationId = parseInt(areaId, 10);
-  if (isNaN(osmRelationId) || osmRelationId <= 0) {
-    notFound();
-  }
+  const osmRelationId = parseAreaIdOrNotFound(areaId);
 
   if (!isValidTemplateIdentifier(templateId)) {
     notFound();
@@ -427,8 +425,8 @@ async function AreaTemplateDatasetView({
 
 export async function generateMetadata({ params }: DatasetPageProps): Promise<Metadata> {
   const { areaId, templateId } = await params;
-  const osmRelationId = parseInt(areaId, 10);
-  if (isNaN(osmRelationId) || osmRelationId <= 0 || !isValidTemplateIdentifier(templateId)) {
+  const osmRelationId = parseAreaId(areaId);
+  if (osmRelationId === null || !isValidTemplateIdentifier(templateId)) {
     return {};
   }
 
@@ -447,7 +445,10 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
   const names = { dataset: localized.name, area: resolveAreaName(areaInfo, locale) };
   const existing = await findActiveDatasetOnce(osmRelationId, template.id);
   return getLocalizedMetadata(locale as Locale, {
-    title: seo("dataset.title", { template: names.dataset, area: names.area }),
+    title: seo("dataset.title", {
+      template: names.dataset,
+      area: resolveAreaTitleName(areaInfo, locale, seo),
+    }),
     description: t("metaDescription", {
       ...names,
       description: shownDescription(localized) ?? "",

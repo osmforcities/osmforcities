@@ -51,6 +51,15 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 - Existing Radix components stay until they are significantly modified; do not migrate them as a side effect.
 - Interactive elements have an accessible name (visible label or `aria-label`) and stay keyboard operable. See the accessibility requirements: WCAG 2.2 AA, full RTL, keyboard navigation.
 
+## SEO
+
+- Page metadata goes through `getLocalizedMetadata` (`src/lib/metadata.ts`), which sets the self canonical, hreflang for every locale and `x-default`. No hand-built `alternates`.
+- `notFound()` runs before any Suspense boundary or streamed work. Once the stream starts the status is 200 and the 404 is lost.
+- A route param that can never be valid (bad format, outside the DB column range) is a 404 via `parseAreaId` / `parseAreaIdOrNotFound`. Valid but unknown data (unknown slug, Area not stored yet) is 200 with noindex.
+- Titles name what makes the page unique. Area pages use `resolveAreaTitleName`, which adds the parent through the translated `SEO.areaWithParent` message, never a hardcoded separator, so same-name places never share a title.
+- A new indexable route joins the sitemap (`src/lib/sitemap.ts`) in the same PR. A new noindex route joins `src/app/robots.ts` only if crawlers should not fetch it.
+- Every metadata change has a `generateMetadata` unit test. Behaviour that only shows after Next merges layout and page metadata also gets a case in `tests/seo.spec.ts`.
+
 ## Privacy
 
 - The privacy policy (`/privacy`, `PrivacyPage` messages) lists every piece of personal data the app handles. A PR that adds a cookie or `localStorage` item, a stored personal field, a third party the browser contacts, a new processor, or personal data in logs updates that page in every locale and its `LAST_UPDATED` date in the same PR.

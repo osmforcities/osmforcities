@@ -21,10 +21,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("ExplorePage");
+  const seo = await getTranslations("SEO");
 
   return getLocalizedMetadata(locale, {
     title: t("metaTitle"),
-    description: t("description"),
+    description: seo("exploreDescription.index"),
     path: "/explore",
   });
 }

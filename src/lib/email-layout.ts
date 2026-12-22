@@ -1,7 +1,7 @@
 import { htmlToText } from "html-to-text";
 import { isRTL } from "@/i18n/constants";
-import { getEmailBaseUrl, type getEmailT, type Locale } from "@/lib/email-i18n";
-import { withEmailUtm, type EmailCampaign } from "@/lib/urls";
+import type { getEmailT, Locale } from "@/lib/email-i18n";
+import { siteUrl, withEmailUtm, type EmailCampaign } from "@/lib/urls";
 
 type EmailTranslator = Awaited<ReturnType<typeof getEmailT>>;
 
@@ -49,7 +49,7 @@ export const EMAIL_ICON_DIR = "email-icons";
 export const EMAIL_REMOVED_TEMPLATE_ICON = "_removed";
 
 export function emailIconUrl(iconName: string): string {
-  return `${getEmailBaseUrl()}/${EMAIL_ICON_DIR}/${encodeURIComponent(iconName)}.png`;
+  return `${siteUrl()}/${EMAIL_ICON_DIR}/${encodeURIComponent(iconName)}.png`;
 }
 
 export function createEmailLink(url: string, text: string): string {
@@ -163,7 +163,7 @@ export function emailListItem({
 }
 
 export function emailPreferencesLine(t: EmailTranslator, locale: Locale, campaign: EmailCampaign): string {
-  const url = withEmailUtm(`${getEmailBaseUrl()}/${locale}/preferences`, campaign);
+  const url = withEmailUtm(`${siteUrl()}/${locale}/preferences`, campaign);
   return t("unsubscribe", { preferencesLink: createEmailLink(url, t("preferencesPage")) });
 }
 
@@ -194,7 +194,7 @@ export function renderEmail({
   const align = startSide(dir);
   const footerHtml = footer.map((line) => emailParagraph(line, { muted: true })).join("");
   // The name sits beside the logo so the sender still shows where images are blocked.
-  const brand = `<img src="${getEmailBaseUrl()}/email-logo.png" width="32" height="32" alt="" style="display: inline-block; vertical-align: middle; border: 0; border-radius: 7px; background-color: ${COLOR.olive500};"><span style="vertical-align: middle; margin-left: 8px; color: ${COLOR.text}; font-family: ${FONT}; font-size: 16px; font-weight: 600;">${brandName}</span>`;
+  const brand = `<img src="${siteUrl()}/email-logo.png" width="32" height="32" alt="" style="display: inline-block; vertical-align: middle; border: 0; border-radius: 7px; background-color: ${COLOR.olive500};"><span style="vertical-align: middle; margin-left: 8px; color: ${COLOR.text}; font-family: ${FONT}; font-size: 16px; font-weight: 600;">${brandName}</span>`;
 
   const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; background-color: ${COLOR.olive50};">
   <tr>

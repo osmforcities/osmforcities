@@ -1,5 +1,9 @@
 import type { Locale } from "next-intl";
 
+export function siteUrl(): string {
+  return (process.env.NEXT_PUBLIC_APP_URL || "https://osmforcities.org").replace(/\/+$/, "");
+}
+
 interface DatasetLocation {
   locale: Locale | string;
   areaId: number;
@@ -12,8 +16,8 @@ export function getDatasetPath({ locale, areaId, templateId }: DatasetLocation):
 }
 
 /** Absolute dataset URL for contexts without a router (emails, external links). */
-export function getDatasetUrl(baseUrl: string, location: DatasetLocation): string {
-  return `${baseUrl.replace(/\/+$/, "")}${getDatasetPath(location)}`;
+export function getDatasetUrl(location: DatasetLocation): string {
+  return `${siteUrl()}${getDatasetPath(location)}`;
 }
 
 export type EmailCampaign = "report" | "map_ready";

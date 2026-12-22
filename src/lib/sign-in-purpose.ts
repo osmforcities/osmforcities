@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { resolveAreaName } from "@/lib/area-name";
 import { storedAreaDetails } from "@/lib/area-details";
+import { parseAreaId } from "@/lib/area-route";
 import { safeReturnPath } from "@/lib/return-path";
 import { isValidTemplateIdentifier, resolveTemplate } from "@/lib/template-resolver";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
@@ -14,8 +15,7 @@ export type SignInIntent = (typeof SIGN_IN_INTENTS)[number];
 
 export type SignInPurpose = { intent: SignInIntent; dataset: string; area: string };
 
-// Nine digits keep the id inside a Postgres integer
-const DATASET_PAGE_PATH = /^\/[^/]+\/area\/(\d{1,9})\/dataset\/([^/?#]+)(?:[/?#]|$)/;
+const DATASET_PAGE_PATH = /^\/[^/]+\/area\/(\d+)\/dataset\/([^/?#]+)(?:[/?#]|$)/;
 
 const isSignInIntent = (value: unknown): value is SignInIntent =>
   SIGN_IN_INTENTS.includes(value as SignInIntent);
@@ -29,10 +29,10 @@ export async function signInPurpose(
   if (!isSignInIntent(intent)) return null;
   const match = safeReturnPath(returnTo).match(DATASET_PAGE_PATH);
   if (!match) return null;
-  const areaId = Number(match[1]);
+  const areaId = parseAreaId(match[1]);
   const templateId = match[2];
-  if (!isValidTemplateIdentifier(templateId)) return null;
-  const lookup = await Promise.all([
+  if (areaId === null || !isValidTemplateIdentifier(templateId)) return null;
+  const [areaRow, template] = await Promise.all([
     prisma.area.findUnique({
       where: { id: areaId },
       select: { name: true, names: true, details: true },
@@ -40,10 +40,8 @@ export async function signInPurpose(
     resolveTemplate(templateId),
   ]).catch((error) => {
     log.error("Sign-in heading lookup failed", { areaId, templateId, error });
-    return null;
+    return [null, null] as const;
   });
-  if (!lookup) return null;
-  const [areaRow, template] = lookup;
   if (!areaRow || !template?.isActive || template.deprecatesAt) return null;
   return {
     intent,

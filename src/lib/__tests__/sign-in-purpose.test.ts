@@ -50,6 +50,13 @@ describe("signInPurpose", () => {
     }
   );
 
+  it("reads a ten-digit Area id within 32 bits", async () => {
+    await expect(
+      signInPurpose("/en/area/2147483647/dataset/bicycle-parking", "follow", "en")
+    ).resolves.toMatchObject({ area: "Amsterdam" });
+    expect(findArea).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 2147483647 } }));
+  });
+
   it("reads both names in the page locale", async () => {
     await expect(
       signInPurpose("/pt-BR/area/271110/dataset/bicycle-parking", "follow", "ar")
@@ -90,6 +97,7 @@ describe("signInPurpose", () => {
     ["a returnTo outside the Area pages", "/en/dashboard", undefined],
     ["a returnTo to another site", "//evil.example/en/area/271110", undefined],
     ["an Area id too long to be one", "/en/area/99999999999/dataset/bicycle-parking", "follow"],
+    ["an Area id above 32 bits", "/en/area/2147483648/dataset/bicycle-parking", "follow"],
     ["a malformed template id", "/en/area/271110/dataset/Bicycle%20parking", "follow"],
   ])("is generic for %s", async (_, returnTo, intent) => {
     await expect(signInPurpose(returnTo, intent, "en")).resolves.toBeNull();

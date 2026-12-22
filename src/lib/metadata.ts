@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import { AVAILABLE_LOCALES } from "@/i18n/constants";
-import { buildHreflangUrls } from "./utils";
+import { siteUrl } from "./urls";
+import { buildHreflangUrls, buildLocaleUrl } from "./utils";
 
 export interface PageMetadata {
   title: string;
@@ -14,7 +15,7 @@ export interface PageMetadata {
 export const DEFAULT_SEO = {
   title: "OSM for Cities",
   description: "Search any city, browse 200+ urban infrastructure categories, and download data as GeoJSON. Built on OpenStreetMap.",
-  siteUrl: process.env.NEXT_PUBLIC_APP_URL || "https://osmforcities.org",
+  siteUrl: siteUrl(),
   ogImage: "/og-image.png",
 };
 
@@ -29,10 +30,7 @@ export function getLocalizedMetadata(
 ): Metadata {
   const { title, description, path, noIndex } = pageConfig;
 
-  // Include locale prefix in URL construction
-  const url = path
-    ? `${DEFAULT_SEO.siteUrl}/${locale}${path}`
-    : `${DEFAULT_SEO.siteUrl}/${locale}`;
+  const url = buildLocaleUrl(DEFAULT_SEO.siteUrl, locale, path);
 
   const images = pageConfig.ogImage
     ? [{ url: `${DEFAULT_SEO.siteUrl}${pageConfig.ogImage}`, width: 1200, height: 630, alt: title }]
