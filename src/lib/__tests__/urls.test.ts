@@ -1,9 +1,9 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { getDatasetPath, getDatasetUrl, siteUrl, withEmailUtm } from "../urls";
 
-describe("siteUrl", () => {
-  afterEach(() => vi.unstubAllEnvs());
+afterEach(() => vi.unstubAllEnvs());
 
+describe("siteUrl", () => {
   it.each([
     [undefined, "https://osmforcities.org"],
     ["", "https://osmforcities.org"],
@@ -39,13 +39,10 @@ describe("getDatasetPath", () => {
 });
 
 describe("getDatasetUrl", () => {
-  it("prefixes the path with the base URL", () => {
-    expect(
-      getDatasetUrl("https://osmforcities.org", {
-        locale: "en",
-        areaId: 12345,
-        templateId: "schools",
-      })
-    ).toBe("https://osmforcities.org/en/area/12345/dataset/schools");
+  it("prefixes the path with the site URL", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3001/");
+    expect(getDatasetUrl({ locale: "en", areaId: 12345, templateId: "schools" })).toBe(
+      "http://localhost:3001/en/area/12345/dataset/schools"
+    );
   });
 });

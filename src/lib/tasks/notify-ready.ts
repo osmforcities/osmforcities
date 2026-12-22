@@ -4,7 +4,7 @@ import { escapeHtml, getEmailT, type Locale } from "@/lib/email-i18n";
 import { emailButton, emailPreferencesLine, renderEmail } from "@/lib/email-layout";
 import { resolveDatasetAreaName } from "@/lib/area-name";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
-import { getDatasetUrl, siteUrl, withEmailUtm } from "@/lib/urls";
+import { getDatasetUrl, withEmailUtm } from "@/lib/urls";
 
 /**
  * Only the reconcile that won the `done` commit calls this. A failed send
@@ -58,7 +58,7 @@ export async function notifyDatasetReady(
           };
           const t = await getEmailT(locale);
           const url = withEmailUtm(
-            getDatasetUrl(siteUrl(), {
+            getDatasetUrl({
               locale,
               areaId: dataset.areaId,
               templateId: dataset.templateId,

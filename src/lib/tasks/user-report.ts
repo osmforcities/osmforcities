@@ -47,9 +47,8 @@ async function generateEmailContent(
   locale: Locale
 ): Promise<EmailContent> {
   const t = await getEmailT(locale);
-  const baseUrl = siteUrl();
   const datasetUrl = (areaId: number, templateId: string) =>
-    withEmailUtm(getDatasetUrl(baseUrl, { locale, areaId, templateId }), "report");
+    withEmailUtm(getDatasetUrl({ locale, areaId, templateId }), "report");
 
   const retiring = datasets.filter((ds) => ds.retiresAt !== undefined);
   const changed = datasets
@@ -120,7 +119,7 @@ async function generateEmailContent(
   const body = [
     emailList(rows),
     hidden > 0 ? emailParagraph(t("reportMore", { count: hidden }), { muted: true }) : "",
-    emailButton(withEmailUtm(`${baseUrl}/${locale}/dashboard`, "report"), t("reportGoToDashboard")),
+    emailButton(withEmailUtm(`${siteUrl()}/${locale}/dashboard`, "report"), t("reportGoToDashboard")),
   ].join("");
 
   const timestamp = new Intl.DateTimeFormat(locale, {
