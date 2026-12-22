@@ -1,7 +1,8 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it, expect, vi } from "vitest";
 import { exploreSectionMetadata } from "@/components/explore/explore-section-page";
 import { EXPLORE_SECTION_PATHS, type DatasetSectionKey } from "@/lib/dataset-section-select";
+import { routing } from "@/i18n/routing";
 import { generateMetadata as exploreMetadata } from "../page";
 
 vi.mock("@/lib/db", () => ({ prisma: {} }));
@@ -42,5 +43,13 @@ describe("Explore metadata", () => {
     ]);
     const descriptions = pages.map((metadata) => metadata.description);
     expect(new Set(descriptions).size).toBe(sections.length + 1);
+  });
+
+  it.each(routing.locales)("keeps every %s description within 160 characters", (locale) => {
+    const messages = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
+    const tooLong = Object.entries<string>(messages.SEO.exploreDescription).filter(
+      ([, text]) => text.length > 160
+    );
+    expect(tooLong).toEqual([]);
   });
 });
