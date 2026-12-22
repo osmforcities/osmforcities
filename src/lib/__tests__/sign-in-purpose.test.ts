@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+const log = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }));
+vi.mock("@/lib/logger", () => ({ createLogger: () => log }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({
   prisma: {
@@ -117,5 +119,16 @@ describe("signInPurpose", () => {
   it("is generic when the template is deprecated, as its Dataset page is gone", async () => {
     findTemplate.mockResolvedValue({ ...BICYCLE_PARKING, deprecatesAt: new Date() } as never);
     await expect(signInPurpose(DATASET_PATH, "follow", "en")).resolves.toBeNull();
+  });
+
+  it("is generic when the database lookup fails, so the sign-in form still shows", async () => {
+    const error = new Error("connection refused");
+    findArea.mockRejectedValue(error);
+    await expect(signInPurpose(DATASET_PATH, "follow", "en")).resolves.toBeNull();
+    expect(log.error).toHaveBeenCalledWith("Sign-in heading lookup failed", {
+      areaId: 271110,
+      templateId: "bicycle-parking",
+      error,
+    });
   });
 });

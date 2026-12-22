@@ -17,7 +17,7 @@ export function showsDatasetSignedOut(existing: { isFeatured: boolean } | null):
   return existing.isFeatured || publicDatasetsEnabled();
 }
 
-export function createsDatasetSignedOut(existing: unknown): boolean {
+export function createsDatasetSignedOut(existing: object | null): boolean {
   return existing === null && publicDatasetsEnabled() && tilerEnabled() && signedOutCreatesPerHour() > 0;
 }
 

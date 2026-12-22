@@ -5,6 +5,9 @@ import { parseAreaId } from "@/lib/area-route";
 import { safeReturnPath } from "@/lib/return-path";
 import { isValidTemplateIdentifier, resolveTemplate } from "@/lib/template-resolver";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("sign-in-purpose");
 
 const SIGN_IN_INTENTS = ["follow", "download"] as const;
 
@@ -35,7 +38,10 @@ export async function signInPurpose(
       select: { name: true, names: true, details: true },
     }),
     resolveTemplate(templateId),
-  ]);
+  ]).catch((error) => {
+    log.error("Sign-in heading lookup failed", { areaId, templateId, error });
+    return [null, null] as const;
+  });
   if (!areaRow || !template?.isActive || template.deprecatesAt) return null;
   return {
     intent,
