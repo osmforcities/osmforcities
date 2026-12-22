@@ -7,7 +7,6 @@ import { AVAILABLE_LOCALES } from "@/i18n/constants";
 import type { Area } from "@/types/area";
 import { generateMetadata } from "../page";
 
-vi.mock("@/i18n/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 const findDataset = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ prisma: { dataset: { findFirst: findDataset } } }));
