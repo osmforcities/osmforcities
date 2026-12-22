@@ -45,7 +45,7 @@ const findDataset = vi.mocked(prisma.dataset.findUniqueOrThrow);
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv("AUTH_URL", "https://osmforcities.test");
+  vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://osmforcities.test");
   findMany.mockResolvedValue([
     save("s1", "a@x.test", "en"),
     save("s2", "b@x.test", "pt-BR"),
