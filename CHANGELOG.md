@@ -1,5 +1,31 @@
 # osmforcities
 
+## 2.5.1
+
+### Changed
+
+- Area, topic, category and dataset page titles name the place the area is in, so areas with the same name get different titles: "Rio de Janeiro, Brazil" for the state, "Rio de Janeiro, Rio de Janeiro" for the city [#1075]
+- The Explore page and each of its list pages have a description of their own, in every language [#1083]
+- The sitemap lists the Explore pages [#1074]
+- Links in report and map-ready emails use `NEXT_PUBLIC_APP_URL`, like page metadata, instead of `AUTH_URL`. The default is `https://osmforcities.org` [#1082], [#1084]
+
+### Fixed
+
+- An area address with an impossible id (zero, negative, not a number or above 2147483647) returns status 404 instead of an error page [#1073]
+- Page metadata and the sitemap include the `x-default` language alternate, matching the response header [#1076]
+- The home page's canonical, language alternates and sitemap entry no longer point at an address that redirects (`/en/` is now `/en`) [#1080]
+- The sign-in page still shows the email form when looking up the dataset name fails [#1077]
+
+[#1073]: https://github.com/osmforcities/osmforcities/pull/1073
+[#1074]: https://github.com/osmforcities/osmforcities/pull/1074
+[#1075]: https://github.com/osmforcities/osmforcities/pull/1075
+[#1076]: https://github.com/osmforcities/osmforcities/pull/1076
+[#1077]: https://github.com/osmforcities/osmforcities/pull/1077
+[#1080]: https://github.com/osmforcities/osmforcities/pull/1080
+[#1082]: https://github.com/osmforcities/osmforcities/pull/1082
+[#1083]: https://github.com/osmforcities/osmforcities/pull/1083
+[#1084]: https://github.com/osmforcities/osmforcities/pull/1084
+
 ## 2.5.0
 
 ### Changed
