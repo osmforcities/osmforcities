@@ -806,16 +806,16 @@
   "SEO": {
     "areaWithParent": "{area}, {parent}",
     "exploreDescription": {
-      "index": "Explorez les jeux de données de villes suivis ou mis en vedette sur OSM for Cities : modifiés récemment, les plus suivis, les plus grands et ceux qui ont le plus de contributeurs OpenStreetMap.",
-      "featured": "Une sélection de jeux de données OpenStreetMap de villes du monde entier. Affichez chacun sur une carte, avec ses éléments, ses contributeurs et ses dernières modifications.",
-      "recentlyEdited": "Les dernières modifications OpenStreetMap dans les jeux de données suivis ou mis en vedette sur OSM for Cities. Découvrez les plus récemment mis à jour et affichez chacun sur une carte.",
-      "mostSaved": "Les jeux de données de villes les plus suivis sur OSM for Cities. Affichez chacun sur une carte et suivez-le pour recevoir des rapports par e-mail quand ses données changent.",
-      "mostContributors": "Les jeux de données suivis ou mis en vedette sur OSM for Cities, classés par nombre de contributeurs OpenStreetMap. Découvrez où le plus de personnes ont cartographié.",
+      "index": "Jeux de données de villes suivis ou mis en vedette sur OSM for Cities : modifiés récemment, les plus suivis, les plus grands ou avec le plus de contributeurs.",
+      "featured": "Une sélection de jeux de données OpenStreetMap de villes du monde entier, à voir sur une carte avec leurs éléments, contributeurs et dernières modifications.",
+      "recentlyEdited": "Les dernières modifications OpenStreetMap dans les jeux de données suivis ou mis en vedette sur OSM for Cities. Affichez chacun sur une carte.",
+      "mostSaved": "Les jeux de données de villes les plus suivis sur OSM for Cities. Suivez-en un pour recevoir des rapports par e-mail quand ses données changent.",
+      "mostContributors": "Jeux de données suivis ou mis en vedette sur OSM for Cities, classés par nombre de contributeurs OpenStreetMap. Découvrez où l'on cartographie le plus.",
       "largest": "Les plus grands jeux de données suivis ou mis en vedette sur OSM for Cities, classés par nombre d'éléments OpenStreetMap. Affichez chacun sur une carte."
     },
     "home": {
       "title": "OSM for Cities - Parcourez et téléchargez des données urbaines",
-      "description": "Recherchez n'importe quelle ville, parcourez plus de 200 catégories d'infrastructures urbaines et téléchargez les données en GeoJSON. Construit sur OpenStreetMap."
+      "description": "Recherchez une ville, parcourez plus de 200 catégories d'infrastructures urbaines et téléchargez les données en GeoJSON. Construit sur OpenStreetMap."
     },
     "about": {
       "title": "À propos - OSM for Cities",
@@ -826,7 +826,7 @@
     },
     "area": {
       "title": "{area} - Jeux de données - OSM for Cities",
-      "description": "Parcourez les jeux de données OpenStreetMap de {area} par thème, de la mobilité et de la santé à l'éducation et au tourisme, et affichez chacun sur une carte."
+      "description": "Parcourez les jeux de données OpenStreetMap de {area} par thème, de la mobilité à l'éducation, et affichez chacun sur une carte."
     },
     "privacy": {
       "title": "Politique de confidentialité - OSM for Cities",

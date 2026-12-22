@@ -806,12 +806,12 @@
   "SEO": {
     "areaWithParent": "{area}, {parent}",
     "exploreDescription": {
-      "index": "Entdecke Stadtdatensätze, die auf OSM for Cities empfohlen sind oder denen jemand folgt: kürzlich bearbeitet, am häufigsten gefolgt, am größten und mit den meisten OpenStreetMap-Beitragenden.",
+      "index": "Stadtdatensätze, die auf OSM for Cities empfohlen sind oder denen jemand folgt: kürzlich bearbeitet, oft gefolgt, besonders groß oder mit vielen Beitragenden.",
       "featured": "Handverlesene OpenStreetMap-Datensätze aus Städten weltweit. Sieh dir jeden auf einer Karte an, mit Objekten, Beitragenden und letzten Bearbeitungen.",
-      "recentlyEdited": "Die neuesten OpenStreetMap-Bearbeitungen in Datensätzen, die auf OSM for Cities empfohlen sind oder denen jemand folgt. Sieh, welche zuletzt aktualisiert wurden, und öffne jeden auf einer Karte.",
-      "mostSaved": "Die Stadtdatensätze, denen auf OSM for Cities die meisten Menschen folgen. Sieh dir jeden auf einer Karte an und folge ihm, um E-Mail-Berichte zu erhalten, wenn sich seine Daten ändern.",
-      "mostContributors": "Datensätze, die auf OSM for Cities empfohlen sind oder denen jemand folgt, sortiert nach Zahl der OpenStreetMap-Beitragenden. Sieh, wo die meisten Menschen kartiert haben.",
-      "largest": "Die größten Datensätze, die auf OSM for Cities empfohlen sind oder denen jemand folgt, sortiert nach Zahl der OpenStreetMap-Objekte. Sieh dir jeden auf einer Karte an."
+      "recentlyEdited": "Die neuesten OpenStreetMap-Bearbeitungen in Datensätzen, die auf OSM for Cities empfohlen sind oder denen jemand folgt. Sieh dir jeden auf einer Karte an.",
+      "mostSaved": "Die Stadtdatensätze, denen auf OSM for Cities die meisten Menschen folgen. Folge einem, um E-Mail-Berichte zu erhalten, wenn sich seine Daten ändern.",
+      "mostContributors": "Datensätze, die auf OSM for Cities empfohlen sind oder denen jemand folgt, sortiert nach Zahl der OpenStreetMap-Beitragenden.",
+      "largest": "Die größten Datensätze, die auf OSM for Cities empfohlen sind oder denen jemand folgt, sortiert nach Zahl der OpenStreetMap-Objekte."
     },
     "home": {
       "title": "OSM for Cities - Stadtdaten entdecken und herunterladen",
@@ -826,7 +826,7 @@
     },
     "area": {
       "title": "{area} - Datensätze - OSM for Cities",
-      "description": "Durchsuche OpenStreetMap-Datensätze für {area} nach Thema, von Mobilität und Gesundheit bis zu Bildung und Tourismus, und sieh dir jeden auf einer Karte an."
+      "description": "Durchsuche OpenStreetMap-Datensätze für {area} nach Thema, von Mobilität bis Bildung, und sieh dir jeden auf einer Karte an."
     },
     "privacy": {
       "title": "Datenschutzerklärung - OSM for Cities",
