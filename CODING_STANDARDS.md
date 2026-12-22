@@ -57,6 +57,7 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 - `notFound()` runs before any Suspense boundary or streamed work. Once the stream starts the status is 200 and the 404 is lost.
 - A route param that can never be valid (bad format, outside the DB column range) is a 404 via `parseAreaId` / `parseAreaIdOrNotFound`. Valid but unknown data (unknown slug, Area not stored yet) is 200 with noindex.
 - Titles name what makes the page unique. Area pages use `resolveAreaTitleName`, which adds the parent through the translated `SEO.areaWithParent` message, never a hardcoded separator, so same-name places never share a title.
+- Fixed descriptions stay within 160 characters in every locale. Descriptions with a place or dataset name put the key words first, since the name decides the length.
 - A new indexable route joins the sitemap (`src/lib/sitemap.ts`) in the same PR. A new noindex route joins `src/app/robots.ts` only if crawlers should not fetch it.
 - Every metadata change has a `generateMetadata` unit test. Behaviour that only shows after Next merges layout and page metadata also gets a case in `tests/seo.spec.ts`.
 

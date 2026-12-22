@@ -815,7 +815,7 @@
     },
     "home": {
       "title": "OSM for Cities - Parcourez et téléchargez des données urbaines",
-      "description": "Recherchez n'importe quelle ville, parcourez plus de 200 catégories d'infrastructures urbaines et téléchargez les données en GeoJSON. Construit sur OpenStreetMap."
+      "description": "Recherchez une ville, parcourez plus de 200 catégories d'infrastructures urbaines et téléchargez les données en GeoJSON. Construit sur OpenStreetMap."
     },
     "about": {
       "title": "À propos - OSM for Cities",
@@ -826,7 +826,7 @@
     },
     "area": {
       "title": "{area} - Jeux de données - OSM for Cities",
-      "description": "Parcourez les jeux de données OpenStreetMap de {area} par thème, de la mobilité et de la santé à l'éducation et au tourisme, et affichez chacun sur une carte."
+      "description": "Parcourez les jeux de données OpenStreetMap de {area} par thème, de la mobilité à l'éducation, et affichez chacun sur une carte."
     },
     "privacy": {
       "title": "Politique de confidentialité - OSM for Cities",

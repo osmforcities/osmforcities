@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect, vi } from "vitest";
 import { getLocalizedMetadata } from "../metadata";
 import type { Locale } from "@/i18n/routing";
@@ -98,5 +99,19 @@ describe("getLocalizedMetadata", () => {
         getLocalizedMetadata("en", { title: "Test", description: "Test" }).alternates?.languages
       ).toMatchObject({ "x-default": `${siteUrl}/` });
     });
+  });
+});
+
+describe("fixed page descriptions", () => {
+  it.each(AVAILABLE_LOCALES)("stay within 160 characters in %s", (locale) => {
+    const { SEO } = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
+    const descriptions: Record<string, string> = {
+      home: SEO.home.description,
+      about: SEO.about.description,
+      privacy: SEO.privacy.description,
+      ...SEO.exploreDescription,
+    };
+    const tooLong = Object.entries(descriptions).filter(([, text]) => text.length > 160);
+    expect(tooLong).toEqual([]);
   });
 });
