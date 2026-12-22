@@ -71,7 +71,7 @@ export default async function Dashboard() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black">
-      <TrackView event={ANALYTICS_EVENTS.SAVED_DATASETS_VIEW} url="/datasets/saved/view" />
+      <TrackView event={ANALYTICS_EVENTS.SAVED_DATASETS_VIEW} path={["datasets", "saved", "view"]} />
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto space-y-8">
           <div>

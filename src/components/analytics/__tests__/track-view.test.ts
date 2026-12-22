@@ -44,7 +44,7 @@ describe("startTrackViewEvent", () => {
     const track = vi.fn();
     stubWindow({ track });
 
-    startTrackViewEvent("my_event", { url: "/virtual/url" }, vi.fn());
+    startTrackViewEvent("my_event", { path: ["virtual", "url"] }, vi.fn());
 
     const arg = track.mock.calls[0][0];
     expect(typeof arg).toBe("function");

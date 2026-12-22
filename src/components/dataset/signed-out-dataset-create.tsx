@@ -122,7 +122,7 @@ export function SignedOutDatasetCreate({
       <>
         <TrackView
           event={ANALYTICS_EVENTS.ANON_CREATE_UNVERIFIED}
-          url="/datasets/create/unverified"
+          path={["datasets", "create", "unverified"]}
           data={{ inBrowser: true }}
         />
         {signInPage}

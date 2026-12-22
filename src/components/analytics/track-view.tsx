@@ -26,7 +26,7 @@ export const MAX_WAIT_MS = 10_000;
 // stops polling; calls onFired only when the event was actually sent.
 export function startTrackViewEvent(
   event: string,
-  { url, data }: { url?: string; data?: EventData },
+  { path, data }: { path?: string[]; data?: EventData },
   onFired: () => void,
 ): () => void {
   const fire = () => {
@@ -34,7 +34,7 @@ export function startTrackViewEvent(
     window.umami.track((props) => ({
       ...props,
       name: event,
-      ...(url && { url }),
+      ...(path && { url: `/${path.join("/")}` }),
       ...(data && { data }),
     }));
     return true;
@@ -65,8 +65,11 @@ type EventData = Record<string, string | number | boolean>;
 
 type TrackViewProps = {
   event: AnalyticsEvent;
-  /** Virtual URL recorded with the event (defaults to the current page URL). */
-  url?: string;
+  /**
+   * Virtual URL recorded with the event, as segments (defaults to the current page URL).
+   * Search engines crawl any joined path they find in the page source.
+   */
+  path?: string[];
   data?: EventData;
 };
 
@@ -76,19 +79,20 @@ type TrackViewProps = {
  * semantics instead of counting every bot hit (see dataset_upsell_view skew).
  * The script loads afterInteractive, so poll briefly until window.umami exists.
  */
-export function TrackView({ event, url, data }: TrackViewProps) {
+export function TrackView({ event, path, data }: TrackViewProps) {
   const lastFiredKey = useRef<string | null>(null);
+  const pathKey = path?.join("/") ?? "";
   const dataKey = data && JSON.stringify(data);
 
   useEffect(() => {
     // Navigation can reuse this instance for a new view; StrictMode re-runs must not resend
-    const key = `${event}:${url ?? ""}:${dataKey ?? ""}`;
+    const key = `${event}:${pathKey}:${dataKey ?? ""}`;
     if (lastFiredKey.current === key) return;
-    return startTrackViewEvent(event, { url, data }, () => {
+    return startTrackViewEvent(event, { path, data }, () => {
       lastFiredKey.current = key;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- dataKey stands in for data, a new object each render
-  }, [event, url, dataKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the keys stand in for path and data, new objects each render
+  }, [event, pathKey, dataKey]);
 
   return null;
 }

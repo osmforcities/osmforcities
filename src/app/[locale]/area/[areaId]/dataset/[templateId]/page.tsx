@@ -178,7 +178,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       <>
         <TrackView
           event={ANALYTICS_EVENTS.DATASET_UPSELL_VIEW}
-          url={`/area/${areaId}/dataset/${encodeURIComponent(templateId)}/upsell`}
+          path={["area", areaId, "dataset", encodeURIComponent(templateId), "upsell"]}
         />
         <DatasetUpsellPage
           title={t("datasetInArea", { dataset: templateName, area: areaName })}
@@ -332,7 +332,7 @@ async function AreaTemplateDatasetView({
     const trackDetailView = (
       <TrackView
         event={ANALYTICS_EVENTS.DATASET_DETAIL_VIEW}
-        url={`/area/${areaId}/dataset/${encodeURIComponent(templateId)}/view`}
+        path={["area", String(areaId), "dataset", encodeURIComponent(templateId), "view"]}
         data={{ signedIn }}
       />
     );
