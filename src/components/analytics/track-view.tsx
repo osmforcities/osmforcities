@@ -26,7 +26,7 @@ export const MAX_WAIT_MS = 10_000;
 // stops polling; calls onFired only when the event was actually sent.
 export function startTrackViewEvent(
   event: string,
-  { path, data }: { path?: string[]; data?: EventData },
+  { url, data }: { url?: string; data?: EventData },
   onFired: () => void,
 ): () => void {
   const fire = () => {
@@ -34,7 +34,7 @@ export function startTrackViewEvent(
     window.umami.track((props) => ({
       ...props,
       name: event,
-      ...(path && { url: `/${path.join("/")}` }),
+      ...(url && { url }),
       ...(data && { data }),
     }));
     return true;
@@ -80,19 +80,19 @@ type TrackViewProps = {
  * The script loads afterInteractive, so poll briefly until window.umami exists.
  */
 export function TrackView({ event, path, data }: TrackViewProps) {
+  const url = path && `/${path.join("/")}`;
   const lastFiredKey = useRef<string | null>(null);
-  const pathKey = path?.join("/") ?? "";
   const dataKey = data && JSON.stringify(data);
 
   useEffect(() => {
     // Navigation can reuse this instance for a new view; StrictMode re-runs must not resend
-    const key = `${event}:${pathKey}:${dataKey ?? ""}`;
+    const key = `${event}:${url ?? ""}:${dataKey ?? ""}`;
     if (lastFiredKey.current === key) return;
-    return startTrackViewEvent(event, { path, data }, () => {
+    return startTrackViewEvent(event, { url, data }, () => {
       lastFiredKey.current = key;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the keys stand in for path and data, new objects each render
-  }, [event, pathKey, dataKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dataKey stands in for data, a new object each render
+  }, [event, url, dataKey]);
 
   return null;
 }
