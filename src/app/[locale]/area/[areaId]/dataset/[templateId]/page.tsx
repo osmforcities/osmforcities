@@ -388,14 +388,19 @@ async function AreaTemplateDatasetView({
       getTranslations("DatasetPage"),
     ]);
 
+    const names = { dataset: dataset.template.name, area: areaName };
+
     return (
       <div className="bg-gray-50 lg:h-[calc(100dvh_-_var(--nav-height))] lg:flex lg:overflow-hidden">
         {trackDetailView}
         <StructuredData
           schema={datasetStructuredData({
             dataset,
-            name: t("datasetInArea", { dataset: dataset.template.name, area: areaName }),
-            description: summaryProps.description,
+            name: t("datasetInArea", names),
+            description: t("metaDescription", {
+              ...names,
+              description: summaryProps.description ?? "",
+            }).trim(),
             url: `${DEFAULT_SEO.siteUrl}${getDatasetPath({ locale, areaId, templateId })}`,
             locale,
             areaName,
