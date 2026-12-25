@@ -1,5 +1,7 @@
+import { readFileSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { load } from "js-yaml";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -29,7 +31,13 @@ const nextConfig = {
     ];
   },
   async redirects() {
+    const { replacedBy } = load(readFileSync(path.join(__dirname, "prisma/templates.yml"), "utf8"));
     return [
+      ...Object.entries(replacedBy).map(([oldId, newId]) => ({
+        source: `/:locale/area/:areaId/dataset/${oldId}`,
+        destination: `/:locale/area/:areaId/dataset/${newId}`,
+        permanent: true,
+      })),
       // Retired topic, split into education and culture-religion
       {
         source: "/:locale/area/:areaId/topics/education-culture/:category*",

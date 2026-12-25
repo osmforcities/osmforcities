@@ -557,7 +557,8 @@ commonTemplates:
 
 # Replacements for removed templates (old-id: new-id).
 # The old id leaves the templates list above and deprecates as usual; its report
-# email links the replacement and its dataset URLs redirect to it. Sync fails if
+# email links the replacement and its dataset URLs redirect to it for as long as
+# the entry is here, so keep it after the old template is deleted. Sync fails if
 # the old id is still listed or the new id is missing or deprecated.
 replacedBy:
   agricultural-buildings: farm-auxiliary
