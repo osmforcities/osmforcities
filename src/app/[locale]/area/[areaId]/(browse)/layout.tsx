@@ -92,7 +92,7 @@ async function AreaBrowseShell({
             ? ANALYTICS_EVENTS.AREA_VIEW_LOGGED_IN
             : ANALYTICS_EVENTS.AREA_VIEW_LOGGED_OUT
         }
-        url={`/area/${areaId}/view`}
+        path={["area", String(areaId), "view"]}
       />
       <AreaBrowse
         areaId={areaId}

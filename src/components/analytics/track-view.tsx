@@ -65,8 +65,11 @@ type EventData = Record<string, string | number | boolean>;
 
 type TrackViewProps = {
   event: AnalyticsEvent;
-  /** Virtual URL recorded with the event (defaults to the current page URL). */
-  url?: string;
+  /**
+   * Virtual URL recorded with the event, as segments (defaults to the current page URL).
+   * Search engines crawl any joined path they find in the page source.
+   */
+  path?: string[];
   data?: EventData;
 };
 
@@ -76,7 +79,8 @@ type TrackViewProps = {
  * semantics instead of counting every bot hit (see dataset_upsell_view skew).
  * The script loads afterInteractive, so poll briefly until window.umami exists.
  */
-export function TrackView({ event, url, data }: TrackViewProps) {
+export function TrackView({ event, path, data }: TrackViewProps) {
+  const url = path && `/${path.join("/")}`;
   const lastFiredKey = useRef<string | null>(null);
   const dataKey = data && JSON.stringify(data);
 
