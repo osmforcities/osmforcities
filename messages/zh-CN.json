@@ -135,7 +135,7 @@
     "tilesStageCountingCold": "仍在检查，区域较大",
     "tilesNoteCounting": "正在统计此区域的要素数量。",
     "datasetInArea": "{area}的{dataset}",
-    "metaDescription": "{area}的{dataset}，基于 OpenStreetMap 数据制作的地图。{description}",
+    "metaDescription": "{area}的{dataset}，基于 OpenStreetMap 数据制作的地图。查看要素、贡献者、常用标签和最新编辑。{description}",
     "stateBakeFailed": "地图生成失败。",
     "stateTooLarge": "数据过大，无法生成地图。",
     "stateNoData": "暂无数据。",
