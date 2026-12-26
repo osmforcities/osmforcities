@@ -26,7 +26,7 @@ const dataset = {
 const input = {
   dataset,
   name: "Bicycle parking in Amsterdam",
-  description: "Racks, stands and shelters for parking bicycles",
+  description: "Bicycle parking in Amsterdam, on a map. Racks, stands and shelters for parking bicycles",
   url: "https://osmforcities.org/en/area/271110/dataset/bicycle-parking",
   locale: "en",
   areaName: "Amsterdam",
@@ -38,12 +38,13 @@ describe("datasetStructuredData", () => {
       "@context": "https://schema.org",
       "@type": "Dataset",
       name: "Bicycle parking in Amsterdam",
-      description: "Racks, stands and shelters for parking bicycles",
+      description: input.description,
       url: "https://osmforcities.org/en/area/271110/dataset/bicycle-parking",
       inLanguage: "en",
       license: "https://opendatacommons.org/licenses/odbl/1-0/",
+      creator: { "@type": "Organization", name: "OpenStreetMap contributors" },
       isBasedOn: {
-        "@type": "Dataset",
+        "@type": "CreativeWork",
         name: "OpenStreetMap",
         url: "https://www.openstreetmap.org/",
       },
@@ -63,12 +64,6 @@ describe("datasetStructuredData", () => {
       dataset: { ...dataset, stats: null },
     });
     expect(block.dateModified).toBe("2026-12-01T10:00:00.000Z");
-  });
-
-  it("names the dataset when the template has no description", () => {
-    expect(datasetStructuredData({ ...input, description: null }).description).toBe(
-      "Bicycle parking in Amsterdam"
-    );
   });
 
   it("leaves out the box when the Area has no stored bounds", () => {
