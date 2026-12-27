@@ -6,7 +6,7 @@ const ODBL_URL = "https://opendatacommons.org/licenses/odbl/1-0/";
 type DatasetStructuredDataInput = {
   dataset: Dataset;
   name: string;
-  description: string | null;
+  description: string;
   url: string;
   locale: string;
   areaName: string;
@@ -28,12 +28,13 @@ export function datasetStructuredData({
     "@context": "https://schema.org",
     "@type": "Dataset",
     name,
-    description: description ?? name,
+    description,
     url,
     inLanguage: locale,
     license: ODBL_URL,
+    creator: { "@type": "Organization", name: "OpenStreetMap contributors" },
     isBasedOn: {
-      "@type": "Dataset",
+      "@type": "CreativeWork",
       name: "OpenStreetMap",
       url: "https://www.openstreetmap.org/",
     },
