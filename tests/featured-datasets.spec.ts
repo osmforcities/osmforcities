@@ -97,11 +97,12 @@ test.describe.serial("Featured datasets", () => {
       const count = Number(await view.locator("data[value]").getAttribute("value"));
       expect(datasets[0]).toMatchObject({
         name: expect.stringMatching(/^Bicycle parking in /),
-        description: expect.any(String),
+        description: await page.locator('meta[name="description"]').getAttribute("content"),
         url: expect.stringMatching(new RegExp(`${FEATURED_PATH}$`)),
         inLanguage: "en",
         license: "https://opendatacommons.org/licenses/odbl/1-0/",
-        isBasedOn: { name: "OpenStreetMap" },
+        creator: { name: "OpenStreetMap contributors" },
+        isBasedOn: { "@type": "CreativeWork", name: "OpenStreetMap" },
         spatialCoverage: {
           "@type": "Place",
           name: expect.any(String),

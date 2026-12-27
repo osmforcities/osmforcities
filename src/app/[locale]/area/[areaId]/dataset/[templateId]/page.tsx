@@ -173,7 +173,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       <>
         <TrackView
           event={ANALYTICS_EVENTS.DATASET_UPSELL_VIEW}
-          url={`/area/${areaId}/dataset/${encodeURIComponent(templateId)}/upsell`}
+          data={{ areaId: String(osmRelationId), templateId }}
         />
         <DatasetUpsellPage
           title={t("datasetInArea", { dataset: templateName, area: areaName })}
@@ -327,8 +327,7 @@ async function AreaTemplateDatasetView({
     const trackDetailView = (
       <TrackView
         event={ANALYTICS_EVENTS.DATASET_DETAIL_VIEW}
-        url={`/area/${areaId}/dataset/${encodeURIComponent(templateId)}/view`}
-        data={{ signedIn }}
+        data={{ areaId: String(areaId), templateId, signedIn }}
       />
     );
 
@@ -383,14 +382,19 @@ async function AreaTemplateDatasetView({
       getTranslations("DatasetPage"),
     ]);
 
+    const names = { dataset: dataset.template.name, area: areaName };
+
     return (
       <div className="bg-gray-50 lg:h-[calc(100dvh_-_var(--nav-height))] lg:flex lg:overflow-hidden">
         {trackDetailView}
         <StructuredData
           schema={datasetStructuredData({
             dataset,
-            name: t("datasetInArea", { dataset: dataset.template.name, area: areaName }),
-            description: summaryProps.description,
+            name: t("datasetInArea", names),
+            description: t("metaDescription", {
+              ...names,
+              description: summaryProps.description ?? "",
+            }).trim(),
             url: `${DEFAULT_SEO.siteUrl}${getDatasetPath({ locale, areaId, templateId })}`,
             locale,
             areaName,

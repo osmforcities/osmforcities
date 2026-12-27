@@ -151,7 +151,6 @@ export const HumanCheckFailed: Story = {
       expect(trackedEvents).toEqual([
         {
           name: "anon_create_unverified",
-          url: "/datasets/create/unverified",
           data: { inBrowser: true },
         },
       ])
