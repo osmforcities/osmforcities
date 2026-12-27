@@ -66,50 +66,6 @@ test.describe("Template Deprecation", () => {
     }
   });
 
-  test("deprecated template with a replacement redirects to it for the same area", async ({ page }) => {
-    const prisma = new PrismaClient();
-    const ids = ["test-replaced", "test-replacement"];
-
-    try {
-      testUser = await createTestUser(prisma);
-      await setupAuthenticationWithLogin(page, testUser);
-      await prisma.template.deleteMany({ where: { id: { in: ids } } });
-
-      const testCategory = await prisma.category.upsert({
-        where: { slug: "test" },
-        create: { id: "cat-test", name: "Test", slug: "test" },
-        update: {},
-      });
-      const base = {
-        overpassQuery: '[out:json];node["amenity"](area.searchArea);out geom meta;',
-        category: { connect: { id: testCategory.id } },
-        tags: ["amenity"],
-        isActive: true,
-      };
-      await prisma.template.create({
-        data: { ...base, id: "test-replacement", name: "Replacement Template" },
-      });
-      await prisma.template.create({
-        data: {
-          ...base,
-          id: "test-replaced",
-          name: "Replaced Template",
-          deprecatesAt: new Date(Date.now() + 30 * DAY_MS),
-          replacedBy: { connect: { id: "test-replacement" } },
-        },
-      });
-
-      await page.goto("/area/3039/dataset/test-replaced");
-
-      await expect(page).toHaveURL(/\/area\/3039\/dataset\/test-replacement$/);
-      await expect(page.locator("text=Dataset Template Not Found")).toHaveCount(0);
-    } finally {
-      await prisma.template.deleteMany({ where: { id: { in: ids } } });
-      await prisma.category.deleteMany({ where: { slug: "test" } });
-      await prisma.$disconnect();
-    }
-  });
-
   test("non-deprecated template route works normally", async ({ page }) => {
     const prisma = new PrismaClient();
 
@@ -156,4 +112,18 @@ test.describe("Template Deprecation", () => {
       await prisma.$disconnect();
     }
   });
+});
+
+test("replaced template with no database row redirects to its replacement for good", async ({ request }) => {
+  const prisma = new PrismaClient();
+  try {
+    expect(await prisma.template.count({ where: { id: "street-trees" } })).toBe(0);
+  } finally {
+    await prisma.$disconnect();
+  }
+
+  const response = await request.get("/pt-BR/area/3039/dataset/street-trees", { maxRedirects: 0 });
+
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toMatch(/\/pt-BR\/area\/3039\/dataset\/trees$/);
 });
