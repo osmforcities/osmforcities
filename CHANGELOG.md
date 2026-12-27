@@ -1,5 +1,22 @@
 # osmforcities
 
+## 2.5.2
+
+### Fixed
+
+- Analytics events use the real page address, so search engines no longer find made-up ones in the page source [#1090]
+- Addresses of replaced dataset templates redirect permanently to the new one [#1091]
+- Structured data and Chinese descriptions on dataset pages meet Google's minimum length [#1092]
+
+### Security
+
+- Updated `semver`, clearing two moderate advisories [#1089]
+
+[#1089]: https://github.com/osmforcities/osmforcities/pull/1089
+[#1090]: https://github.com/osmforcities/osmforcities/pull/1090
+[#1091]: https://github.com/osmforcities/osmforcities/pull/1091
+[#1092]: https://github.com/osmforcities/osmforcities/pull/1092
+
 ## 2.5.1
 
 ### Changed
