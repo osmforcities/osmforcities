@@ -194,6 +194,15 @@ test.describe("SEO Implementation", () => {
         });
       }
     }
+
+    for (const { path } of AREA_BRANCH_HEADS.en) {
+      test(`/en${path} source holds no analytics-only URL for crawlers to follow`, async ({ request }) => {
+        const html = await (await request.get(`/en${path}`)).text();
+
+        expect(html).toContain(path);
+        expect(html).not.toMatch(/\/area\/[^"\\]*\/(view|upsell)\b/);
+      });
+    }
   });
 
   test.describe("robots.txt", () => {

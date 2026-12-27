@@ -26,7 +26,7 @@ export const MAX_WAIT_MS = 10_000;
 // stops polling; calls onFired only when the event was actually sent.
 export function startTrackViewEvent(
   event: string,
-  { url, data }: { url?: string; data?: EventData },
+  data: EventData | undefined,
   onFired: () => void,
 ): () => void {
   const fire = () => {
@@ -34,7 +34,6 @@ export function startTrackViewEvent(
     window.umami.track((props) => ({
       ...props,
       name: event,
-      ...(url && { url }),
       ...(data && { data }),
     }));
     return true;
@@ -65,8 +64,6 @@ type EventData = Record<string, string | number | boolean>;
 
 type TrackViewProps = {
   event: AnalyticsEvent;
-  /** Virtual URL recorded with the event (defaults to the current page URL). */
-  url?: string;
   data?: EventData;
 };
 
@@ -76,19 +73,19 @@ type TrackViewProps = {
  * semantics instead of counting every bot hit (see dataset_upsell_view skew).
  * The script loads afterInteractive, so poll briefly until window.umami exists.
  */
-export function TrackView({ event, url, data }: TrackViewProps) {
+export function TrackView({ event, data }: TrackViewProps) {
   const lastFiredKey = useRef<string | null>(null);
   const dataKey = data && JSON.stringify(data);
 
   useEffect(() => {
     // Navigation can reuse this instance for a new view; StrictMode re-runs must not resend
-    const key = `${event}:${url ?? ""}:${dataKey ?? ""}`;
+    const key = `${event}:${dataKey ?? ""}`;
     if (lastFiredKey.current === key) return;
-    return startTrackViewEvent(event, { url, data }, () => {
+    return startTrackViewEvent(event, data, () => {
       lastFiredKey.current = key;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dataKey stands in for data, a new object each render
-  }, [event, url, dataKey]);
+  }, [event, dataKey]);
 
   return null;
 }
