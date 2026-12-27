@@ -577,6 +577,14 @@ replacedBy:
   street-trees: trees
   trees-with-species: trees
   vegetation-risk-context: trees
+  optician: opticians
+  guideposts: information-boards
+  markers: information-boards
+  church: places-of-worship
+  temple: places-of-worship
+  mosque: places-of-worship
+  synagogue: places-of-worship
+  shrine: places-of-worship
 
 # Curated demonstrator cities per template (OSM relation ids).
 # Cities whose real data best shows the template in the dashboard. Curation-only:
