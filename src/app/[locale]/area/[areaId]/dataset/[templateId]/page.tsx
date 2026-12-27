@@ -178,7 +178,7 @@ export default async function DatasetPage({ params }: DatasetPageProps) {
       <>
         <TrackView
           event={ANALYTICS_EVENTS.DATASET_UPSELL_VIEW}
-          data={{ areaId, templateId }}
+          data={{ areaId: String(osmRelationId), templateId }}
         />
         <DatasetUpsellPage
           title={t("datasetInArea", { dataset: templateName, area: areaName })}
