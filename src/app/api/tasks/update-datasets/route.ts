@@ -6,6 +6,7 @@ import { countProbeColumns } from "@/lib/dataset-count-probe";
 import { submitTilesForDataset } from "@/lib/tiler/submit";
 import { pollPendingTileJobs } from "@/lib/tiler/poll";
 import { pingTiler, tilerEnabled } from "@/lib/tiler/client";
+import { removeDeletedDatasetFiles } from "@/lib/tiler/deleted-dataset-files";
 import { dueForRefreshWhere } from "@/lib/dataset-retry";
 import {
   CATALOG_FILTER,
@@ -198,6 +199,7 @@ export async function POST(req: NextRequest) {
 
     const tiles = await pollPendingTileJobs();
 
+    const filesRemoved = await removeDeletedDatasetFiles();
     const deleted = await deleteUnattendedDatasets(tilerConfigured);
 
     const areaDetails = await refreshStoredAreaDetails();
@@ -212,7 +214,7 @@ export async function POST(req: NextRequest) {
         tilerUnreachable,
         ...results,
         tiles,
-        cleanup: { deleted },
+        cleanup: { deleted, filesRemoved },
         areaDetails,
       },
     });

@@ -143,7 +143,7 @@ The application includes a task-based API accessible at `/api/tasks`. Each task 
 ### Available Tasks
 
 - **send-user-reports**: Sends dataset status reports to users who haven't received one in the last 24 hours
-- **update-datasets**: Refreshes datasets that are due and reconciles pending bakes
+- **update-datasets**: Refreshes datasets that are due, reconciles pending bakes, and removes the files of deleted datasets
 - **budget-alert**: Emails every admin when new Datasets reached `ANON_DATASET_CREATE_PER_HOUR` in 3 or more of the last 24 hours. Run it once a day: it keeps no state, so each run can send
 
 ### Usage
