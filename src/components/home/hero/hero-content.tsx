@@ -37,7 +37,6 @@ export function HeroContent() {
           <Button
             asChild
             size="lg"
-            variant="primary"
           >
             <Link href="/explore" className="gap-2">
               {t("hero.exploreDatasets")}

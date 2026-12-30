@@ -11,8 +11,6 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-olive-500 text-white hover:bg-olive-600 focus-visible:ring-olive-500",
-        primary:
-          "bg-olive-500 text-white hover:bg-olive-600 focus-visible:ring-olive-500",
         secondary:
           "bg-gray-600 text-white hover:bg-gray-700 focus-visible:ring-gray-500 dark:bg-gray-700 dark:hover:bg-gray-600",
         outline:

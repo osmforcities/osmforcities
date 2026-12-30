@@ -141,7 +141,7 @@ function UserEditForm({
         <Button
           type="submit"
           isDisabled={status === "saving"}
-          className={buttonVariants({ variant: "primary", size: "sm" })}
+          className={buttonVariants({ size: "sm" })}
         >
           {t("updateUser")}
         </Button>
