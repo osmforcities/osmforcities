@@ -531,7 +531,7 @@
       "description": "Sigue conjuntos de datos, rastrea cambios, explora datos visualmente y descarga para análisis",
       "curate": {
         "title": "Selecciona tus conjuntos de datos",
-        "description": "Elige lo que importa para tu ciudad. Sigue escuelas, transporte, parques, clínicas o cualquier conjunto de datos rastreado en OpenStreetMap. Construye una feed personalizada de la infraestructura que te importa."
+        "description": "Elige lo que importa para tu ciudad. Sigue escuelas, transporte, parques, clínicas o cualquier conjunto de datos rastreado en OpenStreetMap. Organiza la infraestructura que te importa."
       },
       "notifications": {
         "title": "Recibe notificaciones de cambios",
