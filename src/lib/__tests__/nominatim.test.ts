@@ -82,6 +82,18 @@ describe("getAreaDetailsById", () => {
       kind: "lookup",
     });
   });
+
+  it("returns null when Nominatim does not know the relation", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async () => new Response("[]")));
+
+    expect(await getAreaDetailsById(999999999)).toBeNull();
+  });
+
+  it("throws when the lookup fails", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async () => new Response("", { status: 503 })));
+
+    await expect(getAreaDetailsById(271110)).rejects.toThrow("Nominatim lookup failed: 271110");
+  });
 });
 
 describe("lookupAreas", () => {

@@ -159,10 +159,16 @@ describe("fetchOsmRelationData", () => {
     expect((convertArg.elements[0] as { type: string }).type).toBe("relation");
   });
 
-  it("returns null on transport error", async () => {
+  it("throws on transport error", async () => {
     mockExecuteOverpassQuery.mockRejectedValueOnce(new Error("timeout"));
 
-    expect(await fetchOsmRelationData(1802546)).toBeNull();
+    await expect(fetchOsmRelationData(1802546)).rejects.toThrow("timeout");
+  });
+
+  it("throws on an invalid Overpass response", async () => {
+    mockExecuteOverpassQuery.mockResolvedValueOnce({ elements: [{ type: "relation" }] } as never);
+
+    await expect(fetchOsmRelationData(1802546)).rejects.toThrow("Invalid Overpass response");
   });
 
   it("returns null when no relation element is present", async () => {

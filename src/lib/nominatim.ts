@@ -126,5 +126,7 @@ export async function getAreaDetailsById(
   osmRelationId: number,
   language: string = DEFAULT_LOCALE
 ): Promise<Area | null> {
-  return (await lookupAreas([osmRelationId], language))?.[0] ?? null;
+  const areas = await lookupAreas([osmRelationId], language);
+  if (!areas) throw new Error(`Nominatim lookup failed: ${osmRelationId}`);
+  return areas[0] ?? null;
 }

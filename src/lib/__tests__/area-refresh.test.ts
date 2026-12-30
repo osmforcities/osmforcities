@@ -122,8 +122,9 @@ describe("refreshAreaInfoIfStale", () => {
   });
 
   it("returns the original area when the refresh fails", async () => {
-    mockFetchOsmRelationData.mockRejectedValueOnce(new Error("boom"));
+    mockFetchOsmRelationData.mockResolvedValueOnce(luandaOsmData as never);
     mockGetAreaDetailsById.mockResolvedValueOnce(luandaNominatim as never);
+    mockAreaUpdate.mockRejectedValueOnce(new Error("boom"));
 
     const result = await refreshAreaInfoIfStale(staleArea);
 
@@ -169,7 +170,7 @@ describe("refreshAreaInfo", () => {
   });
 
   it("does not write when both sources fail", async () => {
-    mockFetchOsmRelationData.mockResolvedValueOnce(null);
+    mockFetchOsmRelationData.mockRejectedValueOnce(new Error("Overpass down"));
     mockGetAreaDetailsById.mockRejectedValueOnce(new Error("Nominatim down"));
 
     const result = await refreshAreaInfo(1802546, null);
@@ -179,7 +180,7 @@ describe("refreshAreaInfo", () => {
   });
 
   it("writes Nominatim fields without stamping refreshedAt when Overpass fails", async () => {
-    mockFetchOsmRelationData.mockResolvedValueOnce(null);
+    mockFetchOsmRelationData.mockRejectedValueOnce(new Error("Overpass down"));
     mockGetAreaDetailsById.mockResolvedValueOnce(luandaNominatim as never);
 
     await refreshAreaInfo(1802546, null);
