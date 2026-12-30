@@ -10,9 +10,15 @@ import { GeoJSONFeatureCollectionSchema } from "@/types/geojson";
 import { COUNT_REQUEST_TIMEOUT_MS } from "@/lib/constants";
 import { siteUrl } from "@/lib/urls";
 
-const OVERPASS_API_URL =
-  process.env.OVERPASS_API_URL ||
-  "https://maps.mail.ru/osm/tools/overpass/api/interpreter";
+function requireOverpassUrl(): string {
+  const url = process.env.OVERPASS_API_URL;
+  if (!url) {
+    throw new Error(
+      "OVERPASS_API_URL is not set. Setup: https://github.com/osmforcities/osmforcities#running-the-tiler"
+    );
+  }
+  return url;
+}
 
 /**
  * Overpass request aborted because it exceeded the allowed time, or Overpass
@@ -64,9 +70,10 @@ export function assertLocalInTests(url: string | undefined): void {
 export async function executeOverpassQuery(
   queryString: string
 ): Promise<OverpassResponse> {
-  assertLocalInTests(OVERPASS_API_URL);
+  const overpassUrl = requireOverpassUrl();
+  assertLocalInTests(overpassUrl);
 
-  const response = await fetch(OVERPASS_API_URL, {
+  const response = await fetch(overpassUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -118,7 +125,8 @@ export async function countOverpassElements(
   query: string,
   timeoutMs: number = COUNT_REQUEST_TIMEOUT_MS
 ): Promise<number> {
-  assertLocalInTests(OVERPASS_API_URL);
+  const overpassUrl = requireOverpassUrl();
+  assertLocalInTests(overpassUrl);
 
   // The template's own [timeout:N] stays: on a lower one Overpass aborts counts that budget serves
   const countQuery = query.replace(/\bout(\s+[^;]+)?;\s*$/, "out count;");
@@ -127,7 +135,7 @@ export async function countOverpassElements(
   // and the body only when the query ends, so the abort usually lands there.
   let data;
   try {
-    const response = await fetch(OVERPASS_API_URL, {
+    const response = await fetch(overpassUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
