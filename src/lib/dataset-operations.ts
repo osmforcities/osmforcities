@@ -280,9 +280,7 @@ async function createDatasetWithArea(
         : {
             ...shared,
             name: areaDetails!.name,
-            bounds: areaDetails!.boundingBox
-              ? JSON.stringify(areaDetails!.boundingBox)
-              : null,
+            bounds: areaDetails!.boundingBox?.join(",") ?? null,
             geojson: Prisma.JsonNull,
           };
 
