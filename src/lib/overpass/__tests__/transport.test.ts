@@ -1,11 +1,16 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   executeOverpassQuery,
   countOverpassElements,
   OverpassTimeoutError,
 } from "@/lib/overpass/transport";
 
+beforeEach(() => {
+  vi.stubEnv("OVERPASS_API_URL", "http://localhost:12345/api/interpreter");
+});
+
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -22,6 +27,19 @@ function mockCountFetch(total: number) {
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
+
+describe("without OVERPASS_API_URL", () => {
+  it.each([
+    { name: "executeOverpassQuery", request: executeOverpassQuery },
+    { name: "countOverpassElements", request: countOverpassElements },
+  ])("$name names the missing variable and sends nothing", async ({ request }) => {
+    vi.stubEnv("OVERPASS_API_URL", undefined);
+    const fetchMock = mockCountFetch(1);
+
+    await expect(request("query")).rejects.toThrow("OVERPASS_API_URL is not set");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
 
 describe("executeOverpassQuery", () => {
   function mockTextFetch(text: string) {

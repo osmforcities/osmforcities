@@ -25,6 +25,7 @@ cp .env.example .env.local
 - `AUTH_URL`: Your application URL
 - `NEXT_PUBLIC_APP_URL`: Public address used in page metadata and email links. Defaults to `https://osmforcities.org`. Read at build time, so changing it needs a rebuild
 - `CRON_ROUTE_SECRET`: **Generate a new random string** (e.g. with `openssl rand -hex 32`) and use it as your API secret for the cron job
+- `OVERPASS_API_URL`: The Overpass instance datasets come from. No default, see [Running the tiler](#running-the-tiler)
 
 Example to generate a secret:
 

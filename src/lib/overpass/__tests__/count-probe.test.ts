@@ -53,6 +53,7 @@ function requestBody(call: unknown[]): string {
 }
 
 beforeEach(() => {
+  vi.stubEnv("OVERPASS_API_URL", "http://localhost:12345/api/interpreter");
   findUnique.mockReset();
   findUnique.mockResolvedValue(null);
   upsert.mockReset();
@@ -60,6 +61,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
