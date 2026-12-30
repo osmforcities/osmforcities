@@ -89,6 +89,7 @@ import {
   getOrCreateDataset,
 } from "@/lib/dataset-operations";
 import { HOUR_MS } from "@/lib/time";
+import { parseAreaBounds } from "@/lib/utils";
 import { refreshAreaInfoIfStale } from "@/lib/area-refresh";
 import { pulledGeojsonPath, tilerEnabled } from "@/lib/tiler/client";
 import { startCountProbe } from "@/lib/dataset-count-probe";
@@ -334,6 +335,22 @@ describe("getOrCreateDataset — creation", () => {
     const select = vi.mocked(prisma.area.upsert).mock.calls[0]?.[0]?.select;
     expect(select).toHaveProperty("id");
     expect(select).not.toHaveProperty("geojson");
+  });
+
+  it("stores Nominatim-only bounds that parse back to the same box", async () => {
+    vi.mocked(prisma.area.findUnique).mockResolvedValueOnce(null);
+    vi.mocked(fetchOsmRelationData).mockResolvedValueOnce(null);
+    vi.mocked(getAreaDetailsById).mockResolvedValueOnce({
+      name: "Test City",
+      boundingBox: [38.69, -9.2, 38.79, -9.1],
+    } as never);
+    vi.mocked(prisma.area.upsert).mockResolvedValueOnce({ id: 1, name: "Test City" } as never);
+    vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
+
+    await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
+
+    const stored = vi.mocked(prisma.area.upsert).mock.calls[0][0].create;
+    expect(parseAreaBounds({ bounds: stored.bounds })).toEqual([-9.2, 38.69, -9.1, 38.79]);
   });
 
   it("reports an Area that neither Overpass nor Nominatim knows as not found", async () => {

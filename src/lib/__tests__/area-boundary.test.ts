@@ -26,6 +26,7 @@ vi.mock("next/cache", () => ({
 }));
 
 import { fetchOsmRelationData, getAreaBoundary } from "@/lib/area-boundary";
+import { parseAreaBounds } from "@/lib/utils";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
 import { revalidateTag } from "next/cache";
@@ -124,6 +125,16 @@ describe("fetchOsmRelationData", () => {
     expect(result?.adminCentre).toEqual({ lat: -8.8272699, lon: 13.2439512 });
     expect(result?.name).toBe("Luanda");
     expect(result?.bounds).toBe("-10.4562358,12.7897792,-8.5800243,14.6216669");
+  });
+
+  it("returns bounds that parse back to the relation's box", async () => {
+    mockExecuteOverpassQuery.mockResolvedValueOnce({ elements: [luandaRelation] } as never);
+
+    const result = await fetchOsmRelationData(1802546);
+
+    expect(parseAreaBounds({ bounds: result?.bounds })).toEqual([
+      12.7897792, -10.4562358, 14.6216669, -8.5800243,
+    ]);
   });
 
   it("returns null adminCentre when the relation has no admin_centre member", async () => {
