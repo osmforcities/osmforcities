@@ -149,7 +149,6 @@ export default function AuthForm({ returnTo }: { returnTo?: string }) {
 
       <Button
         type="submit"
-        variant="primary"
         size="lg"
         className="w-full"
         disabled={!email || isLoading}

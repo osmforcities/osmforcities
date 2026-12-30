@@ -13,7 +13,7 @@ const meta: Meta<typeof Button> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'primary', 'secondary', 'outline', 'ghost', 'link'],
+      options: ['default', 'secondary', 'outline', 'ghost', 'link'],
       description: 'Visual style variant',
     },
     size: {
@@ -43,13 +43,6 @@ export const Default: Story = {
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Button' });
     await expect(button).toBeInTheDocument();
-  },
-};
-
-export const Primary: Story = {
-  args: {
-    variant: 'primary',
-    children: 'Primary Button',
   },
 };
 
@@ -110,7 +103,6 @@ export const Disabled: Story = {
 
 export const WithIcon: Story = {
   args: {
-    variant: 'primary',
     children: (
       <>
         {'Download'}
@@ -138,7 +130,6 @@ export const IconOnly: Story = {
 
 export const AsLink: Story = {
   args: {
-    variant: 'primary',
     asChild: true,
     children: (
       <a href="#example">
@@ -154,7 +145,6 @@ export const AllVariants: Story = {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-3">
         <Button variant="default">{'Default'}</Button>
-        <Button variant="primary">{'Primary'}</Button>
         <Button variant="secondary">{'Secondary'}</Button>
         <Button variant="outline">{'Outline'}</Button>
         <Button variant="ghost">{'Ghost'}</Button>
@@ -192,7 +182,7 @@ export const RTLTest: Story = {
   render: () => (
     <div className="flex flex-col gap-4" dir="rtl">
       <div className="flex gap-3">
-        <Button variant="primary">
+        <Button>
           <ArrowRight className="size-4" />
           {'تحميل'}
         </Button>

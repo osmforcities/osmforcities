@@ -20,7 +20,7 @@ export function AreaSignInPage() {
           {t("title")}
         </h1>
         <p className="mt-1 text-sm text-balance text-gray-600">{t("description")}</p>
-        <Button asChild variant="primary" size="lg" className="mt-6 w-full">
+        <Button asChild size="lg" className="mt-6 w-full">
           <SignInLink>{t("continueWithEmail")}</SignInLink>
         </Button>
       </InfoCard>
