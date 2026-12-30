@@ -62,6 +62,21 @@ test.describe.serial("topic and Dataset page status for signed-out visitors", ()
     }
   });
 
+  test("a legacy category link answers with an HTTP redirect to the topic URL", async ({ request }) => {
+    for (const [query, target] of [
+      ["category=cycling", `${AREA_PATH}/topics/mobility/cycling`],
+      ["category=mobility", `${AREA_PATH}/topics/mobility`],
+      ["category=no-such-category", AREA_PATH],
+    ]) {
+      const response = await request.get(`${AREA_PATH}?${query}`, { maxRedirects: 0 });
+      expect(response.status(), query).toBe(307);
+      expect(response.headers().location, query).toBe(target);
+    }
+
+    const invalidArea = await request.get("/en/area/12abc?category=cycling", { maxRedirects: 0 });
+    expect(invalidArea.status()).toBe(404);
+  });
+
   test("valid Dataset, Area and topic pages keep status 200 and stay indexable", async ({
     request,
   }) => {

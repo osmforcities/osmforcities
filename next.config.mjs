@@ -46,6 +46,18 @@ const nextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      // redirect() keeps its HTTP status only outside a Suspense boundary, and the area page has one
+      beforeFiles: [
+        {
+          source: "/:locale/area/:areaId",
+          has: [{ type: "query", key: "category" }],
+          destination: "/:locale/area/:areaId/templates",
+        },
+      ],
+    };
+  },
 };
 
 const withNextIntl = createNextIntlPlugin({
