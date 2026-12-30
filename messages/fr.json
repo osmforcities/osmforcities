@@ -528,7 +528,7 @@
     "features": {
       "subtitle": "Fonctionnalités",
       "title": "Comment fonctionne OSM for Cities",
-      "description": "Suivez des jeux de données, surveillez les changements, explorez les données visuellement et téléchargez-les pour analyse",
+      "description": "Suivez des jeux de données, observez les changements, explorez les données visuellement et téléchargez-les pour analyse",
       "curate": {
         "title": "Sélectionnez vos jeux de données",
         "description": "Choisissez ce qui compte pour votre ville. Suivez les écoles, les transports, les parcs, les cliniques ou tout jeu de données suivi dans OpenStreetMap. Organisez les infrastructures qui vous tiennent à cœur."
@@ -553,13 +553,13 @@
       "description": "Un même jeu de données raconte des histoires différentes selon qui le lit et ce qu'il cherche à savoir.",
       "urbanPlanners": {
         "category": "Urbanistes",
-        "title": "Surveiller les évolutions des infrastructures",
+        "title": "Observer les évolutions des infrastructures",
         "description": "Suivez les écoles, les transports, la santé et d'autres services à travers les quartiers pour comprendre les lacunes de couverture et les dynamiques de développement."
       },
       "journalists": {
         "category": "Journalistes",
         "title": "Suivre les sujets de développement urbain",
-        "description": "Surveillez les ouvertures et fermetures d'équipements, identifiez les disparités entre quartiers et vérifiez des affirmations avec des données à jour."
+        "description": "Repérez les ouvertures et fermetures d'équipements, identifiez les disparités entre quartiers et vérifiez des affirmations avec des données à jour."
       },
       "researchers": {
         "category": "Chercheurs",
@@ -573,7 +573,7 @@
       },
       "communityGroups": {
         "category": "Collectifs locaux",
-        "title": "Surveiller les services locaux",
+        "title": "Garder un œil sur les services locaux",
         "description": "Suivez les équipements et services essentiels de votre secteur pour identifier les manques et défendre les besoins de la communauté."
       },
       "publicInstitutions": {
@@ -588,7 +588,7 @@
       },
       "businesses": {
         "category": "Entreprises",
-        "title": "Surveiller l'exactitude des localisations",
+        "title": "Vérifier l'exactitude des localisations",
         "description": "Vérifiez comment vos établissements apparaissent dans les données cartographiques et assurez-vous que vos clients trouvent des services à jour à proximité."
       }
     },

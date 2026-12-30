@@ -115,7 +115,7 @@
   },
   "EnterPage": {
     "metaTitle": "Entrar - OSM for Cities",
-    "metaDescription": "Entre para monitorar conjuntos de dados do OpenStreetMap",
+    "metaDescription": "Entre para seguir conjuntos de dados do OpenStreetMap",
     "signIn": "Entrar",
     "signInToFollow": "Entre para seguir {dataset} em {area}",
     "followLead": "Ao seguir, você recebe um e-mail quando os dados mudarem.",
@@ -528,7 +528,7 @@
     "features": {
       "subtitle": "Recursos",
       "title": "Como o OSM for Cities funciona",
-      "description": "Siga conjuntos de dados, monitore mudanças, explore dados visualmente e baixe para análise",
+      "description": "Siga conjuntos de dados, acompanhe mudanças, explore dados visualmente e baixe para análise",
       "curate": {
         "title": "Selecione seus conjuntos de dados",
         "description": "Escolha o que importa para sua cidade. Siga escolas, transporte, parques, clínicas ou qualquer conjunto de dados rastreado no OpenStreetMap. Construa um feed personalizado da infraestrutura que você se importa."
@@ -577,11 +577,11 @@
       "urbanPlanners": {
         "category": "Urbanistas",
         "title": "Tome decisões com dados atualizados",
-        "description": "Monitore escolas, transporte e serviços em sua jurisdição para tomar decisões informadas sobre o desenvolvimento urbano."
+        "description": "Acompanhe escolas, transporte e serviços em sua jurisdição para tomar decisões informadas sobre o desenvolvimento urbano."
       },
       "communityGroups": {
         "category": "Grupos comunitários",
-        "title": "Monitore seu bairro",
+        "title": "Acompanhe seu bairro",
         "description": "Acompanhe o desenvolvimento de infraestrutura local e serviços em sua área para defender as necessidades de sua comunidade."
       },
       "publicInstitutions": {
@@ -609,7 +609,7 @@
         "healthcare": {
           "category": "Saúde",
           "title": "Instalações médicas",
-          "description": "Monitore clínicas e hospitais para entender o acesso à saúde em sua região."
+          "description": "Acompanhe clínicas e hospitais para entender o acesso à saúde em sua região."
         },
         "transportation": {
           "category": "Transporte",
@@ -624,7 +624,7 @@
         "leisure": {
           "category": "Lazer",
           "title": "Instalações de lazer",
-          "description": "Monitore parques, centros esportivos e áreas recreativas para entender as opções de tempo livre."
+          "description": "Acompanhe parques, centros esportivos e áreas recreativas para entender as opções de tempo livre."
         },
         "amenities": {
           "category": "Comodidades",
@@ -634,7 +634,7 @@
         "environment": {
           "category": "Meio ambiente",
           "title": "Recursos naturais",
-          "description": "Monitore áreas verdes, espaços naturais e características geográficas para análise ambiental."
+          "description": "Acompanhe áreas verdes, espaços naturais e características geográficas para análise ambiental."
         },
         "tourism": {
           "category": "Turismo",
@@ -644,7 +644,7 @@
         "culture": {
           "category": "Cultura",
           "title": "Instalações culturais",
-          "description": "Monitore museus, teatros, bibliotecas e locais culturais para preservar o patrimônio."
+          "description": "Acompanhe museus, teatros, bibliotecas e locais culturais para preservar o patrimônio."
         },
         "social": {
           "category": "Social",

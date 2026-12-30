@@ -115,7 +115,7 @@
   },
   "EnterPage": {
     "metaTitle": "登录 - OSM for Cities",
-    "metaDescription": "登录以监测 OpenStreetMap 数据集",
+    "metaDescription": "登录以关注 OpenStreetMap 数据集",
     "signIn": "登录",
     "signInToFollow": "登录即可关注{area}的{dataset}",
     "followLead": "关注后，数据有变化时你会收到邮件。",
@@ -553,13 +553,13 @@
       "description": "同一个数据集，因阅读者及其需求不同，讲述的故事也不同。",
       "urbanPlanners": {
         "category": "城市规划者",
-        "title": "监测基础设施变化",
+        "title": "跟踪基础设施变化",
         "description": "关注各区的学校、公共交通、医疗等服务，了解覆盖空白和发展模式。"
       },
       "journalists": {
         "category": "记者",
         "title": "跟踪城市发展报道",
-        "description": "监测设施的开业和关闭，发现不同街区之间的差距，并用最新数据核实说法。"
+        "description": "跟踪设施的开业和关闭，发现不同街区之间的差距，并用最新数据核实说法。"
       },
       "researchers": {
         "category": "研究人员",
@@ -573,7 +573,7 @@
       },
       "communityGroups": {
         "category": "社区团体",
-        "title": "监测本地服务",
+        "title": "跟踪本地服务",
         "description": "跟踪你所在区域的基本设施和服务，发现不足并为社区需求发声。"
       },
       "publicInstitutions": {
@@ -588,7 +588,7 @@
       },
       "businesses": {
         "category": "企业",
-        "title": "监测位置准确性",
+        "title": "检查位置准确性",
         "description": "跟踪企业位置在地图数据中的呈现方式，确保顾客能找到附近的现有服务。"
       }
     },

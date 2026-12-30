@@ -115,7 +115,7 @@
   },
   "EnterPage": {
     "metaTitle": "Iniciar Sesión - OSM for Cities",
-    "metaDescription": "Inicia sesión para monitorear conjuntos de datos de OpenStreetMap",
+    "metaDescription": "Inicia sesión para seguir conjuntos de datos de OpenStreetMap",
     "signIn": "Iniciar Sesión",
     "signInToFollow": "Inicia sesión para seguir {dataset} en {area}",
     "followLead": "Al seguirlo, recibirás un correo cuando cambien sus datos.",
@@ -577,11 +577,11 @@
       "urbanPlanners": {
         "category": "Urbanistas",
         "title": "Toma decisiones con datos actualizados",
-        "description": "Monitorea escuelas, transporte y servicios en tu jurisdicción para tomar decisiones informadas sobre el desarrollo urbano."
+        "description": "Consulta escuelas, transporte y servicios en tu jurisdicción para tomar decisiones informadas sobre el desarrollo urbano."
       },
       "communityGroups": {
         "category": "Grupos comunitarios",
-        "title": "Monitorea tu vecindario",
+        "title": "Mantente al tanto de tu vecindario",
         "description": "Sigue el desarrollo de infraestructura local y servicios en tu área para abogar por las necesidades de tu comunidad."
       },
       "publicInstitutions": {
@@ -609,7 +609,7 @@
         "healthcare": {
           "category": "Salud",
           "title": "Instalaciones médicas",
-          "description": "Monitorea clínicas y hospitales para comprender el acceso a la atención médica en tu región."
+          "description": "Consulta clínicas y hospitales para comprender el acceso a la atención médica en tu región."
         },
         "transportation": {
           "category": "Transporte",
@@ -624,7 +624,7 @@
         "leisure": {
           "category": "Ocio",
           "title": "Instalaciones de ocio",
-          "description": "Monitorea parques, centros deportivos y áreas recreativas para comprender las opciones de tiempo libre."
+          "description": "Consulta parques, centros deportivos y áreas recreativas para comprender las opciones de tiempo libre."
         },
         "amenities": {
           "category": "Servicios",
@@ -634,7 +634,7 @@
         "environment": {
           "category": "Medio ambiente",
           "title": "Recursos naturales",
-          "description": "Monitorea áreas verdes, espacios naturales y características geográficas para el análisis ambiental."
+          "description": "Consulta áreas verdes, espacios naturales y características geográficas para el análisis ambiental."
         },
         "tourism": {
           "category": "Turismo",
@@ -644,7 +644,7 @@
         "culture": {
           "category": "Cultura",
           "title": "Instalaciones culturales",
-          "description": "Monitorea museos, teatros, bibliotecas y sitios culturales para preservar el patrimonio."
+          "description": "Consulta museos, teatros, bibliotecas y sitios culturales para preservar el patrimonio."
         },
         "social": {
           "category": "Social",
