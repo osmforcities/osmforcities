@@ -39,7 +39,7 @@ test.describe("Dataset Save Button", () => {
 
   test("should display save button for datasets", async ({ page }) => {
     await page.goto(
-      getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      getLocalizedPath(`/area/${testDataset.areaId}/dataset/${testDataset.template.id}`)
     );
 
     // Check that save button is visible
@@ -58,7 +58,7 @@ test.describe("Dataset Save Button", () => {
       });
 
       await page.goto(
-        getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+        getLocalizedPath(`/area/${testDataset.areaId}/dataset/${testDataset.template.id}`)
       );
       await page.getByRole("button", { name: "Follow dataset by email" }).click();
       await expect(
@@ -77,7 +77,7 @@ test.describe("Dataset Save Button", () => {
 
   test("should successfully save a dataset", async ({ page }) => {
     await page.goto(
-      getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      getLocalizedPath(`/area/${testDataset.areaId}/dataset/${testDataset.template.id}`)
     );
 
     // Click save button
@@ -103,7 +103,7 @@ test.describe("Dataset Save Button", () => {
 
   test("should successfully unsave a dataset", async ({ page }) => {
     await page.goto(
-      getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      getLocalizedPath(`/area/${testDataset.areaId}/dataset/${testDataset.template.id}`)
     );
 
     // First save the dataset through the UI
@@ -139,7 +139,7 @@ test.describe("Dataset Save Button", () => {
     });
 
     await page.goto(
-      getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      getLocalizedPath(`/area/${testDataset.areaId}/dataset/${testDataset.template.id}`)
     );
 
     const saveButton = page.getByTestId("dataset-save-button");
@@ -159,7 +159,7 @@ test.describe("Dataset Save Button", () => {
 
   test("should show correct button states", async ({ page }) => {
     await page.goto(
-      getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      getLocalizedPath(`/area/${testDataset.areaId}/dataset/${testDataset.template.id}`)
     );
 
     // Initially should show watch button
@@ -192,7 +192,7 @@ test.describe("Dataset Save Button", () => {
     });
 
     await page.goto(
-      getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      getLocalizedPath(`/area/${testDataset.areaId}/dataset/${testDataset.template.id}`)
     );
 
     const saveButton = page.getByTestId("dataset-save-button");
@@ -216,7 +216,7 @@ test.describe("Dataset Save Button", () => {
     await prisma.$disconnect();
 
     await page.goto(
-      getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      getLocalizedPath(`/area/${testDataset.areaId}/dataset/${testDataset.template.id}`)
     );
 
     // Should show unwatch button initially
@@ -254,13 +254,12 @@ test.describe("Dataset Save Button", () => {
   test("should disable save button and show inline message when user has reached the save limit", async ({
     page,
   }) => {
-    // Seed MAX_SAVES_PER_USER saves for testUser against different datasets
     for (let i = 0; i < MAX_SAVES_PER_USER; i++) {
       await seedSavedDataset(testUser!.id);
     }
 
     await page.goto(
-      getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      getLocalizedPath(`/area/${testDataset.areaId}/dataset/${testDataset.template.id}`)
     );
 
     const saveButton = page.getByTestId("dataset-save-button");
@@ -312,7 +311,7 @@ test.describe("Dataset Save Button", () => {
     await prisma.$disconnect();
 
     await page.goto(
-      getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
+      getLocalizedPath(`/area/${testDataset.areaId}/dataset/${testDataset.template.id}`)
     );
 
     // Current user should still be able to watch

@@ -41,7 +41,6 @@ test.describe("Seamless Discovery Workflow", () => {
   test("should handle stable route navigation from dashboard", async ({
     page,
   }) => {
-    // Create a test dataset and save it
     const dataset = await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));
@@ -67,7 +66,6 @@ test.describe("Seamless Discovery Workflow", () => {
   });
 
   test("should maintain save state across navigation", async ({ page }) => {
-    // Create a test dataset and save it
     const dataset = await seedSavedDataset(testUser!.id);
 
     // Navigate to dataset page

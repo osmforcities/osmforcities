@@ -66,7 +66,6 @@ test.describe("Dashboard Page - Essential Workflows", () => {
   test("should display saved datasets when user has saved datasets", async ({
     page,
   }) => {
-    // Create a test dataset and save it
     const dataset = await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));
@@ -92,7 +91,6 @@ test.describe("Dashboard Page - Essential Workflows", () => {
   test("should navigate to stable route when clicking dataset card", async ({
     page,
   }) => {
-    // Create a test dataset and watch it
     const dataset = await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));
@@ -111,7 +109,6 @@ test.describe("Dashboard Page - Essential Workflows", () => {
   });
 
   test("should display correct dataset card information", async ({ page }) => {
-    // Create a test dataset and watch it
     const dataset = await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));
@@ -142,7 +139,6 @@ test.describe("Dashboard Page - Essential Workflows", () => {
   });
 
   test("should handle save count display", async ({ page }) => {
-    // Create a test dataset and save it
     await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));

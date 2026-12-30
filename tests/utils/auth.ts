@@ -129,7 +129,7 @@ export async function seedSavedDataset(
         templateId,
         areaId,
       },
-      include: { template: { include: { category: true } }, area: true },
+      include: { template: { include: { category: true } } },
     });
   } finally {
     await prisma.$disconnect();
