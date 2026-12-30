@@ -4,6 +4,9 @@ import { prisma } from "@/lib/db";
 import { auth } from "@/auth";
 import { trackEvent, getClientInfo } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("api/datasets/feature");
 
 export async function PUT(
   request: NextRequest,
@@ -56,7 +59,7 @@ export async function PUT(
     );
     return NextResponse.json({ id: result.id, isFeatured: result.isFeatured });
   } catch (error) {
-    console.error("Error toggling featured status:", error);
+    log.error("Error toggling featured status", { error });
     return NextResponse.json(
       { error: "Failed to toggle featured status" },
       { status: 500 }

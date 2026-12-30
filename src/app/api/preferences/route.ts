@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { auth } from "@/auth";
 import { Prisma } from "@prisma/client";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("api/preferences");
 
 export async function GET() {
   try {
@@ -30,7 +33,7 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error("Error fetching preference:", error);
+    log.error("Error fetching preference", { error });
     return NextResponse.json(
       { error: "Failed to fetch preference" },
       { status: 500 }
@@ -107,7 +110,7 @@ export async function PUT(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Error updating preference:", error);
+    log.error("Error updating preference", { error });
     return NextResponse.json(
       { error: "Failed to update preference" },
       { status: 500 }

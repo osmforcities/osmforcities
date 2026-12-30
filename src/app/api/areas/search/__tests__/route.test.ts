@@ -4,6 +4,9 @@ import { NominatimBusyError } from "@/lib/nominatim";
 import { searchAreas } from "@/lib/nominatim-search";
 import { GET } from "../route";
 
+const log = vi.hoisted(() => ({ error: vi.fn(), warn: vi.fn(), info: vi.fn() }));
+
+vi.mock("@/lib/logger", () => ({ createLogger: () => log }));
 vi.mock("@/lib/area-details", () => ({ storeAreaLookups: vi.fn() }));
 vi.mock("@/lib/nominatim-search", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/nominatim-search")>()),
@@ -65,10 +68,11 @@ describe("GET /api/areas/search", () => {
     expect(response.headers.get("Retry-After")).toBe("6");
   });
 
-  it("answers 502 when Nominatim fails", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    mockSearchAreas.mockRejectedValue(new Error("Nominatim API error: 503"));
+  it("answers 502 and logs the error, not the term, when Nominatim fails", async () => {
+    const error = new Error("Nominatim API error: 503");
+    mockSearchAreas.mockRejectedValue(error);
     const response = await get("q=Paris");
     expect(response.status).toBe(502);
+    expect(log.error).toHaveBeenCalledExactlyOnceWith("Area search failed", { error });
   });
 });

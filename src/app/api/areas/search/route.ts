@@ -3,6 +3,9 @@ import { AVAILABLE_LOCALES, DEFAULT_LOCALE } from "@/i18n/constants";
 import { NominatimBusyError } from "@/lib/nominatim";
 import { searchAreas } from "@/lib/nominatim-search";
 import { SECOND_MS } from "@/lib/time";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("api/areas/search");
 
 const MAX_TERM_LENGTH = 200;
 
@@ -32,7 +35,7 @@ export async function GET(request: NextRequest) {
       );
     }
     if (request.signal.aborted) return new NextResponse(null, { status: 499 });
-    console.error("Area search failed:", error);
+    log.error("Area search failed", { error });
     return NextResponse.json({ error: "Search failed" }, { status: 502 });
   }
 }

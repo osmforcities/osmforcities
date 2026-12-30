@@ -7,6 +7,9 @@ import { pulledGeojsonPath } from "@/lib/tiler/client";
 import { trackEvent, getClientInfo } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { attachmentDisposition } from "@/lib/attachment-filename";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("api/datasets/export");
 
 async function geojsonBody(dataset: {
   id: string;
@@ -73,7 +76,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("Error exporting dataset GeoJSON:", error);
+    log.error("Error exporting dataset GeoJSON", { error });
     return NextResponse.json(
       { error: "Failed to export dataset" },
       { status: 500 }

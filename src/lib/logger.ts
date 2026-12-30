@@ -2,10 +2,14 @@ import winston from "winston";
 
 const logLevel = process.env.LOG_LEVEL || (process.env.NODE_ENV === "production" ? "info" : "debug");
 
+const errorFields = (error: Error) => ({ ...error, stack: error.stack ?? error.message });
+
 // JSON serializes an Error as {}.
 const errorsInMetaAsPlainObjects = winston.format((info) => {
   for (const [key, value] of Object.entries(info)) {
-    if (value instanceof Error) info[key] = { ...value, stack: value.stack ?? value.message };
+    if (!(value instanceof Error)) continue;
+    info[key] = errorFields(value);
+    if (value.cause instanceof Error) info[key] = { ...errorFields(value), cause: errorFields(value.cause) };
   }
   return info;
 });

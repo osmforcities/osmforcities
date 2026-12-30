@@ -3,6 +3,9 @@ import { findUserByEmail, createUser } from "@/auth";
 import { isTestAuthEnabled } from "@/lib/test-auth";
 import { EmailSchema } from "@/schemas/auth";
 import { DAY_MS } from "@/lib/time";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("api/auth/test-signin");
 
 export async function POST(request: NextRequest) {
   if (!isTestAuthEnabled()) {
@@ -59,7 +62,7 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Error in test sign-in:", error);
+    log.error("Error in test sign-in", { error });
     return NextResponse.json({ error: "Failed to sign in" }, { status: 500 });
   }
 }

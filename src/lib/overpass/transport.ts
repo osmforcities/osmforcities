@@ -9,6 +9,9 @@ import { OSMElementSchema } from "@/types/osm";
 import { GeoJSONFeatureCollectionSchema } from "@/types/geojson";
 import { COUNT_REQUEST_TIMEOUT_MS } from "@/lib/constants";
 import { siteUrl } from "@/lib/urls";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("overpass");
 
 const OVERPASS_API_URL =
   process.env.OVERPASS_API_URL ||
@@ -175,7 +178,11 @@ export function convertOverpassToGeoJSON(
     const validElements = overpassData.elements.filter((element) => {
       const validation = OSMElementSchema.safeParse(element);
       if (!validation.success) {
-        console.warn("Invalid OSM element:", element, validation.error);
+        log.warn("Invalid OSM element", {
+          type: element?.type,
+          id: element?.id,
+          error: validation.error,
+        });
         return false;
       }
       return true;
@@ -190,16 +197,15 @@ export function convertOverpassToGeoJSON(
 
     const geojsonValidation = GeoJSONFeatureCollectionSchema.safeParse(geojson);
     if (!geojsonValidation.success) {
-      console.error(
-        "Invalid GeoJSON from osmtogeojson:",
-        geojsonValidation.error
-      );
+      log.error("Invalid GeoJSON from osmtogeojson", {
+        error: geojsonValidation.error,
+      });
       throw new Error("osmtogeojson returned invalid GeoJSON");
     }
 
     return geojsonValidation.data as FeatureCollection;
   } catch (error) {
-    console.error("Error converting Overpass data to GeoJSON:", error);
+    log.error("Error converting Overpass data to GeoJSON", { error });
     return { type: "FeatureCollection", features: [] };
   }
 }

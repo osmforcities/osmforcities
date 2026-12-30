@@ -11,6 +11,9 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
+const log = vi.hoisted(() => ({ error: vi.fn(), debug: vi.fn() }));
+vi.mock("@/lib/logger", () => ({ createLogger: () => log }));
+
 // The real sender: a no-op under NODE_ENV=test, exactly as with EMAIL_DISABLE.
 vi.mock("@/lib/email", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/email")>();
@@ -104,7 +107,8 @@ describe("notifyDatasetReady", () => {
   });
 
   it("a failed send keeps that save's flag and still mails the others", async () => {
-    vi.mocked(sendEmail).mockRejectedValueOnce(new Error("postmark 500"));
+    const error = new Error("postmark 500");
+    vi.mocked(sendEmail).mockRejectedValueOnce(error);
 
     await expect(notifyDatasetReady("ds-1", 42)).resolves.toBeUndefined();
 
@@ -112,6 +116,10 @@ describe("notifyDatasetReady", () => {
     expect(updateMany.mock.calls.map(([a]) => a.where)).toEqual([
       { id: "s2", notifyWhenReady: true },
     ]);
+    expect(log.error).toHaveBeenCalledExactlyOnceWith("Map-ready email failed", {
+      saveId: "s1",
+      error,
+    });
   });
 
   it("never throws, even when the lookup fails", async () => {

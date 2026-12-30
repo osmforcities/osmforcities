@@ -9,6 +9,9 @@ import { EmailSchema } from "@/schemas/auth";
 import { safeReturnPath } from "@/lib/return-path";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("api/auth/send-magic-link");
 
 function newUserLocale(formLocale: unknown, returnTo: string): Locale {
   if (hasLocale(routing.locales, formLocale)) return formLocale;
@@ -63,13 +66,7 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       // If email sending fails (e.g., Postmark not configured), print magic link to console
       if (process.env.NODE_ENV === "development") {
-        console.log("\n🔗 Magic Link Authentication");
-        console.log("=".repeat(50));
-        console.log("📧 Email:", email);
-        console.log("🔗 Magic Link:", magicLink);
-        console.log("💡 Click the link above to sign in");
-        console.log("=".repeat(50));
-        console.log("");
+        log.info(`Magic link for ${email}, click to sign in:\n${magicLink}\n`);
       } else {
         // In production, re-throw the error
         throw error;
@@ -91,7 +88,7 @@ export async function POST(request: NextRequest) {
     }
     return response;
   } catch (error) {
-    console.error("Error sending magic link:", error);
+    log.error("Error sending magic link", { error });
     return NextResponse.json(
       { error: "Failed to send magic link" },
       { status: 500 }

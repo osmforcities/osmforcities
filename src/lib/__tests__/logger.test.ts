@@ -37,4 +37,16 @@ describe("createLogger", () => {
     expect(lines[0]).toContain('"code":"P2025"');
     expect(lines[0]).toContain("Error: Record not found");
   });
+
+  it("keeps the cause of an Error, such as the network failure behind a failed fetch", () => {
+    logger.add(capture);
+    const cause = Object.assign(new Error("connect refused"), { code: "ECONNREFUSED" });
+    createLogger("tiler").error("Bake ack failed", {
+      error: new TypeError("fetch failed", { cause }),
+    });
+
+    expect(lines[0]).toContain("TypeError: fetch failed");
+    expect(lines[0]).toContain("Error: connect refused");
+    expect(lines[0]).toContain('"code":"ECONNREFUSED"');
+  });
 });

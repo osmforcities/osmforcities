@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAreaBoundary } from "@/lib/area-boundary";
 import { parseAreaId } from "@/lib/area-route";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("api/areas/boundary");
 
 export async function GET(
   _request: NextRequest,
@@ -27,7 +30,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("Error fetching area boundary:", error);
+    log.error("Error fetching area boundary", { error });
     return NextResponse.json({ error: "Failed to fetch boundary" }, { status: 500 });
   }
 }
