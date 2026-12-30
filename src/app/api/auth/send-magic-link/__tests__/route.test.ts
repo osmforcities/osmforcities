@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 import { sendEmail } from "@/lib/email";
 import { isMagicLinkRateLimited } from "@/lib/magic-link-rate-limit";
@@ -11,6 +11,10 @@ vi.mock("@/auth", () => ({
   createUser: vi.fn(),
   createVerificationToken: vi.fn().mockResolvedValue({ token: "tok" }),
 }));
+
+const log = vi.hoisted(() => ({ error: vi.fn(), info: vi.fn() }));
+
+vi.mock("@/lib/logger", () => ({ createLogger: () => log }));
 
 vi.mock("@/lib/email", () => ({ sendEmail: vi.fn() }));
 
@@ -93,6 +97,40 @@ describe("POST /api/auth/send-magic-link last-email cookie", () => {
       );
       expect(res.status).toBe(400);
     }
+  });
+});
+
+describe("POST /api/auth/send-magic-link logging when sending fails", () => {
+  const error = new Error("smtp down");
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(isMagicLinkRateLimited).mockResolvedValue(false);
+    vi.mocked(sendEmail).mockRejectedValueOnce(error);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("prints the link on its own line in development", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const res = await call("user@example.com");
+
+    expect(res.status).toBe(200);
+    expect(log.info).toHaveBeenCalledOnce();
+    expect(log.info.mock.calls[0][0]).toMatch(
+      /^http:\/\/localhost:3000\/api\/auth\/verify\?token=tok$/m
+    );
+  });
+
+  it("logs only the error in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const res = await call("user@example.com");
+
+    expect(res.status).toBe(500);
+    expect(log.info).not.toHaveBeenCalled();
+    expect(log.error).toHaveBeenCalledExactlyOnceWith("Error sending magic link", { error });
   });
 });
 

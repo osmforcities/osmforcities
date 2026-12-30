@@ -1,9 +1,15 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
+import type { OverpassData } from "@/types/overpass";
 import {
+  convertOverpassToGeoJSON,
   executeOverpassQuery,
   countOverpassElements,
   OverpassTimeoutError,
 } from "@/lib/overpass/transport";
+
+const log = vi.hoisted(() => ({ error: vi.fn(), warn: vi.fn() }));
+
+vi.mock("@/lib/logger", () => ({ createLogger: () => log }));
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -78,6 +84,26 @@ describe("executeOverpassQuery", () => {
     const result = executeOverpassQuery("query");
     await expect(result).rejects.toThrow(OverpassTimeoutError);
     await expect(result).rejects.toThrow(remark);
+  });
+});
+
+describe("convertOverpassToGeoJSON", () => {
+  it("drops malformed elements and logs their type and id, never the mapper", () => {
+    const geojson = convertOverpassToGeoJSON({
+      elements: [
+        { type: "node", id: 1, lat: 1, lon: 2, tags: { amenity: "bench" } },
+        { type: "node", id: 2, user: "some-mapper", uid: 7 },
+        null,
+      ],
+    } as unknown as OverpassData);
+
+    expect(geojson.features).toHaveLength(1);
+    expect(log.warn).toHaveBeenCalledTimes(2);
+    expect(log.warn).toHaveBeenCalledWith("Invalid OSM element", {
+      type: "node",
+      id: 2,
+      error: expect.any(Error),
+    });
   });
 });
 

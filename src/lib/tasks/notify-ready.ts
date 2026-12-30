@@ -5,6 +5,9 @@ import { emailButton, emailPreferencesLine, renderEmail } from "@/lib/email-layo
 import { resolveDatasetAreaName } from "@/lib/area-name";
 import { resolveTemplateForLocale } from "@/lib/template-locale";
 import { getDatasetUrl, withEmailUtm } from "@/lib/urls";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("notify-ready");
 
 /**
  * Only the reconcile that won the `done` commit calls this. A failed send
@@ -89,10 +92,10 @@ export async function notifyDatasetReady(
           data: { notifyWhenReady: false },
         });
       } catch (error) {
-        console.error(`Map-ready email failed for save ${save.id}:`, error);
+        log.error("Map-ready email failed", { saveId: save.id, error });
       }
     }
   } catch (error) {
-    console.error(`Map-ready notify failed for dataset ${datasetId}:`, error);
+    log.error("Map-ready notify failed", { datasetId, error });
   }
 }

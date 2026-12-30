@@ -6,6 +6,9 @@ import { trackEvent, getClientInfo } from "@/lib/umami";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { getSaveLimit } from "@/lib/save-limit";
 import { datasetScreen, SCREEN_SELECT } from "@/lib/dataset-screen";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("api/datasets/save");
 
 export async function POST(
   request: NextRequest,
@@ -102,7 +105,7 @@ export async function POST(
 
     return NextResponse.json({ success: true, save });
   } catch (error) {
-    console.error("Error saving dataset:", error);
+    log.error("Error saving dataset", { error });
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -153,7 +156,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Error unsaving dataset:", error);
+    log.error("Error unsaving dataset", { error });
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

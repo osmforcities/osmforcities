@@ -11,6 +11,9 @@ import {
 } from "@/lib/dataset-screen";
 import type { TilesStatus } from "@/types/api";
 import { withTilesState } from "@/schemas/dataset";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("api/datasets/tiles-status");
 
 // Browsers cannot reach the tiler; a done bake is reconciled here so the open page gets its map at once.
 export async function GET(
@@ -63,7 +66,7 @@ export async function GET(
     });
   } catch (error) {
     // Tiler unreachable or pull hiccup: stay pending, the wait page keeps polling
-    console.error(`tiles-status failed for dataset ${id}:`, error);
+    log.error("Error fetching tiles status", { datasetId: id, error });
     return NextResponse.json<TilesStatus>({ state: "pending" });
   }
 }
