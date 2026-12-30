@@ -128,17 +128,11 @@ export async function fetchOsmRelationData(relationId: number) {
     out;
   `;
 
-  let overpassData;
-  try {
-    overpassData = await executeOverpassQuery(query);
-  } catch {
-    return null; // Transport errors trigger Nominatim fallback
-  }
-
+  const overpassData = await executeOverpassQuery(query);
   const validationResult = OverpassResponseSchema.safeParse(overpassData);
   if (!validationResult.success) {
     log.error("Invalid Overpass response", { error: validationResult.error });
-    return null;
+    throw new Error("Invalid Overpass response");
   }
 
   const elements = validationResult.data.elements ?? [];

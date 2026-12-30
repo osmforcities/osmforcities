@@ -48,7 +48,7 @@ export async function refreshAreaInfo(
   currentBounds: string | null
 ) {
   const [osmData, areaDetails] = await Promise.all([
-    fetchOsmRelationData(areaId),
+    fetchOsmRelationData(areaId).catch(() => null),
     getAreaDetailsById(areaId).catch(() => null),
   ]);
 

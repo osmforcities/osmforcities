@@ -249,12 +249,16 @@ async function createDatasetWithArea(
 
   if (!area) {
     try {
-      const [osmData, areaDetails] = await Promise.all([
+      const [overpass, nominatim] = await Promise.allSettled([
         fetchOsmRelationData(areaId),
-        getAreaDetailsById(areaId).catch(() => null),
+        getAreaDetailsById(areaId),
       ]);
+      const osmData = overpass.status === "fulfilled" ? overpass.value : null;
+      const areaDetails = nominatim.status === "fulfilled" ? nominatim.value : null;
 
       if (!osmData && !areaDetails) {
+        if (overpass.status === "rejected") throw overpass.reason;
+        if (nominatim.status === "rejected") throw nominatim.reason;
         throw new UnknownAreaError(`Area not found: ${areaId}`);
       }
 

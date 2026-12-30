@@ -102,6 +102,7 @@ import { Prisma } from "@prisma/client";
 const mockDatasetFindFirst = vi.mocked(prisma.dataset.findFirst);
 const mockRefreshAreaInfoIfStale = vi.mocked(refreshAreaInfoIfStale);
 const SIGNED_IN = { visit: "signedIn" } as const;
+const isDown = () => Promise.reject(new Error("down"));
 
 const existingDatasetRow = {
   id: "ds-1",
@@ -345,6 +346,34 @@ describe("getOrCreateDataset — creation", () => {
       UnknownAreaError
     );
     expect(prisma.dataset.create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Overpass", isDown, async () => null],
+    ["Nominatim", async () => null, isDown],
+  ])("reports a fetch failure when %s is down and the other finds nothing", async (_, overpass, nominatim) => {
+    vi.mocked(prisma.area.findUnique).mockResolvedValueOnce(null);
+    vi.mocked(fetchOsmRelationData).mockImplementationOnce(overpass);
+    vi.mocked(getAreaDetailsById).mockImplementationOnce(nominatim);
+
+    const creation = getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
+
+    await expect(creation).rejects.not.toBeInstanceOf(NotFoundError);
+    await expect(creation).rejects.toThrow("Failed to fetch area data: 1");
+    expect(prisma.dataset.create).not.toHaveBeenCalled();
+  });
+
+  it("creates the Area from Nominatim when Overpass is down", async () => {
+    vi.mocked(prisma.area.findUnique).mockResolvedValueOnce(null);
+    vi.mocked(fetchOsmRelationData).mockRejectedValueOnce(new Error("down"));
+    vi.mocked(getAreaDetailsById).mockResolvedValueOnce({ name: "Test City" } as never);
+    vi.mocked(prisma.area.upsert).mockResolvedValueOnce({ id: 1, name: "Test City" } as never);
+    vi.mocked(prisma.dataset.create).mockResolvedValue(existingDatasetRow as never);
+
+    const { wasCreated } = await getOrCreateDataset(1, "test-template", "en", SIGNED_IN);
+
+    expect(wasCreated).toBe(true);
+    expect(vi.mocked(prisma.area.upsert).mock.calls[0][0].create.name).toBe("Test City");
   });
 
   describe("without a tiler", () => {
