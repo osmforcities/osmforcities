@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import NavBar from "@/components/nav-bar";
 import { QueryProvider } from "@/hooks/QueryProvider";
@@ -12,16 +11,6 @@ import { DEFAULT_SEO } from "@/lib/metadata";
 import { LOCALES } from "@/i18n/constants";
 import { AriaLocaleProvider } from "@/components/aria-locale-provider";
 import { UmamiScript } from "@/components/analytics/umami-script";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -65,9 +54,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={typedLocale} dir={LOCALES[typedLocale].dir}>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className="antialiased">
         {/* Organization structured data */}
         <StructuredData
           id="structured-data-organization"
