@@ -115,7 +115,7 @@
   },
   "EnterPage": {
     "metaTitle": "Sign In - OSM for Cities",
-    "metaDescription": "Sign in to monitor OpenStreetMap datasets",
+    "metaDescription": "Sign in to follow OpenStreetMap datasets",
     "signIn": "Sign In",
     "signInToFollow": "Sign in to follow {dataset} in {area}",
     "followLead": "Following sends you an email when its data changes.",
@@ -553,13 +553,13 @@
       "description": "The same dataset tells different stories depending on who reads it and what they need to know.",
       "urbanPlanners": {
         "category": "Urban Planners",
-        "title": "Monitor infrastructure changes",
+        "title": "Keep track of infrastructure changes",
         "description": "Follow schools, transit, healthcare, and other services across districts to understand coverage gaps and development patterns."
       },
       "journalists": {
         "category": "Journalists",
         "title": "Track urban development stories",
-        "description": "Monitor facility openings and closures, identify disparities across neighborhoods, and verify claims with current data."
+        "description": "Keep track of facility openings and closures, identify disparities across neighborhoods, and verify claims with current data."
       },
       "researchers": {
         "category": "Researchers",
@@ -573,7 +573,7 @@
       },
       "communityGroups": {
         "category": "Community Groups",
-        "title": "Monitor local services",
+        "title": "Keep track of local services",
         "description": "Track essential facilities and services in your area to identify gaps and advocate for community needs."
       },
       "publicInstitutions": {
@@ -588,7 +588,7 @@
       },
       "businesses": {
         "category": "Businesses",
-        "title": "Monitor location accuracy",
+        "title": "Check location accuracy",
         "description": "Track how business locations appear in mapping data and ensure customers can find current services nearby."
       }
     },

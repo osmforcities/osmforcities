@@ -115,7 +115,7 @@
   },
   "EnterPage": {
     "metaTitle": "Anmelden - OSM for Cities",
-    "metaDescription": "Melde dich an, um OpenStreetMap-Datensätze zu beobachten",
+    "metaDescription": "Melde dich an, um OpenStreetMap-Datensätzen zu folgen",
     "signIn": "Anmelden",
     "signInToFollow": "Melde dich an, um {dataset} in {area} zu folgen",
     "followLead": "Wenn du folgst, bekommst du eine E-Mail, sobald sich die Daten ändern.",
@@ -553,13 +553,13 @@
       "description": "Derselbe Datensatz erzählt unterschiedliche Geschichten — je nachdem, wer ihn liest und was er wissen möchte.",
       "urbanPlanners": {
         "category": "Stadtplanung",
-        "title": "Infrastrukturänderungen beobachten",
+        "title": "Infrastrukturänderungen im Blick behalten",
         "description": "Verfolge Schulen, Nahverkehr, Gesundheitsversorgung und andere Dienste über Stadtteile hinweg, um Versorgungslücken und Entwicklungsmuster zu erkennen."
       },
       "journalists": {
         "category": "Journalismus",
         "title": "Stadtentwicklung recherchieren",
-        "description": "Beobachte Eröffnungen und Schließungen von Einrichtungen, erkenne Unterschiede zwischen Vierteln und überprüfe Aussagen mit aktuellen Daten."
+        "description": "Behalte Eröffnungen und Schließungen von Einrichtungen im Blick, erkenne Unterschiede zwischen Vierteln und überprüfe Aussagen mit aktuellen Daten."
       },
       "researchers": {
         "category": "Forschung",
