@@ -455,7 +455,7 @@
     "lastError": "Último error: {message}",
     "lastAttempted": "Último intento: {value}",
     "lastChecked": "Última revisión: {value}",
-    "tilesHeading": "Vector tiles",
+    "tilesHeading": "Tiles vectoriales",
     "statTilesPending": "Tiles en proceso",
     "statTilesDone": "Tiles listos",
     "statTilesFailed": "Tiles fallidos",
