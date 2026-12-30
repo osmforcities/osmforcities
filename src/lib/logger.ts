@@ -8,8 +8,10 @@ const errorFields = (error: Error) => ({ ...error, stack: error.stack ?? error.m
 const errorsInMetaAsPlainObjects = winston.format((info) => {
   for (const [key, value] of Object.entries(info)) {
     if (!(value instanceof Error)) continue;
-    info[key] = errorFields(value);
-    if (value.cause instanceof Error) info[key] = { ...errorFields(value), cause: errorFields(value.cause) };
+    info[key] =
+      value.cause instanceof Error
+        ? { ...errorFields(value), cause: errorFields(value.cause) }
+        : errorFields(value);
   }
   return info;
 });
