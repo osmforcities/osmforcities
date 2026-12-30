@@ -106,6 +106,44 @@ describe("dataset page metadata", () => {
     expect((await metadataFor()).robots).toMatchObject({ index: false });
   });
 
+  describe("the link to the JSON stats", () => {
+    const publicRow = {
+      id: "ds-1",
+      isFeatured: false,
+      lastChecked: new Date("2026-12-30T06:00:00.000Z"),
+      tilesState: "done",
+      tilesServedJobId: "ds-1-3",
+      tilesError: null,
+      dataCount: 12,
+      consecutiveFailures: 0,
+    };
+
+    it("joins the canonical and hreflang alternates of a public Dataset", async () => {
+      vi.stubEnv("PUBLIC_DATASETS", "true");
+      const { alternates: without } = await metadataFor();
+      findDataset.mockResolvedValue(publicRow);
+      const { alternates } = await metadataFor();
+
+      expect(alternates).toEqual({
+        ...without,
+        types: { "application/json": expect.stringMatching(/^https?:\/\/[^/]+\/api\/datasets\/ds-1\/stats$/) },
+      });
+      expect(Object.keys(alternates?.languages ?? {})).toEqual([...AVAILABLE_LOCALES, "x-default"]);
+    });
+
+    it.each([
+      ["missing", "true", null],
+      ["private", "false", publicRow],
+      ["never updated", "true", { ...publicRow, lastChecked: null }],
+      ["on its first bake", "true", { ...publicRow, tilesState: "pending", tilesServedJobId: null }],
+    ])("is absent for a Dataset that is %s", async (_, flag, row) => {
+      vi.stubEnv("PUBLIC_DATASETS", flag);
+      vi.stubEnv("TILER_URL", "http://127.0.0.1:8099");
+      findDataset.mockResolvedValue(row);
+      expect((await metadataFor()).alternates).not.toHaveProperty("types");
+    });
+  });
+
   it("keeps a page whose Area has no stored details out of search indexes", async () => {
     vi.mocked(getAreaDetails).mockResolvedValue(null);
     expect(await metadataFor()).toEqual({ robots: { index: false } });

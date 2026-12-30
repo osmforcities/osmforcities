@@ -23,6 +23,7 @@ import {
   createsDatasetSignedOut,
   isNoIndexDataset,
   showsDatasetSignedOut,
+  showsStatsSignedOut,
 } from "@/lib/public-datasets";
 import { NotFoundError, UnknownAreaError, getOrCreateDataset } from "@/lib/dataset-operations";
 import { humanCheckSiteKey } from "@/lib/human-check";
@@ -71,7 +72,7 @@ const resolveTemplateOnce = cache(resolveTemplate);
 const findActiveDatasetOnce = cache(async (areaId: number, templateId: string) => {
   const row = await prisma.dataset.findFirst({
     where: { areaId, templateId, isActive: true },
-    select: { isFeatured: true, ...SCREEN_SELECT },
+    select: { id: true, isFeatured: true, lastChecked: true, ...SCREEN_SELECT },
   });
   return row && withTilesState(row);
 });
@@ -454,5 +455,9 @@ export async function generateMetadata({ params }: DatasetPageProps): Promise<Me
     }).trim(),
     path: `/area/${osmRelationId}/dataset/${templateId}`,
     noIndex: isNoIndexDataset(existing),
+    jsonUrl:
+      existing && showsStatsSignedOut(existing)
+        ? `${DEFAULT_SEO.siteUrl}/api/datasets/${existing.id}/stats`
+        : undefined,
   });
 }
