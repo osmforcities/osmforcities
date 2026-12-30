@@ -1,5 +1,5 @@
 import { Page } from "@playwright/test";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 export interface TestUser {
   id: string;
@@ -87,6 +87,50 @@ export async function cleanupTestAreas() {
   const prisma = new PrismaClient();
   try {
     await prisma.area.deleteMany({ where: { name: "Test City" } });
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+const EMPTY_GEOJSON = { type: "FeatureCollection", features: [] };
+
+export type SeededDataset = Awaited<ReturnType<typeof seedSavedDataset>>;
+
+export async function seedSavedDataset(
+  userId: string,
+  overrides: Partial<Prisma.DatasetUncheckedCreateInput> = {}
+) {
+  const prisma = new PrismaClient();
+  try {
+    const templateId =
+      overrides.templateId ?? (await prisma.template.findFirstOrThrow()).id;
+    const areaId =
+      overrides.areaId ??
+      (
+        await prisma.area.create({
+          data: {
+            id: Math.floor(Math.random() * 1_000_000) + 900_000_000,
+            name: "Test City",
+            countryCode: "US",
+            bounds: "40.4774,-74.2591,40.9176,-73.7004",
+            geojson: EMPTY_GEOJSON,
+          },
+        })
+      ).id;
+
+    return await prisma.dataset.create({
+      data: {
+        cityName: "Test City",
+        isActive: true,
+        dataCount: 10,
+        geojson: EMPTY_GEOJSON,
+        savedBy: { create: { userId } },
+        ...overrides,
+        templateId,
+        areaId,
+      },
+      include: { template: { include: { category: true } }, area: true },
+    });
   } finally {
     await prisma.$disconnect();
   }

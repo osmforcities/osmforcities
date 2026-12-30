@@ -7,14 +7,15 @@ import {
 } from "./utils/auth";
 
 test.describe("Area Page", () => {
-  let testUser: TestUser;
+  let testUser: TestUser | undefined;
 
   test.beforeEach(async ({ page }) => {
     testUser = await signInAsNewTestUser(page);
   });
 
   test.afterEach(async () => {
-    await cleanupTestUser(testUser.id);
+    if (testUser) await cleanupTestUser(testUser.id);
+    testUser = undefined;
   });
 
   test("should display area information and datasets", async ({ page }) => {

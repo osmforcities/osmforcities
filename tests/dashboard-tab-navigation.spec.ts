@@ -3,6 +3,8 @@ import {
   createTestUser,
   createAdminTestUser,
   cleanupTestUser,
+  cleanupTestAreas,
+  seedSavedDataset,
   setupAuthenticationWithLogin,
   type TestUser,
 } from "./utils/auth";
@@ -26,6 +28,7 @@ test.describe("Dashboard Tab Navigation", () => {
     if (adminUser) {
       await cleanupTestUser(adminUser.id);
     }
+    await cleanupTestAreas();
   });
 
   test.describe("Tab Visibility", () => {
@@ -132,46 +135,7 @@ test.describe("Dashboard Tab Navigation", () => {
       page,
     }) => {
       // Create a test dataset and save it
-      const prisma = new PrismaClient();
-
-      const template = await prisma.template.findFirst();
-      expect(template).toBeDefined();
-
-      const testArea = await prisma.area.create({
-        data: {
-          id: Math.floor(Math.random() * 10000) + 1000,
-          name: "Test City",
-          countryCode: "US",
-          bounds: "40.4774,-74.2591,40.9176,-73.7004",
-          geojson: {
-            type: "FeatureCollection",
-            features: [],
-          },
-        },
-      });
-
-      const testDataset = await prisma.dataset.create({
-        data: {
-          cityName: "Test City",
-          isActive: true,
-          dataCount: 10,
-          templateId: template!.id,
-          areaId: testArea.id,
-          geojson: {
-            type: "FeatureCollection",
-            features: [],
-          },
-        },
-      });
-
-      await prisma.datasetSave.create({
-        data: {
-          datasetId: testDataset.id,
-          userId: regularUser.id,
-        },
-      });
-
-      await prisma.$disconnect();
+      const dataset = await seedSavedDataset(regularUser.id);
 
       await setupAuthenticationWithLogin(page, regularUser, "/en/dashboard");
 
@@ -180,7 +144,7 @@ test.describe("Dashboard Tab Navigation", () => {
       await expect(datasetGrid).toBeVisible();
 
       // Check for dataset content
-      await expect(page.getByText(template!.name)).toBeVisible();
+      await expect(page.getByText(dataset.template.name)).toBeVisible();
       await expect(page.getByText("Test City")).toBeVisible();
       await expect(page.getByText("(US)")).toBeVisible();
     });

@@ -3,7 +3,9 @@ import {
   createTestUser,
   cleanupTestUser,
   cleanupTestAreas,
+  seedSavedDataset,
   setupAuthenticationWithLogin,
+  type SeededDataset,
   type TestUser,
 } from "./utils/auth";
 import { PrismaClient } from "@prisma/client";
@@ -14,53 +16,15 @@ test.describe("Dataset Save Button", () => {
   // Note: per-describe retries removed — redundant with the global
   // `retries: 2` already set in playwright.config.ts for CI runs.
 
-  let testUser: TestUser;
-  let testDataset: {
-    id: string;
-    template: { id: string; name: string };
-    area: { id: number };
-  };
+  let testUser: TestUser | undefined;
+  let testDataset: SeededDataset;
 
   test.beforeEach(async ({ page }) => {
     const prisma = new PrismaClient();
     testUser = await createTestUser(prisma);
-
-    const template = await prisma.template.findFirstOrThrow();
-
-    const randomId = Math.floor(Math.random() * 10000) + 1000;
-    const testArea = await prisma.area.create({
-      data: {
-        id: randomId,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    testDataset = await prisma.dataset.create({
-      data: {
-        cityName: "Test City",
-        isActive: true,
-        dataCount: 10,
-        templateId: template.id,
-        areaId: testArea.id,
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-      include: {
-        template: true,
-        area: true,
-        user: true,
-      },
-    });
-
     await prisma.$disconnect();
+
+    testDataset = await seedSavedDataset(testUser.id, { savedBy: undefined });
 
     await setupAuthenticationWithLogin(page, testUser);
   });
@@ -68,6 +32,7 @@ test.describe("Dataset Save Button", () => {
   test.afterEach(async () => {
     if (testUser) {
       await cleanupTestUser(testUser.id);
+      testUser = undefined;
     }
     await cleanupTestAreas();
   });
@@ -88,7 +53,7 @@ test.describe("Dataset Save Button", () => {
     const prisma = new PrismaClient();
     try {
       await prisma.user.update({
-        where: { id: testUser.id },
+        where: { id: testUser!.id },
         data: { reportsEnabled: false },
       });
 
@@ -101,7 +66,7 @@ test.describe("Dataset Save Button", () => {
       ).toBeVisible({ timeout: 10000 });
 
       const user = await prisma.user.findUniqueOrThrow({
-        where: { id: testUser.id },
+        where: { id: testUser!.id },
         select: { reportsEnabled: true },
       });
       expect(user.reportsEnabled).toBe(true);
@@ -245,7 +210,7 @@ test.describe("Dataset Save Button", () => {
     await prisma.datasetSave.create({
       data: {
         datasetId: testDataset.id,
-        userId: testUser.id,
+        userId: testUser!.id,
       },
     });
     await prisma.$disconnect();
@@ -289,37 +254,10 @@ test.describe("Dataset Save Button", () => {
   test("should disable save button and show inline message when user has reached the save limit", async ({
     page,
   }) => {
-    const seedPrisma = new PrismaClient();
-
-    const template = await seedPrisma.template.findFirstOrThrow();
-
     // Seed MAX_SAVES_PER_USER saves for testUser against different datasets
     for (let i = 0; i < MAX_SAVES_PER_USER; i++) {
-      const randomId = Math.floor(Math.random() * 1000000) + 100000;
-      const area = await seedPrisma.area.create({
-        data: {
-          id: randomId,
-          name: "Test City",
-          countryCode: "US",
-          bounds: "40.4774,-74.2591,40.9176,-73.7004",
-          geojson: { type: "FeatureCollection", features: [] },
-        },
-      });
-      const dataset = await seedPrisma.dataset.create({
-        data: {
-          cityName: `Cap Test City ${i}`,
-          isActive: true,
-          dataCount: 0,
-          templateId: template.id,
-          areaId: area.id,
-          geojson: { type: "FeatureCollection", features: [] },
-        },
-      });
-      await seedPrisma.datasetSave.create({
-        data: { userId: testUser.id, datasetId: dataset.id },
-      });
+      await seedSavedDataset(testUser!.id);
     }
-    await seedPrisma.$disconnect();
 
     await page.goto(
       getLocalizedPath(`/area/${testDataset.area.id}/dataset/${testDataset.template.id}`)
@@ -342,37 +280,10 @@ test.describe("Dataset Save Button", () => {
   test("should return 403 with save_limit_reached when API is called past the limit", async ({
     page,
   }) => {
-    const seedPrisma = new PrismaClient();
-
-    const template = await seedPrisma.template.findFirstOrThrow();
-
     // Seed MAX_SAVES_PER_USER saves against other datasets so the cap is hit on API call.
     for (let i = 0; i < MAX_SAVES_PER_USER; i++) {
-      const randomId = Math.floor(Math.random() * 1000000) + 100000;
-      const area = await seedPrisma.area.create({
-        data: {
-          id: randomId,
-          name: "Test City",
-          countryCode: "US",
-          bounds: "40.4774,-74.2591,40.9176,-73.7004",
-          geojson: { type: "FeatureCollection", features: [] },
-        },
-      });
-      const dataset = await seedPrisma.dataset.create({
-        data: {
-          cityName: `Cap Test City ${i}`,
-          isActive: true,
-          dataCount: 0,
-          templateId: template.id,
-          areaId: area.id,
-          geojson: { type: "FeatureCollection", features: [] },
-        },
-      });
-      await seedPrisma.datasetSave.create({
-        data: { userId: testUser.id, datasetId: dataset.id },
-      });
+      await seedSavedDataset(testUser!.id);
     }
-    await seedPrisma.$disconnect();
 
     // Call API directly — bypass UI which would otherwise disable the button.
     const response = await page.request.post(
