@@ -1,44 +1,83 @@
-import { describe, it, expect } from "vitest";
-import { PROTECTED_ROUTES, PUBLIC_ROUTES } from "../../lib/protected-routes";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { auth } from "@/auth";
+import { routing } from "@/i18n/routing";
+import middleware from "../../middleware";
 
-describe("middleware route detection", () => {
-  describe("PROTECTED_ROUTES", () => {
-    it("should include dashboard", () => {
-      expect(PROTECTED_ROUTES).toContain("/dashboard");
-    });
+vi.mock("@/auth", () => ({ auth: vi.fn() }));
 
-    it("should include preferences", () => {
-      expect(PROTECTED_ROUTES).toContain("/preferences");
-    });
+const ORIGIN = "http://localhost";
 
-    it("should include templates", () => {
-      expect(PROTECTED_ROUTES).toContain("/templates");
-    });
+const SIGNED_IN_ONLY_PATHS = [
+  "/dashboard",
+  "/preferences",
+  "/templates",
+  "/users",
+  "/users/x",
+  "/datasets",
+  "/template-hierarchy",
+];
 
-    it("should include users", () => {
-      expect(PROTECTED_ROUTES).toContain("/users");
-    });
+const OPEN_PATHS = [
+  "",
+  "/about",
+  "/privacy",
+  "/enter",
+  "/explore",
+  "/explore/featured",
+  "/area/1",
+  "/area/1/templates",
+  "/area/1/topics/mobility",
+  "/area/1/dataset/x",
+  "/dataset",
+  "/users-guide",
+];
 
-    it("should include the admin datasets page", () => {
-      expect(PROTECTED_ROUTES).toContain("/datasets");
-    });
+const inEveryLocale = (paths: string[]) =>
+  routing.locales.flatMap((locale) =>
+    paths.map((path) => [`/${locale}${path}`, locale] as const)
+  );
 
-    it("should include the admin template hierarchy page", () => {
-      expect(PROTECTED_ROUTES).toContain("/template-hierarchy");
-    });
+async function redirectFor(path: string) {
+  const response = await middleware(new NextRequest(`${ORIGIN}${path}`));
+  return response.headers.get("location");
+}
+
+describe("signed-out visitors", () => {
+  beforeEach(() => {
+    vi.mocked(auth).mockResolvedValue(null);
   });
 
-  describe("PUBLIC_ROUTES", () => {
-    it("should include root", () => {
-      expect(PUBLIC_ROUTES).toContain("/");
-    });
+  it.each(inEveryLocale(SIGNED_IN_ONLY_PATHS))("%s redirects to sign-in", async (path, locale) => {
+    expect(await redirectFor(path)).toBe(`${ORIGIN}/${locale}/enter`);
+  });
 
-    it("should include about", () => {
-      expect(PUBLIC_ROUTES).toContain("/about");
-    });
+  it.each(SIGNED_IN_ONLY_PATHS)("%s without a locale moves under the default locale first", async (path) => {
+    expect(await redirectFor(path)).toBe(`${ORIGIN}/en${path}`);
+  });
 
-    it("should include enter", () => {
-      expect(PUBLIC_ROUTES).toContain("/enter");
-    });
+  it.each(inEveryLocale(OPEN_PATHS))("%s opens", async (path) => {
+    expect(await redirectFor(path)).toBeNull();
+  });
+});
+
+describe("signed-in visitors", () => {
+  beforeEach(() => {
+    vi.mocked(auth).mockResolvedValue({ user: { language: "zh-CN" } });
+  });
+
+  it.each(SIGNED_IN_ONLY_PATHS)("/zh-CN%s opens", async (path) => {
+    expect(await redirectFor(`/zh-CN${path}`)).toBeNull();
+  });
+
+  it.each(["/en/area/1/dataset/x?tab=map", "/pt-BR/area/1/dataset/x?tab=map", "/area/1/dataset/x?tab=map"])(
+    "%s redirects to the account language and keeps the query",
+    async (path) => {
+      expect(await redirectFor(path)).toBe(`${ORIGIN}/zh-CN/area/1/dataset/x?tab=map`);
+    }
+  );
+
+  it("/en redirects to the home page in the account language", async () => {
+    expect(await redirectFor("/en")).toBe(`${ORIGIN}/zh-CN`);
   });
 });
