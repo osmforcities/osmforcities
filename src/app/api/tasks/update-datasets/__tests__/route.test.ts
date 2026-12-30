@@ -42,6 +42,9 @@ vi.mock("@/lib/tiler/client", async (importOriginal) => ({
 }));
 import { pingTiler, tilerEnabled } from "@/lib/tiler/client";
 
+vi.mock("@/lib/tiler/deleted-dataset-files", () => ({ removeDeletedDatasetFiles: vi.fn() }));
+import { removeDeletedDatasetFiles } from "@/lib/tiler/deleted-dataset-files";
+
 vi.mock("@/lib/area-details", () => ({ refreshStoredAreaDetails: vi.fn() }));
 import { refreshStoredAreaDetails } from "@/lib/area-details";
 import { submitTilesForDataset } from "@/lib/tiler/submit";
@@ -105,6 +108,7 @@ describe("POST /api/tasks/update-datasets", () => {
     });
     vi.mocked(probeElementCount).mockResolvedValue(ELEMENT_COUNT);
     vi.mocked(refreshStoredAreaDetails).mockResolvedValue({ lookups: 0, failed: 0, refreshed: 0 });
+    vi.mocked(removeDeletedDatasetFiles).mockResolvedValue(0);
   });
 
   it("refreshes a dataset never attempted before the ones already attempted", async () => {
@@ -327,6 +331,17 @@ describe("POST /api/tasks/update-datasets", () => {
 
     expect(prisma.dataset.deleteMany).not.toHaveBeenCalled();
     expect(body.data.cleanup.deleted).toBe(0);
+  });
+
+  it("removes the files of Datasets deleted by earlier runs and reports the count", async () => {
+    vi.mocked(removeDeletedDatasetFiles).mockResolvedValue(6);
+
+    const body = await (await call()).json();
+
+    expect(body.data.cleanup.filesRemoved).toBe(6);
+    expect(vi.mocked(removeDeletedDatasetFiles).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(prisma.dataset.deleteMany).mock.invocationCallOrder[0]
+    );
   });
 
   it("reconciles pending tile jobs on the tick and reports the results", async () => {

@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const mockLogger = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }));
+
+vi.mock("@/lib/logger", () => ({ createLogger: () => mockLogger }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({
   prisma: { area: { findUnique: vi.fn(), findMany: vi.fn(), upsert: vi.fn() } },
@@ -461,24 +464,73 @@ describe("refreshStoredAreaDetails", () => {
     expect(result.lookups).toBe(AREA_DETAILS_LOOKUPS_PER_RUN);
   });
 
-  it("puts Areas the lookup did not answer behind older due details on the next run", async () => {
-    const unanswered = Array.from({ length: 100 }, (_, index) => areaRow(900_001 + index, null, 0));
-    const lisbon = areaRow(LISBON, {
-      ...everyLocaleFresh,
-      en: { storedAt: daysAgo(AREA_INFO_TTL_DAYS + 10), ...portugueseNames },
+  describe("when a lookup leaves an Area without stored details", () => {
+    const lisbonDueInEnglish = () => [
+      areaRow(LISBON, {
+        ...everyLocaleFresh,
+        en: { storedAt: daysAgo(AREA_INFO_TTL_DAYS + 1), ...portugueseNames },
+      }),
+    ];
+
+    async function runAfter(elapsedMs: number, rows = lisbonDueInEnglish()) {
+      vi.setSystemTime(NOW.getTime() + elapsedMs);
+      mockLookupAreas.mockClear();
+      areaRows(rows);
+      return refreshStoredAreaDetails();
+    }
+
+    it("asks for it again in that locale only after 24 hours", async () => {
+      mockLookupAreas.mockResolvedValue([]);
+
+      await runAfter(0);
+      expect(lookedUp()).toEqual([{ areaIds: [LISBON], locale: "en" }]);
+
+      expect(await runAfter(DAY_MS - 1)).toEqual({ lookups: 0, failed: 0, refreshed: 0 });
+      expect(mockLookupAreas).not.toHaveBeenCalled();
+
+      await runAfter(DAY_MS);
+      expect(lookedUp()).toEqual([{ areaIds: [LISBON], locale: "en" }]);
     });
-    mockLookupAreas.mockImplementation(async (areaIds) =>
-      areaIds.includes(LISBON) ? [lisbonInPortuguese] : []
-    );
 
-    areaRows([...unanswered, lisbon]);
-    await refreshStoredAreaDetails();
-    expect(lookedUp().flatMap(({ areaIds }) => areaIds)).not.toContain(LISBON);
+    it("still asks for it in another locale", async () => {
+      mockLookupAreas.mockResolvedValue([]);
+      await runAfter(0);
 
-    mockLookupAreas.mockClear();
-    areaRows([...unanswered, lisbon]);
-    await refreshStoredAreaDetails();
-    expect(lookedUp()[0].areaIds[0]).toBe(LISBON);
+      await runAfter(1, [areaRow(LISBON, { ...everyLocaleFresh, en: undefined, de: undefined })]);
+
+      expect(lookedUp()).toEqual([{ areaIds: [LISBON], locale: "de" }]);
+    });
+
+    it("logs the ids and locale of the missing Areas only", async () => {
+      mockLookupAreas.mockResolvedValue([portoInPortuguese]);
+
+      await runAfter(0, [areaRow(LISBON, null, 0), areaRow(PORTO, null, 0)]);
+
+      expect(mockLogger.warn).toHaveBeenCalledExactlyOnceWith(
+        "Areas missing from Nominatim lookup",
+        { areaIds: [LISBON], locale: "en" }
+      );
+    });
+
+    it("retries on the next run when the lookup failed", async () => {
+      mockLookupAreas.mockResolvedValue(null);
+
+      await runAfter(0);
+      await runAfter(1);
+
+      expect(lookedUp()).toEqual([{ areaIds: [LISBON], locale: "en" }]);
+      expect(mockLogger.warn).not.toHaveBeenCalled();
+    });
+
+    it("retries on the next run when the Area was returned but not written", async () => {
+      mockUpsert.mockRejectedValue(new Error("db down"));
+
+      await runAfter(0);
+      await runAfter(1);
+
+      expect(lookedUp()).toEqual([{ areaIds: [LISBON], locale: "en" }]);
+      expect(mockLogger.warn).not.toHaveBeenCalled();
+    });
   });
 
   it("puts Areas whose details were not written behind older due details on the next run", async () => {

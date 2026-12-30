@@ -1,5 +1,22 @@
 # osmforcities
 
+## 2.5.3
+
+### Fixed
+
+- Addresses of eight more replaced dataset templates redirect permanently to the new one [#1096]
+- Areas that Nominatim does not return are looked up again after 24 hours, not on every run [#1099]
+- Map files of deleted datasets are removed from disk [#1100]
+
+### Security
+
+- Updated `axios`, clearing one moderate advisory [#1095]
+
+[#1095]: https://github.com/osmforcities/osmforcities/pull/1095
+[#1096]: https://github.com/osmforcities/osmforcities/pull/1096
+[#1099]: https://github.com/osmforcities/osmforcities/pull/1099
+[#1100]: https://github.com/osmforcities/osmforcities/pull/1100
+
 ## 2.5.2
 
 ### Fixed

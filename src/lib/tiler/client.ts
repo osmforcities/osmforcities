@@ -271,6 +271,20 @@ export async function ackTileJob(id: string): Promise<void> {
   }
 }
 
+export const TILE_FILE_SUFFIXES = [".pmtiles", ".stats.json", ".geojson"];
+
+export async function listTilesDir(): Promise<string[]> {
+  try {
+    return await readdir(tilesDir());
+  } catch (error) {
+    const missing = (error as NodeJS.ErrnoException).code === "ENOENT";
+    if (!missing) {
+      log.error("Failed to read tiles dir", { tilesDir: tilesDir(), error });
+    }
+    return [];
+  }
+}
+
 /**
  * Delete this dataset's archives beyond the two newest (current + previous,
  * so a rollback target stays on disk). Runs only right after the served
@@ -279,24 +293,14 @@ export async function ackTileJob(id: string): Promise<void> {
  * lexicographic-by-epoch sorting is chronological.
  */
 export async function pruneTileArchives(datasetId: string): Promise<void> {
-  let names: string[];
-  try {
-    names = await readdir(tilesDir());
-  } catch (error) {
-    // Missing dir just means nothing to prune; anything else (permissions,
-    // I/O) is worth a log line now that this runs on the cron loop.
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-      log.error("Tile archive prune failed to read tiles dir", { tilesDir: tilesDir(), error });
-    }
-    return;
-  }
+  const names = await listTilesDir();
   const epochs = names
     .filter((n) => n.startsWith(`${datasetId}-`) && n.endsWith(".pmtiles"))
     .map((n) => n.slice(datasetId.length + 1, -".pmtiles".length))
     .filter((e) => /^\d+$/.test(e))
     .sort((a, b) => Number(b) - Number(a));
   for (const epoch of epochs.slice(2)) {
-    for (const suffix of [".pmtiles", ".stats.json", ".geojson"]) {
+    for (const suffix of TILE_FILE_SUFFIXES) {
       await unlink(path.join(tilesDir(), `${datasetId}-${epoch}${suffix}`)).catch(
         () => {}
       );

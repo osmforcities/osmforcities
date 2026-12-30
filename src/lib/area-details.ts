@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { toStoredNames } from "@/lib/area-name";
 import { isAreaInfoStale } from "@/lib/area-refresh";
 import { createLogger } from "@/lib/logger";
+import { DAY_MS } from "@/lib/time";
 import { DEFAULT_LOCALE, AVAILABLE_LOCALES } from "@/i18n/constants";
 import {
   LOOKUP_BATCH_SIZE,
@@ -65,7 +66,10 @@ type DueLookup = { locale: string; areaIds: number[] };
 
 type AreaToRefresh = { id: number; stored: StoredAreaDetails | null; hasDataset: boolean };
 
-const lastMissedAtByLookup = new Map<string, number>();
+type Miss = { missedAt: number; missingFromResponse: boolean };
+
+const MISSING_AREA_WAIT_MS = DAY_MS;
+const lastMissByLookup = new Map<string, Miss>();
 const lookupKey = (areaId: number, locale: string) => `${areaId}:${locale}`;
 
 export async function refreshStoredAreaDetails() {
@@ -87,9 +91,20 @@ export async function refreshStoredAreaDetails() {
       if (!lookups) result.failed++;
       const storedIds = lookups ? await storeAreaLookups(lookups, locale) : [];
       storedIds.forEach((id) => refreshed.add(id));
+      const missingIds = lookups
+        ? areaIds.filter((id) => !lookups.some((lookup) => lookup.id === id))
+        : [];
+      if (missingIds.length > 0) {
+        logger.warn("Areas missing from Nominatim lookup", { areaIds: missingIds, locale });
+      }
       areaIds
         .filter((id) => !storedIds.includes(id))
-        .forEach((id) => lastMissedAtByLookup.set(lookupKey(id, locale), Date.now()));
+        .forEach((id) =>
+          lastMissByLookup.set(lookupKey(id, locale), {
+            missedAt: Date.now(),
+            missingFromResponse: missingIds.includes(id),
+          })
+        );
     }
     result.refreshed = refreshed.size;
   } catch (error) {
@@ -110,10 +125,11 @@ function dueLookups(areas: AreaToRefresh[]): DueLookup[] {
         const storedAtIso = area.stored?.localized[locale]?.storedAt;
         const storedAt = storedAtIso ? new Date(storedAtIso) : null;
         if (!isAreaInfoStale(storedAt)) return [];
-        const lastTriedMs = Math.max(
-          storedAt?.getTime() ?? 0,
-          lastMissedAtByLookup.get(lookupKey(area.id, locale)) ?? 0
-        );
+        const lastMiss = lastMissByLookup.get(lookupKey(area.id, locale));
+        if (lastMiss?.missingFromResponse && Date.now() - lastMiss.missedAt < MISSING_AREA_WAIT_MS) {
+          return [];
+        }
+        const lastTriedMs = Math.max(storedAt?.getTime() ?? 0, lastMiss?.missedAt ?? 0);
         return [{ areaId: area.id, locale, lastTriedMs }];
       })
     )
