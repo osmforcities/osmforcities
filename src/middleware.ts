@@ -4,10 +4,6 @@ import { auth } from "./auth";
 import { NextResponse, type NextRequest } from "next/server";
 import { PROTECTED_ROUTES } from "./lib/protected-routes";
 
-function isValidLocalePath(pathname: string): boolean {
-  return routing.locales.some((loc) => pathname.startsWith(`/${loc}`));
-}
-
 // New middleware pattern to bypass the auth() wrapper
 export default async function middleware(req: NextRequest) {
   const session = await auth();
@@ -71,11 +67,9 @@ export default async function middleware(req: NextRequest) {
         `/${currentLocale}`,
         `/${preferredLanguage}`
       );
-      if (isValidLocalePath(newPathname)) {
-        const redirectUrl = new URL(newPathname, req.nextUrl.origin);
-        redirectUrl.search = req.nextUrl.search;
-        return addDebugHeaders(NextResponse.redirect(redirectUrl));
-      }
+      const redirectUrl = new URL(newPathname, req.nextUrl.origin);
+      redirectUrl.search = req.nextUrl.search;
+      return addDebugHeaders(NextResponse.redirect(redirectUrl));
     } else if (
       !currentLocale &&
       pathname !== "/" &&
@@ -83,11 +77,9 @@ export default async function middleware(req: NextRequest) {
     ) {
       // User has no locale in path, redirect to their preference
       const newPathname = `/${preferredLanguage}${pathname}`;
-      if (isValidLocalePath(newPathname)) {
-        const redirectUrl = new URL(newPathname, req.nextUrl.origin);
-        redirectUrl.search = req.nextUrl.search;
-        return addDebugHeaders(NextResponse.redirect(redirectUrl));
-      }
+      const redirectUrl = new URL(newPathname, req.nextUrl.origin);
+      redirectUrl.search = req.nextUrl.search;
+      return addDebugHeaders(NextResponse.redirect(redirectUrl));
     }
   }
 

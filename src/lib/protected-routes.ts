@@ -6,10 +6,3 @@ export const PROTECTED_ROUTES = [
   "/datasets",
   "/template-hierarchy",
 ] as const;
-
-export const PUBLIC_ROUTES = [
-  "/",
-  "/about",
-  "/privacy",
-  "/enter",
-] as const;
