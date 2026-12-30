@@ -114,6 +114,10 @@ jobs:
               citing `path:line` and, where a concrete fix exists, a fenced
               code block with the fix.
             - If nothing is blocking, say so briefly; do not pad.
+            - You run nothing: no tests, no builds, no app code. Mark every
+              claim about runtime or test behaviour as `read from code, not
+              run`. Close the review, after any Simplify section, with the
+              line `Read-only review: no tests or builds were run.`
           # The action SHA fixes the Claude Code CLI version it installs, and
           # claude-opus-5-5 needs CLI >= 2.1.280 (v1.0.243 installs 2.1.291).
           # An older action fails the first API call: 1 turn, $0, is_error.
