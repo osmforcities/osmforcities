@@ -3,13 +3,14 @@ import { PrismaClient } from "@prisma/client";
 import {
   cleanupTestUser,
   cleanupTestAreas,
+  seedSavedDataset,
   signInAsNewTestUser,
   type TestUser,
 } from "./utils/auth";
 import { getLocalizedPath } from "./config";
 
 test.describe("User Dashboard", () => {
-  let testUser: TestUser;
+  let testUser: TestUser | undefined;
 
   test.beforeEach(async ({ page }) => {
     testUser = await signInAsNewTestUser(page);
@@ -17,6 +18,7 @@ test.describe("User Dashboard", () => {
 
   test.afterEach(async () => {
     if (testUser) await cleanupTestUser(testUser.id);
+    testUser = undefined;
     await cleanupTestAreas();
   });
 
@@ -75,29 +77,17 @@ test.describe("User Dashboard", () => {
     const templates = await prisma.template.findMany({ take: 2 });
     expect(templates).toHaveLength(2);
     const [activeTemplate, inactiveTemplate] = templates;
-    const area = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: { type: "FeatureCollection", features: [] },
-      },
-    });
-    const savedDataset = {
-      cityName: "Test City",
-      dataCount: 10,
-      areaId: area.id,
-      geojson: { type: "FeatureCollection", features: [] },
-      savedBy: { create: { userId: testUser.id } },
-    };
-    await prisma.dataset.create({
-      data: { ...savedDataset, isActive: true, templateId: activeTemplate.id },
-    });
-    await prisma.dataset.create({
-      data: { ...savedDataset, isActive: false, templateId: inactiveTemplate.id },
-    });
     await prisma.$disconnect();
+
+    const { areaId } = await seedSavedDataset(testUser!.id, {
+      templateId: activeTemplate.id,
+      isActive: true,
+    });
+    await seedSavedDataset(testUser!.id, {
+      templateId: inactiveTemplate.id,
+      isActive: false,
+      areaId,
+    });
 
     await page.goto(getLocalizedPath("/dashboard"));
 
@@ -113,43 +103,24 @@ test.describe("User Dashboard", () => {
     page,
   }) => {
     const marker = "geojson-stats-marker";
-    const prisma = new PrismaClient();
-    const template = await prisma.template.findFirstOrThrow();
-    const area = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: { type: "FeatureCollection", features: [] },
+    const dataset = await seedSavedDataset(testUser!.id, {
+      geojson: {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: { name: marker },
+            geometry: { type: "Point", coordinates: [-74, 40.7] },
+          },
+        ],
       },
+      stats: { note: marker },
     });
-    await prisma.dataset.create({
-      data: {
-        cityName: "Test City",
-        dataCount: 1,
-        areaId: area.id,
-        templateId: template.id,
-        geojson: {
-          type: "FeatureCollection",
-          features: [
-            {
-              type: "Feature",
-              properties: { name: marker },
-              geometry: { type: "Point", coordinates: [-74, 40.7] },
-            },
-          ],
-        },
-        stats: { note: marker },
-        savedBy: { create: { userId: testUser.id } },
-      },
-    });
-    await prisma.$disconnect();
 
     const response = await page.request.get(getLocalizedPath("/dashboard"));
     const html = await response.text();
 
-    expect(html).toContain(`/dataset/${template.id}`);
+    expect(html).toContain(`/dataset/${dataset.templateId}`);
     expect(html).not.toContain(marker);
   });
 

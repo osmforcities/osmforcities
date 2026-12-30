@@ -1,9 +1,12 @@
 import { test, expect } from "./test-setup";
 import { PrismaClient } from "@prisma/client";
-import { cleanupTestUser, createTestUser, TestUser } from "./utils/auth";
-
-const AREA_ID = 959801;
-const TEMPLATE_ID = "bicycle-parking";
+import {
+  cleanupTestAreas,
+  cleanupTestUser,
+  createTestUser,
+  seedSavedDataset,
+  TestUser,
+} from "./utils/auth";
 
 test.describe("Deleting a user", () => {
   const prisma = new PrismaClient();
@@ -14,24 +17,15 @@ test.describe("Deleting a user", () => {
   test.beforeEach(async () => {
     creator = await createTestUser(prisma);
     saver = await createTestUser(prisma);
-    await prisma.area.create({ data: { id: AREA_ID, name: "Deletion City" } });
-    ({ id: datasetId } = await prisma.dataset.create({
-      data: {
-        templateId: TEMPLATE_ID,
-        areaId: AREA_ID,
-        cityName: "Deletion City",
-        userId: creator.id,
-      },
+    ({ id: datasetId } = await seedSavedDataset(saver.id, {
+      userId: creator.id,
     }));
-    await prisma.datasetSave.create({
-      data: { userId: saver.id, datasetId },
-    });
   });
 
   test.afterEach(async () => {
     await prisma.user.deleteMany({ where: { id: creator.id } });
     await cleanupTestUser(saver.id);
-    await prisma.area.deleteMany({ where: { id: AREA_ID } });
+    await cleanupTestAreas();
   });
 
   test.afterAll(async () => {

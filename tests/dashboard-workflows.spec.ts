@@ -3,6 +3,7 @@ import {
   createTestUser,
   cleanupTestUser,
   cleanupTestAreas,
+  seedSavedDataset,
   setupAuthenticationWithLogin,
   type TestUser,
 } from "./utils/auth";
@@ -11,7 +12,7 @@ import { getLocalizedPath } from "./config";
 import enMessages from "../messages/en.json";
 
 test.describe("Dashboard Page - Essential Workflows", () => {
-  let testUser: TestUser;
+  let testUser: TestUser | undefined;
 
   test.beforeEach(async ({ page }) => {
     // Create test user
@@ -25,6 +26,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
   test.afterEach(async () => {
     if (testUser) {
       await cleanupTestUser(testUser.id);
+      testUser = undefined;
     }
     await cleanupTestAreas();
   });
@@ -64,56 +66,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
   test("should display saved datasets when user has saved datasets", async ({
     page,
   }) => {
-    // Create a test dataset and save it
-    const prisma = new PrismaClient();
-
-    // Get a template
-    const template = await prisma.template.findFirstOrThrow({
-      include: { category: true },
-    });
-
-    // Create a test area
-    const testArea = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    // Create a test dataset
-    const testDataset = await prisma.dataset.create({
-      data: {
-        cityName: "Test City",
-        isActive: true,
-        dataCount: 10,
-        templateId: template.id,
-        areaId: testArea.id,
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-      include: {
-        template: true,
-        area: true,
-      },
-    });
-
-    // Watch the dataset
-    await prisma.datasetSave.create({
-      data: {
-        datasetId: testDataset.id,
-        userId: testUser.id,
-      },
-    });
-
-    await prisma.$disconnect();
+    const dataset = await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));
 
@@ -127,7 +80,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
     await expect(datasetGrid).toBeVisible();
 
     // Check for dataset card content
-    await expect(page.getByText(template.name)).toBeVisible();
+    await expect(page.getByText(dataset.template.name)).toBeVisible();
     await expect(page.getByText("Test City")).toBeVisible();
     await expect(page.getByText("(US)")).toBeVisible();
 
@@ -138,48 +91,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
   test("should navigate to stable route when clicking dataset card", async ({
     page,
   }) => {
-    // Create a test dataset and watch it
-    const prisma = new PrismaClient();
-
-    const template = await prisma.template.findFirstOrThrow({
-      include: { category: true },
-    });
-
-    const testArea = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    const testDataset = await prisma.dataset.create({
-      data: {
-        cityName: "Test City",
-        isActive: true,
-        dataCount: 10,
-        templateId: template.id,
-        areaId: testArea.id,
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    await prisma.datasetSave.create({
-      data: {
-        datasetId: testDataset.id,
-        userId: testUser.id,
-      },
-    });
-
-    await prisma.$disconnect();
+    const dataset = await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));
 
@@ -192,57 +104,12 @@ test.describe("Dashboard Page - Essential Workflows", () => {
 
     // Should navigate to stable route
     await expect(page).toHaveURL(
-      new RegExp(`/en/area/${testArea.id}/dataset/${template.id}`)
+      new RegExp(`/en/area/${dataset.areaId}/dataset/${dataset.templateId}`)
     );
   });
 
   test("should display correct dataset card information", async ({ page }) => {
-    // Create a test dataset and watch it
-    const prisma = new PrismaClient();
-
-    const template = await prisma.template.findFirstOrThrow({
-      include: { category: true },
-    });
-
-    const testArea = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    const testDataset = await prisma.dataset.create({
-      data: {
-        cityName: "Test City",
-        isActive: true,
-        dataCount: 10,
-        templateId: template.id,
-        areaId: testArea.id,
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-      include: {
-        template: true,
-        area: true,
-      },
-    });
-
-    await prisma.datasetSave.create({
-      data: {
-        datasetId: testDataset.id,
-        userId: testUser.id,
-      },
-    });
-
-    await prisma.$disconnect();
+    const dataset = await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));
 
@@ -253,7 +120,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
       .first();
 
     // Check for template name
-    await expect(datasetCard.getByText(template.name)).toBeVisible();
+    await expect(datasetCard.getByText(dataset.template.name)).toBeVisible();
 
     // Check for city name
     await expect(datasetCard.getByText("Test City")).toBeVisible();
@@ -264,7 +131,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
     // Check for category badge
     const categoryLabels: Record<string, string> = enMessages.CategoryLabel;
     await expect(
-      datasetCard.getByText(categoryLabels[template.category.slug], { exact: true })
+      datasetCard.getByText(categoryLabels[dataset.template.category.slug], { exact: true })
     ).toBeVisible();
 
     // Check for status badge
@@ -272,49 +139,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
   });
 
   test("should handle save count display", async ({ page }) => {
-    // Create a test dataset and save it
-    const prisma = new PrismaClient();
-
-    const template = await prisma.template.findFirstOrThrow({
-      include: { category: true },
-    });
-
-    const testArea = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    const testDataset = await prisma.dataset.create({
-      data: {
-        cityName: "Test City",
-        isActive: true,
-        dataCount: 10,
-        templateId: template.id,
-        areaId: testArea.id,
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    // Watch the dataset
-    await prisma.datasetSave.create({
-      data: {
-        datasetId: testDataset.id,
-        userId: testUser.id,
-      },
-    });
-
-    await prisma.$disconnect();
+    await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));
 
@@ -323,47 +148,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
 
   test("should be responsive on different screen sizes", async ({ page }) => {
     // Create a test dataset to ensure grid is visible
-    const prisma = new PrismaClient();
-
-    const template = await prisma.template.findFirstOrThrow({
-      include: { category: true },
-    });
-
-    const testArea = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    const testDataset = await prisma.dataset.create({
-      data: {
-        cityName: "Test City",
-        isActive: true,
-        dataCount: 10,
-        templateId: template.id,
-        areaId: testArea.id,
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    await prisma.datasetSave.create({
-      data: {
-        datasetId: testDataset.id,
-        userId: testUser.id,
-      },
-    });
-
-    await prisma.$disconnect();
+    await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));
 
@@ -389,44 +174,15 @@ test.describe("Dashboard Page - Essential Workflows", () => {
     const templates = await prisma.template.findMany({ take: 2 });
     expect(templates).toHaveLength(2);
 
-    const testArea = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    // Create 2 datasets with different templates
-    for (let i = 0; i < 2; i++) {
-      const testDataset = await prisma.dataset.create({
-        data: {
-          cityName: `Test City ${i}`,
-          isActive: true,
-          dataCount: 10,
-          templateId: templates[i].id,
-          areaId: testArea.id,
-          geojson: {
-            type: "FeatureCollection",
-            features: [],
-          },
-        },
-      });
-
-      await prisma.datasetSave.create({
-        data: {
-          datasetId: testDataset.id,
-          userId: testUser.id,
-        },
-      });
-    }
-
     await prisma.$disconnect();
+
+    const { areaId } = await seedSavedDataset(testUser!.id, {
+      templateId: templates[0].id,
+    });
+    await seedSavedDataset(testUser!.id, {
+      templateId: templates[1].id,
+      areaId,
+    });
 
     await page.goto(getLocalizedPath("/dashboard"));
 
@@ -439,7 +195,7 @@ test.describe("Dashboard Page - Essential Workflows", () => {
 });
 
 test.describe("Dashboard - Seamless Discovery Integration", () => {
-  let testUser: TestUser;
+  let testUser: TestUser | undefined;
 
   test.beforeEach(async ({ page }) => {
     const prisma = new PrismaClient();
@@ -452,6 +208,7 @@ test.describe("Dashboard - Seamless Discovery Integration", () => {
   test.afterEach(async () => {
     if (testUser) {
       await cleanupTestUser(testUser.id);
+      testUser = undefined;
     }
   });
 

@@ -14,11 +14,12 @@ import { DAY_MS } from "../src/lib/time";
 
 test.describe("Template Deprecation", () => {
   test.describe.configure({ mode: "serial" });
-  let testUser: TestUser;
+  let testUser: TestUser | undefined;
 
   test.afterEach(async () => {
     if (testUser) {
       await cleanupTestUser(testUser.id);
+      testUser = undefined;
     }
   });
 

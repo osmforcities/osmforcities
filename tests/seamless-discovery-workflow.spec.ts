@@ -3,6 +3,7 @@ import {
   createTestUser,
   cleanupTestUser,
   cleanupTestAreas,
+  seedSavedDataset,
   setupAuthenticationWithLogin,
   type TestUser,
 } from "./utils/auth";
@@ -18,7 +19,7 @@ import { getLocalizedPath } from "./config";
 // reliably by dataset-save-button.spec, navbar.spec, and area-page.spec.
 
 test.describe("Seamless Discovery Workflow", () => {
-  let testUser: TestUser;
+  let testUser: TestUser | undefined;
 
   test.beforeEach(async ({ page }) => {
     const prisma = new PrismaClient();
@@ -32,6 +33,7 @@ test.describe("Seamless Discovery Workflow", () => {
   test.afterEach(async () => {
     if (testUser) {
       await cleanupTestUser(testUser.id);
+      testUser = undefined;
     }
     await cleanupTestAreas();
   });
@@ -39,46 +41,7 @@ test.describe("Seamless Discovery Workflow", () => {
   test("should handle stable route navigation from dashboard", async ({
     page,
   }) => {
-    // Create a test dataset and save it
-    const prisma = new PrismaClient();
-
-    const template = await prisma.template.findFirstOrThrow();
-
-    const testArea = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    const testDataset = await prisma.dataset.create({
-      data: {
-        cityName: "Test City",
-        isActive: true,
-        dataCount: 10,
-        templateId: template.id,
-        areaId: testArea.id,
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    await prisma.datasetSave.create({
-      data: {
-        datasetId: testDataset.id,
-        userId: testUser.id,
-      },
-    });
-
-    await prisma.$disconnect();
+    const dataset = await seedSavedDataset(testUser!.id);
 
     await page.goto(getLocalizedPath("/dashboard"));
 
@@ -90,12 +53,12 @@ test.describe("Seamless Discovery Workflow", () => {
     await datasetCard.click();
 
     // Should navigate to stable route
-    const expectedUrl = `/en/area/${testArea.id}/dataset/${template.id}`;
+    const expectedUrl = `/en/area/${dataset.areaId}/dataset/${dataset.templateId}`;
     await expect(page).toHaveURL(expectedUrl);
 
     // Should show dataset page with proper content
     await expect(
-      page.getByRole("heading", { name: new RegExp(template.name) })
+      page.getByRole("heading", { name: new RegExp(dataset.template.name) })
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Back", exact: true })
@@ -103,49 +66,10 @@ test.describe("Seamless Discovery Workflow", () => {
   });
 
   test("should maintain save state across navigation", async ({ page }) => {
-    // Create a test dataset and save it
-    const prisma = new PrismaClient();
-
-    const template = await prisma.template.findFirstOrThrow();
-
-    const testArea = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    const testDataset = await prisma.dataset.create({
-      data: {
-        cityName: "Test City",
-        isActive: true,
-        dataCount: 10,
-        templateId: template.id,
-        areaId: testArea.id,
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    await prisma.datasetSave.create({
-      data: {
-        datasetId: testDataset.id,
-        userId: testUser.id,
-      },
-    });
-
-    await prisma.$disconnect();
+    const dataset = await seedSavedDataset(testUser!.id);
 
     // Navigate to dataset page
-    const stableUrl = `/en/area/${testArea.id}/dataset/${template.id}`;
+    const stableUrl = `/en/area/${dataset.areaId}/dataset/${dataset.templateId}`;
     await page.goto(stableUrl);
 
     // Should show unsave button (already saved) since we created a save record
@@ -170,44 +94,14 @@ test.describe("Seamless Discovery Workflow", () => {
     const templates = await prisma.template.findMany({ take: 3 });
     expect(templates).toHaveLength(3);
 
-    const testArea = await prisma.area.create({
-      data: {
-        id: Math.floor(Math.random() * 10000) + 1000,
-        name: "Test City",
-        countryCode: "US",
-        bounds: "40.4774,-74.2591,40.9176,-73.7004",
-        geojson: {
-          type: "FeatureCollection",
-          features: [],
-        },
-      },
-    });
-
-    // Create 3 datasets with different templates
-    for (let i = 0; i < 3; i++) {
-      const testDataset = await prisma.dataset.create({
-        data: {
-          cityName: `Test City ${i}`,
-          isActive: true,
-          dataCount: 10,
-          templateId: templates[i].id,
-          areaId: testArea.id,
-          geojson: {
-            type: "FeatureCollection",
-            features: [],
-          },
-        },
-      });
-
-      await prisma.datasetSave.create({
-        data: {
-          datasetId: testDataset.id,
-          userId: testUser.id,
-        },
-      });
-    }
-
     await prisma.$disconnect();
+
+    const { areaId } = await seedSavedDataset(testUser!.id, {
+      templateId: templates[0].id,
+    });
+    for (const template of templates.slice(1)) {
+      await seedSavedDataset(testUser!.id, { templateId: template.id, areaId });
+    }
 
     await page.goto(getLocalizedPath("/dashboard"));
 

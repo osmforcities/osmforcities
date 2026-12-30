@@ -56,7 +56,7 @@ test.describe("Navbar", () => {
   });
 
   test.describe("Search navigation for authenticated users", () => {
-    let testUser: TestUser;
+    let testUser: TestUser | undefined;
 
     test.beforeEach(async ({ page }) => {
       // Set up authentication with unique email for each test
@@ -71,6 +71,7 @@ test.describe("Navbar", () => {
     test.afterEach(async () => {
       if (testUser) {
         await cleanupTestUser(testUser.id);
+        testUser = undefined;
       }
     });
 
