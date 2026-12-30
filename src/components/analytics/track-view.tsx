@@ -21,6 +21,16 @@ declare global {
 export const RETRY_INTERVAL_MS = 500;
 export const MAX_WAIT_MS = 10_000;
 
+export function sendBrowserEvent(event: string, data?: EventData): boolean {
+  if (!window.umami) return false;
+  window.umami.track((props) => ({
+    ...props,
+    name: event,
+    ...(data && { data }),
+  }));
+  return true;
+}
+
 // Exported for unit tests (unit project is node-env, so the React wrapper
 // itself is exercised in the browser, not vitest). Returns a cleanup that
 // stops polling; calls onFired only when the event was actually sent.
@@ -29,15 +39,7 @@ export function startTrackViewEvent(
   data: EventData | undefined,
   onFired: () => void,
 ): () => void {
-  const fire = () => {
-    if (!window.umami) return false;
-    window.umami.track((props) => ({
-      ...props,
-      name: event,
-      ...(data && { data }),
-    }));
-    return true;
-  };
+  const fire = () => sendBrowserEvent(event, data);
 
   if (fire()) {
     onFired();

@@ -6,6 +6,8 @@ import type { Feature } from "geojson";
 import { AGE_TS_KEY, featureTs } from "@/lib/feature-age";
 import type { TagSet } from "@/lib/tiles-full-tags";
 import { SECOND_MS } from "@/lib/time";
+import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
+import { sendBrowserEvent } from "@/components/analytics/track-view";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -23,6 +25,8 @@ const ROW_CLASSES = "border-b border-gray-200 last:border-b-0";
 const SKELETON_ROWS = ["a", "b", "c", "d", "e"];
 
 type FeatureDetailPanelProps = {
+  areaId: number;
+  templateId: string;
   feature: Feature;
   tagSet: TagSet;
   onBack: () => void;
@@ -31,6 +35,8 @@ type FeatureDetailPanelProps = {
 const HIDDEN_KEYS = new Set(["id", AGE_TS_KEY]);
 
 export function FeatureDetailPanel({
+  areaId,
+  templateId,
   feature,
   tagSet,
   onBack,
@@ -151,6 +157,12 @@ export function FeatureDetailPanel({
             href={osmUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              sendBrowserEvent(ANALYTICS_EVENTS.FEATURE_OSM_OPEN, {
+                areaId: String(areaId),
+                templateId,
+              })
+            }
           >
             {t("openInOsm")}
             <ExternalLink className="h-4 w-4" />

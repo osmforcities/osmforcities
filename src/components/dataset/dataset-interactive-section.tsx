@@ -66,6 +66,8 @@ export function DatasetInteractiveSection({
       <aside className="bg-white border-b lg:border-b-0 lg:border-e border-gray-200 px-6 py-4 flex flex-col lg:w-96 lg:flex-shrink-0 lg:h-full">
         {selection ? (
           <FeatureDetailPanel
+            areaId={dataset.area.id}
+            templateId={dataset.template.id}
             feature={selection.feature}
             tagSet={selection.tagSet}
             onBack={() => {
