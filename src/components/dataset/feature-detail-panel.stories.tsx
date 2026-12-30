@@ -61,7 +61,7 @@ const noOsmIdFeature: Feature = {
 const meta: Meta<typeof FeatureDetailPanel> = {
   title: "Dataset/FeatureDetailPanel",
   component: FeatureDetailPanel,
-  args: { tagSet: "full" },
+  args: { areaId: 111968, templateId: "bicycle-parking", tagSet: "full" },
   parameters: {
     layout: "padded",
   },
@@ -180,6 +180,56 @@ export const OnBackClick: Story = {
     const backButton = canvas.getByRole("button", { name: /Back/i });
     await userEvent.click(backButton);
     await expect(args.onBack).toHaveBeenCalled();
+  },
+};
+
+const clickWithoutLeaving = async (link: HTMLElement, click: (link: HTMLElement) => Promise<void>) => {
+  const wasCancelled = fn((event: MouseEvent) => {
+    const cancelled = event.defaultPrevented;
+    event.preventDefault();
+    return cancelled;
+  });
+  window.addEventListener("click", wasCancelled, { once: true });
+  await click(link);
+  expect(wasCancelled).toHaveReturnedWith(false);
+};
+
+const track = fn();
+
+export const OpenInOsmClick: Story = {
+  args: {
+    feature: bicycleParkingFeature,
+    onBack: fn(),
+  },
+  beforeEach: () => {
+    window.umami = { track };
+    return () => {
+      delete window.umami;
+    };
+  },
+  play: async ({ canvas, userEvent }) => {
+    const link = canvas.getByRole("link", { name: /Open in OpenStreetMap/i });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await clickWithoutLeaving(link, userEvent.click);
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(track.mock.calls[0][0]({ url: "/page" })).toEqual({
+      name: "feature_osm_open",
+      url: "/page",
+      data: { areaId: "111968", templateId: "bicycle-parking" },
+    });
+  },
+};
+
+export const OpenInOsmClickWithoutUmami: Story = {
+  args: {
+    feature: bicycleParkingFeature,
+    onBack: fn(),
+  },
+  play: async ({ canvas, userEvent }) => {
+    expect(window.umami).toBeUndefined();
+    const link = canvas.getByRole("link", { name: /Open in OpenStreetMap/i });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await clickWithoutLeaving(link, userEvent.click);
   },
 };
 
