@@ -50,6 +50,8 @@ How code in this repo should be written. Reviewers (human and agent) check chang
 - New components use React Aria and the design system tokens (colors, spacing). No raw hex colors or one-off spacing when a token exists.
 - Existing Radix components stay until they are significantly modified; do not migrate them as a side effect.
 - Interactive elements have an accessible name (visible label or `aria-label`) and stay keyboard operable. See the accessibility requirements: WCAG 2.2 AA, full RTL, keyboard navigation.
+- New UI that reveals more detail on interaction uses React Aria `DialogTrigger` + `Popover` + `Dialog`, not `TooltipTrigger` + `Tooltip`: a tooltip opens only on hover or keyboard focus, so touch users never see it. `Tooltip` is only for a hint that touch users can do without. References: `src/components/dataset/dataset-timestamps.tsx`, `src/components/ui/segmented-bar.tsx`.
+- The trigger of a reveal is a React Aria `Button` with `cursor-pointer`, not `cursor-help`. Check that it opens on click, tap and keyboard, that Escape closes it, and that focus returns to the trigger.
 
 ## SEO
 
