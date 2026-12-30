@@ -1,7 +1,8 @@
 import type { Dataset } from "@/schemas/dataset";
 import { parseAreaBounds } from "@/lib/utils";
 
-const ODBL_URL = "https://opendatacommons.org/licenses/odbl/1-0/";
+export const ODBL_URL = "https://opendatacommons.org/licenses/odbl/1-0/";
+export const OSM_SOURCE = { name: "OpenStreetMap", url: "https://www.openstreetmap.org/" };
 
 type DatasetStructuredDataInput = {
   dataset: Dataset;
@@ -33,11 +34,7 @@ export function datasetStructuredData({
     inLanguage: locale,
     license: ODBL_URL,
     creator: { "@type": "Organization", name: "OpenStreetMap contributors" },
-    isBasedOn: {
-      "@type": "CreativeWork",
-      name: "OpenStreetMap",
-      url: "https://www.openstreetmap.org/",
-    },
+    isBasedOn: { "@type": "CreativeWork", ...OSM_SOURCE },
     spatialCoverage: {
       "@type": "Place",
       name: areaName,

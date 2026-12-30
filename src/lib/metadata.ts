@@ -10,6 +10,7 @@ export interface PageMetadata {
   path?: string;
   noIndex?: boolean;
   ogImage?: string;
+  jsonUrl?: string;
 }
 
 export const DEFAULT_SEO = {
@@ -28,7 +29,7 @@ export function getLocalizedMetadata(
   locale: Locale,
   pageConfig: PageMetadata,
 ): Metadata {
-  const { title, description, path, noIndex } = pageConfig;
+  const { title, description, path, noIndex, jsonUrl } = pageConfig;
 
   const url = buildLocaleUrl(DEFAULT_SEO.siteUrl, locale, path);
 
@@ -43,6 +44,7 @@ export function getLocalizedMetadata(
     alternates: {
       canonical: url,
       languages: buildHreflangUrls(DEFAULT_SEO.siteUrl, path),
+      ...(jsonUrl && { types: { "application/json": jsonUrl } }),
     },
     openGraph: {
       type: "website",

@@ -17,6 +17,14 @@ export function showsDatasetSignedOut(existing: { isFeatured: boolean } | null):
   return existing.isFeatured || publicDatasetsEnabled();
 }
 
+export function showsStatsSignedOut(
+  existing: ScreenRow & { isFeatured: boolean; lastChecked: Date | null }
+): boolean {
+  if (!existing.lastChecked || !showsDatasetSignedOut(existing)) return false;
+  const screen = datasetScreen(existing);
+  return screen === "map" || screen === "empty";
+}
+
 export function createsDatasetSignedOut(existing: object | null): boolean {
   return existing === null && publicDatasetsEnabled() && tilerEnabled() && signedOutCreatesPerHour() > 0;
 }
