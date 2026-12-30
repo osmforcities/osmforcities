@@ -41,9 +41,11 @@ export function DatasetActionsSection({
     useDatasetActions();
 
   const [isSaved, setIsSaved] = useState(dataset.isSaved || false);
+  const [hasFollowError, setHasFollowError] = useState(false);
   const [unfollowArmed, setUnfollowArmed] = useState(true);
   const [saveCount, setSaveCount] = useState(savedCount);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [hasSyncError, setHasSyncError] = useState(false);
   // Derived from the prop: router.refresh() keeps client state, so a seeded flag would miss the bake landing.
   const [isRebuildQueued, setIsRebuildQueued] = useState(false);
   const isRebuildPending = isRebuildQueued || dataset.tilesState === "pending";
@@ -90,6 +92,7 @@ export function DatasetActionsSection({
   );
 
   const handleToggleSave = async () => {
+    setHasFollowError(false);
     try {
       if (isSaved) {
         const result = await unsaveDataset(dataset.id);
@@ -97,7 +100,7 @@ export function DatasetActionsSection({
           setIsSaved(false);
           setSaveCount((c) => Math.max(0, c - 1));
         } else {
-          console.error("Failed to unsave dataset:", result.error);
+          throw new Error(result.error);
         }
       } else {
         const result = await saveDataset(dataset.id);
@@ -108,11 +111,12 @@ export function DatasetActionsSection({
         } else if (result.error === "save_limit_reached") {
           setSaveCount(saveLimit ?? saveCount);
         } else {
-          console.error("Failed to save dataset:", result.error);
+          throw new Error(result.error);
         }
       }
     } catch (error) {
       console.error("Error toggling save:", error);
+      setHasFollowError(true);
     }
   };
 
@@ -154,6 +158,7 @@ export function DatasetActionsSection({
   };
 
   const handleRefresh = async () => {
+    setHasSyncError(false);
     setIsRefreshing(true);
     setStatusMessage(t("refreshing"));
     try {
@@ -168,12 +173,12 @@ export function DatasetActionsSection({
           setStatusMessage(t("datasetSynced"));
         }
       } else {
-        console.error("Failed to refresh dataset:", result.error);
-        setStatusMessage("");
+        throw new Error(result.error);
       }
     } catch (error) {
       console.error("Error refreshing dataset:", error);
       setStatusMessage("");
+      setHasSyncError(true);
     } finally {
       setIsRefreshing(false);
     }
@@ -232,6 +237,11 @@ export function DatasetActionsSection({
             </>
           )}
         </Button>
+      )}
+      {hasFollowError && (
+        <p role="alert" className="text-sm text-red-600">
+          {isSaved ? t("unfollowError") : t("followError")}
+        </p>
       )}
       {atLimit && saveLimit !== undefined && (
         <p
@@ -333,6 +343,11 @@ export function DatasetActionsSection({
               </Button>
             )}
           </div>
+          {hasSyncError && (
+            <p role="alert" className="text-sm text-red-600">
+              {t("syncError")}
+            </p>
+          )}
           {hasFeatureError && (
             <p role="alert" className="text-sm text-red-600">
               {t("featureError")}

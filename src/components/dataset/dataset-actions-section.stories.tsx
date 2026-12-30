@@ -31,13 +31,16 @@ const dataset: Dataset = {
   canRefresh: true,
 };
 
-const stubFetch = (body: object) => {
+const stubFetch = (body: object, failures: Response[] = []) => {
   const realFetch = globalThis.fetch;
-  globalThis.fetch = async () => Response.json(body);
+  globalThis.fetch = async () => failures.shift() ?? Response.json(body);
   return () => {
     globalThis.fetch = realFetch;
   };
 };
+
+const serverError = () =>
+  Response.json({ error: "Internal server error" }, { status: 500 });
 
 const meta: Meta<typeof DatasetActionsSection> = {
   title: "Dataset/DatasetActionsSection",
@@ -123,6 +126,63 @@ export const FollowingOffersUnfollowOnFocus: Story = {
     await expect(following).toHaveFocus();
     await expect(canvas.getByTestId("unfollow-hint")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Unfollow" })).toBe(following);
+  },
+};
+
+export const FollowFailsThenSucceeds: Story = {
+  args: { dataset },
+  beforeEach: () => stubFetch({ success: true }, [serverError()]),
+  play: async ({ canvas, userEvent }) => {
+    const follow = canvas.getByRole("button", {
+      name: "Follow dataset by email",
+    });
+    await userEvent.click(follow);
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "Could not follow this dataset. Try again."
+    );
+    await expect(follow).toBeEnabled();
+    await expect(follow).toHaveTextContent("Follow dataset by email");
+
+    await userEvent.click(follow);
+    await canvas.findByRole("button", { name: "Following" });
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+  },
+};
+
+export const UnfollowFailsThenSucceeds: Story = {
+  args: { dataset: { ...dataset, isSaved: true } },
+  beforeEach: () => stubFetch({ success: true }, [serverError()]),
+  play: async ({ canvas, userEvent }) => {
+    const unfollow = canvas.getByTestId("dataset-unsave-button");
+    await userEvent.click(unfollow);
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "Could not unfollow this dataset. Try again."
+    );
+    await expect(unfollow).toBeEnabled();
+    await expect(canvas.getByTestId("dataset-unsave-button")).toBe(unfollow);
+
+    await userEvent.click(unfollow);
+    await canvas.findByRole("button", { name: "Follow dataset by email" });
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+  },
+};
+
+export const SyncFailsThenSucceeds: Story = {
+  args: { dataset, onRefreshed: fn() },
+  beforeEach: () =>
+    stubFetch({ success: true, tilesState: null }, [serverError()]),
+  play: async ({ canvas, args, userEvent }) => {
+    const sync = canvas.getByRole("button", { name: /Sync/ });
+    await userEvent.click(sync);
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "Could not sync this dataset. Try again."
+    );
+    await waitFor(() => expect(sync).toBeEnabled());
+    await expect(args.onRefreshed).not.toHaveBeenCalled();
+
+    await userEvent.click(sync);
+    await waitFor(() => expect(args.onRefreshed).toHaveBeenCalledOnce());
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
 };
 
